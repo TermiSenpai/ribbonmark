@@ -205,6 +205,86 @@ export const readingPositions = sqliteTable(
   (table) => [primaryKey({ columns: [table.userId, table.chapterId] })],
 );
 
+/** Chapters that went back to not being read, and when. A device may still remember the place. */
+export const readingResets = sqliteTable(
+  "reading_resets",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    resetAt: time("reset_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.chapterId] })],
+);
+
+/** Every time a chapter was open and being read. */
+export const readingSessions = sqliteTable(
+  "reading_sessions",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    /** By the clock of the device, as "2026-12-28". */
+    day: text("day").notNull(),
+    startedAt: time("started_at").notNull(),
+    updatedAt: time("updated_at").notNull(),
+    seconds: integer("seconds").notNull(),
+    words: integer("words").notNull(),
+    pages: integer("pages").notNull(),
+    /** The end of the chapter was reached in it. */
+    finished: integer("finished", { mode: "boolean" }).notNull(),
+  },
+  (table) => [
+    index("sessions_by_day").on(table.userId, table.day),
+    index("sessions_by_chapter").on(table.chapterId),
+  ],
+);
+
+/** Earlier times that a work was read. The one in course is in `reading_positions`. */
+export const pastReadings = sqliteTable(
+  "past_readings",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    startedAt: time("started_at").notNull(),
+    finishedAt: time("finished_at"),
+    /** When the next one began. */
+    endedAt: time("ended_at").notNull(),
+    positions: text("positions", { mode: "json" }).$type<PastPosition[]>().notNull(),
+  },
+  (table) => [index("past_readings_by_work").on(table.userId, table.workId)],
+);
+/** Dates in milliseconds. */
+export type PastPosition = { chapterId: string; locator: Locator; readAt: number; finishedAt: number | null };
+
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    rating: integer("rating"),
+    text: text("text").notNull(),
+    updatedAt: time("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.workId] })],
+);
+
 /** Highlights, with or without a note, and bookmarks. */
 export const annotations = sqliteTable(
   "annotations",

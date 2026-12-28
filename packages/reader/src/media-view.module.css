@@ -76,8 +76,8 @@
   inset-inline-start: var(--space-3);
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: var(--control-target);
+  block-size: var(--control-target);
   border-radius: var(--radius-md);
   background: var(--color-image-control);
   color: var(--color-on-image);

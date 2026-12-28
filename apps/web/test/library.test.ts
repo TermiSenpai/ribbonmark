@@ -14,9 +14,15 @@ test("the main button says where it leads", () => {
     label: "Continuar, capítulo 12",
   });
   expect(readAction(aWork("a", { ...started, chapterCount: 1 }), t)?.label).toBe("Continuar");
-  expect(readAction(aWork("a", { ...started, next: null }), t)).toEqual({
+  expect(readAction(aWork("a", { ...started, next: null, status: "completed" }), t)).toEqual({
     chapterId: "c",
     label: "Volver a leer",
+    startsAgain: true,
+  });
+  // Up to date is not the end: nobody wants to start hundreds of chapters again because of a button.
+  expect(readAction(aWork("a", { ...started, next: null }), t)).toEqual({
+    chapterId: "c",
+    label: "Volver al capítulo 1",
   });
   expect(readAction(aWork("a", { next: null, chapterCount: 0 }), t)).toBeNull();
 });
@@ -47,4 +53,15 @@ test("who wrote it, when and its place in the series", () => {
   expect(bylineOf(aWork("a", { authors: ["Inés"], series: "La costa" }), t)).toBe(
     "Inés. De la serie La costa",
   );
+});
+
+test("the cover of a work for adults says so", () => {
+  const cover = (ageRating: string | null) => coverOf(aWork("a", { ageRating, coverAssetId: "c" })).sensitive;
+  expect([cover(null), cover("16"), cover("18"), cover("21"), cover("TP")]).toEqual([
+    undefined,
+    undefined,
+    true,
+    true,
+    undefined,
+  ]);
 });

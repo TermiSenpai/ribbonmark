@@ -1,4 +1,12 @@
-import { Copy, MessageSquarePlus, MessageSquareText, Trash2 } from "lucide-react";
+import {
+  BookA,
+  Copy,
+  Headphones,
+  Languages,
+  MessageSquarePlus,
+  MessageSquareText,
+  Trash2,
+} from "lucide-react";
 import { type CSSProperties, useLayoutEffect, useState } from "react";
 import { useRoving } from "../use-roving.ts";
 import { IconButton } from "./button.tsx";
@@ -17,6 +25,9 @@ export function SelectionBar<T extends string>({
   onColor,
   note,
   onCopy,
+  onSpeak,
+  onDefine,
+  onTranslate,
   onRemove,
   labels,
 }: {
@@ -29,8 +40,20 @@ export function SelectionBar<T extends string>({
   onColor: (color: T) => void;
   note: { exists: boolean; onOpen: () => void };
   onCopy: () => void;
+  /** Reads aloud from there on. */
+  onSpeak?: (() => void) | undefined;
+  onDefine?: (() => void) | undefined;
+  onTranslate?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
-  labels: { addNote: string; seeNote: string; copy: string; remove: string };
+  labels: {
+    addNote: string;
+    seeNote: string;
+    copy: string;
+    speak?: string;
+    define?: string;
+    translate?: string;
+    remove: string;
+  };
 }) {
   const { ref, ...roving } = useRoving<HTMLDivElement>();
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
@@ -86,6 +109,21 @@ export function SelectionBar<T extends string>({
       <IconButton label={labels.copy} shortcut="c" onClick={onCopy}>
         <Copy size={20} aria-hidden />
       </IconButton>
+      {onSpeak && labels.speak && (
+        <IconButton label={labels.speak} onClick={onSpeak}>
+          <Headphones size={20} aria-hidden />
+        </IconButton>
+      )}
+      {onDefine && labels.define && (
+        <IconButton label={labels.define} onClick={onDefine}>
+          <BookA size={20} aria-hidden />
+        </IconButton>
+      )}
+      {onTranslate && labels.translate && (
+        <IconButton label={labels.translate} onClick={onTranslate}>
+          <Languages size={20} aria-hidden />
+        </IconButton>
+      )}
       {onRemove && (
         <IconButton label={labels.remove} shortcut="delete" onClick={onRemove}>
           <Trash2 size={20} aria-hidden />

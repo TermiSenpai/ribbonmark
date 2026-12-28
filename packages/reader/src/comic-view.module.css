@@ -90,7 +90,7 @@
   text-align: center;
 
   & button {
-    min-block-size: 2.75rem;
+    min-block-size: var(--control-target);
     padding-inline: var(--space-4);
     border: 1px solid var(--reader-border);
     border-radius: var(--radius-sm);

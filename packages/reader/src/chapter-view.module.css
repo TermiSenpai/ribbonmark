@@ -378,6 +378,13 @@ h4.heading {
   font-weight: 600;
 }
 
+/* What the voice is saying. */
+[data-speaking] {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-progress) 18%, transparent);
+  box-shadow: 0 0 0 0.35em color-mix(in srgb, var(--color-progress) 18%, transparent);
+}
+
 .mark {
   background: transparent;
   color: inherit;

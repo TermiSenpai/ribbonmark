@@ -4,6 +4,37 @@
   object-fit: cover;
 }
 
+:global(html:not([data-veil="off"])) .sensitive {
+  filter: blur(1.25rem);
+
+  /* What is out of focus does not leave its place. */
+  clip-path: inset(0);
+}
+
+.veiled {
+  position: relative;
+  display: block;
+  block-size: 100%;
+
+  & button {
+    position: absolute;
+    inset: 0;
+    padding: var(--space-3);
+    background: var(--color-image-control);
+    color: var(--color-on-image);
+    font-size: var(--type-body);
+    font-weight: 600;
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+}
+
+:global(html[data-veil="off"]) .veiled button {
+  display: none;
+}
+
 .generated {
   container-type: inline-size;
   display: flex;

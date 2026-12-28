@@ -23,7 +23,13 @@ import { MediaView } from "./media-view.tsx";
 import { type ViewerHandle, ViewerHost } from "./media-viewer.tsx";
 import { type NoteHandle, NotePopover } from "./note-popover.tsx";
 import { pictureKey } from "./pictures.ts";
-import { ReaderContext, type ReaderTools, type Slices, type Sound } from "./reader-context.ts";
+import {
+  type MediaChoices,
+  ReaderContext,
+  type ReaderTools,
+  type Slices,
+  type Sound,
+} from "./reader-context.ts";
 
 export type Typography = {
   /** Pixels at the normal text size of the browser. */
@@ -31,7 +37,7 @@ export type Typography = {
   /** Letters per line. */
   measure: number;
   lineHeight: number;
-  font: "read" | "ui";
+  font: "read" | "ui" | "dyslexia";
   paragraphs: "spaced" | "indented";
 };
 
@@ -43,6 +49,8 @@ export type ChapterViewProps = {
   labels: ReaderLabels;
   /** Address of a media source. The reader itself knows nothing about the server. */
   assetUrl: (src: string) => string;
+  /** Address of a picture inside the text, if it is not the one that the viewer opens. */
+  pictureUrl?: ((src: string) => string) | undefined;
   /** Address of the first frame of an animation. */
   stillUrl: (src: string) => string;
   /** What the picture viewer says on top. */
@@ -50,6 +58,8 @@ export type ChapterViewProps = {
   /** Once a chapter is read, the viewer has no reason to hide its last pictures. */
   finished?: boolean;
   animationsPaused?: boolean;
+  /** Keep the same object while it says the same, or the chapter is drawn again. */
+  choices?: MediaChoices | undefined;
   /** For chapters of pictures: in pages or in a strip, instead of as a text. */
   comic?: ComicLook | StripLook | undefined;
   slices?: Slices;
@@ -67,7 +77,8 @@ const NO_MARKS: readonly TextMark[] = [];
 /** Reader measures, for the element that holds the chapter and whatever goes with it. */
 export function typographyStyle({ size, measure, lineHeight, font }: Typography): CSSProperties {
   return {
-    "--read-size": `${size / 16}rem`,
+    // The size of the interface does not change it.
+    "--read-size": `calc(${size / 16}rem / var(--ui-scale, 1))`,
     "--read-measure": measure,
     "--read-leading": lineHeight,
     "--read-font": `var(--font-${font})`,
@@ -77,7 +88,7 @@ export function typographyStyle({ size, measure, lineHeight, font }: Typography)
 export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
   const { document, title, eyebrow, language, labels, assetUrl, stillUrl, onSound, ref } = props;
   const { viewerTitle, finished = false, animationsPaused = false } = props;
-  const { marks = NO_MARKS, onMark, comic, slices } = props;
+  const { marks = NO_MARKS, onMark, comic, slices, choices, pictureUrl } = props;
   const marksByBlock = useMarksByBlock(document, marks);
   const base = useId();
   const viewer = useRef<ViewerHandle>(null);
@@ -98,8 +109,10 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
       labels,
       assetUrl,
       stillUrl,
+      pictureUrl,
       slices,
       animationsPaused,
+      choices,
       openPicture: (key, from) => viewer.current?.open(key, from),
       reportSound: (source, sound) => {
         // The one that was stopped by another has nothing more to say.
@@ -107,7 +120,7 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
         if (soundSource.current === source) onSound?.(sound);
       },
     }),
-    [labels, assetUrl, stillUrl, slices, animationsPaused, onSound],
+    [labels, assetUrl, stillUrl, pictureUrl, slices, animationsPaused, choices, onSound],
   );
   const context = { labels, note };
   // Marking a sentence must not draw a chapter of 3,000 paragraphs again.

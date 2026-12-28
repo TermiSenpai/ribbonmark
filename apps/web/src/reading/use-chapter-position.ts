@@ -19,10 +19,13 @@ import {
   ScreenTracker,
 } from "@app/reader";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { positions, queryClient } from "../api.ts";
+import { positions, queries, queryClient, sessions } from "../api.ts";
+import { ReadingMeter } from "./reading-meter.ts";
 
 /** Long enough not to save while scrolling, short enough not to lose the line. */
 const SAVE_DELAY_MS = 800;
+/** How often what is being read is written down. */
+const SESSION_EVERY_MS = 30_000;
 /** Opening a chapter by mistake does not change what you were reading. */
 const OPENED_DELAY_MS = 4000;
 
@@ -39,13 +42,18 @@ export type Layout = {
   columns: 0 | 1 | 2 | "screens";
   /** Changes with whatever moves the text, such as the size of the letters. */
   look: string;
+  /** When the chapter counts as read. At its end if nothing else is said. */
+  finishesAt?: "end" | "next" | "never" | undefined;
 };
+
+/** What is heard goes no lower than this part of the screen: the bar of the voice would cover it. */
+const HEARD = 0.6;
 
 /** Takes the reader to where they were, follows them and saves the place. */
 export function useChapterPosition(
   chapter: Chapter,
   article: RefObject<HTMLElement | null>,
-  { frame, columns, look }: Layout,
+  { frame, columns, look, finishesAt = "end" }: Layout,
 ) {
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(chapter.position?.finished ?? false);
@@ -57,8 +65,10 @@ export function useChapterPosition(
   /** What was being read when the layout changed. */
   const kept = useRef<{ point: Point | null } | null>(null);
   const credit = useRef<ReadingCredit | null>(null);
+  const meter = useRef<ReadingMeter | null>(null);
   const timer = useRef(0);
   const lastSaved = useRef<PositionInput | null>(null);
+  const isClosed = useRef(false);
   /** The chapter on screen, for callbacks that outlive a render. */
   const latest = useRef({ chapter, finished });
   latest.current = { chapter, finished };
@@ -66,9 +76,10 @@ export function useChapterPosition(
   const save = useCallback((options?: { keepalive?: boolean }) => {
     window.clearTimeout(timer.current);
     timer.current = 0;
+    if (isClosed.current) return Promise.resolve();
     const { chapter: current, finished: isFinished } = latest.current;
     const point = tracker.current?.current() ?? firstPoint(current.document);
-    if (!point) return;
+    if (!point) return Promise.resolve();
     const position: PositionInput = {
       locator: createLocator({
         document: current.document,
@@ -80,7 +91,9 @@ export function useChapterPosition(
       finished: isFinished,
     };
     lastSaved.current = position;
-    void positions.save(position, options).then(() => queryClient.invalidateQueries({ queryKey: ["works"] }));
+    return positions
+      .save(position, options)
+      .then(() => queryClient.invalidateQueries({ queryKey: ["works"] }));
   }, []);
 
   const saveSoon = useCallback(
@@ -126,11 +139,12 @@ export function useChapterPosition(
       await loadFonts(element);
       if (cancelled) return;
       const { chapter: opened } = latest.current;
-      const saved = positions.latest(opened.id, opened.position);
+      const saved = positions.latest(opened.id, opened.position, opened.resetAt);
       const found = saved && pointOf(opened.document, saved.locator);
       follow.goTo(found?.point ?? null);
       lastSaved.current = saved;
       credit.current?.startAt(follow.progress());
+      meter.current?.startAt(follow.progress());
       if (saved?.finished) setFinished(true);
       setApproximate(found?.isApproximate ?? false);
       kept.current = { point: null };
@@ -174,19 +188,63 @@ export function useChapterPosition(
     setPages(tracker.current && isPaged(tracker.current) ? tracker.current.pages() : null);
   }, [chapter, article]);
 
+  const finish = useCallback(() => {
+    if (latest.current.finished) return;
+    latest.current.finished = true;
+    meter.current?.finish();
+    meter.current?.save();
+    setFinished(true);
+    void save();
+  }, [save]);
+
   useEffect(() => {
     if (!isReady || finished) return;
     const tick = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
       credit.current?.tick(1);
-      if ((tracker.current?.progress() ?? 0) >= 0.999 && credit.current?.isEarned()) {
-        latest.current.finished = true;
-        setFinished(true);
-        save();
-      }
+      if (finishesAt === "end" && (tracker.current?.progress() ?? 0) >= 0.999 && credit.current?.isEarned())
+        finish();
     }, 1000);
     return () => window.clearInterval(tick);
-  }, [isReady, finished, save]);
+  }, [isReady, finished, finishesAt, finish]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    const reading = new ReadingMeter({
+      chapter: latest.current.chapter,
+      save: (id, session, options) =>
+        void sessions
+          .save(id, session, options)
+          .then(() =>
+            queryClient.invalidateQueries({ queryKey: [...queries.activity.queryKey, "sessions"] }),
+          ),
+    });
+    reading.startAt(tracker.current?.progress() ?? 0);
+    meter.current = reading;
+    const touch = () => reading.touch();
+    const tick = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      reading.tick(tracker.current?.progress() ?? 0, isPlaying(article.current));
+    }, 1000);
+    const write = window.setInterval(() => reading.save(), SESSION_EVERY_MS);
+    const leave = () => {
+      if (document.visibilityState !== "hidden") return;
+      reading.touch();
+      reading.save({ keepalive: true });
+    };
+    const signs = ["pointerdown", "pointermove", "wheel", "touchmove", "keydown"] as const;
+    for (const sign of signs) window.addEventListener(sign, touch, { passive: true });
+    document.addEventListener("visibilitychange", leave);
+    return () => {
+      window.clearInterval(tick);
+      window.clearInterval(write);
+      for (const sign of signs) window.removeEventListener(sign, touch);
+      document.removeEventListener("visibilitychange", leave);
+      meter.current = null;
+      reading.touch();
+      reading.save({ keepalive: true });
+    };
+  }, [isReady, article]);
 
   useEffect(() => {
     const leave = () => {
@@ -210,6 +268,7 @@ export function useChapterPosition(
     setProgress(follow.progress());
     setPages(isPaged(follow) ? follow.pages() : null);
     credit.current?.startAt(follow.progress());
+    meter.current?.startAt(follow.progress());
     saveSoon();
   };
 
@@ -251,18 +310,42 @@ export function useChapterPosition(
     },
     /** Moves inside a page that does not fit. False when there is nothing more in that direction. */
     scroll: (share: number) => tracker.current instanceof ScreenTracker && tracker.current.scroll(share),
+    /** Goes along with the voice that reads. It is no jump: what is heard is read. */
+    follow: (point: Point) => {
+      const follow = tracker.current;
+      if (!follow || follow.isInView(point, HEARD)) return;
+      follow.goTo(point);
+      setProgress(follow.progress());
+      setPages(isPaged(follow) ? follow.pages() : null);
+      saveSoon();
+    },
     seek: (value: number) => jumpAway((follow) => follow.seek(value)),
     returnToOrigin: () => {
       if (origin) jump((follow) => follow.goTo(origin));
       setOrigin(null);
     },
     toStart: () => jump((follow) => follow.goTo(firstPoint(chapter.document))),
+    /** Counts it as read, wherever it is. */
+    finish,
     /** Saves now, for when the chapter is about to be left. */
     saveNow: () => {
-      if (timer.current) save();
+      if (timer.current) void save();
+    },
+    /** Saves for the last time, because this reading is over. What it returns undoes it. */
+    close: async () => {
+      await save();
+      isClosed.current = true;
+      return () => {
+        isClosed.current = false;
+      };
     },
   };
 }
+
+/** A video, or a sound that lasts, says that there is someone there as much as a touch does. */
+const isPlaying = (article: HTMLElement | null) =>
+  globalThis.speechSynthesis?.speaking ||
+  [...(article?.querySelectorAll<HTMLMediaElement>("video, audio") ?? [])].some((media) => !media.paused);
 
 function firstPoint(document: ContentDocument): Point | null {
   const first = allBlocks(document).find((block) => childBlocks(block).length === 0);

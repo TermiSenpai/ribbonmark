@@ -1,5 +1,7 @@
 import { Readable } from "node:stream";
 import {
+  activityOverviewSchema,
+  activityRangeSchema,
   albumItemSchema,
   annotationInputSchema,
   annotationSchema,
@@ -27,6 +29,8 @@ import {
   MAX_FILE_NAME,
   manuscriptSchema,
   newWorkSchema,
+  personalDataResultSchema,
+  personalDataSchema,
   positionInputSchema,
   preferencesSchema,
   readChaptersInputSchema,
@@ -34,7 +38,10 @@ import {
   readerSettingsSchema,
   readTextSchema,
   refreshResultSchema,
+  reviewSchema,
   searchResultSchema,
+  sessionInputSchema,
+  sessionSchema,
   settingsScopeSchema,
   splitInputSchema,
   trashItemSchema,
@@ -49,6 +56,15 @@ import type { ContentDocument } from "@app/content";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import {
+  deleteActivity,
+  getActivity,
+  listSessions,
+  restoreReading,
+  saveReview,
+  saveSession,
+  startAgain,
+} from "./activity.ts";
 import { deleteAnnotation, listAnnotations, saveAnnotation } from "./annotations.ts";
 import { copyWork } from "./creating/copy.ts";
 import {
@@ -90,6 +106,7 @@ import {
   setListWorks,
   setWorkState,
 } from "./organization.ts";
+import { exportPersonalData, importPersonalData } from "./personal-data.ts";
 import { getReaderSettings, savePosition, saveReaderSettings } from "./reading.ts";
 import { Refusal } from "./refusal.ts";
 
@@ -102,6 +119,8 @@ export type Services = {
   maxUpload: number;
 };
 
+/** Years of reading, with all its notes. */
+const MAX_PERSONAL_DATA = 100 * 1024 ** 2;
 /** A very long chapter, with all its format. */
 const MAX_DOCUMENT = 20 * 1024 ** 2;
 
@@ -154,6 +173,52 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       done(reply, markChapters(db, userId, params.id, body.chapterIds, body.finished)),
   );
 
+  app.put(
+    "/works/:id/review",
+    { schema: { params: byId, body: reviewSchema, response: changed } },
+    async ({ params, body }, reply) => done(reply, saveReview(db, userId, params.id, body)),
+  );
+
+  app.post(
+    "/works/:id/readings",
+    { schema: { params: byId, response: { 200: byId, ...errors } } },
+    async ({ params }, reply) => {
+      const id = startAgain(db, userId, params.id);
+      return id ? { id } : reply.code(404).send(failure("notFound"));
+    },
+  );
+
+  app.post(
+    "/me/readings/:id/restore",
+    { schema: { params: byId, response: changed } },
+    async ({ params }, reply) => done(reply, restoreReading(db, userId, params.id)),
+  );
+
+  app.get("/me/activity", { schema: { response: { 200: activityOverviewSchema } } }, async () =>
+    getActivity(db, userId),
+  );
+
+  app.delete(
+    "/me/activity",
+    { schema: { querystring: activityRangeSchema, response: changed } },
+    async ({ query }, reply) => {
+      deleteActivity(db, userId, query);
+      return reply.code(204).send();
+    },
+  );
+
+  app.get(
+    "/me/activity/sessions",
+    { schema: { querystring: activityRangeSchema, response: { 200: z.array(sessionSchema), ...errors } } },
+    async ({ query }) => listSessions(db, userId, query),
+  );
+
+  app.put(
+    "/me/activity/sessions/:id",
+    { schema: { params: z.object({ id: z.uuid() }), body: sessionInputSchema, response: changed } },
+    async ({ params, body }, reply) => done(reply, saveSession(db, userId, params.id, body)),
+  );
+
   app.get(
     "/works/:id/media",
     { schema: { params: byId, response: { 200: z.array(albumItemSchema) } } },
@@ -189,6 +254,19 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     "/me/preferences",
     { schema: { body: preferencesSchema, response: { 200: preferencesSchema, ...errors } } },
     async ({ body }) => savePreferences(db, userId, body),
+  );
+
+  app.get("/me/data", { schema: { response: { 200: personalDataSchema } } }, async () =>
+    exportPersonalData(db, userId),
+  );
+
+  app.post(
+    "/me/data",
+    {
+      schema: { body: personalDataSchema, response: { 200: personalDataResultSchema, ...errors } },
+      bodyLimit: MAX_PERSONAL_DATA,
+    },
+    async ({ body }) => importPersonalData(db, userId, body),
   );
 
   app.get(

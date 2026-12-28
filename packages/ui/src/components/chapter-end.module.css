@@ -25,6 +25,15 @@
   }
 }
 
+/* With the colors of the app, whatever the ones of the page are: it has fields. */
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
 .next {
   display: flex;
   flex-wrap: wrap;

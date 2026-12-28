@@ -1,4 +1,13 @@
 import { z } from "zod";
+import {
+  type ActivityOverview,
+  type ActivityRange,
+  activityOverviewSchema,
+  type Review,
+  type Session,
+  type SessionInput,
+  sessionSchema,
+} from "./activity.ts";
 import { ApiError } from "./error.ts";
 import {
   type ExportFormat,
@@ -10,6 +19,12 @@ import {
   type ReadText,
   readTextSchema,
 } from "./imports.ts";
+import {
+  type PersonalData,
+  type PersonalDataResult,
+  personalDataResultSchema,
+  personalDataSchema,
+} from "./personal-data.ts";
 import {
   type AlbumItem,
   type Annotation,
@@ -100,10 +115,27 @@ export type ApiClient = {
   getPreferences(): Promise<Preferences>;
   /** Changes only the ones given. */
   savePreferences(changes: Preferences): Promise<Preferences>;
+  /** What someone has read, noted and chosen here. */
+  exportPersonalData(): Promise<PersonalData>;
+  /** Adds what comes from `exportPersonalData` to what is here. */
+  importPersonalData(data: unknown): Promise<PersonalDataResult>;
   /** Titles of chapters and text. Works and notes are already here, so they are searched here. */
   search(query: string, options: { withinRead: boolean; signal?: AbortSignal }): Promise<SearchResult>;
   /** `keepalive` lets the request finish while the page is closing. */
   savePosition(chapterId: string, input: PositionInput, options?: { keepalive?: boolean }): Promise<void>;
+  /** Time read each day, works finished and reading speed. */
+  getActivity(): Promise<ActivityOverview>;
+  /** The last one first. */
+  listSessions(range?: ActivityRange): Promise<Session[]>;
+  /** The id is chosen here, and it is sent again while the session grows. */
+  saveSession(id: string, input: SessionInput, options?: { keepalive?: boolean }): Promise<void>;
+  /** Without a range, all of it. The place in every chapter stays. */
+  deleteActivity(range?: ActivityRange): Promise<void>;
+  saveReview(workId: string, review: Review): Promise<void>;
+  /** Keeps what was read of a work as an earlier reading, and leaves it as not read. */
+  startAgain(workId: string): Promise<{ id: string }>;
+  /** Goes back to an earlier reading, and forgets the one after it. */
+  restoreReading(id: string): Promise<void>;
   /** Reads the linked folders again. */
   refreshLibrary(): Promise<{ changed: boolean }>;
   getReaderSettings(): Promise<ReaderSettingsByScope>;
@@ -167,6 +199,11 @@ export type ApiClient = {
 };
 
 const created = z.object({ id: z.string() });
+const rangeQuery = (range: ActivityRange = {}) => {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(range)) if (value !== undefined) query.set(name, value);
+  return query.size > 0 ? `?${query}` : "";
+};
 const newWorkResult = created.extend({ chapterId: z.string() });
 
 export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...args)): ApiClient {
@@ -222,12 +259,30 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
     getPreferences: async () => preferencesSchema.parse(await send("GET", "/me/preferences")),
     savePreferences: async (changes) =>
       preferencesSchema.parse(await send("PATCH", "/me/preferences", changes)),
+    exportPersonalData: async () => personalDataSchema.parse(await send("GET", "/me/data")),
+    importPersonalData: async (data) => personalDataResultSchema.parse(await send("POST", "/me/data", data)),
     search: async (query, { withinRead, signal }) =>
       searchResultSchema.parse(
         await send("GET", `/search?q=${id(query)}&read=${withinRead}`, undefined, false, signal),
       ),
     savePosition: async (chapterId, input, options) => {
       await send("PUT", `/chapters/${id(chapterId)}/position`, input, options?.keepalive);
+    },
+    getActivity: async () => activityOverviewSchema.parse(await send("GET", "/me/activity")),
+    listSessions: async (range) =>
+      z.array(sessionSchema).parse(await send("GET", `/me/activity/sessions${rangeQuery(range)}`)),
+    saveSession: async (sessionId, input, options) => {
+      await send("PUT", `/me/activity/sessions/${id(sessionId)}`, input, options?.keepalive);
+    },
+    deleteActivity: async (range) => {
+      await send("DELETE", `/me/activity${rangeQuery(range)}`);
+    },
+    saveReview: async (workId, review) => {
+      await send("PUT", `/works/${id(workId)}/review`, review);
+    },
+    startAgain: async (workId) => created.parse(await send("POST", `/works/${id(workId)}/readings`)),
+    restoreReading: async (readingId) => {
+      await send("POST", `/me/readings/${id(readingId)}/restore`);
     },
     refreshLibrary: async () => refreshResultSchema.parse(await send("POST", "/library/refresh")),
     getReaderSettings: async () =>

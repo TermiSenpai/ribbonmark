@@ -95,8 +95,8 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: var(--control-target);
+  block-size: var(--control-target);
   border-radius: var(--radius-md);
 
   &:hover {
@@ -127,8 +127,8 @@
 
 @media (width < 45rem) {
   .iconOnPhone {
-    inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    inline-size: var(--control-target);
+    min-block-size: var(--control-target);
     padding: 0;
     border-color: transparent;
     background: none;

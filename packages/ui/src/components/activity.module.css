@@ -1,0 +1,238 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+
+  & div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+
+  & dt {
+    color: var(--color-text-muted);
+    font-size: var(--type-body);
+  }
+
+  & dd {
+    margin: 0;
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.chart {
+  container-type: inline-size;
+}
+
+.bars {
+  display: flex;
+  gap: 0.75rem;
+  block-size: 16.5rem;
+
+  & li {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  &[data-dense] {
+    gap: 0.375rem;
+  }
+}
+
+.said {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-block-size: 0;
+  padding-block-start: 1.5rem;
+}
+
+.bar {
+  inline-size: 100%;
+  min-block-size: 3px;
+  border-radius: 5px 5px 0 0;
+  background: var(--color-progress);
+
+  &.none {
+    border-radius: 2px;
+    background: var(--color-track);
+  }
+}
+
+.value,
+.day {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.value {
+  block-size: 1.25rem;
+  margin-block: -1.5rem 0.25rem;
+}
+
+.bars li:hover {
+  & .bar {
+    background: color-mix(in oklab, var(--color-progress) 82%, var(--color-text));
+  }
+
+  & .none {
+    background: var(--color-border-strong);
+  }
+
+  & .value,
+  & .day {
+    color: var(--color-text);
+  }
+}
+
+.now .day,
+.now > :last-child {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* A month in a narrow place: the value of the day that is pointed at, and one of every five names. */
+@container (width < 46rem) {
+  .bars[data-dense] {
+    gap: 2px;
+
+    & .bar {
+      border-radius: 3px 3px 0 0;
+    }
+
+    & .value {
+      visibility: hidden;
+    }
+
+    & li:hover .value {
+      visibility: visible;
+    }
+
+    & li:not(:nth-child(5n + 1), .now, :hover) .day {
+      visibility: hidden;
+    }
+
+    & li:has(+ .now) .day,
+    & .now + li .day {
+      visibility: hidden;
+    }
+  }
+}
+
+@container (width < 30rem) {
+  .bars {
+    block-size: 13rem;
+
+    &:not([data-dense]) {
+      gap: 0.5rem;
+    }
+  }
+}
+
+.shares {
+  display: grid;
+  gap: 1.25rem;
+
+  & li {
+    display: grid;
+    gap: var(--space-2);
+  }
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  & strong,
+  & h2 {
+    font-weight: 600;
+  }
+
+  & span {
+    color: var(--color-text-muted);
+    font-size: var(--type-body);
+  }
+}
+
+.goal {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 40rem;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+
+  & h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+}
+
+.week {
+  display: flex;
+  justify-content: space-between;
+
+  & li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    color: var(--color-text-muted);
+    font-size: var(--type-caption);
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-success);
+
+  .reached & {
+    border-color: transparent;
+    background: var(--color-surface-pressed);
+  }
+}
+
+@media (width < 45rem) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    & dd {
+      font-size: var(--type-heading);
+    }
+  }
+
+  .goal {
+    padding: var(--space-4);
+  }
+}

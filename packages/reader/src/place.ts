@@ -13,7 +13,8 @@ export interface Place {
   progress(): number;
   seek(progress: number): void;
   /** Whether a point is on screen, not covered by the bars. */
-  isInView(point: Point): boolean;
+  /** `lowest` is the part of a page that scrolls, from its top, that counts as being in view. */
+  isInView(point: Point, lowest?: number): boolean;
   destroy(): void;
 }
 

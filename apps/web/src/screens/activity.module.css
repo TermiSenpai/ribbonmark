@@ -1,0 +1,34 @@
+.period {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-end: calc(-1 * var(--space-3));
+
+  & h2 {
+    margin-inline-end: auto;
+    font-size: var(--type-title);
+    font-weight: 700;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.nothing {
+  padding-block: var(--space-6);
+  color: var(--color-text-muted);
+}
+
+.more {
+  justify-self: center;
+}
+
+@media (width >= 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-7);
+  }
+}

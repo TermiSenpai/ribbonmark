@@ -1,5 +1,6 @@
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1.375rem;
   min-inline-size: 0;
@@ -7,9 +8,10 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
 
   & h2 {
     font-size: var(--type-heading);
@@ -134,7 +136,7 @@
   flex: none;
   align-items: center;
   gap: var(--space-1);
-  min-block-size: 2.75rem;
+  min-block-size: var(--control-target);
   margin-inline-end: -0.25rem;
   color: var(--color-text-muted);
   font-size: var(--type-body);
@@ -147,7 +149,7 @@
 
 .works {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(9.75rem, 40vw), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--cover-size), 1fr));
   gap: 1.5rem 1.125rem;
 
   &.large {
@@ -477,7 +479,7 @@
     display: grid;
     align-content: center;
     gap: 0;
-    min-block-size: 2.75rem;
+    min-block-size: var(--control-target);
     padding-inline: var(--space-1);
     text-align: center;
     background: var(--color-image-fill);

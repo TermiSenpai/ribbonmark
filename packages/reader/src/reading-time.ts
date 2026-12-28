@@ -2,10 +2,6 @@ export const WORDS_PER_MINUTE = 230;
 /** Fast readers and people who skim still count; a jump does not. */
 const MIN_SHARE_OF_TIME = 0.25;
 
-export function minutesToRead(words: number): number {
-  return words <= 0 ? 0 : Math.max(1, Math.round(words / WORDS_PER_MINUTE));
-}
-
 /** Tells apart reaching the end by reading from landing there. */
 export class ReadingCredit {
   private readonly words: number;

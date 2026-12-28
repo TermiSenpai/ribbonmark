@@ -1,5 +1,5 @@
 import type { Annotation } from "@app/api-contract";
-import { Button, ChipGroup, ColorDots, EmptyState, PageHeader, SelectField } from "@app/ui";
+import { Button, ChipGroup, ColorDots, EmptyState, SelectField } from "@app/ui";
 import { Download, MessageSquareText } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { chapterName } from "../connectors/library.ts";
 import { colorOptions, filterNotes, type NoteFilter, noteKinds } from "../connectors/notes.ts";
 import { download, notesToJson, notesToMarkdown } from "../connectors/notes-export.ts";
 import { useNotes } from "../reading/use-notes.ts";
+import { ActivityFrame } from "./activity-frame.tsx";
 import { NoteList, useNoteRemoval } from "./note-list.tsx";
 import styles from "./notes.module.css";
 import { Problem, problemCode } from "./problem.tsx";
@@ -17,25 +18,24 @@ const EVERY_WORK = "all";
 export function NotesScreen() {
   const { t } = useTranslation();
   return (
-    <div className={styles.screen}>
+    <ActivityFrame tab="notes">
       <NoteBrowser
         order="recent"
-        header={(notes, actions) => (
-          <PageHeader
-            title={t("notes.title")}
-            text={
-              notes.length > 0
-                ? t("notes.summary", {
-                    notes: t("notes.count", { count: notes.length }),
-                    works: t("notes.works", { count: new Set(notes.map(({ workId }) => workId)).size }),
-                  })
-                : undefined
-            }
-            actions={actions}
-          />
-        )}
+        header={(notes, actions) =>
+          notes.length > 0 && (
+            <div className={styles.head}>
+              <p>
+                {t("notes.summary", {
+                  notes: t("notes.count", { count: notes.length }),
+                  works: t("notes.works", { count: new Set(notes.map(({ workId }) => workId)).size }),
+                })}
+              </p>
+              <div className={styles.actions}>{actions}</div>
+            </div>
+          )
+        }
       />
-    </div>
+    </ActivityFrame>
   );
 }
 

@@ -1,7 +1,7 @@
 import { NavGroup, PageHeader } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ListVideo, Moon, PenLine, Sparkles, Sun, Trash2 } from "lucide-react";
+import { ListVideo, Moon, PenLine, Settings, Sparkles, Sun, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -46,6 +46,12 @@ export function MoreScreen() {
       />
       <NavGroup
         items={[
+          {
+            id: "settings",
+            label: t("options.title"),
+            icon: <Settings aria-hidden />,
+            link: <Link to="/settings" />,
+          },
           {
             id: "mode",
             label: mode === "dark" ? t("nav.toLight") : t("nav.toDark"),

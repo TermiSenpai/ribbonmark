@@ -4,13 +4,18 @@ import {
   createRouter,
   lazyRouteComponent,
   Outlet,
+  redirect,
 } from "@tanstack/react-router";
-import { useLibraryRefresh } from "./api.ts";
-import { readSearch } from "./connectors/catalogue.ts";
+import { queries, queryClient, useLibraryRefresh } from "./api.ts";
+import { useLook } from "./color-mode.ts";
+import { chapterToContinue, readSearch } from "./connectors/catalogue.ts";
 import { type StepId, stepIds } from "./importing/steps.ts";
+import { savedStart, startOf } from "./look.ts";
 import { type ReadTarget, readTarget } from "./reading/target.ts";
+import { ActivityScreen } from "./screens/activity.tsx";
 import { CreateScreen } from "./screens/create.tsx";
 import { CreateFolderScreen } from "./screens/create-folder.tsx";
+import { HistoryScreen } from "./screens/history.tsx";
 import { HomeScreen } from "./screens/home.tsx";
 import { LibraryScreen } from "./screens/library.tsx";
 import { ListScreen } from "./screens/list.tsx";
@@ -21,6 +26,7 @@ import { Problem } from "./screens/problem.tsx";
 import { ReaderScreen } from "./screens/reader.tsx";
 import { SearchScreen } from "./screens/search.tsx";
 import { SeriesScreen } from "./screens/series.tsx";
+import { settingsPages } from "./screens/settings/pages.ts";
 import { Shell } from "./screens/shell.tsx";
 import { TrashScreen } from "./screens/trash.tsx";
 import { UpdatesScreen } from "./screens/updates.tsx";
@@ -30,9 +36,20 @@ import { WorkContents } from "./screens/work-contents.tsx";
 import { WorkData } from "./screens/work-data.tsx";
 import { WorkNotes } from "./screens/work-notes.tsx";
 
+let isOpening = true;
+
 const root = createRootRoute({
+  /** The app can open somewhere else than at home. Going back home later is going home. */
+  beforeLoad: ({ location }) => {
+    if (!isOpening) return;
+    isOpening = false;
+    const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    const start = startOf(savedStart(), location.pathname, entry?.type ?? "navigate");
+    if (start) throw redirect({ to: start, replace: true });
+  },
   component: function Root() {
     useLibraryRefresh();
+    useLook();
     return <Outlet />;
   },
   notFoundComponent: () => <Problem code="notFound" />,
@@ -41,6 +58,17 @@ const root = createRootRoute({
 
 const shell = createRoute({ getParentRoute: () => root, id: "shell", component: Shell });
 const home = createRoute({ getParentRoute: () => shell, path: "/", component: HomeScreen });
+/** The chapter that was being read. */
+const goOn = createRoute({
+  getParentRoute: () => root,
+  path: "/continue",
+  beforeLoad: async () => {
+    const works = await queryClient.ensureQueryData(queries.works).catch(() => []);
+    const chapterId = chapterToContinue(works);
+    if (!chapterId) throw redirect({ to: "/", replace: true });
+    throw redirect({ to: "/read/$chapterId", params: { chapterId }, replace: true });
+  },
+});
 const library = createRoute({
   getParentRoute: () => shell,
   path: "/library",
@@ -76,7 +104,28 @@ const series = createRoute({
   },
 });
 const more = createRoute({ getParentRoute: () => shell, path: "/more", component: MoreScreen });
+const activity = createRoute({ getParentRoute: () => shell, path: "/activity", component: ActivityScreen });
+const history = createRoute({
+  getParentRoute: () => shell,
+  path: "/activity/history",
+  component: HistoryScreen,
+});
 const notes = createRoute({ getParentRoute: () => shell, path: "/activity/notes", component: NotesScreen });
+
+const Settings = lazyRouteComponent(() => import("./screens/settings/index.tsx"), "SettingsScreen");
+const settings = createRoute({
+  getParentRoute: () => shell,
+  path: "/settings",
+  component: () => <Settings />,
+});
+const settingsPage = createRoute({
+  getParentRoute: () => shell,
+  path: "/settings/$page",
+  component: function SettingsPageRoute() {
+    const { page } = settingsPage.useParams();
+    return <Settings page={settingsPages.find((id) => id === page)} />;
+  },
+});
 
 const create = createRoute({ getParentRoute: () => shell, path: "/create", component: CreateScreen });
 const createFolder = createRoute({
@@ -175,6 +224,8 @@ export const router = createRouter({
       list,
       series,
       more,
+      activity,
+      history,
       notes,
       create,
       createFolder,
@@ -182,8 +233,11 @@ export const router = createRouter({
       importOpen,
       createWork,
       trash,
+      settings,
+      settingsPage,
       work.addChildren([...workTabs]),
     ]),
+    goOn,
     reader,
     keepWriting,
     write,

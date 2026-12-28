@@ -60,9 +60,9 @@ export class PositionTracker implements Place {
   }
 
   /** Whether a point is on screen, not covered by the bars. */
-  isInView(point: Point): boolean {
+  isInView(point: Point, lowest = 1): boolean {
     const top = this.scrollFor(point) - window.scrollY + this.line();
-    return top >= BARS && top < this.screenHeight() - BARS;
+    return top >= BARS && top < Math.min(this.screenHeight() - BARS, this.screenHeight() * lowest);
   }
 
   current() {

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -75,6 +75,8 @@ Model rules that are easy to break:
 - **`kind` and `readingProfile` are independent.** `kind` (novel, manga…) is metadata; `readingProfile` (`flow`, `paged`, `strip`, `fixed`) picks the renderer and can be overridden per chapter.
 - **A page of a comic is an image block of a normal chapter.** The profile only chooses how it is shown, and a chapter with more pictures than text is told by its pictures (`isPictorial`).
 - **In the reader, scrolling only scrolls.** The wheel never turns a page and never shows the bars: those come with a click in the centre or `Esc`. The owner asked for it.
+- **What someone reads, notes or chooses belongs to them, not to the work.** A new table with a `user_id` also goes in `apps/server/src/personal-data.ts`, with its test: what is downloaded has to come back the same.
+- **The look is applied before the app loads**, by `apps/web/public/look.js`. It mirrors `apps/web/src/look.ts`: change both together.
 - **Reading position is a `Locator`**, not a percentage: block id, then nearby quote, then percentage. Block ids must survive edits and re-imports. Notes use an `Anchor` (start, end, quote and the text around it), relocated on every new revision; a note without its place is kept and shown as such, never dropped.
 - **Chapter revisions are immutable.** Publishing creates a new revision.
 - **What is being written is a draft**, apart from the chapter: readers never see it. A save says which version it was written over, and a different one is a conflict that the writer decides. Whatever is replaced goes to the history.

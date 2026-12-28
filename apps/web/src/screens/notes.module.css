@@ -1,7 +1,12 @@
-.screen {
-  display: grid;
-  gap: var(--space-6);
-  max-inline-size: 84rem;
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  & p {
+    color: var(--color-text-muted);
+  }
 }
 
 .filters {

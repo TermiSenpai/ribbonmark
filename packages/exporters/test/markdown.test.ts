@@ -26,7 +26,8 @@ test("any document comes back the same from Markdown", async () => {
     }),
     { numRuns: Number(process.env.RUNS ?? 400) },
   );
-});
+  // Hundreds of documents take a while when every other test is running too.
+}, 30_000);
 
 test("writes what an author would write", () => {
   const source = write("Las doce", {

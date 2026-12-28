@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import styles from "./players.module.css";
-import { useInView, useReader } from "./reader-context.ts";
+import { useInView, useReader, wantsLessMotion } from "./reader-context.ts";
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 const KEY_STEP_SECONDS = 5;
@@ -193,6 +193,9 @@ export function AudioPlayer({
   );
 }
 
+/** A video starts by itself when it is well inside the screen, not when its edge shows. */
+const WELL_INSIDE = "-25% 0px";
+
 type PhoneVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 export function VideoPlayer({
@@ -202,12 +205,19 @@ export function VideoPlayer({
   media: Extract<Media, { kind: "video" }>;
   onError: () => void;
 }) {
-  const { labels, assetUrl } = useReader();
+  const { labels, assetUrl, choices = {} } = useReader();
+  const { autoplaysVideos, showsSubtitles = false, savesData } = choices;
   const frame = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const controls = usePlayback(ref);
-  const { playing, muted, toggle, events } = controls;
-  const [captions, setCaptions] = useState(false);
+  const { playing, muted, events } = controls;
+  /** Whoever stopped it does not want it to start again when they come back. */
+  const isDone = useRef(false);
+  const toggle = () => {
+    isDone.current = playing;
+    controls.toggle();
+  };
+  const [captions, setCaptions] = useState(showsSubtitles);
   const [isFull, setFull] = useState(false);
   const [size, setSize] = useState({ width: media.width, height: media.height });
   const idle = useIdle(playing);
@@ -222,6 +232,25 @@ export function VideoPlayer({
       if (video && !visible && !elsewhere) video.pause();
     }, []),
   );
+  const startsAlone = autoplaysVideos && !savesData;
+  useInView(
+    ref,
+    useCallback(
+      (visible: boolean) => {
+        const video = ref.current;
+        if (!video?.paused || !visible || !startsAlone || isDone.current || wantsLessMotion()) return;
+        // With sound it would startle, and no browser allows it. If it was turned on, it stays.
+        if (video.currentTime === 0) video.muted = true;
+        void video.play().catch(() => undefined);
+      },
+      [startsAlone],
+    ),
+    WELL_INSIDE,
+  );
+  useEffect(() => {
+    const [track] = ref.current?.textTracks ?? [];
+    if (track && showsSubtitles) track.mode = "showing";
+  }, [showsSubtitles]);
   useEffect(() => {
     const update = () => setFull(document.fullscreenElement === frame.current);
     document.addEventListener("fullscreenchange", update);
@@ -269,10 +298,14 @@ export function VideoPlayer({
         width={size.width ?? 1280}
         height={size.height ?? 720}
         playsInline
-        preload="metadata"
+        preload={savesData ? "none" : "metadata"}
         {...{ loading: "lazy" }}
         aria-label={media.alt}
         {...events}
+        onEnded={() => {
+          isDone.current = true;
+          events.onEnded();
+        }}
         onLoadedMetadata={({ currentTarget: { videoWidth, videoHeight } }) => {
           if (!media.width && videoWidth && videoHeight) setSize({ width: videoWidth, height: videoHeight });
         }}

@@ -5,7 +5,10 @@ import { Button, ButtonLink, SelectionBar, Toast } from "@app/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePreferences } from "../api.ts";
 import { colorOptions } from "../connectors/notes.ts";
+import { openLookup } from "../reading/lookup.ts";
+import { keysOf, keyText } from "../reading/shortcuts.ts";
 import type { ReadTarget } from "../reading/target.ts";
 import type { useChapterPosition } from "../reading/use-chapter-position.ts";
 import { newNote, useNotes } from "../reading/use-notes.ts";
@@ -27,13 +30,16 @@ type Options = {
   isReady: boolean;
   /** A note is about to be written: its place is the panel. */
   onWrite: () => void;
+  /** Reads aloud from a point. Without it, there is no voice. */
+  onSpeak?: ((point: { blockId: string; charOffset: number }) => void) | undefined;
 };
 
 /** Highlights, notes and bookmarks of the chapter that is open. */
 export function useChapterNotes(options: Options) {
-  const { chapter, work, article, position, target, isReady, onWrite } = options;
+  const { chapter, work, article, position, target, isReady, onWrite, onSpeak } = options;
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
   const store = useNotes();
   const removal = useNoteRemoval(store);
   const { selected, clear } = useSelectedText(article);
@@ -170,6 +176,21 @@ export function useChapterNotes(options: Options) {
     clear();
     setActiveId(null);
   };
+  const speak = () => {
+    const start = active?.anchor.start ?? selected?.text.start;
+    if (start) onSpeak?.({ blockId: start.blockId, charOffset: start.offset });
+    clear();
+    setActiveId(null);
+  };
+  const { looksUp, defineUrl, translateUrl } = preferences;
+  /** Undefined without a site to ask. */
+  const lookup = (address: string | undefined) => {
+    if (!looksUp || !address) return undefined;
+    return () => {
+      const text = active?.anchor.quote ?? selected?.text.text;
+      if (text) openLookup(address, text);
+    };
+  };
   const removeActive = () => {
     if (!active) return;
     removal.onRemove(active);
@@ -241,11 +262,17 @@ export function useChapterNotes(options: Options) {
         onColor={paint}
         note={{ exists: !!active?.note, onOpen: write }}
         onCopy={copy}
+        onSpeak={onSpeak && speak}
+        onDefine={lookup(defineUrl)}
+        onTranslate={lookup(translateUrl)}
         onRemove={active ? removeActive : undefined}
         labels={{
           addNote: t("notes.add"),
           seeNote: t("notes.see"),
           copy: t("notes.copy"),
+          speak: t("voice.fromHere"),
+          define: t("notes.define"),
+          translate: t("notes.translate"),
           remove: t("notes.remove"),
         }}
       />
@@ -253,7 +280,9 @@ export function useChapterNotes(options: Options) {
     list: (onLeave: () => void) => (
       <div className={styles.list}>
         {notes.length === 0 ? (
-          <p className={styles.hint}>{t("notes.emptyChapter")}</p>
+          <p className={styles.hint}>
+            {t("notes.emptyChapter", { key: keyText(keysOf(preferences).bookmark) })}
+          </p>
         ) : (
           <NoteList
             narrow

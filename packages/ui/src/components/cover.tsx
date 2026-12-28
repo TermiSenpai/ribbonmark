@@ -12,14 +12,29 @@ export type CoverProps = {
   alt?: string;
   className?: string | undefined;
   eager?: boolean;
+  /** Not for everyone: it is out of focus unless whoever reads asked to see them all. */
+  sensitive?: boolean | undefined;
+  /** Brings a sensitive one into focus. Without it, it is only seen where there is one. */
+  reveal?: { label: string; onReveal: () => void } | undefined;
 };
 
 /** A work's cover or, if it has none, one made from its title with a colour of its own. */
-export function Cover({ title, authors, src, srcSet, sizes, alt = "", className, eager }: CoverProps) {
+export function Cover(props: CoverProps) {
+  const { title, authors, src, srcSet, sizes, alt = "", className, eager, sensitive, reveal } = props;
+  if (src && sensitive && reveal) {
+    return (
+      <span className={styles.veiled}>
+        <Cover {...props} reveal={undefined} />
+        <button type="button" onClick={reveal.onReveal}>
+          {reveal.label}
+        </button>
+      </span>
+    );
+  }
   if (src) {
     return (
       <img
-        className={cx(styles.cover, className)}
+        className={cx(styles.cover, sensitive && styles.sensitive, className)}
         sizes={sizes}
         srcSet={srcSet}
         src={src}

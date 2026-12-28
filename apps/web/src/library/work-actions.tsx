@@ -6,7 +6,17 @@ import {
   TRASH_DAYS,
   type WorkSummary,
 } from "@app/api-contract";
-import { Button, Checkbox, Dialog, ListRows, Menu, type MenuItem, TextField, Toast } from "@app/ui";
+import {
+  Button,
+  ButtonLink,
+  Checkbox,
+  Dialog,
+  ListRows,
+  Menu,
+  type MenuItem,
+  TextField,
+  Toast,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -31,8 +41,11 @@ import {
 import { createContext, type FormEvent, type ReactNode, use, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, queries, queryClient, refreshCreations, refreshLists, refreshWorks } from "../api.ts";
+import { type ReadAction, readAction } from "../connectors/library.ts";
 import { newId } from "../reading/notes.ts";
+import { readAgain } from "./read-again.ts";
 import styles from "./work-actions.module.css";
+import { chapterLink } from "./work-items.tsx";
 
 type Actions = {
   /** Tries a change and brings what it changed. If it fails, it says so. */
@@ -41,6 +54,8 @@ type Actions = {
   itemsFor: (work: WorkSummary) => MenuItem[];
   setState: (works: readonly WorkSummary[], state: "paused" | "dropped" | null) => Promise<boolean>;
   markRead: (works: readonly WorkSummary[]) => Promise<boolean>;
+  /** Opens its first chapter with nothing read. Its page can bring back what was. */
+  startAgain: (work: WorkSummary) => Promise<boolean>;
   /** Sends it to the trash, after asking. */
   remove: (work: Removable) => void;
 };
@@ -89,6 +104,11 @@ export function WorkActions({ children }: { children: ReactNode }) {
           if (unread.length > 0) await api.markChapters(work.id, unread, true);
         }
       });
+    const startAgain: Actions["startAgain"] = (work) =>
+      run(async () => {
+        const chapterId = await readAgain(work.id);
+        if (chapterId) await navigate({ to: "/read/$chapterId", params: { chapterId } });
+      });
     const itemsFor = (work: WorkSummary): MenuItem[] => {
       const isChosen = work.state === "paused" || work.state === "dropped";
       return [
@@ -130,6 +150,16 @@ export function WorkActions({ children }: { children: ReactNode }) {
             ]
           : []),
         ...(work.state === "finished" ? [] : ["separator" as const]),
+        ...(readAction(work, t)?.startsAgain
+          ? [
+              {
+                id: "again",
+                label: t("work.readAgain"),
+                icon: <BookOpen size={18} aria-hidden />,
+                onSelect: () => void startAgain(work),
+              },
+            ]
+          : []),
         ...(work.next
           ? [
               {
@@ -200,8 +230,8 @@ export function WorkActions({ children }: { children: ReactNode }) {
         },
       ];
     };
-    return { run, save: setSaving, itemsFor, setState, markRead, remove: setRemoving };
-  }, [t]);
+    return { run, save: setSaving, itemsFor, setState, markRead, startAgain, remove: setRemoving };
+  }, [t, navigate]);
 
   return (
     <ActionsContext value={actions}>
@@ -361,6 +391,32 @@ function ExportDialog({ work, onClose }: { work: WorkSummary; onClose: () => voi
         })}
       />
     </Dialog>
+  );
+}
+
+/** The main button of a work. */
+export function ReadButton({ work, action }: { work: WorkSummary; action: NonNullable<ReadAction> }) {
+  const { startAgain } = useWorkActions();
+  const [isBusy, setBusy] = useState(false);
+  if (!action.startsAgain)
+    return (
+      <ButtonLink variant="primary" size="lg" link={chapterLink(action.chapterId)}>
+        {action.label}
+      </ButtonLink>
+    );
+  return (
+    <Button
+      variant="primary"
+      size="lg"
+      disabled={isBusy}
+      onClick={async () => {
+        setBusy(true);
+        await startAgain(work);
+        setBusy(false);
+      }}
+    >
+      {action.label}
+    </Button>
   );
 }
 

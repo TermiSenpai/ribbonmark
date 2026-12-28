@@ -9,14 +9,17 @@ import type {
   WorkSummary,
 } from "@app/api-contract";
 import { effortOf, WORDS_PER_PAGE } from "@app/content";
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/database.ts";
 import {
   chapterMedia,
   chapterRevisions,
   chapters,
   linkedFolders,
+  pastReadings,
   readingPositions,
+  readingResets,
+  reviews,
   sourceFiles,
   workStates,
   works,
@@ -139,12 +142,15 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
       .from(works)
       .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
       .leftJoin(workStates, and(eq(workStates.workId, works.id), eq(workStates.userId, userId)))
+      .leftJoin(reviews, and(eq(reviews.workId, works.id), eq(reviews.userId, userId)))
       .where(and(isNull(works.removedAt), workId === undefined ? undefined : eq(works.id, workId)))
       .orderBy(asc(works.createdAt), asc(works.id))
       .all()
       // One that is being written here, and has nothing published yet.
       .filter(({ works: { id }, linked_folders: folder }) => folder !== null || totals.has(id))
-      .map(({ works: { createdAt, removedAt: _, ...work }, linked_folders: folder, work_states: chosen }) => {
+      .map((row) => {
+        const { linked_folders: folder, work_states: chosen } = row;
+        const { createdAt, removedAt: _, ...work } = row.works;
         const total = totals.get(work.id);
         const last = latest.get(work.id);
         const reading = last && total ? currentReading(last, total) : null;
@@ -161,6 +167,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
           reading,
           next: toRead ? { id: toRead.id, number: toRead.number } : null,
           media: media.get(work.id) ?? noMedia(),
+          rating: row.reviews?.rating ?? null,
           newChapters: (recent.get(work.id) ?? []).map((row) => summarizeChapter(row, noMedia())),
         };
       })
@@ -184,10 +191,27 @@ export function getWork(db: Db, userId: string, workId: string): WorkDetail | nu
       where c.work_id = ${workId} group by m.chapter_id, m.kind`),
   );
   const folder = db.select().from(linkedFolders).where(eq(linkedFolders.workId, workId)).get();
+  const review = db
+    .select({ rating: reviews.rating, text: reviews.text })
+    .from(reviews)
+    .where(and(eq(reviews.userId, userId), eq(reviews.workId, workId)))
+    .get();
+  const readings = db
+    .select()
+    .from(pastReadings)
+    .where(and(eq(pastReadings.userId, userId), eq(pastReadings.workId, workId)))
+    .orderBy(desc(pastReadings.endedAt))
+    .all();
   return {
     ...summary,
     chapters: rows.map((row) => summarizeChapter(row, media.get(row.id) ?? noMedia())),
     warnings: [...(folder?.warnings ?? []), ...rows.flatMap((row) => JSON.parse(row.warnings))],
+    review: review ?? null,
+    readings: readings.map(({ id, startedAt, finishedAt }) => ({
+      id,
+      startedAt: startedAt.toISOString(),
+      finishedAt: finishedAt?.toISOString() ?? null,
+    })),
     excerpt: rows[0] ? firstLines(db, rows[0].id) : null,
     folder: folder?.path ?? null,
     files: sourceFilesOf(db, workId),
@@ -270,6 +294,11 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
     .from(readingPositions)
     .where(and(eq(readingPositions.chapterId, chapterId), eq(readingPositions.userId, userId)))
     .get();
+  const reset = db
+    .select()
+    .from(readingResets)
+    .where(and(eq(readingResets.chapterId, chapterId), eq(readingResets.userId, userId)))
+    .get();
   return {
     id: chapter.id,
     workId: chapter.workId,
@@ -287,6 +316,7 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
             finished: position.finishedAt !== null,
           }
         : null,
+    resetAt: reset?.resetAt.toISOString() ?? null,
     previousId: siblings[index - 1]?.id ?? null,
     nextId: index === -1 ? null : (siblings[index + 1]?.id ?? null),
   };

@@ -2,7 +2,8 @@ import type { List, WorkSummary } from "@app/api-contract";
 import type { TFunction } from "i18next";
 import { Flame, Hourglass, Pause } from "lucide-react";
 import type { ReactNode } from "react";
-import { type BuiltInList, builtInLists, minutesOf } from "../connectors/catalogue.ts";
+import { type BuiltInList, builtInLists } from "../connectors/catalogue.ts";
+import { minutesOf } from "../connectors/speed.ts";
 
 export const builtInOf = (id: BuiltInList, works: readonly WorkSummary[]) => {
   const now = new Date();

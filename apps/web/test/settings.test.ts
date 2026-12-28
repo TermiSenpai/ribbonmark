@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { applyChange, effectiveSettings, scopesOf } from "../src/reading/settings.ts";
+import { applyChange, changeScope, effectiveSettings, scopesOf } from "../src/reading/settings.ts";
 
 const scopes = scopesOf({ id: "0-1", kind: "novel" });
 
@@ -28,4 +28,16 @@ test("a change for everything is seen at once, even if this work had its own val
   });
   expect(effectiveSettings(saved, scopes)).toMatchObject({ theme: "paper", measure: 70 });
   expect(saved).toEqual({ all: { theme: "paper" }, "kind:novel": {}, "work:0-1": { measure: 70 } });
+});
+
+test("a setting for every work leaves alone the ones that have their own", () => {
+  const saved = { "work:0-1": { theme: "black" }, all: { measure: 50 } } as const;
+  expect(changeScope(saved, "all", { theme: "paper" })).toEqual({
+    "work:0-1": { theme: "black" },
+    all: { measure: 50, theme: "paper" },
+  });
+  expect(changeScope(saved, "all", { measure: undefined })).toEqual({
+    "work:0-1": { theme: "black" },
+    all: {},
+  });
 });

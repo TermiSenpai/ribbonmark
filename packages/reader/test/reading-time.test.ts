@@ -1,11 +1,5 @@
 import { expect, test } from "vitest";
-import { minutesToRead, ReadingCredit } from "../src/reading-time.ts";
-
-test("time is estimated at 230 words per minute and never shows zero with text left", () => {
-  expect(minutesToRead(2300)).toBe(10);
-  expect(minutesToRead(20)).toBe(1);
-  expect(minutesToRead(0)).toBe(0);
-});
+import { ReadingCredit } from "../src/reading-time.ts";
 
 test("reading to the end counts; jumping there does not", () => {
   const read = new ReadingCredit(2300);

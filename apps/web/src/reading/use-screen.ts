@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
 /** Keeps the screen on while there is a chapter open, where the browser allows it. */
-export function useWakeLock() {
+export function useWakeLock(isWanted: boolean) {
   useEffect(() => {
+    if (!isWanted) return;
     let lock: WakeLockSentinel | undefined;
     let stopped = false;
     const request = async () => {
@@ -21,7 +22,7 @@ export function useWakeLock() {
       document.removeEventListener("visibilitychange", request);
       void lock?.release();
     };
-  }, []);
+  }, [isWanted]);
 }
 
 export function useFullscreen() {

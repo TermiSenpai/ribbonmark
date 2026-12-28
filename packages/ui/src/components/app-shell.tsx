@@ -26,6 +26,8 @@ export type AppShellProps = {
     link: LinkElement;
     items: { id: string; name: string; count: number; link: LinkElement; active: boolean }[];
   };
+  /** At the foot of the side menu, on wide screens. */
+  foot?: Section[];
   /** Above the page, on wide screens. */
   toolbar?: ReactNode;
   /** The bar with the logo on phones. Pages with a title of their own go without it. */
@@ -41,7 +43,7 @@ export type AppShellProps = {
 
 /** Side menu on wide screens, a narrow one on medium ones, and bars on phones. */
 export function AppShell(props: AppShellProps) {
-  const { appName, logo, navLabel, sections, compactSections = sections, lists, toolbar } = props;
+  const { appName, logo, navLabel, sections, compactSections = sections, lists, foot, toolbar } = props;
   const { showTop = true, topTools, mode, modeLabel, onToggleMode, children } = props;
   const ModeIcon = mode === "dark" ? Sun : Moon;
   const items = (list: Section[], itemClass: string | undefined) =>
@@ -106,6 +108,11 @@ export function AppShell(props: AppShellProps) {
         <nav className={styles.narrow} aria-label={navLabel}>
           <ul className={styles.items}>{items(compactSections, styles.item)}</ul>
         </nav>
+        {foot && (
+          <nav className={styles.foot} aria-label={foot.map(({ label }) => label).join(", ")}>
+            <ul className={styles.items}>{items(foot, styles.item)}</ul>
+          </nav>
+        )}
         <button
           type="button"
           className={cx(styles.item, styles.mode)}

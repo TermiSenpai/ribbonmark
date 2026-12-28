@@ -10,6 +10,11 @@
   gap: var(--space-6);
 }
 
+/* What fits side by side depends on the size of the interface, that a media query does not know. */
+.home {
+  container-type: inline-size;
+}
+
 .more {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -35,7 +40,7 @@
   }
 }
 
-@media (width >= 80rem) {
+@container (width >= 59rem) {
   .withSide {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--space-5);

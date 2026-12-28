@@ -2,8 +2,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: var(--control-target);
+  block-size: var(--control-target);
   border-radius: 50%;
   background: var(--color-accent);
   color: var(--color-on-accent);
@@ -22,8 +22,8 @@
 
 .speed {
   flex: none;
-  min-inline-size: 2.75rem;
-  block-size: 2.75rem;
+  min-inline-size: var(--control-target);
+  block-size: var(--control-target);
   border-radius: var(--radius-md);
   font-size: var(--type-label);
   font-weight: 600;

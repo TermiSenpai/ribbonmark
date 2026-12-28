@@ -23,7 +23,8 @@
     background: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-ui);
-    font-size: 100%;
+    /* The size of the interface. The letters of the reader have their own. */
+    font-size: calc(100% * var(--ui-scale, 1));
     line-height: 1.4;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

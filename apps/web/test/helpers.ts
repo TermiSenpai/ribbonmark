@@ -36,6 +36,7 @@ export const aWork = (id: string, fields: Partial<WorkSummary> = {}): WorkSummar
   year: null,
   ageRating: null,
   coverAssetId: null,
+  rating: null,
   words: 23_000,
   pages: 0,
   chapterCount: 10,

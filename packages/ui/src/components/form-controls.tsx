@@ -125,16 +125,19 @@ export function ThemePicker<T extends string>({
   options,
   value,
   onChange,
+  hideLabel = false,
 }: {
   label: string;
-  options: Option<T>[];
+  /** `sample` is the theme it is painted with, if it is not the one it is called after. */
+  options: (Option<T> & { sample?: string })[];
   value: T;
   onChange: (value: T) => void;
+  hideLabel?: boolean;
 }) {
   const name = useId();
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.label}>{label}</legend>
+      <legend className={hideLabel ? styles.hidden : styles.label}>{label}</legend>
       <div className={styles.themes}>
         {options.map((option) => (
           <label key={option.value} className={styles.theme}>
@@ -145,7 +148,7 @@ export function ThemePicker<T extends string>({
               checked={option.value === value}
               onChange={() => onChange(option.value)}
             />
-            <span className={styles.sample} data-reader-theme={option.value} aria-hidden>
+            <span className={styles.sample} data-reader-theme={option.sample ?? option.value} aria-hidden>
               Aa
             </span>
             <span>{option.label}</span>

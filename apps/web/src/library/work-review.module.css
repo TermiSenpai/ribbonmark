@@ -1,0 +1,16 @@
+.review {
+  display: grid;
+  gap: var(--space-4);
+
+  & > [role="status"]:empty {
+    display: none;
+  }
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-danger);
+}

@@ -47,7 +47,7 @@
   }
 
   .text {
-    flex-basis: 0;
+    flex-basis: 7rem;
 
     & h1 {
       font-size: 1.375rem;

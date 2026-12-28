@@ -223,6 +223,40 @@ Cómo quedó:
 - Pantallas de ajustes: apariencia, lectura, audio y vídeo, accesibilidad, atajos y privacidad.
 - **Hecha cuando:** todo ajuste tiene efecto visible y los datos de actividad se pueden exportar y borrar.
 
+| N.º | Tarea | Hecha cuando |
+|---|---|---|
+| 7.1 | **Dibujar** lo que falta: objetivos y racha, final de obra con valoración, barra de lectura en voz alta y actividad vacía | Están en `UI.pen` |
+| 7.2 | **Tiempo real de lectura:** sesiones por capítulo, con palabras y páginas leídas; velocidad propia en «quedan 11 min» | Una pestaña olvidada no suma tiempo y un salto no suma palabras |
+| 7.3 | **Actividad:** resumen por semana, mes y año; historial por días; objetivos y racha si se activan | Las cifras del resumen cuadran con las del historial |
+| 7.4 | **Final de obra:** valoración, reseña privada y releer, que guarda la lectura anterior | Al releer, el avance empieza de cero y la lectura anterior sigue con sus fechas |
+| 7.5 | **Ajustes y Apariencia:** modo, tamaño de portadas, qué se abre al entrar, carrusel, movimiento y portadas sensibles | Cada control cambia algo a la vista |
+| 7.6 | **Lectura:** tema, letra, pasar páginas, sentido del manga, qué se muestra al leer, cuándo se marca como leído, pantalla encendida | Son los mismos valores que usa el lector |
+| 7.7 | **Audio y vídeo:** animaciones, vídeos sin sonido, subtítulos y ahorro de datos | Se nota en un capítulo con medios |
+| 7.8 | **Leer en alto** con las voces del dispositivo: velocidad, párrafo resaltado, apagado y desde aquí | Se escucha un capítulo entero y guarda el sitio |
+| 7.9 | **Accesibilidad:** tamaño de la interfaz, contraste, letra para dislexia, regla de lectura y botones grandes | Se usa la app entera con todo activado, también a 320 px |
+| 7.10 | **Atajos y zonas de toque**, con preajustes y cambio de tecla | Una tecla repetida se avisa y no deja nada sin tecla |
+| 7.11 | **Privacidad y datos:** historial sí o no, exportar, importar y borrar la actividad; definir y traducir | Lo exportado vuelve a entrar igual y borrar no toca las obras |
+
+Decisiones:
+
+- Solo aparece un ajuste que haga algo. Avisos espera a la fase 9; la cuenta y borrarla, a la 8; el idioma, a la 11. El sonido ambiente espera a que exista ese contenido.
+- Los objetivos y la racha vienen apagados.
+- Un capítulo cuenta como leído en las estadísticas si tiene una sesión. Marcar todo como leído no infla las cifras.
+- Sin historial no se guardan sesiones, solo el sitio.
+- La pestaña tiene que estar a la vista. Una pausa de más de cinco minutos sin tocar nada no cuenta, salvo con un vídeo, un audio o la lectura en alto en marcha.
+
+Cómo quedó:
+
+- Los minutos que quedan salen de la velocidad de quien lee, en cuanto hay diez minutos medidos.
+- Volver a leer una obra guarda la lectura anterior con sus fechas, y se puede deshacer.
+- Los ajustes se guardan en la cuenta. La voz y las animaciones paradas a mano son de cada dispositivo.
+- La letra para dislexia se reduce al 84 %, porque a su tamaño ocupa mucho más que las otras. La interfaz no crece más de lo que deja 320 px de ancho.
+- La voz sigue al capítulo siguiente, resalta el párrafo y lo mantiene por encima de su barra.
+- Las flechas pasan página siempre, aunque se elijan otras teclas para avanzar y retroceder. Las teclas de las notas (`N`, `C`, `Supr` y del 1 al 4) no se cambian.
+- «Una mano» avanza al tocar cualquiera de los dos lados; para retroceder se desliza.
+- Los datos personales salen en un solo archivo JSON. Al importarlo, las obras se reconocen por su título y autores, y los capítulos por su número. De lo que esté en los dos sitios queda lo más reciente; los ajustes, que no llevan fecha, son los del archivo.
+- Definir y traducir abren otra pestaña con el servicio elegido. Están apagados y su dirección se puede cambiar.
+
 ## 6. Fases 8 a 11
 
 ### Fase 8: cuentas y otros dispositivos

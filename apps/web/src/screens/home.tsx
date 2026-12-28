@@ -1,4 +1,5 @@
 import type { WorkSummary } from "@app/api-contract";
+import { wantsLessMotion } from "@app/reader";
 import {
   ButtonLink,
   Carousel,
@@ -32,7 +33,7 @@ import {
   workMeta,
 } from "../connectors/library.ts";
 import { kindText } from "../i18n.ts";
-import { useWorkActions } from "../library/work-actions.tsx";
+import { ReadButton, useWorkActions } from "../library/work-actions.tsx";
 import { chapterLink, updateItem, workItem, workLink } from "../library/work-items.tsx";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
@@ -41,6 +42,7 @@ const CONTINUE = 4;
 const UPDATES = 6;
 const RECENT = 7;
 const ALL_KINDS = "";
+const TURN_EVERY_MS = 8000;
 
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -70,24 +72,32 @@ export function HomeScreen() {
     .filter((work) => work.state === "pending")
     .slice(0, RECENT);
 
+  const { showsCarousel = true, turnsCarousel = false } = preferences;
   return (
     <div className={styles.home}>
-      <div className={cx(styles.lead, started.length > 0 && styles.withSide)}>
-        <Carousel
-          label={t("home.featured")}
-          items={featured.map((work, index) => ({
-            id: work.id,
-            name: work.title,
-            content: <Featured work={work} secondary={index > 0} />,
-          }))}
-          labels={{
-            carousel: t("home.carousel"),
-            slide: t("home.slide"),
-            place: (number, total) => t("home.place", { number, total }),
-            previous: t("home.previous"),
-            next: t("home.next"),
-          }}
-        />
+      <div className={cx(styles.lead, showsCarousel && started.length > 0 && styles.withSide)}>
+        {showsCarousel && (
+          <Carousel
+            auto={
+              turnsCarousel && !wantsLessMotion()
+                ? { everyMs: TURN_EVERY_MS, pause: t("home.pauseCarousel"), play: t("home.playCarousel") }
+                : undefined
+            }
+            label={t("home.featured")}
+            items={featured.map((work, index) => ({
+              id: work.id,
+              name: work.title,
+              content: <Featured work={work} secondary={index > 0} />,
+            }))}
+            labels={{
+              carousel: t("home.carousel"),
+              slide: t("home.slide"),
+              place: (number, total) => t("home.place", { number, total }),
+              previous: t("home.previous"),
+              next: t("home.next"),
+            }}
+          />
+        )}
         {started.length > 0 && (
           <Panel title={t("home.continue")}>
             <ContinueList
@@ -126,8 +136,6 @@ function Featured({ work, secondary }: { work: WorkSummary; secondary: boolean }
   const { t } = useTranslation();
   const { save } = useWorkActions();
   const action = readAction(work, t);
-  // The first time goes through the front page, with the synopsis and the content warnings.
-  const link = action && work.reading ? chapterLink(action.chapterId) : workLink(work);
   return (
     <FeaturedWork
       title={work.title}
@@ -137,9 +145,14 @@ function Featured({ work, secondary }: { work: WorkSummary; secondary: boolean }
       secondary={secondary}
       actions={
         <>
-          <ButtonLink variant="primary" size="lg" link={link}>
-            {action?.label ?? t("work.details")}
-          </ButtonLink>
+          {action && work.reading ? (
+            <ReadButton work={work} action={action} />
+          ) : (
+            // The first time goes through the front page, with the synopsis and the content warnings.
+            <ButtonLink variant="primary" size="lg" link={workLink(work)}>
+              {action?.label ?? t("work.details")}
+            </ButtonLink>
+          )}
           {work.reading ? (
             <ButtonLink variant="secondary" size="lg" link={workLink(work)}>
               {t("work.details")}

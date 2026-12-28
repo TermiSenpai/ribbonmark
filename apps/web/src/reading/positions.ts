@@ -14,8 +14,15 @@ export class PositionStore {
     this.send = send;
   }
 
-  latest(chapterId: string, fromServer: PositionInput | null): PositionInput | null {
-    const local = this.read(chapterId)?.position ?? null;
+  /** `resetAt` is when the chapter went back to not being read: what was saved before is forgotten. */
+  latest(
+    chapterId: string,
+    fromServer: PositionInput | null,
+    resetAt: string | null = null,
+  ): PositionInput | null {
+    const saved = this.read(chapterId)?.position ?? null;
+    const isForgotten = saved && resetAt && Date.parse(saved.readAt) <= Date.parse(resetAt);
+    const local = isForgotten ? null : saved;
     if (!local || !fromServer) return local ?? fromServer;
     return Date.parse(local.readAt) > Date.parse(fromServer.readAt) ? local : fromServer;
   }

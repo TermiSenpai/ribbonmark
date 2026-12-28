@@ -48,6 +48,12 @@ export function effectiveSettings(
   return Object.assign({}, defaults, ...BROAD_TO_NARROW.map((name) => saved[scopes[name]]));
 }
 
+/** Writes a change only in its scope: what has its own keeps it. Without a value, it goes back to the usual one. */
+export function changeScope(saved: SettingsByScope, scope: string, change: AllSettings): SettingsByScope {
+  const all = Object.entries({ ...saved[scope], ...change });
+  return { ...saved, [scope]: Object.fromEntries(all.filter(([, value]) => value !== undefined)) };
+}
+
 /** Writes a change in a scope and removes it from the narrower ones, which would hide it. */
 export function applyChange(
   saved: SettingsByScope,

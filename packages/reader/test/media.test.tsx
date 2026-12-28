@@ -181,3 +181,70 @@ test("a wide picture says so to the page", async () => {
   const { host } = await render([media("1", image("a", { placement: "plate" }))]);
   expect(host.querySelector('[data-block-id="1"]')!.getAttribute("data-placement")).toBe("plate");
 });
+
+const clip = media("v", { kind: "video", src: "olas", alt: "Olas", captions: "c" });
+
+test("a video that starts by itself does it without sound, and not again once it was stopped", async () => {
+  const { look } = pretendBrowser();
+  const { host, click } = await render([clip], [], { choices: { autoplaysVideos: true } });
+  const video = host.querySelector("video")!;
+  expect(video.paused).toBe(true);
+  await look(video, true);
+  expect([video.paused, video.muted]).toEqual([false, true]);
+  await look(video, false);
+  expect(video.paused).toBe(true);
+  await look(video, true);
+  expect(video.paused).toBe(false);
+  await click("PAUSE");
+  await look(video, false);
+  await look(video, true);
+  expect(video.paused).toBe(true);
+});
+
+test("a video does not start by itself for who asked for less motion", async () => {
+  const { look } = pretendBrowser({ reducedMotion: true });
+  const calm = await render([clip], [], { choices: { autoplaysVideos: true } });
+  await look(calm.host.querySelector("video")!, true);
+  expect(calm.host.querySelector("video")!.paused).toBe(true);
+});
+
+test("with little data a video waits to be asked", async () => {
+  const { look } = pretendBrowser();
+  const { host } = await render([clip], [], { choices: { autoplaysVideos: true, savesData: true } });
+  const video = host.querySelector("video")!;
+  await look(video, true);
+  expect([video.paused, video.preload]).toEqual([true, "none"]);
+});
+
+test("subtitles are there from the start for who asked for them", async () => {
+  pretendBrowser();
+  const tracks = [{ mode: "disabled" }];
+  vi.spyOn(HTMLMediaElement.prototype, "textTracks", "get").mockReturnValue(
+    tracks as unknown as TextTrackList,
+  );
+  const { button, click } = await render([clip], [], { choices: { showsSubtitles: true } });
+  expect([tracks[0]!.mode, button("CAPTIONS")!.getAttribute("aria-pressed")]).toEqual(["showing", "true"]);
+  await click("CAPTIONS");
+  expect(tracks[0]!.mode).toBe("hidden");
+});
+
+test("an animation that never moves by itself is a picture like the others", async () => {
+  pretendBrowser();
+  const { host, click } = await render([gif], [], {
+    animationsPaused: true,
+    choices: { opensAnimations: true },
+  });
+  await click("OPEN: LUZ");
+  expect(host.querySelector("dialog")!.open).toBe(true);
+});
+
+test("the pictures can come from a lighter address", async () => {
+  pretendBrowser();
+  const { host, click } = await render([media("1", image("a"))], [], {
+    pictureUrl: (src) => `/light/${src}`,
+  });
+  expect(host.querySelector("img")!.getAttribute("src")).toBe("/light/a");
+  // Whoever opens one wants to see it well.
+  await click("OPEN: A");
+  expect(host.querySelector("[data-stage] img")!.getAttribute("src")).toBe("/a/a");
+});

@@ -9,6 +9,7 @@ import {
   PenLine,
   Plus,
   Search,
+  Settings,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -86,7 +87,7 @@ export function Shell() {
       id: "activity",
       label: t("nav.activity"),
       icon: <ChartNoAxesColumn size={20} aria-hidden />,
-      link: <Link to="/activity/notes" />,
+      link: <Link to="/activity" />,
       active: isIn("/activity"),
     },
     create: {
@@ -101,7 +102,14 @@ export function Shell() {
       label: t("nav.more"),
       icon: <Ellipsis size={20} aria-hidden />,
       link: <Link to="/more" />,
-      active: isIn("/more", "/updates", "/create", "/trash"),
+      active: isIn("/more", "/updates", "/create", "/trash", "/settings"),
+    },
+    settings: {
+      id: "settings",
+      label: t("options.title"),
+      icon: <Settings size={20} aria-hidden />,
+      link: <Link to="/settings" />,
+      active: isIn("/settings"),
     },
   } satisfies Record<string, Section>;
 
@@ -118,6 +126,7 @@ export function Shell() {
           sections.activity,
           sections.create,
         ]}
+        foot={[sections.settings]}
         compactSections={[sections.home, sections.library, sections.search, sections.activity, sections.more]}
         lists={{
           title: t("nav.lists"),

@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It only answers to the computer it runs on.
+It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. It only answers to the computer it runs on.
 
 ## Run it
 
@@ -23,6 +23,10 @@ Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.e
 The pages of a PDF are kept as pictures, with their text to search in it. Pictures on their own are the pages of a comic, with a chapter for each folder; `ComicInfo.xml` is read if there is one.
 
 The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
+
+## Your data
+
+"Ajustes" → "Privacidad y datos" downloads your progress, notes, lists and settings in one file, and brings them into another Ribbonmark. Works are matched by title and authors, so add them there first. The history of what you read can be turned off or deleted there; your place in every work stays.
 
 ## Backups
 

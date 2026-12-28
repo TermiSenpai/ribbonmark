@@ -2,6 +2,7 @@ import "@app/api-contract/browser";
 import "@fontsource-variable/archivo/wght.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
+import "./dyslexia-font.css";
 import "./styles.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";

@@ -46188,7 +46188,7 @@
                               "fontFamily": "$font-ui",
                               "fontSize": "$type-body",
                               "fontWeight": "normal",
-                              "content": "Buscar en la obra"
+                              "content": "Leer en alto"
                             },
                             {
                               "type": "frame",
@@ -46196,32 +46196,6 @@
                               "name": "Shortcut Keys",
                               "gap": 6,
                               "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "USQWK",
-                                  "name": "Key Ctrl",
-                                  "height": 32,
-                                  "fill": "$surface-pressed",
-                                  "cornerRadius": "$radius-sm",
-                                  "padding": [
-                                    0,
-                                    11
-                                  ],
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "ciD8S",
-                                      "name": "Key Label",
-                                      "fill": "$text",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": "$type-label",
-                                      "fontWeight": "600",
-                                      "content": "Ctrl"
-                                    }
-                                  ]
-                                },
                                 {
                                   "type": "frame",
                                   "id": "O2C42m",
@@ -46244,7 +46218,7 @@
                                       "fontFamily": "$font-ui",
                                       "fontSize": "$type-label",
                                       "fontWeight": "600",
-                                      "content": "F"
+                                      "content": "V"
                                     }
                                   ]
                                 }
@@ -47180,6 +47154,40 @@
                                       "name": "Switch",
                                       "variant": {
                                         "state": "on"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "WVHKu",
+                              "type": "ref",
+                              "ref": "gWV6e",
+                              "name": "Setting Borrar historial",
+                              "width": "fill_container",
+                              "descendants": {
+                                "QlD0Q": {
+                                  "content": "Borrar historial"
+                                },
+                                "cXurN": {
+                                  "content": "Se borran el tiempo y las páginas leídas. Tu sitio, las notas y las valoraciones se quedan."
+                                },
+                                "u7LTM": {
+                                  "children": [
+                                    {
+                                      "id": "JRbgS",
+                                      "type": "ref",
+                                      "ref": "Cqf60",
+                                      "name": "Button Borrar historial",
+                                      "variant": {
+                                        "kind": "secondary"
+                                      },
+                                      "height": 38,
+                                      "descendants": {
+                                        "OQcHB": {
+                                          "content": "Borrar…"
+                                        }
                                       }
                                     }
                                   ]
@@ -70011,6 +70019,877 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "H6AWbZ",
+          "x": 31160,
+          "y": -4160,
+          "name": "Activity Pieces",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1120,
+          "fill": "$surface",
+          "layout": "none",
+          "children": [
+            {
+              "type": "text",
+              "id": "C89UXe",
+              "x": 60,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Objetivo y racha, solo si se activan"
+            },
+            {
+              "type": "frame",
+              "id": "D4p9sn",
+              "x": 60,
+              "y": 80,
+              "name": "Goal",
+              "width": 620,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": "$radius-lg",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SHIFo",
+                  "name": "Goal Heading",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MPcEz",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Hoy, 18 de 30 min"
+                    },
+                    {
+                      "type": "text",
+                      "id": "t70vBF",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "9 días seguidos"
+                    }
+                  ]
+                },
+                {
+                  "id": "rJ6D3",
+                  "type": "ref",
+                  "ref": "NMR3y",
+                  "name": "Goal Bar",
+                  "width": "fill_container",
+                  "height": 8,
+                  "cornerRadius": 4,
+                  "descendants": {
+                    "EL0aq": {
+                      "width": 343,
+                      "height": 8,
+                      "cornerRadius": 4
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "bHOAA",
+                  "name": "Goal Week",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Lcm2D",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "N4tNlc",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "cIaab",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "NNfqK",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "L"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CC77i",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AuUR5",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "vhU6J",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kDcZT",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "M"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f0Z5MV",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FD4iG",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "W4qUz",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "AQrr1",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "X"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pvBWZ",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uvudi",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ouNtL",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "E1pSY",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "J"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T5pLb",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VtT6O",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "dbKPH",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Fmkqe",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "V"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iX67M",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E1mK9",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "mIvDN",
+                              "width": 16,
+                              "height": 16,
+                              "library": "lucide",
+                              "icon": "check",
+                              "fill": "$success"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "g00em",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "S"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UFwrs",
+                      "name": "Goal Day",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ggGyG",
+                          "width": 30,
+                          "height": 30,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "fill": "$surface-raised",
+                          "cornerRadius": 15,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Nvr1t",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "D"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "zZ7Ub",
+              "x": 760,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Al terminar una obra"
+            },
+            {
+              "type": "frame",
+              "id": "wZIaB",
+              "x": 760,
+              "y": 80,
+              "name": "Work End",
+              "width": 620,
+              "layout": "vertical",
+              "gap": 18,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Vfuzc",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Has terminado Las mareas de Orsa",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "ncewp",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "content": "Del 3 de noviembre al 28 de diciembre, 14 h 20 min."
+                },
+                {
+                  "type": "frame",
+                  "id": "KBYD7",
+                  "name": "Rating",
+                  "width": 620,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "cornerRadius": "$radius-lg",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qlA3Z",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "¿Qué te ha parecido?"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gs2f8",
+                      "name": "Stars",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "N6tjcL",
+                          "name": "Star 1",
+                          "width": 28,
+                          "height": 28,
+                          "library": "lucide",
+                          "icon": "star",
+                          "fill": "$accent-text"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "dVqaH",
+                          "name": "Star 2",
+                          "width": 28,
+                          "height": 28,
+                          "library": "lucide",
+                          "icon": "star",
+                          "fill": "$accent-text"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "DBWOV",
+                          "name": "Star 3",
+                          "width": 28,
+                          "height": 28,
+                          "library": "lucide",
+                          "icon": "star",
+                          "fill": "$accent-text"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "PhotI",
+                          "name": "Star 4",
+                          "width": 28,
+                          "height": 28,
+                          "library": "lucide",
+                          "icon": "star",
+                          "fill": "$accent-text"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "fxisq",
+                          "name": "Star 5",
+                          "width": 28,
+                          "height": 28,
+                          "library": "lucide",
+                          "icon": "star",
+                          "fill": "$text-muted"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "vwFDP",
+                      "type": "ref",
+                      "ref": "o0Ks5d",
+                      "name": "Review Field",
+                      "width": "fill_container",
+                      "descendants": {
+                        "J9K7l": {
+                          "content": "Reseña"
+                        },
+                        "lI7Gp": {
+                          "content": "El final compensa la espera."
+                        },
+                        "hfJBf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "sgkpf",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "Solo la ves tú."
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OZHDv",
+                  "name": "End Actions",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "Jq5qc",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Volver a la obra",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "OQcHB": {
+                          "content": "Volver a la obra"
+                        }
+                      }
+                    },
+                    {
+                      "id": "zhkZm",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Volver a leer",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "Pzcnk": {
+                          "enabled": true,
+                          "icon": "rotate-ccw"
+                        },
+                        "T2ZZuA": {
+                          "content": "Volver a leer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "o5Fuqm",
+              "x": 60,
+              "y": 400,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Lectura en voz alta"
+            },
+            {
+              "type": "frame",
+              "id": "s9LqRz",
+              "x": 60,
+              "y": 430,
+              "name": "Voice Bar",
+              "width": 620,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": "$radius-lg",
+              "gap": 12,
+              "padding": [
+                12,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tEr0z",
+                  "name": "Voice Controls",
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "k7KQQx",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Voice skip-back",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "skip-back"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p6t9ZN",
+                      "name": "Voice Play",
+                      "width": 46,
+                      "height": 46,
+                      "fill": "$accent",
+                      "cornerRadius": 23,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "JIKWo",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "pause",
+                          "fill": "$on-accent"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "D8RpJf",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Voice skip-forward",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "skip-forward"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z6hktT",
+                  "name": "Voice Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hlI5H",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Leyendo en voz alta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vaFrU",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "Voz del dispositivo, se apaga en 24 min"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "eKIDu",
+                  "name": "Voice Options",
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "hJqzV",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button 1,2×",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "1,2×"
+                        }
+                      }
+                    },
+                    {
+                      "id": "MlLF6",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Voice timer",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "timer"
+                        }
+                      }
+                    },
+                    {
+                      "id": "KZ3Wu",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Voice x",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "x"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "h7NR2",
+              "x": 60,
+              "y": 560,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Sin actividad todavía"
+            },
+            {
+              "type": "frame",
+              "id": "Marvi",
+              "x": 60,
+              "y": 590,
+              "name": "Activity Empty",
+              "width": 620,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                48,
+                24
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "gSyiV",
+                  "width": 32,
+                  "height": 32,
+                  "library": "lucide",
+                  "icon": "chart-no-axes-column",
+                  "fill": "$text-muted"
+                },
+                {
+                  "type": "text",
+                  "id": "zBSVl",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "content": "Aquí verás lo que lees"
+                },
+                {
+                  "type": "text",
+                  "id": "QAl6l",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "content": "Abre un capítulo y el tiempo empieza a contar solo."
+                },
+                {
+                  "id": "gEXZJ",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Button Ir a la biblioteca",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Ir a la biblioteca"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "xm2Q4",
+              "x": 760,
+              "y": 640,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Borrar el historial"
+            },
+            {
+              "id": "Z6tUIj",
+              "type": "ref",
+              "ref": "ZVk7G",
+              "name": "Clear History",
+              "x": 760,
+              "y": 670,
+              "descendants": {
+                "sKD9D": {
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F1Yfz",
+                      "name": "T",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Borrar historial",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "pX8kg",
+                      "name": "D",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.5,
+                      "content": "Se borran el tiempo y las páginas leídas. Tu sitio en cada obra, las notas y las valoraciones se quedan.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "id": "wKdmP",
+                      "type": "ref",
+                      "ref": "AdfEq",
+                      "name": "Range",
+                      "width": "fill_container",
+                      "descendants": {
+                        "GV6D4": {
+                          "content": "Desde"
+                        },
+                        "yAz5n": {
+                          "content": "Todo"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "b6KZ05/vBJu6": {
+                  "content": "Borrar"
+                }
+              }
+            }
+          ]
         }
       ]
     }
@@ -71040,6 +71919,235 @@
           }
         }
       ]
+    },
+    "strong-surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#000000",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#000000",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-text-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DDE1E7",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#2A313B",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-text-disabled": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#A5ACB8",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#535C6A",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#98A1AF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#5A6472",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F1F3F5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#14181F",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-accent-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFA3A8",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#8E0B15",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-danger": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFBC9B",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#7A2C05",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-track": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#5A6472",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#B4BCC8",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-progress": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B9D3F2",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#1B4270",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-reader-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#000000",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-reader-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DDE1E7",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#2A313B",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "strong-reader-border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#98A1AF",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#5A6472",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "font-dyslexia": {
+      "type": "string",
+      "value": "OpenDyslexic"
+    },
+    "control-target": {
+      "type": "number",
+      "value": 44
     }
   },
   "fileToken": "0feea55c-8971-4997-865f-72fda89f70c3"

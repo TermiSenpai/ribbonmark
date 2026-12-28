@@ -126,6 +126,9 @@ importers:
       '@fontsource-variable/literata':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource/opendyslexic':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@tanstack/react-query':
         specifier: ^5.108.11
         version: 5.108.11(@types/react@19.3.4)(react@19.3.1)
@@ -999,6 +1002,9 @@ packages:
 
   '@fontsource-variable/literata@6.0.1':
     resolution: {integrity: sha512-o0hn2H+rGdjZA6ynW99fGfvxlP3BxlXoQUy0xIVgCkSHPNSuU/jN+h67er5eYgQTI9Vxc6mB6UCvKt4C4/8+fA==}
+
+  '@fontsource/opendyslexic@6.0.0':
+    resolution: {integrity: sha512-6+Gt1/CnrnuQjbkzDKWdcvn0ja6tZ6H1LzJ38h72eUjKXMbMgAlmItY7JIFUnA9c/Q6uWGv7dcabBJQR1sg4EQ==}
 
   '@hyzyla/pdfium@3.0.1':
     resolution: {integrity: sha512-/SyNGvZh/XVIKRrKtLpAzowo8nLKWXRz3bQ2yJxoHrYsvhkIuW1q2MlmvMqekMtfy7+eAHp5gOHlp2xwGj9niQ==}
@@ -3273,6 +3279,8 @@ snapshots:
   '@fontsource-variable/archivo@6.0.1': {}
 
   '@fontsource-variable/literata@6.0.1': {}
+
+  '@fontsource/opendyslexic@6.0.0': {}
 
   '@hyzyla/pdfium@3.0.1': {}
 

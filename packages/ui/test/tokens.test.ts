@@ -40,6 +40,18 @@ test.each(Object.entries(tokens.reader))("the %s reader theme is readable", (_, 
   expect(failures(tokens.contrast.reader, { ...palette(marks as "dark" | "light"), ...theme })).toEqual([]);
 });
 
+test.each(["dark", "light"] as const)("with more contrast the %s mode reads from further away", (mode) => {
+  const strong = Object.fromEntries(
+    Object.entries(tokens.strong.color).map(([name, value]) => [name, value[mode]]),
+  );
+  const colors = { ...palette(mode), ...strong };
+  expect(failures(tokens.contrast.app, colors)).toEqual([]);
+  const text = { foreground: ["text", "text-muted", "accent-text", "danger"], min: 7 };
+  expect(failures([{ ...text, background: ["surface", "surface-raised", "surface-hover"] }], colors)).toEqual(
+    [],
+  );
+});
+
 test("the stylesheet is up to date with the tokens", async () => {
   const css = await readFile(new URL("../src/tokens.css", import.meta.url), "utf8");
   expect(css.replaceAll("\r\n", "\n")).toBe(tokensCss());

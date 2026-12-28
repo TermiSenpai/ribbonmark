@@ -36,12 +36,22 @@ export function ReaderBar({
   );
 }
 
+/** What stays in view when the bars are hidden. */
+export function ReadingLine({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.line} aria-hidden>
+      {children}
+    </div>
+  );
+}
+
 export function ReaderFooter({
   hidden,
   progress,
   progressText,
   remaining,
   labels,
+  shortcuts,
   direction,
   onSeek,
   onPrevious,
@@ -53,6 +63,7 @@ export function ReaderFooter({
   progressText: string;
   remaining: string;
   labels: { position: string; previous: string; next: string };
+  shortcuts: { previous: string; next: string };
   /** Side where the chapter starts. */
   direction?: "ltr" | "rtl" | undefined;
   onSeek: (progress: number) => void;
@@ -61,7 +72,12 @@ export function ReaderFooter({
 }) {
   return (
     <footer className={cx(styles.bar, styles.bottom, hidden && styles.hidden)}>
-      <IconButton label={labels.previous} shortcut="[" disabled={!onPrevious} onClick={onPrevious}>
+      <IconButton
+        label={labels.previous}
+        shortcut={shortcuts.previous}
+        disabled={!onPrevious}
+        onClick={onPrevious}
+      >
         <ChevronFirst size={20} aria-hidden />
       </IconButton>
       <span className={styles.percent} aria-hidden>
@@ -79,7 +95,7 @@ export function ReaderFooter({
         onChange={onSeek}
       />
       <span className={styles.remaining}>{remaining}</span>
-      <IconButton label={labels.next} shortcut="]" disabled={!onNext} onClick={onNext}>
+      <IconButton label={labels.next} shortcut={shortcuts.next} disabled={!onNext} onClick={onNext}>
         <ChevronLast size={20} aria-hidden />
       </IconButton>
     </footer>

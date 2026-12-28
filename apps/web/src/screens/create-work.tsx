@@ -119,7 +119,7 @@ function CoverField({ manuscript }: { manuscript: Manuscript }) {
     <div className={styles.cover}>
       <span className={styles.picture}>
         <Cover
-          {...coverOf({ ...work, coverAssetId })}
+          {...coverOf({ ...work, coverAssetId, ageRating: null })}
           alt={t("workForm.cover", { title: work.title })}
           sizes="14rem"
           eager

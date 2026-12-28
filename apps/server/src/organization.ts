@@ -2,6 +2,7 @@ import type { List, ListInput, ManualState, Preferences } from "@app/api-contrac
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "./db/database.ts";
 import { chapters, lists, listWorks, preferences, readingPositions, workStates, works } from "./db/schema.ts";
+import { forgetPlaces } from "./reading.ts";
 
 /** Date of a chapter that was marked as read without being opened. */
 export const NEVER_OPENED = new Date(0);
@@ -40,13 +41,13 @@ export function markChapters(
         .map((chapter) => [chapter.id, chapter.revision]),
     );
     if (!chapterIds.every((id) => known.has(id))) return false;
+    if (!finished) {
+      forgetPlaces(tx, userId, chapterIds);
+      return true;
+    }
     const finishedAt = new Date();
     for (const chapterId of chapterIds) {
       const key = and(eq(readingPositions.userId, userId), eq(readingPositions.chapterId, chapterId));
-      if (!finished) {
-        tx.delete(readingPositions).where(key).run();
-        continue;
-      }
       const current = tx.select().from(readingPositions).where(key).get();
       if (current) {
         if (!current.finishedAt) tx.update(readingPositions).set({ finishedAt }).where(key).run();

@@ -9,7 +9,7 @@ import {
   workStates,
 } from "@app/api-contract";
 import { effortOf } from "@app/content";
-import { WORDS_PER_MINUTE } from "@app/reader";
+import { minutesOf } from "./speed.ts";
 
 export type LibrarySort = (typeof librarySorts)[number];
 export type LibraryView = (typeof libraryViews)[number];
@@ -23,8 +23,6 @@ const DAY_MS = 86_400_000;
 export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /** What there is to read in a work or in a chapter. */
-export type Length = Pick<WorkSummary, "words" | "pages">;
-export const minutesOf = (length: Length) => effortOf(length) / WORDS_PER_MINUTE;
 export const progressOfWork = (work: WorkSummary) => work.reading?.workProgress ?? 0;
 
 const hasMedia: Record<MediaKind, (work: WorkSummary) => boolean> = {
@@ -44,7 +42,8 @@ export const matches = (work: WorkSummary, filter: WorkFilter): boolean =>
   some(filter.authors, (author) => work.authors.includes(author)) &&
   some(filter.languages, (language) => work.language === language) &&
   some(filter.media, (kind) => hasMedia[kind](work)) &&
-  (filter.maxMinutes === undefined || minutesOf(work) <= filter.maxMinutes);
+  (filter.maxMinutes === undefined || minutesOf(work) <= filter.maxMinutes) &&
+  (filter.minRating === undefined || (work.rating ?? 0) >= filter.minRating);
 
 /** The library as its address says it. */
 export type LibrarySearch = {
@@ -56,6 +55,7 @@ export type LibrarySearch = {
   language?: string[];
   media?: MediaKind[];
   minutes?: number;
+  rating?: number;
   view?: LibraryView;
   sort?: LibrarySort;
 };
@@ -68,6 +68,7 @@ export function readSearch(search: Record<string, unknown>): LibrarySearch {
   const texts = (value: unknown) =>
     (Array.isArray(value) ? value : [value]).filter((item): item is string => typeof item === "string");
   const minutes = Number(search.minutes);
+  const rating = Number(search.rating);
   const result = {
     state: oneOf(workStates, search.state),
     kind: texts(search.kind),
@@ -77,6 +78,7 @@ export function readSearch(search: Record<string, unknown>): LibrarySearch {
     language: texts(search.language),
     media: texts(search.media).flatMap((value) => oneOf(mediaKinds, value) ?? []),
     minutes: Number.isInteger(minutes) && minutes > 0 ? minutes : undefined,
+    rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : undefined,
     view: oneOf(libraryViews, search.view),
     sort: oneOf(librarySorts, search.sort),
   };
@@ -96,6 +98,7 @@ export const filterOf = (search: LibrarySearch): WorkFilter => ({
   ...(search.language && { languages: search.language }),
   ...(search.media && { media: search.media }),
   ...(search.minutes && { maxMinutes: search.minutes }),
+  ...(search.rating && { minRating: search.rating }),
 });
 
 /** The other way round, to write filters in an address. */
@@ -107,6 +110,7 @@ export const searchOf = (filter: WorkFilter): LibrarySearch => ({
   ...(filter.languages && { language: filter.languages }),
   ...(filter.media && { media: filter.media }),
   ...(filter.maxMinutes && { minutes: filter.maxMinutes }),
+  ...(filter.minRating && { rating: filter.minRating }),
 });
 
 export type Facet = { value: string; count: number };
@@ -142,6 +146,7 @@ export function sortWorks(works: readonly WorkSummary[], sort: LibrarySort, lang
       compare(a.authors.join(), b.authors.join()),
     progress: (a, b) => progressOfWork(b) - progressOfWork(a),
     length: (a, b) => effortOf(a) - effortOf(b),
+    rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
   };
   return works.toSorted((a, b) => rules[sort](a, b) || byTitle(a, b));
 }
@@ -263,6 +268,14 @@ export function updatesByDay(works: readonly WorkSummary[], seenAt: string | und
 }
 
 const FEATURED = 5;
+
+/** The chapter that goes next in what was read last, for who opens the app to go on reading. */
+export function chapterToContinue(works: readonly WorkSummary[]): string | null {
+  const [last] = works
+    .filter(({ state, reading, next }) => state === "reading" && reading && next)
+    .sort((a, b) => b.reading!.readAt.localeCompare(a.reading!.readAt));
+  return last?.next?.id ?? null;
+}
 
 /** Works to go on with or to start, the most likely one first. */
 export function featuredOf(works: readonly WorkSummary[]): WorkSummary[] {

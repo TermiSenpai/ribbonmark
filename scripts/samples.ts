@@ -159,7 +159,7 @@ const works: Sample[] = [
     synopsis: "Cada luna roja, el verdugo elige a quién perdonar. Esta vez ha elegido a su maestro.",
     genres: ["Acción", "Drama"],
     drawn: "strip",
-    fields: { ageRating: 16 },
+    fields: { ageRating: 18 },
     words: { hero: "Jin", other: "el maestro", place: "la montaña", thing: "la espada sin filo" },
   },
   {

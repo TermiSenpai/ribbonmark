@@ -29,6 +29,7 @@ import { useWorkActions } from "../library/work-actions.tsx";
 import { chapterLink, workItem } from "../library/work-items.tsx";
 import styles from "./work.module.css";
 import { useOpenWork } from "./work.tsx";
+import { WorkOpinion } from "./work-opinion.tsx";
 
 /** From here on, writing the number is quicker than looking for it. */
 const LONG = 50;
@@ -36,12 +37,19 @@ const SHORT_SHOWN = 7;
 
 export function WorkContents() {
   const work = useOpenWork();
-  if (work.chapterCount === 1) return <ShortReads current={work} />;
+  if (work.chapterCount === 1)
+    return (
+      <>
+        <WorkOpinion work={work} />
+        <ShortReads current={work} />
+      </>
+    );
   return (
     <div className={styles.split}>
       <Chapters work={work} />
       <aside className={styles.side}>
         <div className={styles.column}>
+          <WorkOpinion work={work} />
           <AlbumPreview work={work} />
           <NextBook work={work} />
         </div>

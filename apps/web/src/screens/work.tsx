@@ -1,17 +1,9 @@
 import type { WorkDetail } from "@app/api-contract";
-import {
-  ButtonLink,
-  IconButton,
-  iconButtonClass,
-  Notice,
-  PhoneBar,
-  StoryHeader,
-  TabLinks,
-  WorkHeader,
-} from "@app/ui";
+import { IconButton, iconButtonClass, Notice, PhoneBar, StoryHeader, TabLinks, WorkHeader } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { BookmarkPlus } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
 import {
@@ -27,8 +19,7 @@ import {
   workMeta,
 } from "../connectors/library.ts";
 import { kindText, warningText } from "../i18n.ts";
-import { useWorkActions, WorkMenu } from "../library/work-actions.tsx";
-import { chapterLink } from "../library/work-items.tsx";
+import { ReadButton, useWorkActions, WorkMenu } from "../library/work-actions.tsx";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./work.module.css";
 
@@ -43,6 +34,7 @@ export function WorkScreen({ workId }: { workId: string }) {
   const { t } = useTranslation();
   const { data: work, error, refetch } = useQuery(queries.work(workId));
   const { save } = useWorkActions();
+  const [showsCover, setShowsCover] = useState(false);
   const path = useRouterState({ select: (state) => state.location.pathname });
   if (error && !work) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
   if (!work) return null;
@@ -90,17 +82,19 @@ export function WorkScreen({ workId }: { workId: string }) {
     title: work.title,
     byline: byline || undefined,
     synopsis: work.synopsis,
-    cover: { ...coverOf(work), alt: t("work.coverOf", { title: work.title }) },
+    cover: {
+      ...coverOf(work),
+      alt: t("work.coverOf", { title: work.title }),
+      ...(showsCover
+        ? { sensitive: false }
+        : { reveal: { label: t("work.showCover"), onReveal: () => setShowsCover(true) } }),
+    },
     badges,
     warnings: { label: t("work.warnings"), items: work.contentWarnings },
     progress: progress && { ...progress, text: progressText(work, t) },
     actions: (
       <>
-        {action && (
-          <ButtonLink variant="primary" size="lg" link={chapterLink(action.chapterId)}>
-            {action.label}
-          </ButtonLink>
-        )}
+        {action && <ReadButton work={work} action={action} />}
         <span className={styles.tools}>
           <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
             <BookmarkPlus size={20} aria-hidden />

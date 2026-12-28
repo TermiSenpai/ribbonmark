@@ -12,7 +12,7 @@
     white-space: nowrap;
 
     &:first-child {
-      inline-size: 2.75rem;
+      inline-size: var(--control-target);
       border-start-start-radius: var(--radius-md);
       border-end-start-radius: var(--radius-md);
     }

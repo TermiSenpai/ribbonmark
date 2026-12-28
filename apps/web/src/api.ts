@@ -1,11 +1,20 @@
-import { ApiError, createApiClient, type ImportSummary, type Preferences } from "@app/api-contract";
+import {
+  type ActivityRange,
+  ApiError,
+  createApiClient,
+  type ImportSummary,
+  type Preferences,
+} from "@app/api-contract";
 import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { setReadingSpeed } from "./connectors/speed.ts";
 import { NoteStore } from "./reading/notes.ts";
 import { PositionStore } from "./reading/positions.ts";
+import { SessionStore } from "./reading/sessions.ts";
 
 export const api = createApiClient();
 export const positions = new PositionStore(localStorage, api.savePosition);
+export const sessions = new SessionStore(localStorage, api.saveSession);
 export const noteStore = new NoteStore(localStorage, api);
 
 export const queryClient = new QueryClient({
@@ -23,8 +32,15 @@ export const isWorking = (item: Pick<ImportSummary, "state"> | undefined) =>
   item?.state === "reading" || item?.state === "saving";
 
 export const queries = {
-  works: queryOptions({ queryKey: ["works"], queryFn: api.listWorks }),
-  work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => api.getWork(id) }),
+  works: queryOptions({ queryKey: ["works"], queryFn: () => withSpeed(api.listWorks()) }),
+  work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => withSpeed(api.getWork(id)) }),
+  activity: queryOptions({ queryKey: ["activity"], queryFn: getActivity }),
+  sessions: (range: ActivityRange) =>
+    queryOptions({
+      queryKey: ["activity", "sessions", range],
+      queryFn: () => api.listSessions(range),
+      placeholderData: keepPreviousData,
+    }),
   chapter: (id: string) => queryOptions({ queryKey: ["chapters", id], queryFn: () => api.getChapter(id) }),
   annotations: queryOptions({ queryKey: ["annotations"], queryFn: api.listAnnotations }),
   album: (id: string) => queryOptions({ queryKey: ["works", id, "album"], queryFn: () => api.getAlbum(id) }),
@@ -87,13 +103,30 @@ export const queries = {
   }),
 };
 
+async function getActivity() {
+  const activity = await api.getActivity();
+  setReadingSpeed(activity.speed);
+  return activity;
+}
+
+const SPEED_LASTS_MS = 10 * 60_000;
+
+/** The time that a work takes depends on who reads it, so it has to be known before showing the work. */
+async function withSpeed<T>(works: Promise<T>): Promise<T> {
+  const speed = queryClient
+    .ensureQueryData({ ...queries.activity, revalidateIfStale: true, staleTime: SPEED_LASTS_MS })
+    .catch(() => undefined);
+  const [result] = await Promise.all([works, speed]);
+  return result;
+}
+
 /** Choices of the reader that are the same on every device. */
 export function usePreferences() {
   const { data, isPending } = useQuery(queries.preferences);
   return { preferences: data ?? {}, isLoaded: !isPending, change: changePreferences };
 }
 
-async function changePreferences(changes: Preferences) {
+export async function changePreferences(changes: Preferences) {
   const { queryKey } = queries.preferences;
   const before = queryClient.getQueryData(queryKey);
   queryClient.setQueryData(queryKey, { ...before, ...changes });
@@ -104,6 +137,7 @@ async function changePreferences(changes: Preferences) {
   }
 }
 
+export const refreshActivity = () => queryClient.invalidateQueries({ queryKey: queries.activity.queryKey });
 /** Everything that says what has been read. */
 export const refreshWorks = () => queryClient.invalidateQueries({ queryKey: queries.works.queryKey });
 export const refreshImports = () => queryClient.invalidateQueries({ queryKey: queries.imports.queryKey });
@@ -128,7 +162,7 @@ export function useLibraryRefresh() {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        await Promise.all([positions.sendPending(), noteStore.sendPending()]);
+        await Promise.all([positions.sendPending(), sessions.sendPending(), noteStore.sendPending()]);
         const { changed } = await api.refreshLibrary();
         if (changed && !stopped)
           await queryClient.invalidateQueries({

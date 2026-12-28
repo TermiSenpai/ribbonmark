@@ -9,12 +9,13 @@ import {
   type WorkDetail,
 } from "@app/api-contract";
 import { effortOf, type WorkKind } from "@app/content";
+import { formatReadingTime } from "@app/i18n";
 import {
   ChapterFrame,
   ChapterView,
   comicPages,
   hasAnimations,
-  minutesToRead,
+  ReadingRuler,
   type Sound,
   typographyStyle,
 } from "@app/reader";
@@ -28,9 +29,11 @@ import {
   PageGrid,
   ReaderBar,
   ReaderFooter,
+  ReadingLine,
   SidePanel,
   Tabs,
   Toast,
+  VoiceBar,
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -39,6 +42,7 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   List,
   Maximize,
   Minimize,
@@ -58,6 +62,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { queries, queryClient, usePreferences } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
+import { datesText, readingOf } from "../connectors/activity.ts";
 import { nextInSeries } from "../connectors/catalogue.ts";
 import {
   chapterMeta,
@@ -67,12 +72,18 @@ import {
   readingTime,
   sectionsOf,
 } from "../connectors/library.ts";
+import { minutesLeft } from "../connectors/speed.ts";
+import { dayOf } from "../days.ts";
+import { readAgain } from "../library/read-again.ts";
 import { useMedia } from "../library/use-media.ts";
+import { WorkReview } from "../library/work-review.tsx";
 import { type ComicLayout, comicLayout } from "../reading/comic.ts";
+import { keysOf, sideOf } from "../reading/shortcuts.ts";
 import type { ReadTarget } from "../reading/target.ts";
-import { useAnimationsPaused } from "../reading/use-animations.ts";
+import { useAnimationsPaused, useMediaChoices } from "../reading/use-animations.ts";
 import { useBars } from "../reading/use-bars.ts";
 import { useChapterPosition } from "../reading/use-chapter-position.ts";
+import { SLEEP_MINUTES, type SleepTimer, useNarrator } from "../reading/use-narrator.ts";
 import { useReaderLabels } from "../reading/use-reader-labels.ts";
 import { useReaderSettings } from "../reading/use-reader-settings.ts";
 import { useFullscreen, useWakeLock } from "../reading/use-screen.ts";
@@ -87,7 +98,8 @@ export function ReaderScreen({ chapterId, target }: { chapterId: string; target:
   const work = useQuery({ ...queries.work(chapter.data?.workId ?? ""), enabled: chapter.data !== undefined });
   const error = chapter.error ?? work.error;
   if (chapter.data && work.data && (chapter.isFetchedAfterMount || chapter.isError)) {
-    return <OpenChapter chapter={chapter.data} work={work.data} target={target} />;
+    // Started again, it has nothing to do with what was being read.
+    return <OpenChapter key={chapter.data.resetAt} chapter={chapter.data} work={work.data} target={target} />;
   }
   if (!error) return null;
   const retry = () => {
@@ -98,8 +110,8 @@ export function ReaderScreen({ chapterId, target }: { chapterId: string; target:
 }
 
 const RETURN_OFFER_MS = 20_000;
-/** Part of the screen at each side that turns the page. The rest is for the bars. */
-const SIDE = 0.3;
+/** Part of the screen that a key goes down or up in a text that is not in pages. */
+const SCROLL_SHARE = 0.85;
 /** Part of a tall page that each key goes down or up. */
 const SCROLLING_KEYS: Record<string, number> = { arrowdown: 0.15, arrowup: -0.15 };
 const ZOOM_KEYS: Record<string, number> = { "+": 1.25, "-": 0.8, "0": 0 };
@@ -111,12 +123,13 @@ const TURNING_KEYS: Record<string, 1 | -1> = {
 };
 
 function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDetail; target: ReadTarget }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const labels = useReaderLabels();
   const { settings, change, ready } = useReaderSettings(work);
+  const { preferences } = usePreferences();
   const { mode } = useColorMode();
   const [panel, setPanel] = useState<"contents" | "pages" | "notes" | "settings" | null>(null);
   // Beside the panel, or on a phone, two pages would be two strips.
@@ -135,14 +148,17 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
   const comicColumns = inScreens ? "screens" : 0;
   const columns = comic ? comicColumns : flowColumns;
   const look = JSON.stringify(settings) + comicKey;
-  const position = useChapterPosition(chapter, article, { frame, columns, look });
+  // The last one has no next to open.
+  const finishesAt = preferences.finishesAt === "next" && !chapter.nextId ? "end" : preferences.finishesAt;
+  const position = useChapterPosition(chapter, article, { frame, columns, look, finishesAt });
   const thumbs = useMemo(
     () => (inScreens ? comicPages(chapter.document) : []),
     [inScreens, chapter.document],
   );
   const bars = useBars();
   const fullscreen = useFullscreen();
-  const [animationsPaused, setAnimationsPaused] = useAnimationsPaused();
+  const [animationsPaused, setAnimationsPaused] = useAnimationsPaused(preferences);
+  const { choices, pictureUrl } = useMediaChoices(preferences, comic ? "comic" : "text");
   const [sound, setSound] = useState<Sound | null>(null);
   const isAnimated = useMemo(() => hasAnimations(chapter.document), [chapter.document]);
   const noteWasOpen = useRef(false);
@@ -150,6 +166,21 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
   const theme = comic ? settings.backdrop : textTheme;
   const title = chapter.title ?? t("work.chapter", { number: chapter.number });
   const barsHidden = !bars.visible && panel === null;
+  const describe = useCallback((alt: string) => t("voice.picture", { alt }), [t]);
+  const voice = useNarrator({
+    chapter,
+    language: work.language,
+    article,
+    position,
+    isReady: position.isReady && ready,
+    describe: preferences.describesPictures ? describe : undefined,
+    onHeard: (goesOn) => {
+      if (preferences.finishesAt !== "never") position.finish();
+      if (!goesOn || !chapter.nextId) return null;
+      open(chapter.nextId);
+      return chapter.nextId;
+    },
+  });
   const showNotes = useCallback(() => setPanel("notes"), []);
   const notes = useChapterNotes({
     chapter,
@@ -159,8 +190,9 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     target,
     isReady: position.isReady && ready,
     onWrite: showNotes,
+    onSpeak: voice.isPossible ? voice.startAt : undefined,
   });
-  useWakeLock();
+  useWakeLock(preferences.keepsScreenOn !== false);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.readerTheme = theme;
@@ -184,15 +216,32 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
   }, [isNearEnd, chapter.nextId]);
 
   const { canReturn, forgetOrigin } = position;
+  const [didFail, setFailed] = useState(false);
+  const startAgain = async () => {
+    const reopen = await position.close();
+    try {
+      const first = await readAgain(work.id);
+      if (first && first !== chapter.id)
+        await navigate({ to: "/read/$chapterId", params: { chapterId: first } });
+      else await queryClient.invalidateQueries({ queryKey: queries.chapter(chapter.id).queryKey });
+    } catch {
+      reopen();
+      setFailed(true);
+    }
+  };
   useEffect(() => {
     if (!canReturn) return;
     const timer = window.setTimeout(forgetOrigin, RETURN_OFFER_MS);
     return () => window.clearTimeout(timer);
   }, [canReturn, forgetOrigin]);
 
+  const leaveFor = (id: string) => {
+    if (finishesAt === "next" && id === chapter.nextId) position.finish();
+    else position.saveNow();
+  };
   const open = (id: string | null) => {
     if (!id) return;
-    position.saveNow();
+    leaveFor(id);
     void navigate({ to: "/read/$chapterId", params: { chapterId: id } });
   };
   const toggle = (name: "contents" | "settings" | "notes") =>
@@ -216,22 +265,35 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     if (document.querySelector("dialog:modal")) setPanel(null);
   };
 
+  /** The keys for the next page and the one before also work where there are no pages. */
+  const advance = (by: 1 | -1) => {
+    if (columns !== 0) turn(by);
+    else window.scrollBy({ top: by * SCROLL_SHARE * window.innerHeight });
+  };
+  const own = keysOf(preferences);
   const keys: Record<string, () => void> = {
-    t: () => toggle("contents"),
-    a: () => toggle("settings"),
-    p: () => isAnimated && setAnimationsPaused(!animationsPaused),
-    f: () => fullscreen.supported && fullscreen.toggle(),
-    "[": () => open(chapter.previousId),
-    "]": () => open(chapter.nextId),
-    b: notes.toggleBookmark,
+    [own.contents]: () => toggle("contents"),
+    [own.settings]: () => toggle("settings"),
+    [own.animations]: () => isAnimated && setAnimationsPaused(!animationsPaused),
+    [own.fullscreen]: () => fullscreen.supported && fullscreen.toggle(),
+    [own.previousChapter]: () => open(chapter.previousId),
+    [own.nextChapter]: () => open(chapter.nextId),
+    [own.voice]: () => voice.isPossible && voice.toggle(),
+    [own.bookmark]: notes.toggleBookmark,
+    // The arrows go by the side they point to, and are always there.
+    ...(!own.back.startsWith("arrow") && { [own.back]: () => advance(-1) }),
+    ...(!own.forward.startsWith("arrow") && { [own.forward]: () => advance(1) }),
     n: () => notes.write() || toggle("notes"),
     c: notes.copy,
     delete: notes.removeActive,
     ...Object.fromEntries(markColors.map((color, index) => [`${index + 1}`, () => notes.paint(color)])),
     escape: () => notes.dismiss() || (panel ? setPanel(null) : bars.toggle()),
   };
-  const latestKeys = useRef(keys);
-  latestKeys.current = keys;
+  /** Only going forward and back repeats while the key is held down. */
+  const press = useRef((_: string, __: boolean) => {});
+  press.current = (key, isRepeated) => {
+    if (!isRepeated || key === own.forward || key === own.back) keys[key]?.();
+  };
   /** Tells whether the key was for the pages. What has the focus goes first. */
   const turnWithKey = useRef((_: KeyboardEvent, __: string): boolean => false);
   turnWithKey.current = (event, key) => {
@@ -260,7 +322,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
         return;
       const key = event.key.toLowerCase();
       if (turnWithKey.current(event, key)) event.preventDefault();
-      else if (!event.repeat) latestKeys.current[key]?.();
+      else press.current(key, event.repeat);
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
@@ -275,8 +337,9 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     if (notes.dismiss()) return;
     const box = frame.current?.getBoundingClientRect();
     const place = columns !== 0 && box ? (event.clientX - box.left) / box.width : 0.5;
-    if (place < SIDE) turnTo("left");
-    else if (place > 1 - SIDE) turnTo("right");
+    const side = sideOf(place, preferences.touchZones);
+    if (side === "forward") turn(1);
+    else if (side) turnTo(side);
     else bars.toggle();
   };
 
@@ -286,9 +349,15 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     !pages || pages.isEnd
       ? t("reader.percent", { percent })
       : t(pages.from === pages.to ? "reader.page" : "reader.pagePair", pages);
-  const minutesLeft = minutesToRead(effortOf(chapter) * (1 - position.progress));
-  const timeLeft =
-    minutesLeft === 0 ? t("reader.endReached") : t("reader.minutesLeft", { count: minutesLeft });
+  const left = minutesLeft(chapter, position.progress);
+  const timeLeft = left === 0 ? t("reader.endReached") : t("reader.minutesLeft", { count: left });
+  const { shownWhileReading = "nothing" } = preferences;
+  const shown = {
+    nothing: "",
+    place: placeText,
+    time: timeLeft,
+    both: t("reader.placeAndTime", { place: placeText, time: timeLeft }),
+  }[shownWhileReading];
   const { brightness, contrast, greyscale } = settings;
   const isRetouched = brightness !== 100 || contrast !== 100 || greyscale;
   const filter = `brightness(${brightness}%) contrast(${contrast}%) grayscale(${greyscale ? 1 : 0})`;
@@ -335,9 +404,19 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
                 {sound.playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
               </IconButton>
             )}
+            {voice.isPossible && (
+              <IconButton
+                label={t("voice.read")}
+                shortcut={own.voice}
+                aria-pressed={voice.state !== null}
+                onClick={voice.state ? voice.close : voice.toggle}
+              >
+                <Headphones size={20} aria-hidden />
+              </IconButton>
+            )}
             <IconButton
               label={t("reader.contents")}
-              shortcut="t"
+              shortcut={own.contents}
               aria-expanded={panel !== null && panel !== "settings"}
               onClick={() => toggle("contents")}
             >
@@ -345,14 +424,14 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             </IconButton>
             <IconButton
               label={t(notes.bookmarkInView ? "reader.removeBookmark" : "reader.bookmark")}
-              shortcut="b"
+              shortcut={own.bookmark}
               onClick={notes.toggleBookmark}
             >
               <Bookmark size={20} fill={notes.bookmarkInView ? "currentColor" : "none"} aria-hidden />
             </IconButton>
             <IconButton
               label={t("reader.settings")}
-              shortcut="a"
+              shortcut={own.settings}
               aria-expanded={panel === "settings"}
               onClick={() => toggle("settings")}
             >
@@ -362,7 +441,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
               <IconButton
                 className={styles.wideOnly}
                 label={fullscreen.active ? t("reader.exitFullscreen") : t("reader.fullscreen")}
-                shortcut="f"
+                shortcut={own.fullscreen}
                 onClick={fullscreen.toggle}
               >
                 {fullscreen.active ? <Minimize size={20} aria-hidden /> : <Maximize size={20} aria-hidden />}
@@ -389,7 +468,16 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
           ref={frame}
           columns={columns}
           direction={inScreens ? direction : undefined}
-          end={<End chapter={chapter} work={work} finished={position.finished} onAgain={position.toStart} />}
+          end={
+            <End
+              chapter={chapter}
+              work={work}
+              finished={position.finished}
+              onAgain={position.toStart}
+              onStartAgain={startAgain}
+              onNext={leaveFor}
+            />
+          }
         >
           <ChapterView
             ref={article}
@@ -399,6 +487,8 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             language={work.language}
             labels={labels}
             assetUrl={assetUrl}
+            pictureUrl={pictureUrl}
+            choices={choices}
             stillUrl={stillUrl}
             viewerTitle={`${work.title}, ${t("work.chapterShort", { number: chapter.number }).toLocaleLowerCase()}`}
             finished={position.finished}
@@ -417,6 +507,8 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
           </>
         )}
       </main>
+      {preferences.readingRuler && !comic && <ReadingRuler />}
+      {barsHidden && shown && <ReadingLine>{shown}</ReadingLine>}
       <ReaderFooter
         hidden={barsHidden}
         progress={position.progress}
@@ -424,6 +516,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
         remaining={direction === "rtl" ? t("reader.rightToLeft") : timeLeft}
         direction={direction}
         labels={{ position: t("reader.position"), previous: t("reader.previous"), next: t("reader.next") }}
+        shortcuts={{ previous: own.previousChapter, next: own.nextChapter }}
         onSeek={position.seek}
         onPrevious={chapter.previousId ? () => open(chapter.previousId) : undefined}
         onNext={chapter.nextId ? () => open(chapter.nextId) : undefined}
@@ -438,6 +531,43 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             onChange={change}
           />
         </SidePanel>
+      )}
+      {voice.state && (
+        <VoiceBar
+          raised={!barsHidden}
+          playing={voice.state.playing}
+          title={t("voice.reading")}
+          text={voice.state.failed ? t("voice.failed") : chapterName(chapter, t)}
+          onToggle={voice.toggle}
+          onSkip={voice.skip}
+          rate={`${voice.rate.toLocaleString(i18n.language)}×`}
+          onRate={voice.nextRate}
+          onClose={voice.close}
+          timer={{
+            active: voice.timer !== null,
+            options: ([null, ...SLEEP_MINUTES, "chapter"] as SleepTimer[]).map((value) => ({
+              id: String(value),
+              label:
+                value === null
+                  ? t("voice.timerOff")
+                  : value === "chapter"
+                    ? t("voice.timerChapter")
+                    : t("voice.timerMinutes", { count: value }),
+              checked: voice.timer === value,
+              onSelect: () => voice.setTimer(value),
+            })),
+          }}
+          labels={{
+            bar: t("voice.bar"),
+            play: t("voice.play"),
+            pause: t("voice.pause"),
+            previous: t("voice.previous"),
+            next: t("voice.next"),
+            rate: t("voice.rate", { rate: voice.rate.toLocaleString(i18n.language) }),
+            timer: t("voice.timer"),
+            close: t("voice.close"),
+          }}
+        />
       )}
       {notes.bar}
       {panel !== null && panel !== "settings" && (
@@ -496,7 +626,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
                       to="/read/$chapterId"
                       params={{ chapterId: item.id }}
                       onClick={() => {
-                        position.saveNow();
+                        leaveFor(item.id);
                         setPanel(null);
                       }}
                     />
@@ -506,6 +636,17 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             )}
           </Tabs>
         </SidePanel>
+      )}
+      {didFail && (
+        <Toast
+          action={
+            <Button variant="ghost" onClick={() => setFailed(false)}>
+              {t("reader.dismiss")}
+            </Button>
+          }
+        >
+          {t("actions.failed")}
+        </Toast>
       )}
       {notes.toast ??
         (position.canReturn ? (
@@ -540,13 +681,17 @@ function End({
   work,
   finished,
   onAgain,
+  onStartAgain,
+  onNext,
 }: {
   chapter: Chapter;
   work: WorkDetail;
   finished: boolean;
   onAgain: () => void;
+  onStartAgain: () => void;
+  onNext: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: works } = useQuery(queries.works);
   const { preferences, isLoaded } = usePreferences();
   const next = work.chapters.find((item) => item.id === chapter.nextId);
@@ -559,10 +704,24 @@ function End({
     0,
   );
   const percent = effortOf(work) === 0 ? 0 : Math.round((read / effortOf(work)) * 100);
-  const last =
-    work.status === "ongoing"
-      ? { title: t("chapterEnd.upToDate"), text: t("chapterEnd.upToDateText") }
-      : { title: t("chapterEnd.completed"), text: t("chapterEnd.halfway", { percent: 100 }) };
+  const isEnd = !next && (work.status !== "ongoing" || work.chapterCount === 1);
+  const { data: sessions } = useQuery({
+    ...queries.sessions({ workId: work.id }),
+    enabled: isEnd && finished,
+  });
+  const reading = readingOf(sessions ?? [], chapter.resetAt);
+  const last = isEnd
+    ? {
+        title: t("chapterEnd.completed", { title: work.title }),
+        text:
+          reading && percent === 100
+            ? t("chapterEnd.dates", {
+                dates: datesText(reading.from, reading.to, dayOf(new Date()), i18n.language),
+                time: formatReadingTime(reading.seconds / 60, t),
+              })
+            : t("chapterEnd.halfway", { percent }),
+      }
+    : { title: t("chapterEnd.upToDate"), text: t("chapterEnd.upToDateText") };
   const summary = next
     ? {
         title: t("chapterEnd.finished", { number: chapter.number }),
@@ -585,7 +744,13 @@ function End({
               <ButtonLink
                 variant="primary"
                 size="lg"
-                link={<Link to="/read/$chapterId" params={{ chapterId: next.id }} />}
+                link={
+                  <Link
+                    to="/read/$chapterId"
+                    params={{ chapterId: next.id }}
+                    onClick={() => onNext(next.id)}
+                  />
+                }
               >
                 {t("chapterEnd.keepReading")}
               </ButtonLink>
@@ -611,12 +776,19 @@ function End({
             <ButtonLink variant="ghost" link={<Link to="/works/$workId" params={{ workId: work.id }} />}>
               {t("chapterEnd.backToWork")}
             </ButtonLink>
+            {isEnd && (
+              <Button variant="ghost" onClick={onStartAgain}>
+                {t("work.readAgain")}
+              </Button>
+            )}
             <ButtonLink variant="ghost" link={<Link to="/" />}>
               {t("chapterEnd.backToHome")}
             </ButtonLink>
           </>
         }
-      />
+      >
+        {isEnd && <WorkReview work={work} />}
+      </ChapterEnd>
     </div>
   );
 }

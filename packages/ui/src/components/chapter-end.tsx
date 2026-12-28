@@ -10,12 +10,14 @@ export type ChapterEndProps = {
   againLabel: string;
   onAgain: () => void;
   next?: { meta: string; title: string; cover: CoverProps; action: ReactNode } | undefined;
+  /** Something to do before leaving, such as saying what it was like. */
+  children?: ReactNode;
   /** Quieter ways out, under the card. */
   links: ReactNode;
 };
 
 /** What appears after the last line: how far you are and what comes next. No countdown. */
-export function ChapterEnd({ title, text, againLabel, onAgain, next, links }: ChapterEndProps) {
+export function ChapterEnd({ title, text, againLabel, onAgain, next, links, children }: ChapterEndProps) {
   return (
     <section className={styles.end}>
       <div className={styles.summary}>
@@ -27,6 +29,7 @@ export function ChapterEnd({ title, text, againLabel, onAgain, next, links }: Ch
           <RotateCcw size={20} aria-hidden />
         </IconButton>
       </div>
+      {children && <div className={styles.card}>{children}</div>}
       {next && (
         <div className={styles.next}>
           <span className={styles.art}>

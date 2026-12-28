@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "./button.tsx";
 import styles from "./carousel.module.css";
@@ -13,6 +13,7 @@ export function Carousel({
   label,
   items,
   labels,
+  auto,
 }: {
   label: string;
   items: { id: string; name: string; content: ReactNode }[];
@@ -24,6 +25,8 @@ export function Carousel({
     previous: string;
     next: string;
   };
+  /** Goes on by itself until someone touches it. */
+  auto?: { everyMs: number; pause: string; play: string } | undefined;
 }) {
   const track = useRef<HTMLDivElement>(null);
   /** Where a press is taking it, so that quick presses add up. */
@@ -32,6 +35,11 @@ export function Carousel({
   const [announced, setAnnounced] = useState("");
   const total = items.length;
   const { place } = labels;
+  const section = useRef<HTMLElement>(null);
+  const [isMoving, setMoving] = useState(auto !== undefined);
+  const everyMs = isMoving && total > 1 ? auto?.everyMs : undefined;
+  /** What moves by itself is not announced: it would talk over whatever is being read. */
+  const isQuiet = useRef(false);
 
   const indexInView = useCallback(() => {
     const element = track.current;
@@ -49,7 +57,9 @@ export function Carousel({
       if (target.current !== null && target.current !== index && target.current < total) return;
       target.current = null;
       setCurrent(index);
-      setAnnounced((before) => (before === "" && index === 0 ? before : place(index + 1, total)));
+      if (!isQuiet.current)
+        setAnnounced((before) => (before === "" && index === 0 ? before : place(index + 1, total)));
+      isQuiet.current = false;
     };
     const follow = () => {
       window.clearTimeout(timer);
@@ -78,10 +88,37 @@ export function Carousel({
     element.scrollTo({ left: direction * next * element.clientWidth });
   };
   const from = () => target.current ?? current;
+  const advance = useRef<() => void>(() => undefined);
+  advance.current = () => {
+    const isBusy = section.current?.matches(":hover, :focus-within");
+    if (isBusy || document.visibilityState !== "visible") return;
+    isQuiet.current = true;
+    goTo(from() + 1);
+  };
+  useEffect(() => {
+    if (everyMs === undefined) return;
+    const timer = window.setInterval(() => advance.current(), everyMs);
+    return () => window.clearInterval(timer);
+  }, [everyMs]);
+  /** Whoever chooses one wants to look at it. */
+  const choose = (index: number) => {
+    setMoving(false);
+    goTo(index);
+  };
 
   return (
-    <section className={styles.carousel} aria-roledescription={labels.carousel} aria-label={label}>
-      <div className={styles.track} ref={track}>
+    <section
+      ref={section}
+      className={styles.carousel}
+      aria-roledescription={labels.carousel}
+      aria-label={label}
+    >
+      <div
+        className={styles.track}
+        ref={track}
+        onPointerDown={() => setMoving(false)}
+        onWheel={() => setMoving(false)}
+      >
         {items.map((item, index) => (
           // biome-ignore lint/a11y/useSemanticElements: a slide is a group, not a set of fields.
           <div
@@ -98,7 +135,7 @@ export function Carousel({
       {total > 1 && (
         <>
           <div className={styles.controls}>
-            <IconButton className={styles.arrow} label={labels.previous} onClick={() => goTo(from() - 1)}>
+            <IconButton className={styles.arrow} label={labels.previous} onClick={() => choose(from() - 1)}>
               <ChevronLeft size={20} aria-hidden />
             </IconButton>
             <div className={styles.lines}>
@@ -108,13 +145,18 @@ export function Carousel({
                   type="button"
                   aria-label={item.name}
                   aria-current={index === current ? "true" : undefined}
-                  onClick={() => goTo(index)}
+                  onClick={() => choose(index)}
                 />
               ))}
             </div>
-            <IconButton className={styles.arrow} label={labels.next} onClick={() => goTo(from() + 1)}>
+            <IconButton className={styles.arrow} label={labels.next} onClick={() => choose(from() + 1)}>
               <ChevronRight size={20} aria-hidden />
             </IconButton>
+            {auto && (
+              <IconButton label={isMoving ? auto.pause : auto.play} onClick={() => setMoving(!isMoving)}>
+                {isMoving ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
+              </IconButton>
+            )}
           </div>
           <p className={styles.status} role="status">
             {announced}

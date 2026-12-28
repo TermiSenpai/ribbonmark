@@ -11,11 +11,19 @@ import { formatReadingTime, formatTimeAgo } from "@app/i18n";
 import type { BadgeTone, CountItem, CoverProps } from "@app/ui";
 import type { TFunction } from "i18next";
 import { kindText, statusText } from "../i18n.ts";
-import { type Length, minutesOf, progressOfWork } from "./catalogue.ts";
+import { progressOfWork } from "./catalogue.ts";
+import { type Length, minutesOf } from "./speed.ts";
 
-export const coverOf = (work: Pick<WorkSummary, "title" | "authors" | "coverAssetId">): CoverProps => ({
+type Covered = Pick<WorkSummary, "title" | "authors" | "coverAssetId"> &
+  Partial<Pick<WorkSummary, "ageRating">>;
+
+const ADULT_AGE = 18;
+
+export const coverOf = (work: Covered): CoverProps => ({
   title: work.title,
   authors: work.authors.join(", ") || undefined,
+  // Not every rating is an age.
+  ...(Number(work.ageRating) >= ADULT_AGE && { sensitive: true }),
   ...(work.coverAssetId && imageOf(work.coverAssetId)),
 });
 
@@ -131,12 +139,23 @@ export const mediaTotal = ({ images, animations, videos, audios }: MediaCounts) 
 /** A chapter that arrived later and has not been opened yet. */
 export const isUnread = (chapter: ChapterSummary) => !chapter.finished && chapter.progress === 0;
 
-export type ReadAction = { chapterId: string; label: string } | null;
+export type ReadAction = {
+  chapterId: string;
+  label: string;
+  /** It was read to its end: it leads to the first chapter, with nothing read. */
+  startsAgain?: true;
+} | null;
 
 /** Where the main button of a work leads, and what it says. */
 export function readAction(work: WorkSummary, t: TFunction): ReadAction {
   const { next, reading } = work;
-  if (!next) return reading && { chapterId: reading.chapterId, label: t("work.readAgain") };
+  if (!next) {
+    if (!reading) return null;
+    const { chapterId, chapterNumber } = reading;
+    if (work.status !== "ongoing" || work.chapterCount === 1)
+      return { chapterId, label: t("work.readAgain"), startsAgain: true };
+    return { chapterId, label: t("work.backTo", { number: chapterNumber }) };
+  }
   if (!reading) return { chapterId: next.id, label: t("work.start") };
   return {
     chapterId: next.id,

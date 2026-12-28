@@ -134,7 +134,7 @@ export function StripView({
 }
 
 function StripPicture({ picture, number }: { picture: Picture; number: number }) {
-  const { labels, assetUrl, stillUrl, slices } = useReader();
+  const { labels, assetUrl, stillUrl, pictureUrl = assetUrl, slices } = useReader();
   const { moving } = useAnimation();
   const { src, width, height, animated } = picture;
   const alt = picture.alt || labels.page(number);
@@ -143,7 +143,7 @@ function StripPicture({ picture, number }: { picture: Picture; number: number })
     return (
       <img
         {...shared}
-        src={animated && !moving ? stillUrl(src) : assetUrl(src)}
+        src={animated ? (moving ? assetUrl(src) : stillUrl(src)) : pictureUrl(src)}
         alt={alt}
         loading="lazy"
         width={width}
@@ -177,9 +177,10 @@ function PicturePage({
   picture: Picture;
   shape: Shape;
 }) {
-  const { labels, assetUrl, stillUrl } = useReader();
+  const { labels, assetUrl, stillUrl, pictureUrl = assetUrl } = useReader();
   const { moving } = useAnimation();
   const [failed, setFailed] = useState(false);
+  const { src, animated } = picture;
   const place = { "data-page": index, "data-block-id": page.blockId, "data-fraction": page.fraction };
   const { ratio, left, top, across, down } = shape;
   const cut = {
@@ -201,7 +202,7 @@ function PicturePage({
         </div>
       ) : (
         <img
-          src={picture.animated && !moving ? stillUrl(picture.src) : assetUrl(picture.src)}
+          src={animated ? (moving ? assetUrl(src) : stillUrl(src)) : pictureUrl(src)}
           alt={picture.alt || labels.page(index + 1)}
           loading="lazy"
           decoding="async"

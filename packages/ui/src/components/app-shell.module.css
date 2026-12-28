@@ -8,7 +8,7 @@
   position: sticky;
   inset-block-start: 0;
   display: flex;
-  overflow-y: auto;
+  overflow: hidden auto;
   flex-direction: column;
   gap: 1.75rem;
   block-size: 100dvh;
@@ -121,9 +121,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+.foot {
+  margin-block: auto -1.5rem;
+}
+
 .mode {
   flex: none;
   margin-block-start: auto;
+
+  .foot + & {
+    margin-block-start: 0;
+  }
 }
 
 /* What a page puts behind itself goes also behind the tools above it. */
@@ -173,6 +181,7 @@
   }
 
   .wide,
+  .foot,
   .toolbar {
     display: none;
   }
@@ -263,7 +272,8 @@
     gap: var(--space-1);
     padding-block: var(--space-3);
     color: var(--color-text-muted);
-    font-size: var(--type-caption);
+    /* Five names have to fit, however big the interface is. */
+    font-size: min(var(--type-caption), max(12px, 3vw));
     font-weight: 600;
 
     &.active {

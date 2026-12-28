@@ -42,6 +42,12 @@
   gap: var(--space-5);
 }
 
+.opinion {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 42.5rem;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;

@@ -1,0 +1,143 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 13.75rem) minmax(0, 1fr);
+  gap: var(--space-6) clamp(var(--space-5), 4vw, 3rem);
+  align-items: start;
+}
+
+.groups ul {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--control-target);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--type-body);
+  font-weight: 500;
+
+  & svg {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &.active {
+    background: var(--color-surface-pressed);
+
+    & svg {
+      color: var(--color-accent-text);
+    }
+  }
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 54rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+
+  &.below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.text {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+
+  & strong {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  & p {
+    margin-block-start: 2px;
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+  }
+}
+
+.control {
+  max-inline-size: 100%;
+
+  &:has(select) {
+    inline-size: 13.75rem;
+  }
+
+  &:has(.key) {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .below & {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: 100%;
+  }
+}
+
+/* On a phone the groups are a page of their own. */
+@media (width < 45rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .groups {
+    display: none;
+  }
+
+  .text {
+    flex-basis: 10rem;
+  }
+
+  .control:has(select) {
+    inline-size: 10rem;
+  }
+}
+
+.key {
+  min-inline-size: 2.75rem;
+  min-block-size: var(--control-target);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-size: var(--type-body);
+  font-weight: 600;
+
+  & kbd {
+    font-family: inherit;
+  }
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &.waiting {
+    border-color: var(--color-accent);
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+}
+
+.text .problem {
+  color: var(--color-danger);
+}

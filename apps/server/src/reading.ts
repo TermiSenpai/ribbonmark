@@ -1,7 +1,7 @@
 import type { PositionInput, ReaderSettings, ReaderSettingsByScope } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
-import type { Db } from "./db/database.ts";
-import { chapters, readerSettings, readingPositions, users } from "./db/schema.ts";
+import type { Db, Transaction } from "./db/database.ts";
+import { chapters, readerSettings, readingPositions, readingResets, users } from "./db/schema.ts";
 import { createId } from "./ids.ts";
 
 /** Until accounts exist, everything read on this server belongs to one person. */
@@ -25,6 +25,13 @@ export function savePosition(
 
   const readAt = new Date(Math.min(Date.parse(input.readAt), Date.now()));
   const key = and(eq(readingPositions.userId, userId), eq(readingPositions.chapterId, chapterId));
+  const reset = db
+    .select()
+    .from(readingResets)
+    .where(and(eq(readingResets.userId, userId), eq(readingResets.chapterId, chapterId)))
+    .get();
+  // It comes late, from before the work was started again.
+  if (reset && readAt <= reset.resetAt) return "saved";
   db.transaction((tx) => {
     const current = tx.select().from(readingPositions).where(key).get();
     const finishedAt = current?.finishedAt ?? (input.finished ? readAt : null);
@@ -39,6 +46,19 @@ export function savePosition(
     }
   });
   return "saved";
+}
+
+/** As if they had never been opened. Another device may send later the place it had. */
+export function forgetPlaces(tx: Transaction, userId: string, chapterIds: string[]) {
+  const resetAt = new Date();
+  for (const chapterId of chapterIds) {
+    const key = and(eq(readingPositions.userId, userId), eq(readingPositions.chapterId, chapterId));
+    if (tx.delete(readingPositions).where(key).run().changes === 0) continue;
+    tx.insert(readingResets)
+      .values({ userId, chapterId, resetAt })
+      .onConflictDoUpdate({ target: [readingResets.userId, readingResets.chapterId], set: { resetAt } })
+      .run();
+  }
 }
 
 export function getReaderSettings(db: Db, userId: string): ReaderSettingsByScope {

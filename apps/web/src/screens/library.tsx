@@ -122,7 +122,8 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
     (value) => arrange({ sort: value }),
   );
   function sortName(value: LibrarySort) {
-    return t(value === "title" ? "library.byTitle" : `library.${value}`);
+    if (value === "title") return t("library.byTitle");
+    return t(value === "rating" ? "library.byRating" : `library.${value}`);
   }
 
   return (

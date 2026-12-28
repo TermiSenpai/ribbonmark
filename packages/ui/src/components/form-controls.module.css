@@ -55,8 +55,8 @@ legend.label {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: var(--control-target);
+  block-size: var(--control-target);
   border-radius: var(--radius-md);
   cursor: pointer;
 
@@ -104,6 +104,7 @@ legend.label {
 
 .themes {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-2);
 }
@@ -111,7 +112,7 @@ legend.label {
 .theme {
   position: relative;
   display: grid;
-  flex: 1;
+  flex: 1 1 2.25rem;
   justify-items: center;
   gap: 0.375rem;
   color: var(--color-text-muted);
@@ -243,7 +244,7 @@ legend.label {
   & button {
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
+    inline-size: var(--control-target);
     block-size: var(--control-md);
     border-radius: var(--radius-md);
 
@@ -259,7 +260,7 @@ legend.label {
   }
 
   & output {
-    min-inline-size: 2.75rem;
+    min-inline-size: var(--control-target);
     font-size: var(--type-body);
     font-weight: 600;
     text-align: center;
@@ -276,6 +277,8 @@ legend.label {
     display: grid;
     flex: 1;
     gap: 2px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
@@ -349,7 +352,7 @@ legend.label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  min-block-size: 2.75rem;
+  min-block-size: var(--control-target);
   cursor: pointer;
 }
 

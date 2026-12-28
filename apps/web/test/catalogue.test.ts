@@ -2,12 +2,15 @@ import type { WorkSummary } from "@app/api-contract";
 import { expect, test } from "vitest";
 import {
   builtInLists,
+  chapterToContinue,
   facetsOf,
   featuredOf,
+  filterOf,
   groupSeries,
   matches,
   nextInSeries,
   readSearch,
+  searchOf,
   searchWorks,
   sortWorks,
   updatesByDay,
@@ -36,6 +39,16 @@ test("animations count as images, and the time is the one of the whole work", ()
   expect(matches(work, { media: ["audios"] })).toBe(false);
   expect(matches(work, { maxMinutes: 60 })).toBe(true);
   expect(matches(work, { maxMinutes: 59 })).toBe(false);
+});
+
+test("works can be told by what whoever reads them thought", () => {
+  const works = [aWork("a", { rating: 3 }), aWork("b"), aWork("c", { rating: 5 })];
+  expect(ids(works.filter((work) => matches(work, { minRating: 4 })))).toEqual(["c"]);
+  expect(ids(sortWorks(works, "rating", "es"))).toEqual(["c", "a", "b"]);
+  expect(readSearch({ rating: "4", sort: "rating" })).toEqual({ rating: 4, sort: "rating" });
+  expect(readSearch({ rating: "9" })).toEqual({});
+  expect(filterOf({ rating: 4 })).toEqual({ minRating: 4 });
+  expect(searchOf({ minRating: 4 })).toEqual({ rating: 4 });
 });
 
 test("each order has its rule, and works never opened go last by reading", () => {
@@ -210,4 +223,12 @@ test("with everything read, the last work read is still there", () => {
   const works = [done("a", "2026-01-01T00:00:00.000Z"), done("b", "2026-02-01T00:00:00.000Z")];
   expect(ids(featuredOf(works))).toEqual(["b"]);
   expect(ids(featuredOf([]))).toEqual([]);
+});
+
+test("opening the app where it was left is opening the last chapter that was being read", () => {
+  const read = (id: string, day: number, fields: Partial<WorkSummary> = {}) =>
+    aWork(id, { state: "reading", reading: aReading({ readAt: at(day) }), ...fields });
+  expect(chapterToContinue([read("a", 3), read("b", 5), read("c", 9, { next: null })])).toBe("b-1");
+  expect(chapterToContinue([read("a", 3), read("d", 8, { state: "dropped" })])).toBe("a-1");
+  expect(chapterToContinue([aWork("a")])).toBeNull();
 });

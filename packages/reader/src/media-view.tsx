@@ -8,7 +8,7 @@ import { useAnimation, useInView, useReader } from "./reader-context.ts";
 
 /** An image, animation, video or sound with its caption. */
 export function MediaView({ media, pictureKey = "" }: { media: Media; pictureKey?: string }) {
-  const { labels } = useReader();
+  const { labels, choices } = useReader();
   const [failed, setFailed] = useState(false);
   const fail = () => setFailed(true);
   return (
@@ -19,7 +19,7 @@ export function MediaView({ media, pictureKey = "" }: { media: Media; pictureKey
         <VideoPlayer media={media} onError={fail} />
       ) : media.kind === "audio" ? (
         <AudioPlayer media={media} onError={fail} />
-      ) : media.animated ? (
+      ) : media.animated && !choices?.opensAnimations ? (
         <Animation media={media} pictureKey={pictureKey} onError={fail} />
       ) : (
         <PictureButton
@@ -58,7 +58,7 @@ export function PictureButton({
   style?: CSSProperties;
   children?: ReactNode;
 }) {
-  const { assetUrl, stillUrl, openPicture } = useReader();
+  const { assetUrl, stillUrl, pictureUrl = assetUrl, openPicture } = useReader();
   return (
     <button
       type="button"
@@ -68,7 +68,7 @@ export function PictureButton({
       onClick={(event) => openPicture(pictures[0]!, event.currentTarget)}
     >
       <img
-        src={media.animated ? stillUrl(media.src) : assetUrl(media.src)}
+        src={media.animated ? stillUrl(media.src) : pictureUrl(media.src)}
         alt={media.alt}
         width={media.width}
         height={media.height}

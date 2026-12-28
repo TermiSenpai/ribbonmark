@@ -1,10 +1,11 @@
-import { type ReaderSettings, readerSettingsSchema } from "@app/api-contract";
+import { type Preferences, type ReaderSettings, readerSettingsSchema } from "@app/api-contract";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, queries, queryClient } from "../api.ts";
+import { api, changePreferences, queries, queryClient, usePreferences } from "../api.ts";
 import {
   type AllSettings,
   applyChange,
+  changeScope,
   effectiveSettings,
   type ScopeName,
   type SettingsByScope,
@@ -29,6 +30,14 @@ function readSizes(): SettingsByScope {
   }
 }
 
+/** Sizes for every device: the ones of the account or, the first time, the ones of this device. */
+export const sharedSizes = ({ readerSizes }: Preferences) => readerSizes ?? onlySizes(readSizes());
+
+const onlySizes = (saved: SettingsByScope) =>
+  Object.fromEntries(
+    Object.entries(saved).flatMap(([scope, { size }]) => (size === undefined ? [] : [[scope, { size }]])),
+  );
+
 function writeSizes(saved: SettingsByScope) {
   const sizes = Object.entries(saved).flatMap(([scope, { size }]) =>
     size === undefined ? [] : [[scope, size]],
@@ -40,11 +49,32 @@ function writeSizes(saved: SettingsByScope) {
   }
 }
 
-/** Settings for a work: the shared ones come from the server, the size of the letters from this device. */
+/** Settings of one scope, for the screen where they are chosen for many works at once. */
+export function useScopeSettings(scope: string) {
+  const { data } = useQuery(queries.readerSettings);
+  const change = (values: AllSettings) => {
+    const { queryKey } = queries.readerSettings;
+    const next = changeScope(queryClient.getQueryData(queryKey) ?? {}, scope, values);
+    queryClient.setQueryData(queryKey, next as Record<string, ReaderSettings>);
+    // If it cannot be saved, the change still holds until the page is closed.
+    void api.saveReaderSettings(scope, readerSettingsSchema.parse(next[scope])).catch(() => undefined);
+  };
+  return { settings: data?.[scope] ?? {}, change };
+}
+
+/**
+ * Settings for a work: the shared ones come from the server; the size of the letters, from this device unless
+ * it was asked to be the same on all of them.
+ */
 export function useReaderSettings(work: { id: string; kind: string }) {
   const { data: shared, isPending } = useQuery(queries.readerSettings);
-  const [sizes, setSizes] = useState(readSizes);
+  const { preferences, isLoaded } = usePreferences();
+  const isSizeShared = preferences.sizeByDevice === false;
+  const [own, setOwn] = useState(readSizes);
+  const [common, setCommon] = useState<SettingsByScope | null>(null);
+  const sizes = isSizeShared ? (common ?? sharedSizes(preferences)) : own;
   const pending = useRef(new Map<string, ReaderSettings>());
+  const pendingSizes = useRef<SettingsByScope | null>(null);
   const timer = useRef(0);
   const scopes = scopesOf(work);
 
@@ -55,14 +85,26 @@ export function useReaderSettings(work: { id: string; kind: string }) {
       void api.saveReaderSettings(scope, values).catch(() => undefined);
     }
     pending.current.clear();
+    if (pendingSizes.current) void changePreferences({ readerSizes: onlySizes(pendingSizes.current) });
+    pendingSizes.current = null;
   }, []);
   useEffect(() => flush, [flush]);
 
+  const flushSoon = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, SAVE_DELAY_MS);
+  };
   const change = (scope: ScopeName, { size, ...rest }: AllSettings) => {
     if (size !== undefined) {
       const next = applyChange(sizes, scopes, scope, { size });
-      setSizes(next);
-      writeSizes(next);
+      if (isSizeShared) {
+        setCommon(next);
+        pendingSizes.current = next;
+        flushSoon();
+      } else {
+        setOwn(next);
+        writeSizes(next);
+      }
     }
     if (Object.keys(rest).length === 0) return;
     const before = queryClient.getQueryData(queries.readerSettings.queryKey) ?? {};
@@ -73,13 +115,12 @@ export function useReaderSettings(work: { id: string; kind: string }) {
         pending.current.set(name, readerSettingsSchema.parse(next[name] ?? {}));
       }
     }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(flush, SAVE_DELAY_MS);
+    flushSoon();
   };
 
   const settings = {
     ...effectiveSettings(shared ?? {}, scopes),
     size: effectiveSettings(sizes, scopes).size,
   };
-  return { settings, change, ready: !isPending };
+  return { settings, change, ready: !isPending && isLoaded };
 }

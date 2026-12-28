@@ -44,6 +44,7 @@
   --color-note-pink: light-dark(#CC5C87, #E88BAF);
   --font-ui: "Archivo Variable", system-ui, sans-serif;
   --font-read: "Literata Variable", Georgia, serif;
+  --font-dyslexia: "OpenDyslexic", system-ui, sans-serif;
   --type-caption: 0.8125rem;
   --type-label: 0.875rem;
   --type-body: 0.9375rem;
@@ -59,6 +60,7 @@
   --space-6: 2rem;
   --space-7: 2.5rem;
   --space-8: 3.5rem;
+  --control-target: 2.75rem;
   --control-sm: 2.375rem;
   --control-md: 2.875rem;
   --control-lg: 3.125rem;
@@ -126,4 +128,23 @@
   --reader-text: #16181B;
   --reader-muted: #555C66;
   --reader-link: #2B5C94;
+}
+
+html[data-contrast="more"] {
+  --color-surface: light-dark(#FFFFFF, #000000);
+  --color-text: light-dark(#000000, #FFFFFF);
+  --color-text-muted: light-dark(#2A313B, #DDE1E7);
+  --color-text-disabled: light-dark(#535C6A, #A5ACB8);
+  --color-border: light-dark(#5A6472, #98A1AF);
+  --color-border-strong: light-dark(#14181F, #F1F3F5);
+  --color-accent-text: light-dark(#8E0B15, #FFA3A8);
+  --color-danger: light-dark(#7A2C05, #FFBC9B);
+  --color-track: light-dark(#B4BCC8, #5A6472);
+  --color-progress: light-dark(#1B4270, #B9D3F2);
+}
+
+html[data-contrast="more"][data-reader-theme] {
+  --reader-text: light-dark(#000000, #FFFFFF);
+  --reader-muted: light-dark(#2A313B, #DDE1E7);
+  --reader-border: light-dark(#5A6472, #98A1AF);
 }

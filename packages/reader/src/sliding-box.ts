@@ -1,4 +1,5 @@
 import type { PagedPlace, PagesInView, Point } from "./place.ts";
+import { wantsLessMotion } from "./reader-context.ts";
 
 const SLIDE_MS = 180;
 
@@ -119,7 +120,7 @@ export abstract class SlidingBox implements PagedPlace {
     const target = this.leftOf(screen);
     cancelAnimationFrame(this.slide);
     this.prepare();
-    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!animate || wantsLessMotion()) {
       this.scrollTo(target);
       return;
     }

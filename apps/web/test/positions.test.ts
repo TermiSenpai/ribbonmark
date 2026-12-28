@@ -63,3 +63,13 @@ test("damaged storage is ignored", () => {
   storage.setItem("position:c1", "{oops");
   expect(new PositionStore(storage, async () => {}).latest("c1", null)).toBeNull();
 });
+
+test("a place from before the work was started again does not count", () => {
+  const store = new PositionStore(memoryStorage(), async () => {});
+  const old = position(1, "2026-01-01T10:00:00.000Z");
+  void store.save(old);
+  expect(store.latest("c1", null, "2026-01-02T10:00:00.000Z")).toBeNull();
+  const recent = position(2, "2026-01-03T10:00:00.000Z");
+  void store.save(recent);
+  expect(store.latest("c1", null, "2026-01-02T10:00:00.000Z")).toEqual(recent);
+});

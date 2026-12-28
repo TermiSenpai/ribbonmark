@@ -8,6 +8,7 @@ import { kindText } from "../i18n.ts";
 const ANY = "";
 /** Beyond this, the ones with a single work are noise. */
 const MAX_CHIPS = 16;
+const RATINGS = [3, 4, 5];
 const LENGTHS = { "60": 60, "300": 300 } as const;
 
 /** Filters over the works there are: only what would find something is offered. */
@@ -89,6 +90,20 @@ export function FilterForm({
         value={length}
         onChange={(value) => set("maxMinutes", LENGTHS[value as keyof typeof LENGTHS])}
       />
+      {(filter.minRating || works.some(({ rating }) => rating !== null)) && (
+        <SelectField
+          label={t("library.rating")}
+          options={[
+            { value: ANY, label: t("library.anyRating") },
+            ...RATINGS.map((rating) => ({
+              value: String(rating),
+              label: t(rating === 5 ? "review.value" : "library.ratingFrom", { rating }),
+            })),
+          ]}
+          value={String(filter.minRating ?? ANY)}
+          onChange={(value) => set("minRating", Number(value) || undefined)}
+        />
+      )}
       {select("authors", t("library.authorship"), t("library.anyone"), facets.authors)}
       {select(
         "languages",

@@ -13,7 +13,15 @@ export * from "./page-tracker.ts";
 export { hasAnimations, type Picture } from "./pictures.ts";
 export { isPaged, type PagedPlace, type PagesInView, type Place, type Point } from "./place.ts";
 export * from "./position-tracker.ts";
-export { ReaderContext, type ReaderTools, type Slices, type Sound } from "./reader-context.ts";
+export {
+  type MediaChoices,
+  ReaderContext,
+  type ReaderTools,
+  type Slices,
+  type Sound,
+  wantsLessMotion,
+} from "./reader-context.ts";
+export { ReadingRuler } from "./reading-ruler.tsx";
 export * from "./reading-time.ts";
 export * from "./screen-tracker.ts";
 export { useSelectedText } from "./use-selected-text.ts";

@@ -32,7 +32,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/ui/src/base.css"],
+      "includes": ["packages/ui/src/base.css", "packages/ui/src/accessibility.css"],
       "linter": {
         "rules": {
           "complexity": {

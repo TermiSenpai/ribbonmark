@@ -83,6 +83,7 @@ function TextSettings({
         options={[
           { value: "read", label: "Literata" },
           { value: "ui", label: "Archivo" },
+          { value: "dyslexia", label: "OpenDyslexic" },
         ]}
       />
       <SliderField

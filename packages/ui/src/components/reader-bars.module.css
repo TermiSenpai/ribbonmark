@@ -37,6 +37,20 @@
   }
 }
 
+.line {
+  position: fixed;
+  z-index: 6;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding: var(--space-1) var(--space-3) calc(var(--space-1) + env(safe-area-inset-bottom));
+  background: var(--reader-surface);
+  color: var(--reader-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  pointer-events: none;
+}
+
 .titles {
   display: grid;
   flex: 1;

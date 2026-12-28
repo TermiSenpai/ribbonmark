@@ -8,6 +8,7 @@ import {
   workStatuses,
 } from "@app/content";
 import { z } from "zod";
+import { pastReadingSchema, reviewSchema } from "./activity.ts";
 
 /** The server answers with codes. Turning them into sentences is up to the client. */
 export const errorCodes = [
@@ -123,6 +124,8 @@ export const workSummarySchema = z.object({
   /** Chapter to open to go on: the first one not finished from where it was left. Null with all of them read. */
   next: z.object({ id: z.string(), number: z.string() }).nullable(),
   media: mediaCountsSchema,
+  /** What whoever reads it thinks of it, from 1 to 5. */
+  rating: z.number().int().nullable(),
   /** The last chapters that appeared after the work was added and have not been opened, newest first. */
   newChapters: z.array(chapterSummarySchema),
 });
@@ -131,6 +134,9 @@ export type WorkSummary = z.infer<typeof workSummarySchema>;
 export const workDetailSchema = workSummarySchema.extend({
   chapters: z.array(chapterSummarySchema),
   warnings: z.array(warningSchema),
+  review: reviewSchema.nullable(),
+  /** Every other time it was read, the last one first. */
+  readings: z.array(pastReadingSchema),
   /** Its first lines, for when there is more to say than the synopsis. */
   excerpt: z.string().nullable(),
   /** Linked folder it is read from. Without one, it is written here. */
@@ -149,6 +155,8 @@ export const chapterSchema = z.object({
   pages: z.number().int(),
   document: documentSchema,
   position: z.object({ locator: locatorSchema, readAt: isoDate, finished: z.boolean() }).nullable(),
+  /** When it went back to not being read. A place saved before that no longer counts. */
+  resetAt: isoDate.nullable(),
   previousId: z.string().nullable(),
   nextId: z.string().nullable(),
 });
@@ -164,7 +172,7 @@ export type PositionInput = z.infer<typeof positionInputSchema>;
 
 export const readerSettingsSchema = z.object({
   theme: z.enum(["auto", "night", "black", "mist", "sepia", "paper"]).optional(),
-  font: z.enum(["read", "ui"]).optional(),
+  font: z.enum(["read", "ui", "dyslexia"]).optional(),
   measure: z.number().min(45).max(85).optional(),
   lineHeight: z.number().min(1.3).max(2).optional(),
   paragraphs: z.enum(["spaced", "indented"]).optional(),
@@ -200,7 +208,7 @@ export const markColors = ["yellow", "green", "blue", "pink"] as const;
 export const markColorSchema = z.enum(markColors);
 export type MarkColor = z.infer<typeof markColorSchema>;
 
-const annotationFields = z.object({
+export const annotationFields = z.object({
   chapterId: z.string(),
   kind: z.enum(["highlight", "bookmark"]),
   /** Only highlights have one. */
@@ -265,6 +273,7 @@ export const workFilterSchema = z
     media: z.array(z.enum(["images", "videos", "audios"])),
     /** Reading time of the whole work. */
     maxMinutes: z.number().int().positive(),
+    minRating: z.number().int().min(1).max(5),
   })
   .partial();
 export type WorkFilter = z.infer<typeof workFilterSchema>;
@@ -284,7 +293,22 @@ export const listSchema = listInputSchema.extend({
 export type List = z.infer<typeof listSchema>;
 
 export const libraryViews = ["grid", "list", "table"] as const;
-export const librarySorts = ["recent", "added", "title", "author", "progress", "length"] as const;
+export const librarySorts = ["recent", "added", "title", "author", "progress", "length", "rating"] as const;
+/** What can be done in the reader with a key that can be changed. */
+export const shortcutActions = [
+  "back",
+  "forward",
+  "contents",
+  "settings",
+  "bookmark",
+  "voice",
+  "previousChapter",
+  "nextChapter",
+  "fullscreen",
+  "animations",
+] as const;
+export type ShortcutAction = (typeof shortcutActions)[number];
+
 export const preferencesSchema = z
   .object({
     library: z.object({ view: z.enum(libraryViews), sort: z.enum(librarySorts) }),
@@ -298,6 +322,57 @@ export const preferencesSchema = z
     albumShowsAll: z.boolean(),
     /** Searches the text only up to where it has been read. */
     searchWithinRead: z.boolean(),
+    /** Without it only the place in every chapter is kept. */
+    keepsHistory: z.boolean(),
+    /** Minutes to read every day, for whoever wants a goal. */
+    dailyGoal: z.number().int().min(5).max(600).nullable(),
+    /** Shows how many days in a row something was read. */
+    showsStreak: z.boolean(),
+
+    colorMode: z.enum(["auto", "light", "dark"]),
+    coverSize: z.enum(["small", "medium", "large"]),
+    /** Page that the app opens at: the home, the library or the chapter that is being read. */
+    startsAt: z.enum(["home", "library", "reading"]),
+    showsCarousel: z.boolean(),
+    /** Goes on to the next one without being touched. */
+    turnsCarousel: z.boolean(),
+    lessMotion: z.boolean(),
+    /** Covers of works for adults are out of focus. */
+    hidesSensitiveCovers: z.boolean(),
+
+    /** What stays on screen when the bars of the reader are hidden. */
+    shownWhileReading: z.enum(["nothing", "place", "time", "both"]),
+    /** When a chapter counts as read: at its end, when the next one is opened, or only by hand. */
+    finishesAt: z.enum(["end", "next", "never"]),
+    keepsScreenOn: z.boolean(),
+    /** Without it, the size of the letters is the same on every device. */
+    sizeByDevice: z.boolean(),
+    readerSizes: z.record(z.string(), z.object({ size: z.number().min(14).max(32) })),
+
+    /** Whether animations move by themselves, when they are touched, or never. */
+    animations: z.enum(["always", "touch", "still"]),
+    autoplaysVideos: z.boolean(),
+    showsSubtitles: z.boolean(),
+    describesPictures: z.boolean(),
+    savesData: z.boolean(),
+
+    /** Percentage of the size of the interface. */
+    interfaceSize: z.number().int().min(90).max(150),
+    highContrast: z.boolean(),
+    dyslexiaFont: z.boolean(),
+    readingRuler: z.boolean(),
+    largeTargets: z.boolean(),
+
+    /** Sends the chosen words to other sites, that whoever reads decides. */
+    looksUp: z.boolean(),
+    /** Addresses with `{text}` where the words go. Empty without that button. */
+    defineUrl: z.string().max(500),
+    translateUrl: z.string().max(500),
+
+    /** What the sides of the screen do, and the keys that go with it. */
+    touchZones: z.enum(["normal", "oneHand", "leftHanded"]),
+    /** Keys that were changed. */
+    shortcuts: z.partialRecord(z.enum(shortcutActions), z.string().min(1).max(20)),
   })
   .partial();
 export type Preferences = z.infer<typeof preferencesSchema>;
