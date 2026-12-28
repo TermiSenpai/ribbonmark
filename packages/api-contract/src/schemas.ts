@@ -1,4 +1,4 @@
-import { documentSchema, locatorSchema } from "@app/content";
+import { anchorSchema, documentSchema, locatorSchema } from "@app/content";
 import { z } from "zod";
 
 /** The server answers with codes. Turning them into sentences is up to the client. */
@@ -118,3 +118,36 @@ export const readerSettingsByScopeSchema = z.record(z.string(), readerSettingsSc
 export type ReaderSettingsByScope = z.infer<typeof readerSettingsByScopeSchema>;
 
 export const refreshResultSchema = z.object({ changed: z.boolean() });
+
+export const markColors = ["yellow", "green", "blue", "pink"] as const;
+export const markColorSchema = z.enum(markColors);
+export type MarkColor = z.infer<typeof markColorSchema>;
+
+const annotationFields = z.object({
+  chapterId: z.string(),
+  kind: z.enum(["highlight", "bookmark"]),
+  /** Only highlights have one. */
+  color: markColorSchema.nullable(),
+  note: z.string().max(10_000),
+  anchor: anchorSchema,
+  createdAt: isoDate,
+  /** By the clock of the device. The most recent change wins. */
+  updatedAt: isoDate,
+});
+export const annotationInputSchema = annotationFields.refine(
+  ({ kind, color }) => (kind === "highlight") === (color !== null),
+);
+export type AnnotationInput = z.infer<typeof annotationInputSchema>;
+
+export const annotationSchema = annotationFields.extend({
+  id: z.string(),
+  /** False when its text is no longer in the chapter. It keeps the last text it had. */
+  located: z.boolean(),
+  workId: z.string(),
+  workTitle: z.string(),
+  chapterNumber: z.string(),
+  chapterTitle: z.string().nullable(),
+  /** False when the chapter is no longer in the work. */
+  chapterAvailable: z.boolean(),
+});
+export type Annotation = z.infer<typeof annotationSchema>;

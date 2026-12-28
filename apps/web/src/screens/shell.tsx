@@ -1,6 +1,6 @@
 import { AppShell } from "@app/ui";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { House } from "lucide-react";
+import { ChartNoAxesColumn, House } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_NAME } from "../app-config.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -21,6 +21,13 @@ export function Shell() {
           icon: <House size={20} aria-hidden />,
           link: <Link to="/" />,
           active: path === "/",
+        },
+        {
+          id: "activity",
+          label: t("nav.activity"),
+          icon: <ChartNoAxesColumn size={20} aria-hidden />,
+          link: <Link to="/activity/notes" />,
+          active: path.startsWith("/activity"),
         },
       ]}
       mode={mode}

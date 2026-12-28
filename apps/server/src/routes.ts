@@ -1,4 +1,6 @@
 import {
+  annotationInputSchema,
+  annotationSchema,
   chapterSchema,
   type ErrorCode,
   errorSchema,
@@ -14,6 +16,7 @@ import type { ContentDocument } from "@app/content";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { deleteAnnotation, listAnnotations, saveAnnotation } from "./annotations.ts";
 import type { Db } from "./db/database.ts";
 import type { AssetStore } from "./library/asset-store.ts";
 import type { LinkedWorks } from "./library/linked-works.ts";
@@ -83,6 +86,43 @@ export async function apiRoutes(instance: FastifyInstance, { db, store, linkedWo
     async ({ params, body }) => {
       saveReaderSettings(db, userId, params.scope, body);
       return getReaderSettings(db, userId);
+    },
+  );
+
+  const annotationId = z.object({ id: z.uuid() });
+
+  app.get(
+    "/annotations",
+    {
+      schema: {
+        querystring: z.object({ workId: z.string().optional() }),
+        response: { 200: z.array(annotationSchema) },
+      },
+    },
+    async ({ query }) => listAnnotations(db, userId, query.workId),
+  );
+
+  app.put(
+    "/annotations/:id",
+    {
+      schema: {
+        params: annotationId,
+        body: annotationInputSchema,
+        response: { 204: z.undefined(), ...errors },
+      },
+    },
+    async ({ params, body }, reply) =>
+      saveAnnotation(db, userId, params.id, body)
+        ? reply.code(204).send()
+        : reply.code(404).send(failure("notFound")),
+  );
+
+  app.delete(
+    "/annotations/:id",
+    { schema: { params: annotationId, response: { 204: z.undefined(), ...errors } } },
+    async ({ params }, reply) => {
+      deleteAnnotation(db, userId, params.id);
+      return reply.code(204).send();
     },
   );
 

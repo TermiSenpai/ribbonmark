@@ -1,6 +1,7 @@
 import type { PositionInput } from "@app/api-contract";
 import { expect, test, vi } from "vitest";
 import { PositionStore } from "../src/reading/positions.ts";
+import { memoryStorage } from "./helpers.ts";
 
 const position = (charOffset: number, readAt: string): PositionInput => ({
   locator: {
@@ -12,20 +13,6 @@ const position = (charOffset: number, readAt: string): PositionInput => ({
   readAt,
   finished: false,
 });
-
-function memoryStorage(): Storage {
-  const map = new Map<string, string>();
-  return {
-    get length() {
-      return map.size;
-    },
-    clear: () => map.clear(),
-    getItem: (key) => map.get(key) ?? null,
-    key: (index) => [...map.keys()][index] ?? null,
-    removeItem: (key) => void map.delete(key),
-    setItem: (key, value) => void map.set(key, value),
-  };
-}
 
 test("the most recent position wins, here or on the server", () => {
   const store = new PositionStore(memoryStorage(), async () => {});

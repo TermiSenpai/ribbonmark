@@ -15,6 +15,13 @@
       "when": 1798459968098,
       "tag": "0001_freezing_triton",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798464189613,
+      "tag": "0002_magical_true_believers",
+      "breakpoints": true
     }
   ]
 }

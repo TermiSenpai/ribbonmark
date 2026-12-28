@@ -1,5 +1,8 @@
 import { z } from "zod";
 import {
+  type Annotation,
+  type AnnotationInput,
+  annotationSchema,
   type Chapter,
   chapterSchema,
   type ErrorCode,
@@ -39,6 +42,11 @@ export type ApiClient = {
   refreshLibrary(): Promise<{ changed: boolean }>;
   getReaderSettings(): Promise<ReaderSettingsByScope>;
   saveReaderSettings(scope: string, settings: ReaderSettings): Promise<ReaderSettingsByScope>;
+  /** Highlights, notes and bookmarks of every work, in reading order. */
+  listAnnotations(): Promise<Annotation[]>;
+  /** Creates it or replaces it. The id is chosen here, so sending it twice does no harm. */
+  saveAnnotation(id: string, input: AnnotationInput, options?: { keepalive?: boolean }): Promise<void>;
+  deleteAnnotation(id: string): Promise<void>;
 };
 
 export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...args)): ApiClient {
@@ -73,5 +81,12 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
       readerSettingsByScopeSchema.parse(await send("GET", "/me/reader-settings")),
     saveReaderSettings: async (scope, settings) =>
       readerSettingsByScopeSchema.parse(await send("PUT", `/me/reader-settings/${id(scope)}`, settings)),
+    listAnnotations: async () => z.array(annotationSchema).parse(await send("GET", "/annotations")),
+    saveAnnotation: async (annotationId, input, options) => {
+      await send("PUT", `/annotations/${id(annotationId)}`, input, options?.keepalive);
+    },
+    deleteAnnotation: async (annotationId) => {
+      await send("DELETE", `/annotations/${id(annotationId)}`);
+    },
   };
 }

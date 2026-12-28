@@ -46,7 +46,7 @@ export async function startServer(options: Partial<ServerOptions> = {}) {
     closed = true;
   };
   onTestFinished(close);
-  const request = async (method: "GET" | "PUT" | "POST", url: string, payload?: object) => {
+  const request = async (method: "GET" | "PUT" | "POST" | "DELETE", url: string, payload?: object) => {
     const response = await server.app.inject({ method, url: `/api${url}`, ...(payload ? { payload } : {}) });
     return { status: response.statusCode, body: response.body ? response.json() : undefined };
   };

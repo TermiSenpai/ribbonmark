@@ -14,6 +14,8 @@ export type ReaderLabels = {
   footnotes: string;
   backToText: string;
   footnote: (id: string) => string;
+  seeNote: string;
+  bookmark: string;
   callout: Record<CalloutKind, string>;
   player: {
     play: string;

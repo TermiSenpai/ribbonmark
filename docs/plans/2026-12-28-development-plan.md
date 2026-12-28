@@ -50,8 +50,8 @@ Dos cosas que condicionan el plan:
 |---|---|---|
 | **0. Leer la novela** | La carpeta enlazada se lee con ajustes y sin perder el sitio | Hecha |
 | **1. Lector multimedia** | Imágenes, GIF, vídeo, audio y bloques de la historia, con su visor y su índice | Hecha |
-| **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Siguiente |
-| **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Pendiente |
+| **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Hecha |
+| **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Siguiente |
 | **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Pendiente |
 | **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Pendiente |
 | **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Pendiente |
@@ -95,6 +95,14 @@ Dos cosas que condicionan el plan:
 - Panel en el lector, pestaña de notas en la ficha y pantalla común con filtros.
 - Exportar a Markdown y JSON.
 - **Hecha cuando:** una nota sobrevive a retocar, partir, unir y mover su párrafo, y nunca se pierde en silencio.
+
+Cómo quedó:
+
+- Subrayados, notas y marcadores son un solo tipo de dato, con un identificador creado en el navegador. Guardar dos veces lo mismo no duplica nada y gana el cambio más reciente.
+- Cada nota guarda dónde empieza y acaba, su cita y el texto de alrededor. Al cambiar un capítulo se busca de nuevo su sitio; si no aparece queda en «Sin ubicar» y vuelve sola si el texto vuelve.
+- Lo escrito espera en el navegador hasta que el servidor lo confirma.
+- El panel del lector pasa a llamarse «Esta obra», con las pestañas «Capítulos» y «Notas».
+- «Leer desde aquí» en la barra de selección llega con la lectura en voz alta, en la fase 7.
 
 ### Fase 3: biblioteca
 

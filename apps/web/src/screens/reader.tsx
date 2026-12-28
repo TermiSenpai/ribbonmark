@@ -1,4 +1,4 @@
-import { assetUrl, type Chapter, stillUrl, type WorkDetail } from "@app/api-contract";
+import { assetUrl, type Chapter, markColors, stillUrl, type WorkDetail } from "@app/api-contract";
 import {
   ChapterView,
   hasAnimations,
@@ -17,12 +17,13 @@ import {
   ReaderBar,
   ReaderFooter,
   SidePanel,
+  Tabs,
   Toast,
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ALargeSmall, List, Maximize, Minimize, Pause, Play } from "lucide-react";
-import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ALargeSmall, Bookmark, List, Maximize, Minimize, Pause, Play } from "lucide-react";
+import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queries, queryClient } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -39,16 +40,17 @@ import { useBars } from "../reading/use-bars.ts";
 import { useChapterPosition } from "../reading/use-chapter-position.ts";
 import { useReaderSettings } from "../reading/use-reader-settings.ts";
 import { useFullscreen, useWakeLock } from "../reading/use-screen.ts";
+import { useChapterNotes } from "./chapter-notes.tsx";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./reader.module.css";
 import { ReaderSettingsForm } from "./reader-settings-form.tsx";
 
-export function ReaderScreen({ chapterId }: { chapterId: string }) {
+export function ReaderScreen({ chapterId, noteId }: { chapterId: string; noteId?: string | undefined }) {
   const chapter = useQuery(queries.chapter(chapterId));
   const work = useQuery({ ...queries.work(chapter.data?.workId ?? ""), enabled: chapter.data !== undefined });
   const error = chapter.error ?? work.error;
   if (chapter.data && work.data && (chapter.isFetchedAfterMount || chapter.isError)) {
-    return <OpenChapter chapter={chapter.data} work={work.data} />;
+    return <OpenChapter chapter={chapter.data} work={work.data} noteId={noteId} />;
   }
   if (!error) return null;
   const retry = () => {
@@ -60,7 +62,15 @@ export function ReaderScreen({ chapterId }: { chapterId: string }) {
 
 const RETURN_OFFER_MS = 20_000;
 
-function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) {
+function OpenChapter({
+  chapter,
+  work,
+  noteId,
+}: {
+  chapter: Chapter;
+  work: WorkDetail;
+  noteId: string | undefined;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
@@ -70,7 +80,7 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   const position = useChapterPosition(chapter, article);
   const bars = useBars();
   const fullscreen = useFullscreen();
-  const [panel, setPanel] = useState<"contents" | "settings" | null>(null);
+  const [panel, setPanel] = useState<"contents" | "notes" | "settings" | null>(null);
   const [animationsPaused, setAnimationsPaused] = useAnimationsPaused();
   const [sound, setSound] = useState<Sound | null>(null);
   const isAnimated = useMemo(() => hasAnimations(chapter.document), [chapter.document]);
@@ -78,6 +88,17 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   const theme = settings.theme === "auto" ? (mode === "dark" ? "night" : "paper") : settings.theme;
   const title = chapter.title ?? t("work.chapter", { number: chapter.number });
   const barsHidden = !bars.visible && panel === null;
+  const showNotes = useCallback(() => setPanel("notes"), []);
+  const notes = useChapterNotes({
+    chapter,
+    work,
+    article,
+    position,
+    noteId,
+    isReady: position.isReady && ready,
+    onMove: bars.ignoreNextScroll,
+    onWrite: showNotes,
+  });
   useWakeLock();
 
   useLayoutEffect(() => {
@@ -113,13 +134,17 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
     position.saveNow();
     void navigate({ to: "/read/$chapterId", params: { chapterId: id } });
   };
-  const toggle = (name: "contents" | "settings") => setPanel((current) => (current === name ? null : name));
+  const toggle = (name: "contents" | "notes" | "settings") =>
+    setPanel((current) => (current === name ? null : name));
 
   const goToSection = (blockId: string) => {
-    // On small screens the index covers the text it leads to.
-    if (document.querySelector("dialog:modal")) setPanel(null);
+    uncover();
     bars.ignoreNextScroll();
     position.goToBlock(blockId);
+  };
+  /** On small screens the panel covers the text it leads to. */
+  const uncover = () => {
+    if (document.querySelector("dialog:modal")) setPanel(null);
   };
 
   const keys: Record<string, () => void> = {
@@ -129,7 +154,12 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
     f: () => fullscreen.supported && fullscreen.toggle(),
     "[": () => open(chapter.previousId),
     "]": () => open(chapter.nextId),
-    escape: () => (panel ? setPanel(null) : bars.toggle()),
+    b: notes.toggleBookmark,
+    n: () => notes.write() || toggle("notes"),
+    c: notes.copy,
+    delete: notes.removeActive,
+    ...Object.fromEntries(markColors.map((color, index) => [`${index + 1}`, () => notes.paint(color)])),
+    escape: () => notes.dismiss() || (panel ? setPanel(null) : bars.toggle()),
   };
   const latestKeys = useRef(keys);
   latestKeys.current = keys;
@@ -159,8 +189,9 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   const handleTap = (event: MouseEvent) => {
     const onControl =
       event.target instanceof Element &&
-      event.target.closest("a, button, summary, input, dialog, [data-player]");
-    if (!onControl && !noteWasOpen.current && !window.getSelection()?.toString()) bars.toggle();
+      event.target.closest("a, button, summary, input, dialog, mark, [role=toolbar], [data-player]");
+    if (onControl || noteWasOpen.current || window.getSelection()?.toString()) return;
+    if (!notes.dismiss()) bars.toggle();
   };
 
   const percent = Math.round(position.progress * 100);
@@ -192,10 +223,17 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
             <IconButton
               label={t("reader.contents")}
               shortcut="t"
-              aria-expanded={panel === "contents"}
+              aria-expanded={panel === "contents" || panel === "notes"}
               onClick={() => toggle("contents")}
             >
               <List size={20} aria-hidden />
+            </IconButton>
+            <IconButton
+              label={t(notes.bookmarkInView ? "reader.removeBookmark" : "reader.bookmark")}
+              shortcut="b"
+              onClick={notes.toggleBookmark}
+            >
+              <Bookmark size={20} fill={notes.bookmarkInView ? "currentColor" : "none"} aria-hidden />
             </IconButton>
             <IconButton
               label={t("reader.settings")}
@@ -241,6 +279,8 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
           finished={position.finished}
           animationsPaused={animationsPaused}
           onSound={setSound}
+          marks={notes.marks}
+          onMark={notes.onMark}
         />
         <End chapter={chapter} work={work} finished={position.finished} onAgain={position.toStart} />
       </main>
@@ -268,69 +308,89 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
           />
         </SidePanel>
       )}
-      {panel === "contents" && (
-        <SidePanel title={t("reader.contents")} closeLabel={t("reader.close")} onClose={() => setPanel(null)}>
-          <ChapterList
-            labels={{ finished: t("work.finished"), isNew: t("work.new"), progress: t("work.progress") }}
-            items={work.chapters.map((item) => ({
-              id: item.id,
-              title: chapterName(item, t),
-              meta: chapterMeta(item, t),
-              progress: item.id === chapter.id ? position.progress : item.progress,
-              finished: item.id === chapter.id ? position.finished : item.finished,
-              isNew:
-                item.id !== chapter.id && isUnread(item) && work.newChapters.some(({ id }) => id === item.id),
-              current: item.id === chapter.id,
-              sections:
-                item.id === chapter.id
-                  ? sectionsOf(chapter.document, position.currentBlockId, item.narrator).map((section) => ({
-                      ...section,
-                      onSelect: () => goToSection(section.id),
-                    }))
-                  : [],
-              link: (
-                <Link
-                  to="/read/$chapterId"
-                  params={{ chapterId: item.id }}
-                  onClick={() => {
-                    position.saveNow();
-                    setPanel(null);
-                  }}
-                />
-              ),
-            }))}
-          />
+      {notes.bar}
+      {(panel === "contents" || panel === "notes") && (
+        <SidePanel title={t("reader.thisWork")} closeLabel={t("reader.close")} onClose={() => setPanel(null)}>
+          <Tabs
+            label={t("reader.thisWork")}
+            tabs={[
+              { id: "contents", label: t("work.contents") },
+              { id: "notes", label: t("reader.notes") },
+            ]}
+            value={panel}
+            onChange={setPanel}
+          >
+            {panel === "notes" ? (
+              notes.list(uncover)
+            ) : (
+              <ChapterList
+                labels={{ finished: t("work.finished"), isNew: t("work.new"), progress: t("work.progress") }}
+                items={work.chapters.map((item) => ({
+                  id: item.id,
+                  title: chapterName(item, t),
+                  meta: chapterMeta(item, t),
+                  progress: item.id === chapter.id ? position.progress : item.progress,
+                  finished: item.id === chapter.id ? position.finished : item.finished,
+                  isNew:
+                    item.id !== chapter.id &&
+                    isUnread(item) &&
+                    work.newChapters.some(({ id }) => id === item.id),
+                  current: item.id === chapter.id,
+                  sections:
+                    item.id === chapter.id
+                      ? sectionsOf(chapter.document, position.currentBlockId, item.narrator).map(
+                          (section) => ({
+                            ...section,
+                            onSelect: () => goToSection(section.id),
+                          }),
+                        )
+                      : [],
+                  link: (
+                    <Link
+                      to="/read/$chapterId"
+                      params={{ chapterId: item.id }}
+                      onClick={() => {
+                        position.saveNow();
+                        setPanel(null);
+                      }}
+                    />
+                  ),
+                }))}
+              />
+            )}
+          </Tabs>
         </SidePanel>
       )}
-      {position.canReturn ? (
-        <Toast
-          action={
-            <Button
-              variant="ghost"
-              onClick={() => {
-                bars.ignoreNextScroll();
-                position.returnToOrigin();
-              }}
-            >
-              {t("reader.returnBack")}
-            </Button>
-          }
-        >
-          {t("reader.percent", { percent })}
-        </Toast>
-      ) : (
-        position.isApproximate && (
+      {notes.toast ??
+        (position.canReturn ? (
           <Toast
             action={
-              <Button variant="ghost" onClick={position.dismissApproximate}>
-                {t("reader.dismiss")}
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  bars.ignoreNextScroll();
+                  position.returnToOrigin();
+                }}
+              >
+                {t("reader.returnBack")}
               </Button>
             }
           >
-            {t("reader.approximate")}
+            {t("reader.percent", { percent })}
           </Toast>
-        )
-      )}
+        ) : (
+          position.isApproximate && (
+            <Toast
+              action={
+                <Button variant="ghost" onClick={position.dismissApproximate}>
+                  {t("reader.dismiss")}
+                </Button>
+              }
+            >
+              {t("reader.approximate")}
+            </Toast>
+          )
+        ))}
     </div>
   );
 }
@@ -418,6 +478,8 @@ function useReaderLabels(): ReaderLabels {
       footnotes: t("content.footnotes"),
       backToText: t("content.backToText"),
       footnote: (number) => t("content.footnote", { number }),
+      seeNote: t("notes.see"),
+      bookmark: t("notes.bookmark"),
       callout: {
         letter: t("content.letter"),
         chat: t("content.chat"),

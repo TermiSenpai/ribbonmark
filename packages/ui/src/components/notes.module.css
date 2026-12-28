@@ -1,0 +1,207 @@
+.hidden,
+.dot input {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dots {
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  & [data-color] {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: 50%;
+    background: var(--mark);
+  }
+
+  & :checked + [data-color] {
+    outline: 3px solid var(--color-text);
+    outline-offset: 1px;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+  }
+}
+
+.dot [data-color="yellow"],
+.card[data-color="yellow"] {
+  --mark: var(--color-note-yellow);
+}
+
+.dot [data-color="green"],
+.card[data-color="green"] {
+  --mark: var(--color-note-green);
+}
+
+.dot [data-color="blue"],
+.card[data-color="blue"] {
+  --mark: var(--color-note-blue);
+}
+
+.dot [data-color="pink"],
+.card[data-color="pink"] {
+  --mark: var(--color-note-pink);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  overflow: clip;
+  padding: 1.125rem 1.125rem var(--space-3) 1.4375rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  overflow-wrap: anywhere;
+
+  &::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 5px solid var(--mark);
+    content: "";
+  }
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  font-family: var(--font-read);
+  font-size: var(--type-lead);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.link {
+  border-radius: 4px;
+
+  &:hover .quote,
+  &:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--type-body);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  margin-block: -0.25rem;
+  margin-inline-end: -0.5rem;
+}
+
+@media (hover: hover) {
+  .card:not(:hover, :focus-within) > .foot .tools {
+    opacity: 0;
+  }
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-1);
+
+  & textarea {
+    inline-size: 100%;
+    min-block-size: 5.5rem;
+    max-block-size: 20rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    font-size: max(var(--type-body), 1rem);
+    line-height: 1.45;
+    resize: vertical;
+    field-sizing: content;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4) 1.25rem;
+  align-items: start;
+
+  &.narrow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+.bookmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 3.5rem;
+
+  & > svg {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  & > :nth-child(2) {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  & .quote {
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  & strong {
+    font-weight: 600;
+  }
+}
+
+.place {
+  display: grid;
+  gap: 2px;
+}
+
+.small {
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+}

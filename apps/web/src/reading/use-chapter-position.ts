@@ -170,6 +170,9 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     /** Block being read, to know in which part of the chapter it is. */
     currentBlockId: tracker.current?.current()?.blockId ?? null,
     goToBlock: (blockId: string) => jumpAway((follow) => follow.goTo({ blockId, charOffset: 0 })),
+    goToPoint: (point: Point) => jumpAway((follow) => follow.goTo(point)),
+    currentPoint: () => tracker.current?.current() ?? firstPoint(chapter.document),
+    isInView: (point: Point) => tracker.current?.isInView(point) ?? false,
     seek: (value: number) => jumpAway((follow) => follow.seek(value)),
     returnToOrigin: () => {
       if (origin) jump((follow) => follow.goTo(origin));

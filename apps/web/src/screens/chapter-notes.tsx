@@ -1,0 +1,315 @@
+import type { Annotation, Chapter, MarkColor, WorkDetail } from "@app/api-contract";
+import { bookmarkAnchor, createAnchor, resolveAnchor } from "@app/content";
+import { type TextMark, useSelectedText } from "@app/reader";
+import { Button, ButtonLink, SelectionBar, Toast } from "@app/ui";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { colorOptions } from "../connectors/notes.ts";
+import type { useChapterPosition } from "../reading/use-chapter-position.ts";
+import { newNote, useNotes } from "../reading/use-notes.ts";
+import { NoteList, useNoteRemoval } from "./note-list.tsx";
+import styles from "./notes.module.css";
+
+const MESSAGE_MS = 4000;
+const FOUND_MS = 2500;
+
+type Options = {
+  chapter: Chapter;
+  work: WorkDetail;
+  article: RefObject<HTMLElement | null>;
+  position: ReturnType<typeof useChapterPosition>;
+  /** Note to go to when the chapter opens. */
+  noteId: string | undefined;
+  isReady: boolean;
+  onMove: () => void;
+  /** A note is about to be written: its place is the panel. */
+  onWrite: () => void;
+};
+
+/** Highlights, notes and bookmarks of the chapter that is open. */
+export function useChapterNotes(options: Options) {
+  const { chapter, work, article, position, noteId, isReady, onMove, onWrite } = options;
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const store = useNotes();
+  const removal = useNoteRemoval(store);
+  const { selected, clear } = useSelectedText(article);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const lastColor = useRef<MarkColor>("yellow");
+  const [, measureAgain] = useReducer((count: number) => count + 1, 0);
+
+  const notes = useMemo(
+    () =>
+      store.list
+        .filter((note) => note.chapterId === chapter.id)
+        // The text on screen and the notes can arrive from different versions of the chapter.
+        .map((note): Annotation => {
+          if (note.anchor.contentRevision === chapter.revision) return note;
+          const anchor = resolveAnchor(chapter.document, chapter.revision, note.anchor);
+          return anchor ? { ...note, anchor, located: true } : { ...note, located: false };
+        })
+        .sort((a, b) => a.anchor.progress - b.anchor.progress),
+    [store.list, chapter],
+  );
+  const marks = useMemo(
+    (): TextMark[] =>
+      notes
+        .filter((note) => note.located)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(({ id, kind, color, note, anchor }) => ({
+          id,
+          kind,
+          color: color ?? undefined,
+          hasNote: note !== "",
+          start: anchor.start,
+          end: anchor.end,
+        })),
+    [notes],
+  );
+  const active = selected ? null : (notes.find((note) => note.id === activeId) ?? null);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), MESSAGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  // Opening a panel or turning the device moves the text under the bar.
+  const isBarOpen = selected !== null || active !== null;
+  useEffect(() => {
+    if (!isBarOpen || !article.current) return;
+    const observer = new ResizeObserver(measureAgain);
+    observer.observe(article.current);
+    window.addEventListener("resize", measureAgain);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measureAgain);
+    };
+  }, [isBarOpen, article]);
+
+  const { goToPoint } = position;
+  const goTo = (note: Annotation) => {
+    const { blockId, offset } = note.anchor.start;
+    const block = article.current?.querySelector(`[data-block-id="${CSS.escape(blockId)}"]`);
+    for (let cover = block?.closest("details"); cover; cover = cover.parentElement?.closest("details"))
+      cover.open = true;
+    onMove();
+    goToPoint({ blockId, charOffset: offset });
+    const pieces = marksOf(article.current, note.id);
+    for (const piece of pieces) piece.dataset.found = "";
+    window.setTimeout(() => {
+      for (const piece of pieces) delete piece.dataset.found;
+    }, FOUND_MS);
+  };
+
+  const wanted = useRef(noteId);
+  const latestGoTo = useRef(goTo);
+  latestGoTo.current = goTo;
+  useEffect(() => {
+    if (!isReady || !store.isLoaded || !wanted.current) return;
+    const note = notes.find((candidate) => candidate.id === wanted.current && candidate.located);
+    wanted.current = undefined;
+    // Without it in the address, loading the page again returns to the line being read.
+    void navigate({ to: "/read/$chapterId", params: { chapterId: chapter.id }, search: {}, replace: true });
+    if (note) latestGoTo.current(note);
+  }, [isReady, store.isLoaded, notes, navigate, chapter.id]);
+
+  const highlight = (color: MarkColor): Annotation | null => {
+    if (!selected) return null;
+    const { start, end } = selected.text;
+    const anchor = createAnchor(chapter.document, chapter.revision, start, end);
+    if (!anchor) return null;
+    lastColor.current = color;
+    const isSame = (note: Annotation) =>
+      note.kind === "highlight" &&
+      JSON.stringify([note.anchor.start, note.anchor.end]) === JSON.stringify([anchor.start, anchor.end]);
+    const existing = notes.find((note) => note.located && isSame(note));
+    return store.save(
+      existing ? { ...existing, color } : newNote(work, chapter, { kind: "highlight", color, anchor }),
+    );
+  };
+  const paint = (color: MarkColor) => {
+    if (active) {
+      lastColor.current = color;
+      store.save({ ...active, color });
+      setActiveId(null);
+    } else if (highlight(color)) clear();
+  };
+  /** Tells whether there was something to write about. */
+  const write = () => {
+    const note = active ?? highlight(lastColor.current);
+    if (!note) return false;
+    clear();
+    setActiveId(null);
+    setEditing(note.id);
+    onWrite();
+    return true;
+  };
+  const copy = () => {
+    const quote = active?.anchor.quote ?? selected?.text.text;
+    if (!quote) return;
+    const chapterText = t("work.chapterShort", { number: chapter.number }).toLocaleLowerCase();
+    const text = t("notes.citation", { quote: quote.trim(), work: work.title, chapter: chapterText });
+    void copyText(text).then((isCopied) => setMessage(t(isCopied ? "notes.copied" : "notes.copyFailed")));
+    clear();
+    setActiveId(null);
+  };
+  const removeActive = () => {
+    if (!active) return;
+    removal.onRemove(active);
+    setActiveId(null);
+  };
+
+  const bookmarkInView = notes.find(
+    ({ kind, located, anchor }) =>
+      kind === "bookmark" &&
+      located &&
+      position.isInView({ blockId: anchor.start.blockId, charOffset: anchor.start.offset }),
+  );
+  const toggleBookmark = () => {
+    if (bookmarkInView) {
+      removal.onRemove(bookmarkInView);
+      return;
+    }
+    const point = position.currentPoint();
+    const anchor =
+      point &&
+      bookmarkAnchor(chapter.document, chapter.revision, {
+        blockId: point.blockId,
+        offset: point.charOffset,
+      });
+    if (!anchor) return;
+    store.save(newNote(work, chapter, { kind: "bookmark", color: null, anchor }));
+    setMessage(t("notes.bookmarked"));
+  };
+
+  const passage = selected ? [selected.range] : marksOf(article.current, active?.id);
+  const box = boxOf(passage);
+  const colors = colorOptions(t).map((color, index) => ({ ...color, shortcut: `${index + 1}` }));
+
+  return {
+    marks,
+    /** Tapping a highlight shows what can be done with it; its sign opens the note. */
+    onMark: useCallback(
+      (id: string, _: HTMLElement, part: "mark" | "note") => {
+        if (window.getSelection()?.toString()) return;
+        if (part === "mark") {
+          setActiveId((current) => (current === id ? null : id));
+          return;
+        }
+        setActiveId(null);
+        setEditing(id);
+        onWrite();
+      },
+      [onWrite],
+    ),
+    paint,
+    write,
+    copy,
+    removeActive,
+    toggleBookmark,
+    bookmarkInView: bookmarkInView !== undefined,
+    /** Closes what is open on the text. Tells whether there was something. */
+    dismiss: () => {
+      if (!selected && !active) return false;
+      clear();
+      setActiveId(null);
+      return true;
+    },
+    bar: (selected || active) && box && (
+      <SelectionBar
+        box={box}
+        label={t("notes.selection")}
+        colors={colors}
+        color={active?.color}
+        onColor={paint}
+        note={{ exists: !!active?.note, onOpen: write }}
+        onCopy={copy}
+        onRemove={active ? removeActive : undefined}
+        labels={{
+          addNote: t("notes.add"),
+          seeNote: t("notes.see"),
+          copy: t("notes.copy"),
+          remove: t("notes.remove"),
+        }}
+      />
+    ),
+    list: (onLeave: () => void) => (
+      <div className={styles.list}>
+        {notes.length === 0 ? (
+          <p className={styles.hint}>{t("notes.emptyChapter")}</p>
+        ) : (
+          <NoteList
+            narrow
+            notes={notes}
+            store={store}
+            onRemove={removal.onRemove}
+            editing={editing}
+            onEdit={setEditing}
+            linkTo={(note) => (
+              <Link
+                to="/read/$chapterId"
+                params={{ chapterId: chapter.id }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onLeave();
+                  goTo(note);
+                }}
+              />
+            )}
+          />
+        )}
+        <ButtonLink variant="ghost" link={<Link to="/works/$workId/notes" params={{ workId: work.id }} />}>
+          {t("notes.allOfWork")}
+        </ButtonLink>
+      </div>
+    ),
+    toast:
+      removal.toast ??
+      (message ? (
+        <Toast>{message}</Toast>
+      ) : store.unsent ? (
+        <Toast
+          action={
+            <Button variant="ghost" onClick={store.dismissUnsent}>
+              {t("reader.dismiss")}
+            </Button>
+          }
+        >
+          {t("notes.notSaved")}
+        </Toast>
+      ) : null),
+  };
+}
+
+const marksOf = (root: HTMLElement | null, id: string | undefined) =>
+  root && id ? [...root.querySelectorAll<HTMLElement>(`mark[data-mark-id="${CSS.escape(id)}"]`)] : [];
+
+function boxOf(parts: readonly (Range | HTMLElement)[]) {
+  const boxes = parts.map((part) => part.getBoundingClientRect()).filter(({ height }) => height > 0);
+  if (boxes.length === 0) return null;
+  return {
+    top: Math.min(...boxes.map(({ top }) => top)),
+    bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+    left: Math.min(...boxes.map(({ left }) => left)),
+    right: Math.max(...boxes.map(({ right }) => right)),
+  };
+}
+
+/** The clipboard of the browser asks for a secure page; the old way works in the rest. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = document.body.appendChild(document.createElement("textarea"));
+    field.value = text;
+    field.select();
+    const isCopied = document.execCommand("copy");
+    field.remove();
+    return isCopied;
+  }
+}

@@ -5,6 +5,8 @@ export type Point = { blockId: string; charOffset: number; blockFraction?: numbe
 
 /** The line being read is around here, not at the top edge. Share of the height of the screen. */
 const READING_LINE = 0.2;
+/** Pixels at each end of the screen where the bars can be. */
+const BARS = 64;
 
 /**
  * Knows which line is being read and keeps it in place when the text is laid out again.
@@ -57,6 +59,12 @@ export class PositionTracker {
   hold() {
     if (this.point) this.scrollTo(this.scrollFor(this.point) - this.lead);
     this.width = this.root.clientWidth;
+  }
+
+  /** Whether a point is on screen, not covered by the bars. */
+  isInView(point: Point): boolean {
+    const top = this.scrollFor(point) - window.scrollY + this.line();
+    return top >= BARS && top < this.screenHeight() - BARS;
   }
 
   current() {

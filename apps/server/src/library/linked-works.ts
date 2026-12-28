@@ -20,6 +20,7 @@ import {
   type WorkMetadata,
 } from "@app/importers";
 import { and, eq } from "drizzle-orm";
+import { relocateAnnotations } from "../annotations.ts";
 import type { Db } from "../db/database.ts";
 import { chapterRevisions, chapters, linkedFolders, works } from "../db/schema.ts";
 import { createId } from "../ids.ts";
@@ -239,8 +240,9 @@ export class LinkedWorks {
         tx.insert(chapters)
           .values({ id, workId, initial, createdAt: now, ...values })
           .run();
-      if (isNewText)
-        tx.insert(chapterRevisions).values({ chapterId: id, revision, document, createdAt: now }).run();
+      if (!isNewText) return;
+      tx.insert(chapterRevisions).values({ chapterId: id, revision, document, createdAt: now }).run();
+      relocateAnnotations(tx, id, revision, document);
     });
     return changed;
   }

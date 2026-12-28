@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, and picks up changes to the files while you read. It only answers to the computer it runs on.
+It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, and picks up changes to the files while you read. It only answers to the computer it runs on.
 
 ## Run it
 

@@ -19,6 +19,8 @@ export const labels: ReaderLabels = {
   footnotes: "NOTES",
   backToText: "BACK",
   footnote: (id) => `NOTE ${id}`,
+  seeNote: "SEE NOTE",
+  bookmark: "BOOKMARK",
   callout: {
     letter: "LETTER",
     chat: "CHAT",

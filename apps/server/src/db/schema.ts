@@ -1,5 +1,5 @@
-import type { ReaderSettings, Warning } from "@app/api-contract";
-import type { ContentDocument, Locator } from "@app/content";
+import type { AnnotationInput, ReaderSettings, Warning } from "@app/api-contract";
+import type { Anchor, ContentDocument, Locator } from "@app/content";
 import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 const id = () => text("id").primaryKey();
@@ -131,6 +131,32 @@ export const readingPositions = sqliteTable(
     finishedAt: time("finished_at"),
   },
   (table) => [primaryKey({ columns: [table.userId, table.chapterId] })],
+);
+
+/** Highlights, with or without a note, and bookmarks. */
+export const annotations = sqliteTable(
+  "annotations",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<AnnotationInput["kind"]>().notNull(),
+    color: text("color").$type<AnnotationInput["color"]>(),
+    note: text("note").notNull(),
+    /** Where it is in the last version of the chapter that has its text. */
+    anchor: text("anchor", { mode: "json" }).$type<Anchor>().notNull(),
+    located: integer("located", { mode: "boolean" }).notNull(),
+    createdAt: time("created_at").notNull(),
+    updatedAt: time("updated_at").notNull(),
+  },
+  (table) => [
+    index("annotations_by_chapter").on(table.chapterId),
+    index("annotations_by_user").on(table.userId),
+  ],
 );
 
 export const readerSettings = sqliteTable(

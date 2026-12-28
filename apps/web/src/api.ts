@@ -1,10 +1,12 @@
 import { ApiError, createApiClient } from "@app/api-contract";
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { NoteStore } from "./reading/notes.ts";
 import { PositionStore } from "./reading/positions.ts";
 
 export const api = createApiClient();
 export const positions = new PositionStore(localStorage, api.savePosition);
+export const noteStore = new NoteStore(localStorage, api);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,6 +21,7 @@ export const queries = {
   works: queryOptions({ queryKey: ["works"], queryFn: api.listWorks }),
   work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => api.getWork(id) }),
   chapter: (id: string) => queryOptions({ queryKey: ["chapters", id], queryFn: () => api.getChapter(id) }),
+  annotations: queryOptions({ queryKey: ["annotations"], queryFn: api.listAnnotations }),
   readerSettings: queryOptions({
     queryKey: ["reader-settings"],
     queryFn: api.getReaderSettings,
@@ -36,7 +39,7 @@ export function useLibraryRefresh() {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        await positions.sendPending();
+        await Promise.all([positions.sendPending(), noteStore.sendPending()]);
         const { changed } = await api.refreshLibrary();
         if (changed && !stopped)
           await queryClient.invalidateQueries({

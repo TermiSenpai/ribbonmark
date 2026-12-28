@@ -1,0 +1,50 @@
+.screen {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 84rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-5);
+}
+
+.selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+
+  & h2 {
+    font-size: var(--type-title);
+    font-weight: 700;
+  }
+
+  & p {
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}

@@ -11,16 +11,19 @@ export function ChipGroup<T extends string>({
   options,
   value,
   onChange,
+  hideLabel = false,
 }: {
   label: string;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** The options explain themselves; only screen readers get the label. */
+  hideLabel?: boolean;
 }) {
   const name = useId();
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.label}>{label}</legend>
+      <legend className={hideLabel ? styles.hidden : styles.label}>{label}</legend>
       <div className={styles.chips}>
         {options.map((option) => (
           <label key={option.value} className={styles.chip}>

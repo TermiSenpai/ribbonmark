@@ -59267,7 +59267,7 @@
                           "fontFamily": "$font-ui",
                           "fontSize": 20,
                           "fontWeight": "700",
-                          "content": "Índice"
+                          "content": "Esta obra"
                         },
                         {
                           "id": "Az2Ow",
@@ -59277,6 +59277,49 @@
                           "descendants": {
                             "LjIlL": {
                               "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ycK6T",
+                      "name": "Panel Tabs",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "padding": [
+                        0,
+                        12,
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "id": "SfkGc",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Contents",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "MIK0u": {
+                              "content": "Capítulos"
+                            }
+                          }
+                        },
+                        {
+                          "id": "IL3rW",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Notes",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "XfbWW": {
+                              "content": "Notas"
                             }
                           }
                         }
@@ -59656,6 +59699,546 @@
             },
             {
               "id": "abD3V",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "PTUMr",
+          "x": 7600,
+          "y": 6700,
+          "name": "Reader Notes",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "FxAbq",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "ZSnV3": {
+                  "variant": {
+                    "kind": "filled"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "kRwAM",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hBTkG",
+                  "name": "Text Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    56,
+                    0,
+                    0,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "g0gzF",
+                      "name": "Chapter Text",
+                      "width": 640,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b1vPBI",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "No eran de bota ni de pie descalzo. Alguien había caminado de puntillas durante kilómetros, sin detenerse, sin desviarse, como quien vuelve a casa a oscuras y se sabe el pasillo de memoria.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Sjcnk",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HIF3n",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Entonces la luz volvió. Barrió la llanura de izquierda a derecha, despacio, y en mitad del recorrido se detuvo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "LaaOf",
+                          "type": "ref",
+                          "ref": "J8wzU9",
+                          "name": "Audio Wind",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fwiGR",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Había alguien de pie en el centro exacto del haz. No se cubría los ojos.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rYAST",
+                  "name": "Notes Panel",
+                  "width": 360,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    22,
+                    12,
+                    24,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "r5gbq",
+                      "name": "Contents Head",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        10,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WbNeM",
+                          "name": "Panel Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Esta obra"
+                        },
+                        {
+                          "id": "Bx6zq",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Close",
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZTVA7",
+                      "name": "Panel Tabs",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "id": "dyZvj",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Contents",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "XfbWW": {
+                              "content": "Capítulos"
+                            }
+                          }
+                        },
+                        {
+                          "id": "f3rkrK",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Notes",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "MIK0u": {
+                              "content": "Notas"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f9FgI",
+                      "name": "Notes List",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": [
+                        4,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "id": "f6bJC",
+                          "type": "ref",
+                          "ref": "dkIuK",
+                          "name": "Note",
+                          "width": "fill_container",
+                          "descendants": {
+                            "sQPtd": {
+                              "content": "sin detenerse, sin desviarse",
+                              "fontSize": 16
+                            },
+                            "Arq5t": {
+                              "content": "Repite el ritmo del capítulo 3."
+                            },
+                            "TQJtL": {
+                              "content": "Hoy"
+                            }
+                          }
+                        },
+                        {
+                          "id": "kGpq1",
+                          "type": "ref",
+                          "ref": "dkIuK",
+                          "name": "Note Being Edited",
+                          "width": "fill_container",
+                          "descendants": {
+                            "CDQ3R": {
+                              "fill": "$note-blue"
+                            },
+                            "sQPtd": {
+                              "content": "era el del fondo",
+                              "fontSize": 16
+                            },
+                            "Arq5t": {
+                              "type": "frame",
+                              "id": "t4fBCW",
+                              "name": "Note Field",
+                              "width": "fill_container",
+                              "height": 88,
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-md",
+                              "layout": "vertical",
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "NSu3q",
+                                  "name": "Note Draft",
+                                  "width": "fill_container",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-body",
+                                  "fontWeight": "normal",
+                                  "lineHeight": 1.45,
+                                  "content": "¿Fondo del mar o de la escalera? Aclararlo.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            "TQJtL": {
+                              "type": "frame",
+                              "id": "wuCYQ",
+                              "name": "Note Tools",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "pwPiH",
+                                  "name": "Note Colors",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "VgmD1",
+                                      "name": "Color yellow",
+                                      "width": 32,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "SRDe3",
+                                          "name": "Color Dot",
+                                          "width": 22,
+                                          "height": 22,
+                                          "fill": "$note-yellow"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "qELRV",
+                                      "name": "Color green",
+                                      "width": 32,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "djFEg",
+                                          "name": "Color Dot",
+                                          "width": 22,
+                                          "height": 22,
+                                          "fill": "$note-green"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "HfsWU",
+                                      "name": "Color blue",
+                                      "width": 32,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "dAFtF",
+                                          "name": "Color Dot",
+                                          "width": 22,
+                                          "height": 22,
+                                          "stroke": "$text",
+                                          "strokeWidth": 3,
+                                          "strokeAlignment": "outer",
+                                          "fill": "$note-blue"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "al2zs",
+                                      "name": "Color pink",
+                                      "width": 32,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "yQ0IE",
+                                          "name": "Color Dot",
+                                          "width": 22,
+                                          "height": 22,
+                                          "fill": "$note-pink"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "l9W33Y",
+                                  "name": "Note Actions",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "id": "KBm4z",
+                                      "type": "ref",
+                                      "ref": "S1U2ng",
+                                      "name": "Delete Note",
+                                      "descendants": {
+                                        "LjIlL": {
+                                          "icon": "trash-2"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "qqEtK",
+                                      "type": "ref",
+                                      "ref": "S1U2ng",
+                                      "name": "Finish Note",
+                                      "descendants": {
+                                        "LjIlL": {
+                                          "icon": "check"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mdu8H",
+                          "name": "Bookmark Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "padding": [
+                            8,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "IRkUl",
+                              "name": "Bookmark",
+                              "width": 20,
+                              "height": 20,
+                              "library": "lucide",
+                              "icon": "bookmark",
+                              "fill": "$text-muted"
+                            },
+                            {
+                              "type": "text",
+                              "id": "AsUYg",
+                              "name": "Bookmark Quote",
+                              "width": "fill_container",
+                              "fill": "$text",
+                              "fontFamily": "$font-read",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.4,
+                              "content": "Entonces la luz volvió.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kZd9S",
+                      "name": "Not Placed",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": [
+                        12,
+                        12,
+                        0,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "s39Q4",
+                          "name": "Not Placed Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "700",
+                          "content": "Sin ubicar"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Gmfjq",
+                          "name": "Not Placed Help",
+                          "width": "fill_container",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-caption",
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Su texto ya no está en el capítulo. Se conservan por si vuelve.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "u1ijT",
+                          "type": "ref",
+                          "ref": "dkIuK",
+                          "name": "Lost Note",
+                          "width": "fill_container",
+                          "descendants": {
+                            "CDQ3R": {
+                              "fill": "$note-pink"
+                            },
+                            "sQPtd": {
+                              "content": "la silla seguía en la orilla",
+                              "fontSize": 16
+                            },
+                            "Arq5t": {
+                              "enabled": false
+                            },
+                            "TQJtL": {
+                              "content": "19 dic"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "fZRk0",
               "type": "ref",
               "ref": "ezjIE",
               "name": "Reader Footer",

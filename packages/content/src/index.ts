@@ -1,3 +1,4 @@
+export * from "./anchor.ts";
 export * from "./locator.ts";
 export * from "./reconcile.ts";
 export * from "./schema.ts";

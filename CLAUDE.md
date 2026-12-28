@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -69,7 +69,7 @@ Model rules that are easy to break:
 
 - **A single-chapter work is a normal work with one chapter**, not a separate type. The UI adapts to the chapter count.
 - **`kind` and `readingProfile` are independent.** `kind` (novel, manga…) is metadata; `readingProfile` (`flow`, `paged`, `strip`, `fixed`) picks the renderer and can be overridden per chapter.
-- **Reading position is a `Locator`**, not a percentage: block id, then nearby quote, then percentage. Block ids must survive edits and re-imports.
+- **Reading position is a `Locator`**, not a percentage: block id, then nearby quote, then percentage. Block ids must survive edits and re-imports. Notes use an `Anchor` (start, end, quote and the text around it), relocated on every new revision; a note without its place is kept and shown as such, never dropped.
 - **Chapter revisions are immutable.** Publishing creates a new revision.
 - **Files in watched folders are never modified.** Editing such a work creates a managed copy.
 - **The server returns error codes, not sentences**, so that the client can translate them.

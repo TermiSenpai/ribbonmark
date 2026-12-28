@@ -227,3 +227,10 @@ legend.label {
     text-align: center;
   }
 }
+
+/* The usual four options fit in one line on a phone. */
+@media (width < 45rem) {
+  .chip {
+    padding-inline: var(--space-3);
+  }
+}

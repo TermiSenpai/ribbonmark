@@ -50,7 +50,12 @@ export function ChatMessage({
           {parts.colon && <span className={styles.colon}>{parts.colon}</span>}
         </>
       )}
-      <InlineView content={parts ? parts.rest : block.content} note={note} />
+      <InlineView
+        blockId={block.id}
+        offset={parts ? parts.speaker.length + parts.colon.length : 0}
+        content={parts ? parts.rest : block.content}
+        note={note}
+      />
     </p>
   );
 }

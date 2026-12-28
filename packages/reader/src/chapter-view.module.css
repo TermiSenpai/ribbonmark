@@ -1,4 +1,5 @@
 .chapter {
+  position: relative;
   display: flow-root;
   max-inline-size: calc(var(--read-measure) * 0.54em);
   margin-inline: auto;
@@ -375,4 +376,68 @@ h4.heading {
   color: var(--reader-link);
   font-family: var(--font-ui);
   font-weight: 600;
+}
+
+.mark {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &[data-color="yellow"] {
+    background: var(--color-mark-yellow);
+  }
+
+  &[data-color="green"] {
+    background: var(--color-mark-green);
+  }
+
+  &[data-color="blue"] {
+    background: var(--color-mark-blue);
+  }
+
+  &[data-color="pink"] {
+    background: var(--color-mark-pink);
+  }
+
+  /* The one that was just looked for. */
+  &[data-found] {
+    outline: 2px solid var(--reader-link);
+    outline-offset: 2px;
+  }
+}
+
+.noteSign {
+  position: relative;
+  margin-inline-start: 0.2em;
+  border-radius: 4px;
+  color: var(--reader-muted);
+  line-height: 1;
+  user-select: none;
+
+  & svg {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    vertical-align: -0.05em;
+  }
+
+  &::after {
+    position: absolute;
+    inset: -0.9em -0.7em;
+    content: "";
+  }
+}
+
+.ribbon {
+  position: absolute;
+  inset-inline-start: -1.3rem;
+  color: var(--color-accent-text);
+  text-indent: 0;
+  user-select: none;
+
+  & svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: currentcolor;
+    vertical-align: middle;
+  }
 }

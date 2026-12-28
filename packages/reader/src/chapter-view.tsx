@@ -2,6 +2,7 @@ import { type Block, blockText, type ContentDocument, type Footnote } from "@app
 import { ChevronRight, EyeOff } from "lucide-react";
 import {
   type CSSProperties,
+  type MouseEvent,
   memo,
   type ReactNode,
   type Ref,
@@ -13,8 +14,9 @@ import {
 import styles from "./chapter-view.module.css";
 import { ChatMessage, chatSides } from "./chat.tsx";
 import { Gallery } from "./gallery.tsx";
-import { InlineView, type NoteLink } from "./inline-view.tsx";
+import { InlineView, type NoteLink, PlainInline } from "./inline-view.tsx";
 import type { ReaderLabels } from "./labels.ts";
+import { BlockRibbon, MarksContext, type TextMark, useMarksByBlock } from "./marks.tsx";
 import { MediaView } from "./media-view.tsx";
 import { type ViewerHandle, ViewerHost } from "./media-viewer.tsx";
 import { type NoteHandle, NotePopover } from "./note-popover.tsx";
@@ -48,8 +50,14 @@ export type ChapterViewProps = {
   animationsPaused?: boolean;
   /** The sound that is playing, so that it can be stopped from anywhere. */
   onSound?: (sound: Sound | null) => void;
+  /** Highlights and bookmarks of the reader. */
+  marks?: readonly TextMark[];
+  /** A highlight was touched, or the sign of its note. */
+  onMark?: (id: string, element: HTMLElement, part: "mark" | "note") => void;
   ref?: Ref<HTMLElement>;
 };
+
+const NO_MARKS: readonly TextMark[] = [];
 
 /** Reader measures, for the element that holds the chapter and whatever goes with it. */
 export function typographyStyle({ size, measure, lineHeight, font }: Typography): CSSProperties {
@@ -64,6 +72,8 @@ export function typographyStyle({ size, measure, lineHeight, font }: Typography)
 export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
   const { document, title, eyebrow, language, labels, assetUrl, stillUrl, onSound, ref } = props;
   const { viewerTitle, finished = false, animationsPaused = false } = props;
+  const { marks = NO_MARKS, onMark } = props;
+  const marksByBlock = useMarksByBlock(document, marks);
   const base = useId();
   const viewer = useRef<ViewerHandle>(null);
   const popover = useRef<NoteHandle>(null);
@@ -94,19 +104,39 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
     [labels, assetUrl, stillUrl, animationsPaused, onSound],
   );
   const context = { labels, note };
+  // Marking a sentence must not draw a chapter of 3,000 paragraphs again.
+  const blocks = useMemo(
+    () =>
+      document.blocks.map((block) => <BlockView key={block.id} block={block} labels={labels} note={note} />),
+    [document, labels, note],
+  );
+  const handleClick = ({ target }: MouseEvent) => {
+    if (!(target instanceof Element) || !onMark) return;
+    const element = target.closest<HTMLElement>("[data-mark-id]");
+    const control = target.closest("a, button");
+    if (!element || (control && control !== element)) return;
+    onMark(element.dataset.markId!, element, control ? "note" : "mark");
+  };
 
   return (
     <ReaderContext value={tools}>
-      <article ref={ref} className={styles.chapter} lang={language} onPlayCapture={silenceOthers}>
-        <header className={styles.header}>
-          {eyebrow && <p>{eyebrow}</p>}
-          <h1>{title}</h1>
-        </header>
-        {document.blocks.map((block) => (
-          <BlockView key={block.id} block={block} {...context} />
-        ))}
-        {document.footnotes.length > 0 && <Footnotes base={base} notes={document.footnotes} {...context} />}
-      </article>
+      <MarksContext value={marksByBlock}>
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: every note has its own button, and the list of notes has them all. */}
+        <article
+          ref={ref}
+          className={styles.chapter}
+          lang={language}
+          onPlayCapture={silenceOthers}
+          onClick={handleClick}
+        >
+          <header className={styles.header}>
+            {eyebrow && <p>{eyebrow}</p>}
+            <h1>{title}</h1>
+          </header>
+          {blocks}
+          {document.footnotes.length > 0 && <Footnotes base={base} notes={document.footnotes} {...context} />}
+        </article>
+      </MarksContext>
       <NotePopover ref={popover} language={language}>
         {(id) =>
           document.footnotes
@@ -142,27 +172,27 @@ function BlockView({
     case "paragraph":
       return (
         <p {...text} className={styles.paragraph} data-signature={isSignature || undefined}>
-          <InlineView content={block.content} note={note} />
+          <InlineView blockId={block.id} content={block.content} note={note} />
         </p>
       );
     case "heading": {
       const Tag = `h${block.level}` as const;
       return (
         <Tag {...text} className={styles.heading}>
-          <InlineView content={block.content} note={note} />
+          <InlineView blockId={block.id} content={block.content} note={note} />
         </Tag>
       );
     }
     case "verse":
       return (
         <p {...text} className={styles.verse}>
-          <InlineView content={block.content} note={note} />
+          <InlineView blockId={block.id} content={block.content} note={note} />
         </p>
       );
     case "code":
       return (
         <pre {...text} className={styles.code}>
-          {block.text}
+          <InlineView blockId={block.id} content={[{ type: "text", text: block.text }]} note={note} />
         </pre>
       );
     case "sceneBreak":
@@ -221,12 +251,13 @@ function BlockView({
           tabIndex={0}
           aria-label={blockText(block).split("\n")[0]}
         >
+          <BlockRibbon blockId={block.id} />
           <table>
             <thead>
               <tr>
                 {block.header.map((cell, index) => (
                   <th key={`${index}`} scope="col">
-                    <InlineView content={cell} note={note} />
+                    <PlainInline content={cell} note={note} />
                   </th>
                 ))}
               </tr>
@@ -236,7 +267,7 @@ function BlockView({
                 <tr key={`${index}`}>
                   {row.map((cell, column) => (
                     <td key={`${column}`}>
-                      <InlineView content={cell} note={note} />
+                      <PlainInline content={cell} note={note} />
                     </td>
                   ))}
                 </tr>
@@ -249,6 +280,7 @@ function BlockView({
       const view = <MediaView media={block.media} pictureKey={pictureKey(block.id)} />;
       return (
         <div {...place} data-placement={block.media.placement} className={styles.media}>
+          <BlockRibbon blockId={block.id} />
           {block.media.spoiler ? (
             <Cover kind="spoiler" title={labels.callout.spoiler}>
               {view}
@@ -263,6 +295,7 @@ function BlockView({
       const view = <Gallery blockId={block.id} items={block.items} />;
       return (
         <div {...place}>
+          <BlockRibbon blockId={block.id} />
           {block.items.some((item) => item.spoiler) ? (
             <Cover kind="spoiler" title={labels.callout.spoiler}>
               {view}

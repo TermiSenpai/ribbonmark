@@ -32,6 +32,54 @@ export const textOf = (element: Element) =>
     .map(({ node }) => (node instanceof Text ? node.data : "\n"))
     .join("");
 
+export type SelectedText = {
+  start: { blockId: string; offset: number };
+  end: { blockId: string; offset: number };
+  text: string;
+};
+
+/** What a range of the page covers of the chapter, in characters of its blocks. */
+export function selectedText(root: Element, range: Range): SelectedText | null {
+  const parts = [...root.querySelectorAll<HTMLElement>("[data-text][data-block-id]")]
+    .filter((element) => range.intersectsNode(element))
+    .map((element) => {
+      const list = pieces(element);
+      const from = element.contains(range.startContainer)
+        ? offsetIn(list, range.startContainer, range.startOffset)
+        : 0;
+      const text = list.map(({ node }) => (node instanceof Text ? node.data : "\n")).join("");
+      const to = element.contains(range.endContainer)
+        ? offsetIn(list, range.endContainer, range.endOffset)
+        : text.length;
+      return { blockId: element.dataset.blockId!, from, to, text: text.slice(from, to) };
+    })
+    .filter(({ text }) => text.trim() !== "");
+  const first = parts[0];
+  const last = parts.at(-1);
+  if (!first || !last) return null;
+  return {
+    start: { blockId: first.blockId, offset: first.from },
+    end: { blockId: last.blockId, offset: last.to },
+    text: parts.map(({ text }) => text).join("\n"),
+  };
+}
+
+/** Characters of a block before a point of the page. */
+function offsetIn(list: readonly Piece[], container: Node, offset: number): number {
+  const inside = list.find(({ node }) => node === container);
+  if (inside) return inside.start + (inside.node instanceof Text ? offset : 0);
+  const next = container.childNodes[offset];
+  const isAfter = ({ node }: Piece) =>
+    next
+      ? next === node || next.contains(node) || follows(node, next)
+      : follows(node, container) && !container.contains(node);
+  const last = list.at(-1);
+  return list.find(isAfter)?.start ?? (last ? last.start + last.length : 0);
+}
+
+const follows = (node: Node, reference: Node) =>
+  (reference.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
 /** Measures characters of one block. */
 export class BlockText {
   readonly length: number;
