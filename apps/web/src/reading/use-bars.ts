@@ -1,41 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
-/** Small movements, such as the shake of a finger, change nothing. */
-const HIDE_AFTER = 24;
-const SHOW_AFTER = 48;
+const DEVICE_KEY = "reader-bars-hidden";
 
-/** The bars leave when the reader moves forward and return when they go back a little. */
+function read() {
+  try {
+    return localStorage.getItem(DEVICE_KEY) !== "true";
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * The bars show and hide with a tap, and with nothing else: scrolling only scrolls. The next chapter opens
+ * as this one was left.
+ */
 export function useBars() {
-  const [visible, setVisible] = useState(true);
-  const origin = useRef(0);
-  const ignoreUntil = useRef(0);
-
-  useEffect(() => {
-    origin.current = window.scrollY;
-    const handle = () => {
-      const y = window.scrollY;
-      const moved = y - origin.current;
-      const atEnd = y + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 8;
-      if (performance.now() < ignoreUntil.current) origin.current = y;
-      else if (y <= 8 || atEnd || moved < -SHOW_AFTER) {
-        setVisible(true);
-        origin.current = y;
-      } else if (moved > HIDE_AFTER) {
-        setVisible(false);
-        origin.current = y;
-      }
-    };
-    window.addEventListener("scroll", handle, { passive: true });
-    return () => window.removeEventListener("scroll", handle);
-  }, []);
-
-  return {
-    visible,
-    toggle: useCallback(() => setVisible((value) => !value), []),
-    show: useCallback(() => setVisible(true), []),
-    /** For movements the reader did not make with the page itself. */
-    ignoreNextScroll: useCallback(() => {
-      ignoreUntil.current = performance.now() + 250;
-    }, []),
-  };
+  const [visible, setVisible] = useState(read);
+  const toggle = useCallback(() => {
+    setVisible(!visible);
+    try {
+      localStorage.setItem(DEVICE_KEY, String(visible));
+    } catch {
+      // It lasts until the page is closed.
+    }
+  }, [visible]);
+  return { visible, toggle };
 }

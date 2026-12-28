@@ -25,14 +25,13 @@ type Options = {
   /** Note or passage to go to when the chapter opens. */
   target: ReadTarget;
   isReady: boolean;
-  onMove: () => void;
   /** A note is about to be written: its place is the panel. */
   onWrite: () => void;
 };
 
 /** Highlights, notes and bookmarks of the chapter that is open. */
 export function useChapterNotes(options: Options) {
-  const { chapter, work, article, position, target, isReady, onMove, onWrite } = options;
+  const { chapter, work, article, position, target, isReady, onWrite } = options;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const store = useNotes();
@@ -98,7 +97,6 @@ export function useChapterNotes(options: Options) {
   const goTo = (note: Annotation) => {
     const { blockId, offset } = note.anchor.start;
     uncoverBlock(article.current, blockId);
-    onMove();
     goToPoint({ blockId, charOffset: offset });
     const pieces = marksOf(article.current, note.id);
     for (const piece of pieces) piece.dataset.found = "";
@@ -111,7 +109,6 @@ export function useChapterNotes(options: Options) {
     const isThere = allBlocks(chapter.document).some(({ id }) => id === block);
     if (!block || !isThere) return;
     uncoverBlock(article.current, block);
-    onMove();
     goToPoint({ blockId: block, charOffset: from });
     if (to === undefined) return;
     const [start, end] = [from, to].map((offset) => ({ blockId: block, offset })) as [Point, Point];

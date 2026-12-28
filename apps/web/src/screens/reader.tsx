@@ -84,7 +84,6 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     position,
     target,
     isReady: position.isReady && ready,
-    onMove: bars.ignoreNextScroll,
     onWrite: showNotes,
   });
   useWakeLock();
@@ -127,7 +126,6 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
 
   const goToSection = (blockId: string) => {
     uncover();
-    bars.ignoreNextScroll();
     position.goToBlock(blockId);
   };
   /** On small screens the panel covers the text it leads to. */
@@ -280,10 +278,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
           minutesLeft === 0 ? t("reader.endReached") : t("reader.minutesLeft", { count: minutesLeft })
         }
         labels={{ position: t("reader.position"), previous: t("reader.previous"), next: t("reader.next") }}
-        onSeek={(value) => {
-          bars.ignoreNextScroll();
-          position.seek(value);
-        }}
+        onSeek={position.seek}
         onPrevious={chapter.previousId ? () => open(chapter.previousId) : undefined}
         onNext={chapter.nextId ? () => open(chapter.nextId) : undefined}
       />
@@ -353,13 +348,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
         (position.canReturn ? (
           <Toast
             action={
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  bars.ignoreNextScroll();
-                  position.returnToOrigin();
-                }}
-              >
+              <Button variant="ghost" onClick={() => position.returnToOrigin()}>
                 {t("reader.returnBack")}
               </Button>
             }
