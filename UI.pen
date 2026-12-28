@@ -61353,6 +61353,2756 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "CSrtV",
+          "x": 9140,
+          "y": 6700,
+          "name": "Create Folder",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "clip": true,
+          "children": [
+            {
+              "id": "S8rmt5",
+              "type": "ref",
+              "ref": "ObtvH",
+              "name": "Sidebar",
+              "height": "fill_container",
+              "descendants": {
+                "A2fAVw": {
+                  "variant": {
+                    "state": "active"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "KTDv4",
+              "name": "Main",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 36,
+              "padding": [
+                24,
+                40,
+                56,
+                40
+              ],
+              "children": [
+                {
+                  "id": "aoh7a",
+                  "type": "ref",
+                  "ref": "Rg1Q4",
+                  "name": "Top Bar",
+                  "width": "fill_container"
+                },
+                {
+                  "id": "n9N7fJ",
+                  "type": "ref",
+                  "ref": "dJ3ZU",
+                  "name": "Page Header",
+                  "width": "fill_container",
+                  "descendants": {
+                    "vsJWk": {
+                      "content": "Vigilar una carpeta"
+                    },
+                    "ul0uW": {
+                      "content": "Elige dónde está la obra. La app solo la lee."
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "eKJPe",
+                  "name": "Folder Columns",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Q7KEr",
+                      "name": "Folder Browser",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "id": "GLc6V",
+                          "type": "ref",
+                          "ref": "o0Ks5d",
+                          "name": "Field Ruta de la carpeta",
+                          "width": "fill_container",
+                          "descendants": {
+                            "J9K7l": {
+                              "content": "Ruta de la carpeta"
+                            },
+                            "lI7Gp": {
+                              "content": "F:\\Escritos\\La sal"
+                            },
+                            "hfJBf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Zhe5J",
+                          "name": "Folder Rows",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "YKr0p",
+                              "type": "ref",
+                              "ref": "s0qB4",
+                              "name": "Row Escritos",
+                              "width": "fill_container",
+                              "descendants": {
+                                "AUfOY": {
+                                  "icon": "folder-up"
+                                },
+                                "TvGHB": {
+                                  "content": "Escritos"
+                                },
+                                "EUIfy": {
+                                  "content": "Carpeta anterior"
+                                },
+                                "Q3HUP": {
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "fd01B",
+                                      "name": "Open",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "SsrF0",
+                              "type": "ref",
+                              "ref": "s0qB4",
+                              "name": "Row borradores",
+                              "width": "fill_container",
+                              "descendants": {
+                                "AUfOY": {
+                                  "icon": "folder"
+                                },
+                                "TvGHB": {
+                                  "content": "borradores"
+                                },
+                                "EUIfy": {
+                                  "content": "Sin capítulos"
+                                },
+                                "Q3HUP": {
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Wo41R",
+                                      "name": "Open",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "FX83r",
+                              "type": "ref",
+                              "ref": "s0qB4",
+                              "name": "Row capitulos",
+                              "width": "fill_container",
+                              "descendants": {
+                                "AUfOY": {
+                                  "icon": "folder"
+                                },
+                                "TvGHB": {
+                                  "content": "capitulos"
+                                },
+                                "EUIfy": {
+                                  "content": "9 capítulos"
+                                },
+                                "Q3HUP": {
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "cz1L7",
+                                      "name": "Open",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "bNqdI",
+                              "type": "ref",
+                              "ref": "s0qB4",
+                              "name": "Row media",
+                              "width": "fill_container",
+                              "descendants": {
+                                "AUfOY": {
+                                  "icon": "folder"
+                                },
+                                "TvGHB": {
+                                  "content": "media"
+                                },
+                                "EUIfy": {
+                                  "content": "Sin capítulos"
+                                },
+                                "Q3HUP": {
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "IlaHv",
+                                      "name": "Open",
+                                      "width": 20,
+                                      "height": 20,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$text-muted"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BmgaG",
+                      "name": "Folder Preview",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XkFj4",
+                          "name": "Found",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "beBEN",
+                              "name": "La sal y otros cuentos d",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 20,
+                              "fontWeight": "700",
+                              "content": "La sal y otros cuentos de Orsa"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OJtSC",
+                              "name": "Inés Valcárcel. 9 capítu",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "500",
+                              "content": "Inés Valcárcel. 9 capítulos, 31.400 palabras"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dmrMs",
+                          "name": "Found Warnings",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tarnH",
+                              "name": "2 avisos",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "700",
+                              "content": "2 avisos"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jgVkC",
+                              "name": "03-escalones.md: no se e",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "03-escalones.md: no se encuentra media/faro.png",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "XimPQ",
+                              "name": "05-marea.md: falta la de",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "500",
+                              "content": "05-marea.md: falta la descripción de media/radio.jpg",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "sAzxg",
+                          "name": "Los capítulos que añadas",
+                          "width": "fill_container",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Los capítulos que añadas a la carpeta aparecerán solos.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "b9ewj",
+                          "type": "ref",
+                          "ref": "Cqf60",
+                          "name": "Button Añadir a la biblioteca",
+                          "variant": {
+                            "kind": "primary"
+                          },
+                          "descendants": {
+                            "RA7LK": {
+                              "content": "Añadir a la biblioteca"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "j0HN0W",
+          "x": 10680,
+          "y": 6700,
+          "name": "Create Work Data",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "clip": true,
+          "children": [
+            {
+              "id": "wsIdg",
+              "type": "ref",
+              "ref": "ObtvH",
+              "name": "Sidebar",
+              "height": "fill_container",
+              "descendants": {
+                "A2fAVw": {
+                  "variant": {
+                    "state": "active"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "aluDr",
+              "name": "Main",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 36,
+              "padding": [
+                24,
+                40,
+                56,
+                40
+              ],
+              "children": [
+                {
+                  "id": "zSmss",
+                  "type": "ref",
+                  "ref": "Rg1Q4",
+                  "name": "Top Bar",
+                  "width": "fill_container"
+                },
+                {
+                  "id": "L5dDv",
+                  "type": "ref",
+                  "ref": "dJ3ZU",
+                  "name": "Page Header",
+                  "width": "fill_container",
+                  "descendants": {
+                    "vsJWk": {
+                      "content": "Datos de la obra"
+                    },
+                    "ul0uW": {
+                      "content": "La sal y otros cuentos de Orsa"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "e6oAS",
+                  "name": "Data Columns",
+                  "width": "fill_container",
+                  "gap": 32,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HBuvW",
+                      "name": "Cover Column",
+                      "width": 220,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kV3Zy",
+                          "name": "Cover",
+                          "width": 220,
+                          "height": 330,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/orsa-tides.png",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 12
+                        },
+                        {
+                          "id": "joPNg",
+                          "type": "ref",
+                          "ref": "Cqf60",
+                          "name": "Button Cambiar la portada",
+                          "variant": {
+                            "kind": "secondary"
+                          },
+                          "descendants": {
+                            "fFw7t": {
+                              "enabled": true,
+                              "icon": "image"
+                            },
+                            "OQcHB": {
+                              "content": "Cambiar la portada"
+                            }
+                          }
+                        },
+                        {
+                          "id": "B56dHg",
+                          "type": "ref",
+                          "ref": "Cqf60",
+                          "name": "Button Quitar la portada",
+                          "variant": {
+                            "kind": "ghost"
+                          },
+                          "descendants": {
+                            "T2ZZuA": {
+                              "content": "Quitar la portada"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LtGTh",
+                      "name": "Fields",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 20,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "L7QfqI",
+                          "name": "Row A",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "id": "EIkdO",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Título",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Título"
+                                },
+                                "lI7Gp": {
+                                  "content": "La sal y otros cuentos de Orsa"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "gIaFd",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Título original",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Título original"
+                                },
+                                "lI7Gp": {
+                                  "content": ""
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "l3NFh2",
+                          "type": "ref",
+                          "ref": "o0Ks5d",
+                          "name": "Field Autoría",
+                          "width": "fill_container",
+                          "descendants": {
+                            "J9K7l": {
+                              "content": "Autoría"
+                            },
+                            "lI7Gp": {
+                              "content": "Inés Valcárcel"
+                            },
+                            "hfJBf": {
+                              "content": "Separa los nombres con comas."
+                            }
+                          }
+                        },
+                        {
+                          "id": "imlte",
+                          "type": "ref",
+                          "ref": "o0Ks5d",
+                          "name": "Field Sinopsis",
+                          "width": "fill_container",
+                          "descendants": {
+                            "J9K7l": {
+                              "content": "Sinopsis"
+                            },
+                            "lI7Gp": {
+                              "content": "Once años sin noticias y una radio que contesta."
+                            },
+                            "hfJBf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RCYnh",
+                          "name": "Row B",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "id": "vgxjH",
+                              "type": "ref",
+                              "ref": "AdfEq",
+                              "name": "Select Tipo",
+                              "width": "fill_container",
+                              "descendants": {
+                                "GV6D4": {
+                                  "content": "Tipo"
+                                },
+                                "yAz5n": {
+                                  "content": "Novela"
+                                }
+                              }
+                            },
+                            {
+                              "id": "p4OvhQ",
+                              "type": "ref",
+                              "ref": "AdfEq",
+                              "name": "Select Estado",
+                              "width": "fill_container",
+                              "descendants": {
+                                "GV6D4": {
+                                  "content": "Estado"
+                                },
+                                "yAz5n": {
+                                  "content": "En curso"
+                                }
+                              }
+                            },
+                            {
+                              "id": "pJluS",
+                              "type": "ref",
+                              "ref": "AdfEq",
+                              "name": "Select Idioma",
+                              "width": "fill_container",
+                              "descendants": {
+                                "GV6D4": {
+                                  "content": "Idioma"
+                                },
+                                "yAz5n": {
+                                  "content": "Español"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MXCeU",
+                          "name": "Row C",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "id": "RRICI",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Géneros",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Géneros"
+                                },
+                                "lI7Gp": {
+                                  "content": "Misterio, Relatos"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "Mf7Qh",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Etiquetas",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Etiquetas"
+                                },
+                                "lI7Gp": {
+                                  "content": "faro, mar"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JfYEK",
+                          "name": "Row D",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "id": "ptu8a",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Serie",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Serie"
+                                },
+                                "lI7Gp": {
+                                  "content": "Orsa"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "sJmhe",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Libro",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Libro"
+                                },
+                                "lI7Gp": {
+                                  "content": "1"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "T77Zx",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Año",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Año"
+                                },
+                                "lI7Gp": {
+                                  "content": "2026"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "V4Z9Wl",
+                              "type": "ref",
+                              "ref": "o0Ks5d",
+                              "name": "Field Edad",
+                              "width": "fill_container",
+                              "descendants": {
+                                "J9K7l": {
+                                  "content": "Edad"
+                                },
+                                "lI7Gp": {
+                                  "content": "12"
+                                },
+                                "hfJBf": {
+                                  "enabled": false
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "k7l1MV",
+                          "type": "ref",
+                          "ref": "o0Ks5d",
+                          "name": "Field Avisos de contenido",
+                          "width": "fill_container",
+                          "descendants": {
+                            "J9K7l": {
+                              "content": "Avisos de contenido"
+                            },
+                            "lI7Gp": {
+                              "content": "Duelo"
+                            },
+                            "hfJBf": {
+                              "content": "Se muestran en la ficha, antes de empezar a leer."
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t38DL",
+                          "name": "Form Actions",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "qWSnq",
+                              "type": "ref",
+                              "ref": "Cqf60",
+                              "name": "Button Guardar los cambios",
+                              "variant": {
+                                "kind": "primary"
+                              },
+                              "descendants": {
+                                "RA7LK": {
+                                  "content": "Guardar los cambios"
+                                }
+                              }
+                            },
+                            {
+                              "id": "imIIN",
+                              "type": "ref",
+                              "ref": "Cqf60",
+                              "name": "Button Cancelar",
+                              "variant": {
+                                "kind": "ghost"
+                              },
+                              "descendants": {
+                                "T2ZZuA": {
+                                  "content": "Cancelar"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "q1VvH",
+          "x": 9140,
+          "y": 8000,
+          "name": "Editor History",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "d57hsh",
+              "name": "Editor Bar",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "E70FF2",
+                  "name": "Editor Place",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "sw4yU",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Leave Editor",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "arrow-left"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mYNXR",
+                      "name": "Editor Titles",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fcLGH",
+                          "name": "Editor Work",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-caption",
+                          "fontWeight": "normal",
+                          "content": "La sal y otros cuentos de Orsa"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q71Tw",
+                          "name": "Editor Chapter",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "4. La radio"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "k0khCt",
+                  "name": "Editor Actions",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iPEKl",
+                      "name": "Save State",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "normal",
+                      "content": "Guardado hace 5 s"
+                    },
+                    {
+                      "id": "jxJWU",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "History",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "history"
+                        }
+                      }
+                    },
+                    {
+                      "id": "o8W0s",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Vista previa",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "fFw7t": {
+                          "enabled": true,
+                          "icon": "eye"
+                        },
+                        "OQcHB": {
+                          "content": "Vista previa"
+                        }
+                      }
+                    },
+                    {
+                      "id": "C8mJQ",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Publicar",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Publicar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "NqsqP",
+              "name": "Editor Columns",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "M8PBx",
+                  "name": "Structure",
+                  "width": 272,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "right": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    20,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "juKLw",
+                      "name": "Structure Heading",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        6,
+                        10
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x0uag",
+                          "name": "Structure Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Capítulos"
+                        },
+                        {
+                          "id": "K3eaqs",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Add Chapter",
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "plus"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "hDYRa",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 1. La llegada",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "1. La llegada"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "kYjya",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 2. El mapa de Orsa",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "2. El mapa de Orsa"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "KBJZP",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 3. Ciento doce escalones",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "3. Ciento doce escalones"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "lw7MG",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 4. La radio",
+                      "width": "fill_container",
+                      "fill": "$surface-pressed",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "4. La radio"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "NVfJt",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 5. Marea baja",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "5. Marea baja"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "Eh3zY",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 6. El guardián anterior",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "6. El guardián anterior"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sFqFj",
+                  "name": "Writing Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VKy6R",
+                      "name": "Format Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 12,
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F052A",
+                          "name": "Hoy, 10:12. 1.240 palabr",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Hoy, 10:12. 1.240 palabras"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KJFdg",
+                          "name": "Version Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "id": "VujFm",
+                              "type": "ref",
+                              "ref": "Cqf60",
+                              "name": "Button Cerrar",
+                              "variant": {
+                                "kind": "ghost"
+                              },
+                              "height": 40,
+                              "descendants": {
+                                "T2ZZuA": {
+                                  "content": "Cerrar"
+                                }
+                              }
+                            },
+                            {
+                              "id": "A0CzY9",
+                              "type": "ref",
+                              "ref": "Cqf60",
+                              "name": "Button Recuperar esta versión",
+                              "variant": {
+                                "kind": "secondary"
+                              },
+                              "height": 40,
+                              "descendants": {
+                                "fFw7t": {
+                                  "enabled": true,
+                                  "icon": "rotate-ccw"
+                                },
+                                "OQcHB": {
+                                  "content": "Recuperar esta versión"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UFwgo",
+                      "name": "Document",
+                      "width": 620,
+                      "layout": "vertical",
+                      "gap": 22,
+                      "padding": [
+                        36,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qIrHK",
+                          "name": "Document Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 34,
+                          "fontWeight": "600",
+                          "content": "La radio"
+                        },
+                        {
+                          "type": "text",
+                          "id": "n82nv",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "La radio llevaba once años sin decir nada. Mirta la encendía por costumbre, igual que se saluda a un vecino sordo. Aquella tarde contestó.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "KzsrB",
+                          "type": "ref",
+                          "ref": "z63oc",
+                          "name": "Selected Figure",
+                          "width": "fill_container",
+                          "descendants": {
+                            "p8REym": {
+                              "height": 260,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "outer"
+                            },
+                            "V5heM": {
+                              "content": "La tormenta, vista desde la sala de radio."
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "IkGC1",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "—¿Hay alguien en la sal? —preguntó la voz.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xIWIC",
+                  "name": "Block Panel",
+                  "width": 320,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    22,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RBzr4",
+                      "name": "Historial",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "Historial"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MPiiw",
+                      "name": "Entries",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "k4RSS",
+                          "type": "ref",
+                          "ref": "s0qB4",
+                          "name": "Row Lo que estás escribiendo",
+                          "width": "fill_container",
+                          "fill": "transparent",
+                          "cornerRadius": 10,
+                          "padding": [
+                            8,
+                            10
+                          ],
+                          "descendants": {
+                            "AUfOY": {
+                              "icon": "pencil-line"
+                            },
+                            "TvGHB": {
+                              "content": "Lo que estás escribiendo"
+                            },
+                            "EUIfy": {
+                              "content": "1.312 palabras"
+                            },
+                            "Q3HUP": {
+                              "children": []
+                            }
+                          }
+                        },
+                        {
+                          "id": "dLBId",
+                          "type": "ref",
+                          "ref": "s0qB4",
+                          "name": "Row Hoy, 10:12",
+                          "width": "fill_container",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": 10,
+                          "padding": [
+                            8,
+                            10
+                          ],
+                          "descendants": {
+                            "AUfOY": {
+                              "icon": "history",
+                              "library": "lucide"
+                            },
+                            "TvGHB": {
+                              "content": "Hoy, 10:12"
+                            },
+                            "EUIfy": {
+                              "content": "1.240 palabras"
+                            }
+                          }
+                        },
+                        {
+                          "id": "m6eHkG",
+                          "type": "ref",
+                          "ref": "s0qB4",
+                          "name": "Row Publicado ayer, 19:40",
+                          "width": "fill_container",
+                          "fill": "transparent",
+                          "cornerRadius": 10,
+                          "padding": [
+                            8,
+                            10
+                          ],
+                          "descendants": {
+                            "AUfOY": {
+                              "icon": "book-check"
+                            },
+                            "TvGHB": {
+                              "content": "Publicado ayer, 19:40"
+                            },
+                            "EUIfy": {
+                              "content": "1.180 palabras"
+                            },
+                            "Q3HUP": {
+                              "children": []
+                            }
+                          }
+                        },
+                        {
+                          "id": "xA65z",
+                          "type": "ref",
+                          "ref": "s0qB4",
+                          "name": "Row Ayer, 18:55",
+                          "width": "fill_container",
+                          "fill": "transparent",
+                          "cornerRadius": 10,
+                          "padding": [
+                            8,
+                            10
+                          ],
+                          "descendants": {
+                            "AUfOY": {
+                              "icon": "history",
+                              "library": "lucide"
+                            },
+                            "TvGHB": {
+                              "content": "Ayer, 18:55"
+                            },
+                            "EUIfy": {
+                              "content": "960 palabras"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "l5HBjo",
+          "x": 10680,
+          "y": 8000,
+          "name": "Editor Preview",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "i669ek",
+              "name": "Editor Bar",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mAyFC",
+                  "name": "Editor Place",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "p0mFJV",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Leave Editor",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "arrow-left"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "H0Pr4",
+                      "name": "Editor Titles",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fOCWV",
+                          "name": "Editor Work",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-caption",
+                          "fontWeight": "normal",
+                          "content": "La sal y otros cuentos de Orsa"
+                        },
+                        {
+                          "type": "text",
+                          "id": "IPzpF",
+                          "name": "Editor Chapter",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "4. La radio"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z3t0z",
+                  "name": "Preview Sizes",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "id": "VV8OX",
+                      "type": "ref",
+                      "ref": "KkUwX",
+                      "name": "Size Móvil",
+                      "variant": {
+                        "state": "active"
+                      },
+                      "descendants": {
+                        "fzIlH": {
+                          "content": "Móvil"
+                        }
+                      }
+                    },
+                    {
+                      "id": "RSRCh",
+                      "type": "ref",
+                      "ref": "KkUwX",
+                      "name": "Size Tableta",
+                      "variant": {
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "t2qQEM": {
+                          "content": "Tableta"
+                        }
+                      }
+                    },
+                    {
+                      "id": "y8wIj",
+                      "type": "ref",
+                      "ref": "KkUwX",
+                      "name": "Size Ordenador",
+                      "variant": {
+                        "state": "default"
+                      },
+                      "descendants": {
+                        "t2qQEM": {
+                          "content": "Ordenador"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "liDEZ",
+                  "name": "Editor Actions",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "OGdoX",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Seguir escribiendo",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "fFw7t": {
+                          "enabled": true,
+                          "icon": "pencil"
+                        },
+                        "OQcHB": {
+                          "content": "Seguir escribiendo"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "n1gKz0",
+              "name": "Editor Columns",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RZNpf",
+                  "name": "Writing Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "w5RtJ",
+                      "name": "Document",
+                      "width": 390,
+                      "height": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "right": 1,
+                        "left": 1
+                      },
+                      "layout": "vertical",
+                      "gap": 22,
+                      "padding": [
+                        36,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PYf6n",
+                          "name": "Document Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 34,
+                          "fontWeight": "600",
+                          "content": "La radio"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZpbWW",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "La radio llevaba once años sin decir nada. Mirta la encendía por costumbre, igual que se saluda a un vecino sordo. Aquella tarde contestó.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "ogdhz",
+                          "type": "ref",
+                          "ref": "z63oc",
+                          "name": "Selected Figure",
+                          "width": "fill_container",
+                          "descendants": {
+                            "p8REym": {
+                              "height": 260,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "outer"
+                            },
+                            "V5heM": {
+                              "content": "La tormenta, vista desde la sala de radio."
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "hm3IL",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "—¿Hay alguien en la sal? —preguntó la voz.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Qja4T",
+          "x": 12220,
+          "y": 8000,
+          "name": "Writing Dialogs",
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "none",
+          "children": [
+            {
+              "type": "text",
+              "id": "QW58H",
+              "x": 60,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "Antes de publicar"
+            },
+            {
+              "id": "bPkGW",
+              "type": "ref",
+              "ref": "ZVk7G",
+              "name": "Antes de publicar",
+              "x": 60,
+              "y": 80,
+              "descendants": {
+                "sKD9D": {
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z8Qa9P",
+                      "name": "Antes de publicar",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Antes de publicar",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RBSNj",
+                      "name": "Puedes publicar igua",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "content": "Puedes publicar igualmente y arreglarlo después.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "id": "xmDjV",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "2 imágenes sin descripción",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "image"
+                        },
+                        "TvGHB": {
+                          "content": "2 imágenes sin descripción"
+                        },
+                        "EUIfy": {
+                          "content": "Ir al sitio"
+                        },
+                        "Q3HUP": {
+                          "children": []
+                        }
+                      }
+                    },
+                    {
+                      "id": "TKehb",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Un enlace sin dirección",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "link"
+                        },
+                        "TvGHB": {
+                          "content": "Un enlace sin dirección"
+                        },
+                        "EUIfy": {
+                          "content": "Ir al sitio"
+                        },
+                        "Q3HUP": {
+                          "children": []
+                        }
+                      }
+                    }
+                  ]
+                },
+                "lOEqO/T2ZZuA": {
+                  "content": "Seguir escribiendo"
+                },
+                "b6KZ05": {
+                  "variant": {
+                    "kind": "primary"
+                  }
+                },
+                "b6KZ05/RA7LK": {
+                  "content": "Publicar"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "KXJPB",
+              "x": 760,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "content": "El capítulo cambió en otro sitio"
+            },
+            {
+              "id": "xkRze",
+              "type": "ref",
+              "ref": "ZVk7G",
+              "name": "Dos versiones",
+              "x": 760,
+              "y": 80,
+              "descendants": {
+                "b35ejY": {
+                  "content": "Este capítulo ha cambiado en otro sitio"
+                },
+                "gdhBx": {
+                  "content": "Se guardó otra versión hace 3 minutos, con 1.312 palabras. La que no elijas queda en el historial."
+                },
+                "lOEqO": {
+                  "variant": {
+                    "kind": "ghost"
+                  }
+                },
+                "lOEqO/T2ZZuA": {
+                  "content": "Usar la otra"
+                },
+                "b6KZ05": {
+                  "variant": {
+                    "kind": "primary"
+                  }
+                },
+                "b6KZ05/RA7LK": {
+                  "content": "Quedarme con esta"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "zTAVy",
+          "x": 13660,
+          "y": 8000,
+          "name": "Editor Chapter",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "X3OjPS",
+              "name": "Editor Bar",
+              "width": "fill_container",
+              "height": 64,
+              "stroke": "$border",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "padding": [
+                0,
+                20
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GhWT8",
+                  "name": "Editor Place",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "tMyEI",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Leave Editor",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "arrow-left"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IighG",
+                      "name": "Editor Titles",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v2VakD",
+                          "name": "Editor Work",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-caption",
+                          "fontWeight": "normal",
+                          "content": "La sal y otros cuentos de Orsa"
+                        },
+                        {
+                          "type": "text",
+                          "id": "u1KyA",
+                          "name": "Editor Chapter",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "4. La radio"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bO9Xg",
+                  "name": "Editor Actions",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SqqIg",
+                      "name": "Save State",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "normal",
+                      "content": "Guardado hace 5 s"
+                    },
+                    {
+                      "id": "OuTR1",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "History",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "history"
+                        }
+                      }
+                    },
+                    {
+                      "id": "M2YGq",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Vista previa",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "fFw7t": {
+                          "enabled": true,
+                          "icon": "eye"
+                        },
+                        "OQcHB": {
+                          "content": "Vista previa"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Jcnmk",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Publicar",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Publicar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xncft",
+              "name": "Editor Columns",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MT0zL",
+                  "name": "Structure",
+                  "width": 272,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "right": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    20,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "C0kBP",
+                      "name": "Structure Heading",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        6,
+                        10
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "B3uW8d",
+                          "name": "Structure Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Capítulos"
+                        },
+                        {
+                          "id": "k03Yg",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Add Chapter",
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "plus"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "YWJEW",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 1. La llegada",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "1. La llegada"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "g33AV",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 2. El mapa de Orsa",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "2. El mapa de Orsa"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "ULxY4",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 3. Ciento doce escalones",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "3. Ciento doce escalones"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "Zun4M",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 4. La radio",
+                      "width": "fill_container",
+                      "fill": "$surface-pressed",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "4. La radio"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "wrHQ1",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 5. Marea baja",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "5. Marea baja"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "Y6nYY",
+                      "type": "ref",
+                      "ref": "lM60d",
+                      "name": "Chapter 6. El guardián anterior",
+                      "width": "fill_container",
+                      "descendants": {
+                        "cJEZ9": {
+                          "icon": "grip-vertical"
+                        },
+                        "VtNjt": {
+                          "content": "6. El guardián anterior"
+                        },
+                        "L7cUTf": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iGGgk",
+                  "name": "Writing Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vxKW0",
+                      "name": "Format Bar",
+                      "width": "fill_container",
+                      "height": 56,
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "strokeAlignment": "inner",
+                      "gap": 2,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "cGviS",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format undo-2",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "undo-2"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Mw07a",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format redo-2",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "redo-2"
+                            }
+                          }
+                        },
+                        {
+                          "id": "nx3wm",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format heading",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "heading"
+                            }
+                          }
+                        },
+                        {
+                          "id": "AwYLE",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format bold",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "bold"
+                            }
+                          }
+                        },
+                        {
+                          "id": "eBjwf",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format italic",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "italic"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Jel20",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format quote",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "quote"
+                            }
+                          }
+                        },
+                        {
+                          "id": "tR60D",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format list",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "list"
+                            }
+                          }
+                        },
+                        {
+                          "id": "Mschj",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format link",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "link"
+                            }
+                          }
+                        },
+                        {
+                          "id": "xkKKI",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format image",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "image"
+                            }
+                          }
+                        },
+                        {
+                          "id": "UiXKc",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format film",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "film"
+                            }
+                          }
+                        },
+                        {
+                          "id": "hU6ue",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format audio-lines",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "audio-lines"
+                            }
+                          }
+                        },
+                        {
+                          "id": "jWSzb",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Format images",
+                          "width": 40,
+                          "height": 40,
+                          "variant": {
+                            "kind": "plain"
+                          },
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "images"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VxzI1",
+                      "name": "Document",
+                      "width": 620,
+                      "layout": "vertical",
+                      "gap": 22,
+                      "padding": [
+                        36,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "E2ZVU",
+                          "name": "Document Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 34,
+                          "fontWeight": "600",
+                          "content": "La radio"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jb9CJ",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "La radio llevaba once años sin decir nada. Mirta la encendía por costumbre, igual que se saluda a un vecino sordo. Aquella tarde contestó.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "e4BOAf",
+                          "type": "ref",
+                          "ref": "z63oc",
+                          "name": "Selected Figure",
+                          "width": "fill_container",
+                          "descendants": {
+                            "p8REym": {
+                              "height": 260,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "outer"
+                            },
+                            "V5heM": {
+                              "content": "La tormenta, vista desde la sala de radio."
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "yJ9ZL",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 18,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.65,
+                          "content": "—¿Hay alguien en la sal? —preguntó la voz.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oVMee",
+                          "name": "Insert Block",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "MY96C",
+                              "name": "Slash Query",
+                              "fill": "$text",
+                              "fontFamily": "$font-read",
+                              "fontSize": 18,
+                              "fontWeight": "normal",
+                              "content": "/au"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "INVCg",
+                              "name": "Slash Menu",
+                              "width": 300,
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "fill": "$surface-raised",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "padding": 6,
+                              "children": [
+                                {
+                                  "id": "saUhe",
+                                  "type": "ref",
+                                  "ref": "lM60d",
+                                  "name": "Insert Audio",
+                                  "width": "fill_container",
+                                  "fill": "$surface-pressed",
+                                  "descendants": {
+                                    "cJEZ9": {
+                                      "icon": "audio-lines"
+                                    },
+                                    "VtNjt": {
+                                      "content": "Audio"
+                                    },
+                                    "L7cUTf": {
+                                      "content": "Intro"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "OMYrc",
+                                  "type": "ref",
+                                  "ref": "lM60d",
+                                  "name": "Insert Ambience",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "cJEZ9": {
+                                      "icon": "cloud-rain"
+                                    },
+                                    "VtNjt": {
+                                      "content": "Audio de ambiente"
+                                    },
+                                    "L7cUTf": {
+                                      "enabled": false
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BOhxK",
+                  "name": "Block Panel",
+                  "width": 320,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    22,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U9scjo",
+                      "name": "Title",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "Este capítulo"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ocBdv",
+                      "name": "Facts",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mOCeM",
+                          "name": "Fact Palabras",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "gap": 16,
+                          "padding": [
+                            14,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SjxCW",
+                              "width": 104,
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Palabras",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KaTqK",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "1.312"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zTb9U",
+                          "name": "Fact Lectura",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "gap": 16,
+                          "padding": [
+                            14,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "X3tad",
+                              "width": 104,
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Lectura",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "nYhId",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "6 min"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YIHqS",
+                          "name": "Fact Estado",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "gap": 16,
+                          "padding": [
+                            14,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "w9XvuM",
+                              "width": 104,
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Estado",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NVbnX",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Cambios sin publicar"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "k08Dzl",
+                      "name": "Hint",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Escribe / para insertar imágenes, vídeo, notas al pie y otros bloques.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JuLSf",
+                      "name": "Hint",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "También puedes arrastrar archivos al texto o pegarlos.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

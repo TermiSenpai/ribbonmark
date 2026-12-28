@@ -9,10 +9,9 @@ import {
   textBlocks,
 } from "@app/content";
 import { and, eq, gt } from "drizzle-orm";
-import type { Db } from "../db/database.ts";
+import type { Db, Transaction } from "../db/database.ts";
 import { assets, chapterMedia, chapterRevisions, chapters, searchBlocks } from "../db/schema.ts";
 
-type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
 type ChapterText = { id: string; title: string | null; revision: number; document: ContentDocument };
 
 /** Takes the text and the media of a chapter out of its document, to search and list them. */

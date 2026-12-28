@@ -12,6 +12,7 @@
   "dependencies": {
     "@app/api-contract": "workspace:*",
     "@app/content": "workspace:*",
+    "@app/editor": "workspace:*",
     "@app/i18n": "workspace:*",
     "@app/reader": "workspace:*",
     "@app/ui": "workspace:*",

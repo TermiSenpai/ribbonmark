@@ -1,5 +1,13 @@
 import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
-import { type InputHTMLAttributes, type ReactNode, type Ref, useEffect, useId, useRef } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type TextareaHTMLAttributes,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { cx } from "../cx.ts";
 import styles from "./form-controls.module.css";
 
@@ -377,6 +385,41 @@ export function TextField({
       {help && (
         <span id={`${id}-help`} className={cx(styles.value, error && styles.error)}>
           {help}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Several lines of text. Grows with what is written in it. */
+export function TextAreaField({
+  label,
+  hint,
+  onChange,
+  ...input
+}: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value" | "className"> & {
+  label: string;
+  hint?: ReactNode;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className={styles.group}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <textarea
+        rows={2}
+        {...input}
+        id={id}
+        className={cx(styles.field, styles.lines)}
+        aria-describedby={hint ? `${id}-help` : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {hint && (
+        <span id={`${id}-help`} className={styles.value}>
+          {hint}
         </span>
       )}
     </div>

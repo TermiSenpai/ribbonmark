@@ -24,6 +24,12 @@ module.exports = {
       "^(packages/(api-contract|importers|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
     ),
     forbid(
+      "editor-knows-no-server",
+      "^packages/editor/src",
+      "^(packages/(api-contract|importers|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
+    ),
+    forbid("reader-knows-no-editor", "^packages/(reader|ui)/", "^packages/editor/"),
+    forbid(
       "contract-knows-only-content",
       "^packages/api-contract/src",
       "^(packages/(?!content/|api-contract/)|apps/)",
@@ -32,7 +38,7 @@ module.exports = {
     forbid(
       "server-has-no-interface",
       "^apps/server/src",
-      "^(apps/web/|packages/(ui|reader|i18n)/)|node_modules/.*react",
+      "^(apps/web/|packages/(ui|reader|editor|i18n)/)|node_modules/.*react",
     ),
     { name: "no-cycles", severity: "error", from: {}, to: { circular: true } },
     { name: "no-missing", severity: "error", from: {}, to: { couldNotResolve: true, pathNot: "^mdast$" } },

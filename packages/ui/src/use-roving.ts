@@ -2,6 +2,9 @@ import { type KeyboardEvent, type RefObject, useCallback, useLayoutEffect, useRe
 
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
+/** The menus that open from the row have their own arrows. */
+const CONTROLS = "button:not([popover] *, :disabled)";
+
 /**
  * One stop for the Tab key in a row of controls; the arrows move inside it.
  * The browser's own `focusgroup` does this, but only in some of them.
@@ -12,7 +15,7 @@ export function useRoving<T extends HTMLElement>(): {
   onFocus: (event: { target: EventTarget }) => void;
 } {
   const ref = useRef<T>(null);
-  const items = useCallback(() => [...(ref.current?.querySelectorAll<HTMLElement>("button") ?? [])], []);
+  const items = useCallback(() => [...(ref.current?.querySelectorAll<HTMLElement>(CONTROLS) ?? [])], []);
   const stopAt = useCallback(
     (stop: HTMLElement | undefined) => {
       for (const item of items()) item.tabIndex = item === stop ? 0 : -1;

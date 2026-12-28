@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { constants } from "node:zlib";
-import type { ErrorCode } from "@app/api-contract";
+import { type ErrorCode, MAX_FILE_BYTES } from "@app/api-contract";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import fastify from "fastify";
@@ -14,7 +14,9 @@ import { openDatabase } from "./db/database.ts";
 import { AssetStore } from "./library/asset-store.ts";
 import { indexPending } from "./library/chapter-index.ts";
 import { LinkedWorks } from "./library/linked-works.ts";
+import { Maintenance } from "./maintenance.ts";
 import { localUserId } from "./reading.ts";
+import { Refusal } from "./refusal.ts";
 import { apiRoutes } from "./routes.ts";
 
 export type ServerOptions = {
@@ -24,6 +26,12 @@ export type ServerOptions = {
   /** Folders to add as works, if they are not there yet. */
   linkedFolders: readonly string[];
   migrationsFolder?: string;
+  /** Makes a copy of everything every day, and throws away what expired. */
+  backups?: boolean;
+  /** Where the copies go. Better in another disk. */
+  backupDir?: string;
+  /** Bytes of the largest file that can be sent. */
+  maxUpload?: number;
   log?: boolean;
 };
 
@@ -52,7 +60,9 @@ export async function createServer(options: ServerOptions) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   app.removeContentTypeParser("text/plain");
+  let maintenance: Maintenance | undefined;
   app.addHook("onClose", async () => {
+    await maintenance?.stop();
     sqlite.close();
   });
 
@@ -63,6 +73,7 @@ export async function createServer(options: ServerOptions) {
   });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
+    if (error instanceof Refusal) return reply.code(error.statusCode).send(failure(error.code));
     if (hasZodFastifySchemaValidationErrors(error) || (error.statusCode ?? 500) < 500) {
       return reply.code(error.statusCode ?? 400).send(failure("request.invalid"));
     }
@@ -77,7 +88,14 @@ export async function createServer(options: ServerOptions) {
     brotliOptions: { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } },
   });
   await app.register(fastifyStatic, { serve: false });
-  await app.register(apiRoutes, { prefix: "/api", db, store, linkedWorks, userId: localUserId(db) });
+  await app.register(apiRoutes, {
+    prefix: "/api",
+    db,
+    store,
+    linkedWorks,
+    userId: localUserId(db),
+    maxUpload: options.maxUpload ?? MAX_FILE_BYTES,
+  });
 
   const { webDir } = options;
   if (webDir) {
@@ -105,10 +123,19 @@ export async function createServer(options: ServerOptions) {
   });
 
   for (const folder of options.linkedFolders) {
-    if (linkedWorks.isLinked(folder)) continue;
+    if (linkedWorks.isKnown(folder)) continue;
     await linkedWorks.link(folder).catch((error: Error) => app.log.warn({ folder }, error.message));
   }
   await linkedWorks.refresh();
   await app.ready();
-  return { app, close: () => app.close() };
+  if (options.backups) {
+    maintenance = new Maintenance({
+      db,
+      sqlite,
+      store,
+      backups: options.backupDir ?? join(options.dataDir, "backups"),
+      onError: (error, task) => app.log.error(error, task),
+    });
+  }
+  return { app, db, sqlite, store, close: () => app.close() };
 }

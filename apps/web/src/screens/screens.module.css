@@ -51,3 +51,12 @@
     gap: var(--space-5);
   }
 }
+
+.days,
+.soon {
+  font-variant-numeric: tabular-nums;
+}
+
+.soon {
+  color: var(--color-warning);
+}

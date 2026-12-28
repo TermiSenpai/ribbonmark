@@ -30,3 +30,15 @@ export function loadEnv() {
     // Without the file the app starts with an empty library.
   }
 }
+
+export const READING_PORT = "4300";
+export const READING_URL = `http://localhost:${READING_PORT}`;
+
+/** The reading version may be open in another window. */
+export async function isReading(): Promise<boolean> {
+  try {
+    return (await fetch(`${READING_URL}/api/health`, { signal: AbortSignal.timeout(1000) })).ok;
+  } catch {
+    return false;
+  }
+}

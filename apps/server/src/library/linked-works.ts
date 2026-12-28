@@ -1,5 +1,5 @@
-import { resolve } from "node:path";
-import type { Warning } from "@app/api-contract";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import type { FolderPreview, Warning, WatchedFolder } from "@app/api-contract";
 import {
   allBlocks,
   type ContentDocument,
@@ -19,25 +19,20 @@ import {
   videoCompanions,
   type WorkMetadata,
 } from "@app/importers";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { relocateAnnotations } from "../annotations.ts";
 import type { Db } from "../db/database.ts";
-import { chapterRevisions, chapters, linkedFolders, works } from "../db/schema.ts";
+import { chapterRevisions, chapters, linkedFolders, watchedFolders, works } from "../db/schema.ts";
 import { createId } from "../ids.ts";
+import { Refusal } from "../refusal.ts";
+import { getSetting, stopIgnoringFolder } from "../settings.ts";
 import type { Asset, AssetStore } from "./asset-store.ts";
+import { subfolders } from "./browse.ts";
 import { indexChapter } from "./chapter-index.ts";
 import { type FileInfo, WorkFolder } from "./work-folder.ts";
 
 type ChapterRow = typeof chapters.$inferSelect;
 type MediaByPath = Map<string, Asset | null>;
-
-export class LinkFolderError extends Error {
-  readonly code: "folder.notFound" | "folder.noChapters" | "folder.alreadyLinked";
-  constructor(code: LinkFolderError["code"]) {
-    super(code);
-    this.code = code;
-  }
-}
 
 /** Keeps works in step with the folders they are written in. The folders are only read. */
 export class LinkedWorks {
@@ -50,44 +45,177 @@ export class LinkedWorks {
     this.store = store;
   }
 
-  isLinked(path: string): boolean {
-    return !!this.db
-      .select()
+  /** What is in a folder, before adding it. */
+  async preview(path: string): Promise<FolderPreview> {
+    const folder = isAbsolute(path) ? await WorkFolder.open(path) : null;
+    if (!folder) throw new Refusal("folder.notFound");
+    const files = chapterFilesInOrder(await folder.files());
+    if (files.length === 0) return this.previewShelf(path);
+
+    const { work, warnings } = await readMetadata(folder);
+    let words = 0;
+    for (const { file } of files) {
+      const parsed = parseChapter((await folder.readText(file)) ?? "");
+      words += countWords(parsed.document);
+      warnings.push(...parsed.warnings.map((warning) => ({ ...warning, file })));
+      for (const { src } of documentMedia(parsed.document)) {
+        if (!(await folder.find(src))) warnings.push({ code: "media.notFound", detail: src, file });
+      }
+    }
+    const { title, authors } = work;
+    const linked = this.isInLibrary(path);
+    return {
+      type: "work",
+      path: resolve(path),
+      title,
+      authors,
+      chapters: files.length,
+      words,
+      warnings,
+      linked,
+    };
+  }
+
+  private async previewShelf(path: string): Promise<FolderPreview> {
+    const inside = await Promise.all((await worksInside(path)).map((place) => WorkFolder.open(place)));
+    const found = await Promise.all(
+      inside.flatMap((folder) =>
+        folder
+          ? [
+              Promise.all([readMetadata(folder), folder.files()]).then(([{ work }, files]) => ({
+                path: join(resolve(path), folder.name),
+                title: work.title,
+                chapters: chapterFilesInOrder(files).length,
+                linked: this.isInLibrary(join(path, folder.name)),
+              })),
+            ]
+          : [],
+      ),
+    );
+    if (found.length === 0) throw new Refusal("folder.noChapters");
+    return { type: "shelf", path: resolve(path), works: found };
+  }
+
+  /** Adds the work of a folder, or all the ones it has inside, and from then on the new ones too. */
+  add(path: string): Promise<string[]> {
+    return this.inTurn(async () => {
+      const folder = isAbsolute(path) ? await WorkFolder.open(path) : null;
+      if (!folder) throw new Refusal("folder.notFound");
+      if (chapterFilesInOrder(await folder.files()).length > 0) return [await this.linkNow(path)];
+
+      const inside = await worksInside(path);
+      if (inside.length === 0) throw new Refusal("folder.noChapters");
+      const shelf = resolve(path);
+      const isWatched = this.db.select().from(watchedFolders).where(eq(watchedFolders.path, shelf)).get();
+      const pending = inside.filter((place) => !this.isInLibrary(place));
+      if (isWatched && pending.length === 0) throw new Refusal("folder.alreadyLinked");
+      this.db
+        .insert(watchedFolders)
+        .values({ id: createId(), path: shelf, createdAt: new Date() })
+        .onConflictDoNothing()
+        .run();
+      const added: string[] = [];
+      for (const place of pending) added.push(await this.linkNow(place));
+      return added;
+    });
+  }
+
+  async watched(): Promise<WatchedFolder[]> {
+    const paths = this.db
+      .select({ path: linkedFolders.path })
       .from(linkedFolders)
+      .innerJoin(works, eq(works.id, linkedFolders.workId))
+      .where(isNull(works.removedAt))
+      .all();
+    const rows = this.db.select().from(watchedFolders).orderBy(asc(watchedFolders.path)).all();
+    return Promise.all(
+      rows.map(async ({ id, path }) => ({
+        id,
+        path,
+        works: paths.filter((work) => dirname(work.path) === path).length,
+        available: (await subfolders(path)) !== null,
+      })),
+    );
+  }
+
+  /** The works that came from it stay. */
+  stopWatching(id: string): boolean {
+    return this.db.delete(watchedFolders).where(eq(watchedFolders.id, id)).run().changes > 0;
+  }
+
+  /** Whether the folder is known, also with its work in the trash or deleted. */
+  isKnown(path: string): boolean {
+    return this.rowOf(path) !== undefined || getSetting(this.db, "ignoredFolders").includes(resolve(path));
+  }
+
+  private isInLibrary(path: string): boolean {
+    const row = this.rowOf(path);
+    return row !== undefined && row.removedAt === null;
+  }
+
+  private rowOf(path: string) {
+    return this.db
+      .select({ workId: works.id, removedAt: works.removedAt })
+      .from(linkedFolders)
+      .innerJoin(works, eq(works.id, linkedFolders.workId))
       .where(eq(linkedFolders.path, resolve(path)))
       .get();
   }
 
   link(path: string): Promise<string> {
-    return this.inTurn(async () => {
-      if (this.isLinked(path)) throw new LinkFolderError("folder.alreadyLinked");
-      const folder = await WorkFolder.open(path);
-      if (!folder) throw new LinkFolderError("folder.notFound");
-      if (chapterFilesInOrder(await folder.files()).length === 0)
-        throw new LinkFolderError("folder.noChapters");
+    return this.inTurn(() => this.linkNow(path));
+  }
 
-      const workId = createId();
-      const { work } = await readMetadata(folder);
-      this.db.transaction((tx) => {
-        tx.insert(works)
-          .values({ id: workId, ...work, createdAt: new Date() })
-          .run();
-        tx.insert(linkedFolders)
-          .values({ workId, path: resolve(path), available: true, warnings: [] })
-          .run();
-      });
-      await this.sync(workId, folder, true);
-      return workId;
+  private async linkNow(path: string): Promise<string> {
+    const known = this.rowOf(path);
+    if (known?.removedAt === null) throw new Refusal("folder.alreadyLinked");
+    const folder = await WorkFolder.open(path);
+    if (!folder) throw new Refusal("folder.notFound");
+    if (chapterFilesInOrder(await folder.files()).length === 0) throw new Refusal("folder.noChapters");
+    if (known) {
+      // It was in the trash, with everything that was read and noted in it.
+      this.db.update(works).set({ removedAt: null }).where(eq(works.id, known.workId)).run();
+      await this.sync(known.workId, folder, false);
+      return known.workId;
+    }
+
+    const workId = createId();
+    const { work } = await readMetadata(folder);
+    this.db.transaction((tx) => {
+      tx.insert(works)
+        .values({ id: workId, ...work, createdAt: new Date() })
+        .run();
+      tx.insert(linkedFolders)
+        .values({ workId, path: resolve(path), available: true, warnings: [] })
+        .run();
+      stopIgnoringFolder(tx, resolve(path));
     });
+    await this.sync(workId, folder, true);
+    return workId;
   }
 
   /** Reads every linked folder again. Tells whether anything changed. */
   refresh(): Promise<boolean> {
     return this.inTurn(async () => {
       let changed = false;
-      for (const { workId, path, available } of this.db.select().from(linkedFolders).all()) {
+      for (const { path } of this.db.select().from(watchedFolders).all()) {
+        for (const place of await worksInside(path)) {
+          if (this.isKnown(place)) continue;
+          await this.linkNow(place);
+          changed = true;
+        }
+      }
+      const linked = this.db
+        .select({ workId: works.id, path: linkedFolders.path, available: linkedFolders.available })
+        .from(linkedFolders)
+        .innerJoin(works, eq(works.id, linkedFolders.workId))
+        .where(isNull(works.removedAt))
+        .all();
+      for (const { workId, path, available } of linked) {
         const folder = await WorkFolder.open(path);
         const reachable = folder !== null && chapterFilesInOrder(await folder.files()).length > 0;
+        // It may have been deleted for good while the others were being read.
+        if (!this.rowOf(path)) continue;
         if (reachable !== available) {
           this.db
             .update(linkedFolders)
@@ -275,6 +403,19 @@ export class LinkedWorks {
     media.set(path, asset);
     return asset;
   }
+}
+
+/** The folders inside one that are works. One with loose texts, such as notes, is only added by choosing it. */
+async function worksInside(path: string): Promise<string[]> {
+  const places = ((await subfolders(path)) ?? []).map((name) => join(path, name));
+  const found = await Promise.all(
+    places.map(async (place) => {
+      const files = await WorkFolder.open(place).then((folder) => folder?.files().catch(() => []));
+      const isWork = files?.some((name) => name === "work.yaml" || /^\d.*\.md$/i.test(name));
+      return isWork && chapterFilesInOrder(files ?? []).length > 0;
+    }),
+  );
+  return places.filter((_, index) => found[index]);
 }
 
 async function readMetadata(

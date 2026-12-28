@@ -8,6 +8,8 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import * as schema from "./schema.ts";
 
 export type Db = BetterSQLite3Database<typeof schema>;
+export type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Sqlite = Database.Database;
 
 const defaultMigrations = fileURLToPath(new URL("../../migrations", import.meta.url));
 
@@ -15,7 +17,8 @@ export async function openDatabase(dataDir: string, migrationsFolder = defaultMi
   await mkdir(dataDir, { recursive: true });
   const sqlite = new Database(join(dataDir, "app.db"));
   sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("synchronous = NORMAL");
+  // What was saved is still there after a power cut: here someone is writing a book.
+  sqlite.pragma("synchronous = FULL");
   sqlite.pragma("busy_timeout = 5000");
 
   if (hasPendingMigrations(sqlite, migrationsFolder)) {

@@ -1,10 +1,8 @@
 import type { Annotation, AnnotationInput } from "@app/api-contract";
 import { type ContentDocument, resolveAnchor } from "@app/content";
-import { and, asc, eq } from "drizzle-orm";
-import type { Db } from "./db/database.ts";
+import { and, asc, eq, isNull } from "drizzle-orm";
+import type { Db, Transaction } from "./db/database.ts";
 import { annotations, chapterRevisions, chapters, works } from "./db/schema.ts";
-
-type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export function listAnnotations(db: Db, userId: string, workId?: string): Annotation[] {
   return db
@@ -12,7 +10,13 @@ export function listAnnotations(db: Db, userId: string, workId?: string): Annota
     .from(annotations)
     .innerJoin(chapters, eq(chapters.id, annotations.chapterId))
     .innerJoin(works, eq(works.id, chapters.workId))
-    .where(and(eq(annotations.userId, userId), workId === undefined ? undefined : eq(works.id, workId)))
+    .where(
+      and(
+        eq(annotations.userId, userId),
+        isNull(works.removedAt),
+        workId === undefined ? undefined : eq(works.id, workId),
+      ),
+    )
     .orderBy(asc(works.createdAt), asc(chapters.sort))
     .all()
     .sort((a, b) =>

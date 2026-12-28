@@ -9,6 +9,8 @@ const { app, close } = await createServer({
   dataDir: resolve(env.DATA_DIR ?? ".data/reading"),
   linkedFolders: folders.filter((path) => path !== ""),
   log: true,
+  backups: true,
+  ...(env.BACKUP_DIR ? { backupDir: resolve(env.BACKUP_DIR) } : {}),
   ...(env.WEB_DIR ? { webDir: resolve(env.WEB_DIR) } : {}),
   ...(env.MIGRATIONS_DIR ? { migrationsFolder: resolve(env.MIGRATIONS_DIR) } : {}),
 });

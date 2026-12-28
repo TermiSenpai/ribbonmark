@@ -37,6 +37,14 @@
   & > .linked:hover {
     background: var(--color-surface-hover);
   }
+
+  & > [data-choice] {
+    padding-inline-start: var(--space-3);
+
+    &:has([aria-current]) {
+      background: var(--color-surface-pressed);
+    }
+  }
 }
 
 .icon {
@@ -66,6 +74,8 @@
 }
 
 .link {
+  text-align: start;
+
   &::after {
     position: absolute;
     inset: 0;

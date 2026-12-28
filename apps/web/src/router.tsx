@@ -1,7 +1,15 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  Outlet,
+} from "@tanstack/react-router";
 import { useLibraryRefresh } from "./api.ts";
 import { readSearch } from "./connectors/catalogue.ts";
 import { type ReadTarget, readTarget } from "./reading/target.ts";
+import { CreateScreen } from "./screens/create.tsx";
+import { CreateFolderScreen } from "./screens/create-folder.tsx";
 import { HomeScreen } from "./screens/home.tsx";
 import { LibraryScreen } from "./screens/library.tsx";
 import { ListScreen } from "./screens/list.tsx";
@@ -13,6 +21,7 @@ import { ReaderScreen } from "./screens/reader.tsx";
 import { SearchScreen } from "./screens/search.tsx";
 import { SeriesScreen } from "./screens/series.tsx";
 import { Shell } from "./screens/shell.tsx";
+import { TrashScreen } from "./screens/trash.tsx";
 import { UpdatesScreen } from "./screens/updates.tsx";
 import { WorkScreen } from "./screens/work.tsx";
 import { WorkAlbum } from "./screens/work-album.tsx";
@@ -68,6 +77,30 @@ const series = createRoute({
 const more = createRoute({ getParentRoute: () => shell, path: "/more", component: MoreScreen });
 const notes = createRoute({ getParentRoute: () => shell, path: "/activity/notes", component: NotesScreen });
 
+const create = createRoute({ getParentRoute: () => shell, path: "/create", component: CreateScreen });
+const createFolder = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/folder",
+  validateSearch: ({ path }: Record<string, unknown>): { path?: string } =>
+    typeof path === "string" && path !== "" ? { path } : {},
+  component: function CreateFolder() {
+    return <CreateFolderScreen path={createFolder.useSearch().path} />;
+  },
+});
+// What is only for those who write is not sent to those who read.
+const WorkForm = lazyRouteComponent(() => import("./screens/create-work.tsx"), "CreateWorkScreen");
+const Write = lazyRouteComponent(() => import("./screens/write.tsx"), "WriteScreen");
+const KeepWriting = lazyRouteComponent(() => import("./screens/write.tsx"), "KeepWriting");
+const createWork = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/$workId",
+  component: function CreateWork() {
+    const { workId } = createWork.useParams();
+    return <WorkForm key={workId} workId={workId} />;
+  },
+});
+const trash = createRoute({ getParentRoute: () => shell, path: "/trash", component: TrashScreen });
+
 const work = createRoute({
   getParentRoute: () => shell,
   path: "/works/$workId",
@@ -95,6 +128,23 @@ const reader = createRoute({
   },
 });
 
+const keepWriting = createRoute({
+  getParentRoute: () => root,
+  path: "/write/$workId",
+  component: function KeepWritingRoute() {
+    return <KeepWriting workId={keepWriting.useParams().workId} />;
+  },
+});
+const write = createRoute({
+  getParentRoute: () => root,
+  path: "/write/$workId/$chapterId",
+  validateSearch: ({ view }: Record<string, unknown>): { view?: "preview" } =>
+    view === "preview" ? { view } : {},
+  component: function WriteRoute() {
+    return <Write {...write.useParams()} view={write.useSearch().view} />;
+  },
+});
+
 export const router = createRouter({
   routeTree: root.addChildren([
     shell.addChildren([
@@ -107,12 +157,18 @@ export const router = createRouter({
       series,
       more,
       notes,
+      create,
+      createFolder,
+      createWork,
+      trash,
       work.addChildren([...workTabs]),
     ]),
     reader,
+    keepWriting,
+    write,
   ]),
-  // The reader takes care of its own position.
-  scrollRestoration: ({ location }) => !location.pathname.startsWith("/read/"),
+  // The reader and the editor take care of their own position.
+  scrollRestoration: ({ location }) => !/^\/(?:read|write)\//.test(location.pathname),
 });
 
 declare module "@tanstack/react-router" {

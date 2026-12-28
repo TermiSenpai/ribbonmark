@@ -1,7 +1,7 @@
 import { NavGroup, PageHeader } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ListVideo, Moon, Sparkles, Sun } from "lucide-react";
+import { ListVideo, Moon, PenLine, Sparkles, Sun, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -29,6 +29,18 @@ export function MoreScreen() {
             icon: <ListVideo aria-hidden />,
             aside: lists && lists.length > 0 ? String(lists.length) : undefined,
             link: <Link to="/lists" />,
+          },
+          {
+            id: "create",
+            label: t("nav.create"),
+            icon: <PenLine aria-hidden />,
+            link: <Link to="/create" />,
+          },
+          {
+            id: "trash",
+            label: t("nav.trash"),
+            icon: <Trash2 aria-hidden />,
+            link: <Link to="/trash" />,
           },
         ]}
       />

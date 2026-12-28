@@ -7,10 +7,8 @@
  */
 import { spawn } from "node:child_process";
 import { cp, rename, rm, stat } from "node:fs/promises";
-import { loadEnv, root, run } from "./processes.ts";
+import { isReading, loadEnv, READING_PORT, READING_URL, root, run } from "./processes.ts";
 
-const PORT = "4300";
-const url = `http://localhost:${PORT}`;
 const release = `${root}/apps/server/dist`;
 /** Finished, but not in use yet. */
 const prepared = `${release}-next`;
@@ -29,7 +27,7 @@ async function update() {
   };
   await step(["scripts/check.ts"]);
   await build(step);
-  if (await isRunning()) {
+  if (await isReading()) {
     console.log("Ready. It is open now, so the new version starts the next time you open it.");
     return;
   }
@@ -62,7 +60,7 @@ async function usePrepared() {
 }
 
 async function open() {
-  if (await isRunning()) return openBrowser();
+  if (await isReading()) return openBrowser();
   await usePrepared();
   if (!(await stat(`${release}/server/main.js`).catch(() => null))) {
     await build(async (args, cwd = root) => {
@@ -77,7 +75,7 @@ async function open() {
     args: [`${release}/server/main.js`],
     env: {
       NODE_ENV: "production",
-      PORT,
+      PORT: READING_PORT,
       DATA_DIR: `${root}/.data/reading`,
       WEB_DIR: `${release}/web`,
       MIGRATIONS_DIR: `${release}/migrations`,
@@ -87,27 +85,19 @@ async function open() {
   process.on("SIGTERM", () => child.kill());
   let exited = false;
   void done.then(() => (exited = true));
-  while (!exited && !(await isRunning())) await new Promise((resolve) => setTimeout(resolve, 200));
+  while (!exited && !(await isReading())) await new Promise((resolve) => setTimeout(resolve, 200));
   if (!exited) {
-    console.log(`Reading at ${url}. Close this window to stop.`);
+    console.log(`Reading at ${READING_URL}. Close this window to stop.`);
     openBrowser();
   }
   process.exitCode = (await done).code;
-}
-
-async function isRunning() {
-  try {
-    return (await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1000) })).ok;
-  } catch {
-    return false;
-  }
 }
 
 function openBrowser() {
   if (process.argv.includes("--no-open")) return;
   const [command, ...args] =
     process.platform === "win32"
-      ? ["cmd", "/c", "start", "", url]
-      : [process.platform === "darwin" ? "open" : "xdg-open", url];
+      ? ["cmd", "/c", "start", "", READING_URL]
+      : [process.platform === "darwin" ? "open" : "xdg-open", READING_URL];
   spawn(command!, args, { stdio: "ignore", detached: true }).unref();
 }

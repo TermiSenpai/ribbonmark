@@ -8,7 +8,7 @@ import type {
   WorkState,
   WorkSummary,
 } from "@app/api-contract";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/database.ts";
 import {
   chapterMedia,
@@ -77,7 +77,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
         sum(case when p.finished_at is not null then c.words else c.words * ifnull(${progressOf}, 0) end) as read,
         count(p.finished_at) as finished
       from chapters c ${positions}
-      where c.removed_at is null ${ofWork} group by c.work_id`),
+      where c.removed_at is null and c.revision > 0 ${ofWork} group by c.work_id`),
   );
   const latest = byWork(
     db.all<Latest>(sql`
@@ -86,7 +86,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
           p.finished_at as finishedAt, p.read_at as readAt,
           row_number() over (partition by c.work_id order by p.read_at desc, c.sort desc) as place
         from reading_positions p join chapters c on c.id = p.chapter_id
-        where p.user_id = ${userId} and c.removed_at is null ${ofWork}
+        where p.user_id = ${userId} and c.removed_at is null and c.revision > 0 ${ofWork}
       ) where place = 1`),
   );
   const next = byWork(
@@ -101,7 +101,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
         select c.work_id as workId, c.id, c.number,
           row_number() over (partition by c.work_id order by c.sort < ifnull(l.sort, 0), c.sort) as place
         from chapters c ${positions} left join last l on l.work_id = c.work_id
-        where c.removed_at is null and p.finished_at is null ${ofWork}
+        where c.removed_at is null and c.revision > 0 and p.finished_at is null ${ofWork}
       ) where place = 1`),
   );
   const recent = Map.groupBy(
@@ -111,7 +111,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
           c.created_at as createdAt, null as progress, null as finishedAt,
           row_number() over (partition by c.work_id order by c.sort desc) as place
         from chapters c ${positions}
-        where c.initial = 0 and c.removed_at is null and p.chapter_id is null ${ofWork}
+        where c.initial = 0 and c.removed_at is null and c.revision > 0 and p.chapter_id is null ${ofWork}
       ) where place <= ${MAX_NEW_CHAPTERS} order by place`),
     (row) => row.workId,
   );
@@ -122,32 +122,37 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
       where c.removed_at is null ${ofWork} group by c.work_id, m.kind`),
   );
 
-  return db
-    .select()
-    .from(works)
-    .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
-    .leftJoin(workStates, and(eq(workStates.workId, works.id), eq(workStates.userId, userId)))
-    .where(workId === undefined ? undefined : eq(works.id, workId))
-    .orderBy(asc(works.createdAt), asc(works.id))
-    .all()
-    .map(({ works: { createdAt, ...work }, linked_folders: folder, work_states: chosen }) => {
-      const total = totals.get(work.id);
-      const last = latest.get(work.id);
-      const reading = last && total ? currentReading(last, total) : null;
-      const toRead = next.get(work.id);
-      return {
-        ...work,
-        words: total?.words ?? 0,
-        chapterCount: total?.chapterCount ?? 0,
-        addedAt: createdAt.toISOString(),
-        available: folder?.available ?? true,
-        state: stateOf(reading, total, chosen),
-        reading,
-        next: toRead ? { id: toRead.id, number: toRead.number } : null,
-        media: media.get(work.id) ?? noMedia(),
-        newChapters: (recent.get(work.id) ?? []).map((row) => summarizeChapter(row, noMedia())),
-      };
-    });
+  return (
+    db
+      .select()
+      .from(works)
+      .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
+      .leftJoin(workStates, and(eq(workStates.workId, works.id), eq(workStates.userId, userId)))
+      .where(and(isNull(works.removedAt), workId === undefined ? undefined : eq(works.id, workId)))
+      .orderBy(asc(works.createdAt), asc(works.id))
+      .all()
+      // One that is being written here, and has nothing published yet.
+      .filter(({ works: { id }, linked_folders: folder }) => folder !== null || totals.has(id))
+      .map(({ works: { createdAt, removedAt: _, ...work }, linked_folders: folder, work_states: chosen }) => {
+        const total = totals.get(work.id);
+        const last = latest.get(work.id);
+        const reading = last && total ? currentReading(last, total) : null;
+        const toRead = next.get(work.id);
+        return {
+          ...work,
+          words: total?.words ?? 0,
+          chapterCount: total?.chapterCount ?? 0,
+          addedAt: createdAt.toISOString(),
+          available: folder?.available ?? true,
+          written: folder === null,
+          state: stateOf(reading, total, chosen),
+          reading,
+          next: toRead ? { id: toRead.id, number: toRead.number } : null,
+          media: media.get(work.id) ?? noMedia(),
+          newChapters: (recent.get(work.id) ?? []).map((row) => summarizeChapter(row, noMedia())),
+        };
+      })
+  );
 }
 
 export const listWorks = (db: Db, userId: string): WorkSummary[] => summaries(db, userId);
@@ -159,7 +164,7 @@ export function getWork(db: Db, userId: string, workId: string): WorkDetail | nu
     select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.initial, c.warnings,
       c.created_at as createdAt, ${progressOf} as progress, p.finished_at as finishedAt
     from chapters c left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}
-    where c.work_id = ${workId} and c.removed_at is null order by c.sort, c.source_file`);
+    where c.work_id = ${workId} and c.removed_at is null and c.revision > 0 order by c.sort, c.source_file`);
   const media = countMedia(
     db.all(sql`
       select m.chapter_id as owner, m.kind, count(*) as count
@@ -212,7 +217,8 @@ export function getAlbum(db: Db, userId: string, workId: string): AlbumItem[] {
       readingPositions,
       and(eq(readingPositions.chapterId, chapters.id), eq(readingPositions.userId, userId)),
     )
-    .where(and(eq(chapters.workId, workId), isNull(chapters.removedAt)))
+    .innerJoin(works, eq(works.id, chapters.workId))
+    .where(and(eq(works.id, workId), isNull(works.removedAt), isNull(chapters.removedAt)))
     .orderBy(asc(chapters.sort), asc(chapterMedia.position))
     .all()
     .map(({ media: { position: _, progress, ...item }, number, position }) => ({
@@ -224,8 +230,16 @@ export function getAlbum(db: Db, userId: string, workId: string): AlbumItem[] {
 }
 
 export function getChapter(db: Db, userId: string, chapterId: string): Chapter | null {
-  const chapter = db.select().from(chapters).where(eq(chapters.id, chapterId)).get();
-  if (!chapter) return null;
+  const found = db
+    .select({ chapter: chapters, folder: linkedFolders.path })
+    .from(chapters)
+    .innerJoin(works, eq(works.id, chapters.workId))
+    .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
+    .where(and(eq(chapters.id, chapterId), isNull(works.removedAt)))
+    .get();
+  // Without its file it can still be read, for its notes. One in the trash cannot.
+  if (!found || (found.chapter.removedAt && found.folder === null)) return null;
+  const { chapter } = found;
   const revision = db
     .select()
     .from(chapterRevisions)
@@ -235,7 +249,7 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
   const siblings = db
     .select({ id: chapters.id })
     .from(chapters)
-    .where(and(eq(chapters.workId, chapter.workId), isNull(chapters.removedAt)))
+    .where(and(eq(chapters.workId, chapter.workId), isNull(chapters.removedAt), gt(chapters.revision, 0)))
     .orderBy(asc(chapters.sort), asc(chapters.sourceFile))
     .all();
   const index = siblings.findIndex((row) => row.id === chapterId);

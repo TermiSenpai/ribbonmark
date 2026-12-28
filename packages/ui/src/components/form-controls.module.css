@@ -403,6 +403,14 @@ legend.label {
   }
 }
 
+.lines {
+  field-sizing: content;
+  max-block-size: 14lh;
+  padding-block: 0.6875rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 .error {
   color: var(--color-danger);
 }

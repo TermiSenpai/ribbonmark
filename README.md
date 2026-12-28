@@ -2,17 +2,34 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, and picks up changes to the files while you read. It only answers to the computer it runs on.
+It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, and has an editor to write your own works with pictures, video and sound. It only answers to the computer it runs on.
 
 ## Run it
 
 You need Node 24.11 or later and pnpm 11.
 
 1. Install the dependencies: `pnpm install`
-2. Copy `.env.example` to `.env` and set `LINKED_FOLDERS` to the folders with your works.
-3. Run `pnpm read` and open <http://localhost:4300>. On Windows you can double-click `read.cmd`.
+2. Run `pnpm read` and open <http://localhost:4300>. On Windows you can double-click `read.cmd`.
+3. In "Crear", write a work or choose the folder where you already have one.
+
+Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.env.example) explains it.
 
 `pnpm read:update` builds the current code and replaces the version you read in. If it is open, the new one starts the next time you open it. Your progress is kept in `.data/reading`.
+
+## Backups
+
+Every day the app copies its database and media to `.data/reading/backups`. It keeps the last seven days and one copy for each of the four weeks before. Set `BACKUP_DIR` in `.env` to keep them on another disk.
+
+To go back to one, close the app and run:
+
+```sh
+pnpm restore               # says which copies there are
+pnpm restore 2026-12-20    # puts that one in place
+```
+
+What there was is not deleted: it is set aside in `.data/reading/backups`, in a folder called `before-restore` with the date.
+
+The folders you link are not part of these copies, because the app only reads them.
 
 ## Folder format
 

@@ -15,6 +15,18 @@
   gap: var(--space-1);
   scroll-margin-block: 5rem;
 
+  [data-handles="start"] > & {
+    border-radius: var(--radius-md);
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &[data-current] {
+      background: var(--color-surface-pressed);
+    }
+  }
+
   &[data-dragged] {
     z-index: 3;
     border-radius: var(--radius-md);

@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { copyFile, mkdir, rename, rm, stat } from "node:fs/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+import { copyFile, mkdir, rename, rm, stat, utimes } from "node:fs/promises";
 import { extname, join } from "node:path";
+import type { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { MAX_PICTURE_BYTES, type UploadedAsset } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
 import sharp from "sharp";
 import type { Db } from "../db/database.ts";
 import { assets, sourceFiles } from "../db/schema.ts";
 import { createId } from "../ids.ts";
+import { Refusal } from "../refusal.ts";
+import { HEAD_BYTES, sniff } from "./sniff.ts";
 import type { FileInfo } from "./work-folder.ts";
 
 // Its cache keeps files open, and Windows then stops the writer from replacing or deleting them.
@@ -138,6 +143,63 @@ export class AssetStore {
     return asset;
   }
 
+  /** Keeps a file sent to a work, if it is something that a chapter can show. */
+  async receive(workId: string, file: Readable, limit: number): Promise<UploadedAsset> {
+    await mkdir(this.folder, { recursive: true });
+    const temporary = join(this.folder, `${createId()}.tmp`);
+    try {
+      const hash = createHash("sha256");
+      let size = 0;
+      let head = Buffer.alloc(0);
+      const measured = async function* (source: AsyncIterable<Buffer>) {
+        for await (const chunk of source) {
+          size += chunk.length;
+          if (size > limit) throw new Refusal("file.tooLarge");
+          if (head.length < HEAD_BYTES) head = Buffer.concat([head, chunk]).subarray(0, HEAD_BYTES);
+          hash.update(chunk);
+          yield chunk;
+        }
+      };
+      await pipeline(file, measured, createWriteStream(temporary));
+
+      const type = sniff(head);
+      if (!type) throw new Refusal("file.unsupported");
+      const isPicture = type.kind === "image";
+      if (isPicture && size > MAX_PICTURE_BYTES) throw new Refusal("file.tooLarge");
+      const image = isPicture ? await measure(temporary) : null;
+      if (isPicture && !image) throw new Refusal("file.unsupported");
+
+      const sha256 = hash.digest("hex");
+      await this.keep(temporary, sha256);
+      const createdAt = new Date();
+      const [asset] = this.db
+        .insert(assets)
+        .values({
+          id: createId(),
+          workId,
+          sha256,
+          mime: type.mime,
+          size,
+          width: image?.width ?? null,
+          height: image?.height ?? null,
+          animated: image?.animated ?? false,
+          createdAt,
+        })
+        // It is new again: nobody had time to use it in the text yet.
+        .onConflictDoUpdate({ target: [assets.workId, assets.sha256], set: { createdAt } })
+        .returning({ id: assets.id })
+        .all();
+      return {
+        kind: type.kind,
+        src: asset!.id,
+        ...(image ? { width: image.width, height: image.height } : {}),
+        ...(image?.animated ? { animated: true } : {}),
+      };
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  }
+
   private async copy(from: string): Promise<string> {
     await mkdir(this.folder, { recursive: true });
     const temporary = join(this.folder, `${createId()}.tmp`);
@@ -146,15 +208,23 @@ export class AssetStore {
       const hash = createHash("sha256");
       for await (const chunk of createReadStream(temporary)) hash.update(chunk as Buffer);
       const sha256 = hash.digest("hex");
-      const target = join(this.folder, this.location({ sha256 }));
-      if (!(await stat(target).catch(() => null))) {
-        await mkdir(join(target, ".."), { recursive: true });
-        await rename(temporary, target);
-      }
+      await this.keep(temporary, sha256);
       return sha256;
     } finally {
       await rm(temporary, { force: true });
     }
+  }
+
+  /** Gives a finished file its place, unless the same one is already there. */
+  private async keep(temporary: string, sha256: string) {
+    const target = join(this.folder, this.location({ sha256 }));
+    if (!(await stat(target).catch(() => null))) {
+      await mkdir(join(target, ".."), { recursive: true });
+      await rename(temporary, target);
+    }
+    // A copy keeps the date of its original. The cleaning only takes files that have been here for a while.
+    const now = new Date();
+    await utimes(target, now, now);
   }
 }
 

@@ -33,6 +33,29 @@ export const queries = {
       placeholderData: keepPreviousData,
       gcTime: 60_000,
     }),
+  creations: queryOptions({ queryKey: ["creations"], queryFn: api.listCreations }),
+  /** A work as its author sees it. */
+  manuscript: (id: string) =>
+    queryOptions({ queryKey: ["manuscripts", id], queryFn: () => api.getManuscript(id) }),
+  history: (chapterId: string) =>
+    queryOptions({
+      queryKey: ["history", chapterId],
+      queryFn: () => api.getHistory(chapterId),
+      staleTime: 0,
+      gcTime: 0,
+    }),
+  historyText: (chapterId: string, entryId: string) =>
+    queryOptions({
+      queryKey: ["history", chapterId, entryId],
+      queryFn: () => api.getHistoryText(chapterId, entryId),
+      staleTime: Infinity,
+    }),
+  trash: queryOptions({ queryKey: ["trash"], queryFn: api.listTrash }),
+  folders: (path: string | undefined) =>
+    queryOptions({ queryKey: ["folders", path ?? ""], queryFn: () => api.browseFolders(path) }),
+  folderPreview: (path: string) =>
+    queryOptions({ queryKey: ["folder-preview", path], queryFn: () => api.previewFolder(path), gcTime: 0 }),
+  watchedFolders: queryOptions({ queryKey: ["watched-folders"], queryFn: api.listWatchedFolders }),
   readerSettings: queryOptions({
     queryKey: ["reader-settings"],
     queryFn: api.getReaderSettings,
@@ -61,6 +84,15 @@ async function changePreferences(changes: Preferences) {
 export const refreshWorks = () => queryClient.invalidateQueries({ queryKey: queries.works.queryKey });
 export const refreshLists = () => queryClient.invalidateQueries({ queryKey: queries.lists.queryKey });
 
+/** Everything that changes when a work is written, published, thrown away or brought back. */
+export const refreshCreations = () =>
+  queryClient.invalidateQueries({
+    predicate: ({ queryKey }) =>
+      ["works", "creations", "manuscripts", "chapters", "trash", "annotations", "lists"].includes(
+        String(queryKey[0]),
+      ),
+  });
+
 /** How often the folders are checked while the app is in view. It only looks at dates and sizes. */
 const REFRESH_MS = 15_000;
 
@@ -76,7 +108,9 @@ export function useLibraryRefresh() {
         if (changed && !stopped)
           await queryClient.invalidateQueries({
             predicate: ({ queryKey }) =>
-              !["reader-settings", "preferences", "lists"].includes(String(queryKey[0])),
+              !["reader-settings", "preferences", "lists", "history", "folders"].includes(
+                String(queryKey[0]),
+              ),
           });
       } catch {
         // The next turn tries again. What is on screen can still be read.

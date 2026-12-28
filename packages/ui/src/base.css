@@ -59,6 +59,7 @@
 
   button,
   input,
+  textarea,
   select {
     color: inherit;
     font: inherit;

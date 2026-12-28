@@ -39,6 +39,8 @@ export const works = sqliteTable("works", {
   ageRating: text("age_rating"),
   coverAssetId: text("cover_asset_id"),
   createdAt: time("created_at").notNull(),
+  /** In the trash since then. */
+  removedAt: time("removed_at"),
 });
 
 /** Folders written with other programs. The app reads them and never changes them. */
@@ -49,6 +51,19 @@ export const linkedFolders = sqliteTable("linked_folders", {
   path: text("path").notNull().unique(),
   available: integer("available", { mode: "boolean" }).notNull(),
   warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
+});
+
+/** Folders where every folder inside is a work. The new ones are linked by themselves. */
+export const watchedFolders = sqliteTable("watched_folders", {
+  id: id(),
+  path: text("path").notNull().unique(),
+  createdAt: time("created_at").notNull(),
+});
+
+/** What the server has to remember about itself. */
+export const serverSettings = sqliteTable("server_settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).$type<unknown>().notNull(),
 });
 
 /** Media already copied from a folder, so that unchanged files are not read again. */
@@ -105,14 +120,17 @@ export const chapters = sqliteTable(
     /** Version of the importer that read the file. */
     importVersion: integer("import_version").notNull().default(0),
     warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
+    /** The one that is read. 0 for a chapter that was never published. */
     revision: integer("revision").notNull(),
+    /** Grows with every change of its draft, also after publishing it. */
+    draftVersion: integer("draft_version").notNull().default(0),
     words: integer("words").notNull(),
     /** Revision whose text and media can be searched. */
     indexedRevision: integer("indexed_revision").notNull().default(0),
     /** The chapter was already there when the work was added. */
     initial: integer("initial", { mode: "boolean" }).notNull(),
     createdAt: time("created_at").notNull(),
-    /** Its file is gone. Hidden, but its text and reading position stay in case it returns. */
+    /** Its file is gone, or it is in the trash. Its text and reading position stay in case it returns. */
     removedAt: time("removed_at"),
   },
   (table) => [index("chapters_by_work").on(table.workId, table.sort)],
@@ -126,10 +144,41 @@ export const chapterRevisions = sqliteTable(
       .notNull()
       .references(() => chapters.id, { onDelete: "cascade" }),
     revision: integer("revision").notNull(),
+    /** Null also in the revisions made before titles were kept with them. */
+    title: text("title"),
     document: text("document", { mode: "json" }).$type<ContentDocument>().notNull(),
     createdAt: time("created_at").notNull(),
   },
   (table) => [primaryKey({ columns: [table.chapterId, table.revision] })],
+);
+
+const written = {
+  title: text("title"),
+  document: text("document", { mode: "json" }).$type<ContentDocument>().notNull(),
+  words: integer("words").notNull(),
+};
+
+/** What has been written in a chapter and is not published. */
+export const drafts = sqliteTable("drafts", {
+  chapterId: text("chapter_id")
+    .primaryKey()
+    .references(() => chapters.id, { onDelete: "cascade" }),
+  ...written,
+  updatedAt: time("updated_at").notNull(),
+});
+
+/** Copies of the draft made now and then while it is written. */
+export const chapterSnapshots = sqliteTable(
+  "chapter_snapshots",
+  {
+    id: id(),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    ...written,
+    createdAt: time("created_at").notNull(),
+  },
+  (table) => [index("snapshots_by_chapter").on(table.chapterId, table.createdAt)],
 );
 
 export const readingPositions = sqliteTable(

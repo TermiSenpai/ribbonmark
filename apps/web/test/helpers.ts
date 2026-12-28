@@ -39,6 +39,7 @@ export const aWork = (id: string, fields: Partial<WorkSummary> = {}): WorkSummar
   chapterCount: 10,
   addedAt: "2026-01-01T00:00:00.000Z",
   available: true,
+  written: false,
   state: "pending",
   reading: null,
   next: { id: `${id}-1`, number: "1" },

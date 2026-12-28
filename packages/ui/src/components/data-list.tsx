@@ -24,25 +24,41 @@ export type ListRow = {
   detail?: string | undefined;
   aside?: ReactNode;
   link?: LinkElement;
+  onSelect?: () => void;
+  /** One of several to look at, with the one in view marked. */
+  current?: boolean;
 };
 
 /** Lines with an icon. The ones that lead somewhere end in an arrow. */
 export function ListRows({ rows }: { rows: ListRow[] }) {
   return (
     <ul className={styles.rows}>
-      {rows.map(({ id, icon, title, detail, aside, link }) => (
-        <li key={id} className={link ? styles.linked : undefined}>
+      {rows.map(({ id, icon, title, detail, aside, link, onSelect, current }) => (
+        <li
+          key={id}
+          className={link || onSelect ? styles.linked : undefined}
+          data-choice={current !== undefined || undefined}
+        >
           <span className={styles.icon}>{icon}</span>
           <span className={styles.text}>
             {link ? (
               cloneElement(link, { className: styles.link, children: title })
+            ) : onSelect ? (
+              <button
+                type="button"
+                className={styles.link}
+                aria-current={current || undefined}
+                onClick={onSelect}
+              >
+                {title}
+              </button>
             ) : (
               <strong>{title}</strong>
             )}
             {detail && <span>{detail}</span>}
           </span>
           {aside && <span className={styles.aside}>{aside}</span>}
-          {link && <ChevronRight size={20} aria-hidden />}
+          {(link || onSelect) && current === undefined && <ChevronRight size={20} aria-hidden />}
         </li>
       ))}
     </ul>

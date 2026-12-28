@@ -1,4 +1,11 @@
-import { anchorSchema, documentSchema, locatorSchema } from "@app/content";
+import {
+  anchorSchema,
+  documentSchema,
+  locatorSchema,
+  readingProfiles,
+  workKinds,
+  workStatuses,
+} from "@app/content";
 import { z } from "zod";
 
 /** The server answers with codes. Turning them into sentences is up to the client. */
@@ -9,6 +16,10 @@ export const errorCodes = [
   "folder.notFound",
   "folder.noChapters",
   "folder.alreadyLinked",
+  "work.linked",
+  "draft.conflict",
+  "file.unsupported",
+  "file.tooLarge",
   "server.unexpected",
 ] as const;
 export const errorSchema = z.object({ error: z.enum(errorCodes) });
@@ -94,6 +105,8 @@ export const workSummarySchema = z.object({
   addedAt: isoDate,
   /** False while the linked folder cannot be read. What was already read from it stays. */
   available: z.boolean(),
+  /** It is written in the app, so it can be changed from it. The others are read from a folder. */
+  written: z.boolean(),
   state: workStateSchema,
   reading: readingSchema.nullable(),
   /** Chapter to open to go on: the first one not finished from where it was left. Null with all of them read. */
@@ -109,7 +122,7 @@ export const workDetailSchema = workSummarySchema.extend({
   warnings: z.array(warningSchema),
   /** Its first lines, for when there is more to say than the synopsis. */
   excerpt: z.string().nullable(),
-  /** Linked folder it is read from. */
+  /** Linked folder it is read from. Without one, it is written here. */
   folder: z.string().nullable(),
   files: z.array(z.object({ path: z.string(), size: z.number().int(), modifiedAt: isoDate })),
 });
@@ -284,3 +297,175 @@ export type Passage = SearchResult["passages"][number];
 
 /** Widths a picture can be asked in. */
 export const imageWidths = [160, 320, 640, 1280] as const;
+
+const shortText = z.string().trim().max(300);
+const shortTexts = z.array(shortText.min(1)).max(100);
+
+/** What is known about a work, as its author writes it. */
+export const workInputSchema = z.object({
+  title: shortText.min(1),
+  originalTitle: shortText.nullable(),
+  authors: shortTexts,
+  language: z.string().regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/),
+  kind: z.enum(workKinds),
+  readingProfile: z.enum(readingProfiles),
+  status: z.enum(workStatuses),
+  synopsis: z.string().trim().max(10_000),
+  genres: shortTexts,
+  tags: shortTexts,
+  contentWarnings: shortTexts,
+  series: shortText.nullable(),
+  seriesNumber: z.number().nullable(),
+  year: z.number().int().min(-5000).max(9999).nullable(),
+  ageRating: shortText.nullable(),
+});
+export type WorkInput = z.infer<typeof workInputSchema>;
+
+export const newWorkSchema = workInputSchema.pick({ title: true, language: true, kind: true, authors: true });
+export type NewWork = z.infer<typeof newWorkSchema>;
+
+/** A work written in the app, for the list of what is being written. */
+export const creationSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  authors: z.array(z.string()),
+  kind: z.string(),
+  coverAssetId: z.string().nullable(),
+  chapterCount: z.number().int(),
+  words: z.number().int(),
+  /** Chapters that readers can open, and chapters with changes that they cannot see yet. */
+  published: z.number().int(),
+  pending: z.number().int(),
+  /** Chapter that was written last. */
+  lastChapterId: z.string().nullable(),
+  updatedAt: isoDate,
+});
+export type Creation = z.infer<typeof creationSchema>;
+
+export const manuscriptSchema = z.object({
+  id: z.string(),
+  work: workInputSchema,
+  coverAssetId: z.string().nullable(),
+  chapters: z.array(
+    z.object({
+      id: z.string(),
+      number: z.string(),
+      title: z.string().nullable(),
+      words: z.number().int(),
+      published: z.boolean(),
+      /** It has changes that readers do not see yet. */
+      pending: z.boolean(),
+    }),
+  ),
+});
+export type Manuscript = z.infer<typeof manuscriptSchema>;
+
+const chapterTitle = z.string().max(300).nullable();
+const writtenDocument = z.object({ title: chapterTitle, document: documentSchema });
+
+export const draftSchema = writtenDocument.extend({
+  chapterId: z.string(),
+  workId: z.string(),
+  /** Goes up with every change, to notice when it was changed from somewhere else. */
+  version: z.number().int(),
+  /** Null when there is nothing to publish. */
+  savedAt: isoDate.nullable(),
+  published: z.boolean(),
+});
+export type Draft = z.infer<typeof draftSchema>;
+
+export const draftInputSchema = writtenDocument.extend({
+  /** The version it was written over. */
+  baseVersion: z.number().int(),
+  /** Replaces what is there even if it is not the version it was written over. That one goes to the history. */
+  force: z.boolean().optional(),
+  /** Keeps what it replaces in the history, whatever the time since the last one. */
+  keepPrevious: z.boolean().optional(),
+});
+export type DraftInput = z.infer<typeof draftInputSchema>;
+export const draftSavedSchema = z.object({ version: z.number().int(), savedAt: isoDate });
+export type DraftSaved = z.infer<typeof draftSavedSchema>;
+
+export const historyEntrySchema = z.object({
+  id: z.string(),
+  kind: z.enum(["published", "saved"]),
+  words: z.number().int(),
+  createdAt: isoDate,
+});
+export type HistoryEntry = z.infer<typeof historyEntrySchema>;
+export const historyTextSchema = writtenDocument;
+export type HistoryText = z.infer<typeof historyTextSchema>;
+
+/** What the server takes in one file. */
+export const MAX_FILE_BYTES = 2 * 1024 ** 3;
+export const MAX_PICTURE_BYTES = 50 * 1024 ** 2;
+
+export const uploadedFileSchema = z.object({
+  kind: z.enum(["image", "video", "audio", "captions"]),
+  src: z.string(),
+  width: z.number().int().optional(),
+  height: z.number().int().optional(),
+  animated: z.boolean().optional(),
+});
+export type UploadedAsset = z.infer<typeof uploadedFileSchema>;
+
+/** Days that something stays in the trash. */
+export const TRASH_DAYS = 30;
+export const trashItemSchema = z.object({
+  type: z.enum(["work", "chapter"]),
+  id: z.string(),
+  title: z.string().nullable(),
+  /** For a chapter, its number and its work. */
+  number: z.string().nullable(),
+  workTitle: z.string().nullable(),
+  coverAssetId: z.string().nullable(),
+  chapterCount: z.number().int(),
+  words: z.number().int(),
+  /** It is read from a folder, whose files are never touched. */
+  linked: z.boolean(),
+  removedAt: isoDate,
+  /** When it will be deleted for good. */
+  expiresAt: isoDate,
+});
+export type TrashItem = z.infer<typeof trashItemSchema>;
+
+/** What a folder has, before adding it. */
+export const folderPreviewSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("work"),
+    path: z.string(),
+    title: z.string(),
+    authors: z.array(z.string()),
+    chapters: z.number().int(),
+    words: z.number().int(),
+    warnings: z.array(warningSchema),
+    linked: z.boolean(),
+  }),
+  /** A folder with a work in each of its folders. */
+  z.object({
+    type: z.literal("shelf"),
+    path: z.string(),
+    works: z.array(
+      z.object({ path: z.string(), title: z.string(), chapters: z.number().int(), linked: z.boolean() }),
+    ),
+  }),
+]);
+export type FolderPreview = z.infer<typeof folderPreviewSchema>;
+
+export const folderInputSchema = z.object({ path: z.string().min(1).max(1000) });
+export const folderListSchema = z.object({
+  /** Null at the top, where the disks are. */
+  path: z.string().nullable(),
+  parent: z.string().nullable(),
+  folders: z.array(z.object({ name: z.string(), path: z.string(), chapters: z.number().int() })),
+});
+export type FolderList = z.infer<typeof folderListSchema>;
+
+/** Folders whose new works are added by themselves. */
+export const watchedFolderSchema = z.object({
+  id: z.string(),
+  path: z.string(),
+  works: z.number().int(),
+  available: z.boolean(),
+});
+export type WatchedFolder = z.infer<typeof watchedFolderSchema>;

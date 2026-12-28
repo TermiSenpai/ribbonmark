@@ -1,6 +1,6 @@
-import { Button, DataList, ListRows, Panel } from "@app/ui";
+import { Button, ButtonLink, DataList, ListRows, Panel } from "@app/ui";
 import { Link } from "@tanstack/react-router";
-import { FileAudio, FileImage, FileText, FileVideo, Subtitles } from "lucide-react";
+import { FileAudio, FileImage, FileText, FileVideo, PenLine, Subtitles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fileKind, sizeText } from "../connectors/files.ts";
@@ -81,8 +81,16 @@ export function WorkData() {
       <Panel title={t("data.title")}>
         <DataList items={items.flatMap(({ label, value }) => (value ? [{ label, value }] : []))} />
       </Panel>
-      <Panel title={t("data.files")}>
-        <p className={styles.muted}>{t("data.filesText")}</p>
+      <Panel title={t(work.written ? "data.written" : "data.files")}>
+        <p className={styles.muted}>{t(work.written ? "data.writtenText" : "data.filesText")}</p>
+        {work.written && (
+          <span className={styles.bar}>
+            <ButtonLink link={<Link to="/write/$workId" params={{ workId: work.id }} />}>
+              <PenLine size={18} aria-hidden />
+              {t("actions.write")}
+            </ButtonLink>
+          </span>
+        )}
         {work.folder && <DataList items={[{ label: t("data.folder"), value: work.folder }]} />}
         <ListRows
           rows={files.map((file) => {

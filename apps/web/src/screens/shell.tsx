@@ -1,7 +1,16 @@
-import { AppShell, SearchButton, SearchDialog, type Section } from "@app/ui";
+import { AppShell, ButtonLink, SearchButton, SearchDialog, type Section } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { ChartNoAxesColumn, Ellipsis, House, LibraryBig, Search, Sparkles } from "lucide-react";
+import {
+  ChartNoAxesColumn,
+  Ellipsis,
+  House,
+  LibraryBig,
+  PenLine,
+  Plus,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
@@ -80,12 +89,19 @@ export function Shell() {
       link: <Link to="/activity/notes" />,
       active: isIn("/activity"),
     },
+    create: {
+      id: "create",
+      label: t("nav.create"),
+      icon: <PenLine size={20} aria-hidden />,
+      link: <Link to="/create" />,
+      active: isIn("/create"),
+    },
     more: {
       id: "more",
       label: t("nav.more"),
       icon: <Ellipsis size={20} aria-hidden />,
       link: <Link to="/more" />,
-      active: isIn("/more", "/updates"),
+      active: isIn("/more", "/updates", "/create", "/trash"),
     },
   } satisfies Record<string, Section>;
 
@@ -100,6 +116,7 @@ export function Shell() {
           { ...sections.library, active: inLibrary && !hasActiveList },
           sections.updates,
           sections.activity,
+          sections.create,
         ]}
         compactSections={[sections.home, sections.library, sections.search, sections.activity, sections.more]}
         lists={{
@@ -114,14 +131,24 @@ export function Shell() {
           })),
         }}
         toolbar={
-          path !== "/search" && (
-            <SearchButton
-              label={t("search.placeholder")}
-              shortcut={t("search.shortcut")}
-              keys="Control+K"
-              onClick={() => setSearching(true)}
-            />
-          )
+          <>
+            {path === "/search" ? (
+              <span />
+            ) : (
+              <SearchButton
+                label={t("search.placeholder")}
+                shortcut={t("search.shortcut")}
+                keys="Control+K"
+                onClick={() => setSearching(true)}
+              />
+            )}
+            {!isIn("/create") && (
+              <ButtonLink variant="outline" link={<Link to="/create" />}>
+                <Plus size={18} aria-hidden />
+                {t("nav.addWork")}
+              </ButtonLink>
+            )}
+          </>
         }
         showTop={path === "/"}
         mode={mode}

@@ -1,5 +1,6 @@
 export * from "./chapter-view.tsx";
 export { type SelectedText, selectedText } from "./dom-text.ts";
+export { Gallery } from "./gallery.tsx";
 export * from "./labels.ts";
 export type { TextMark } from "./marks.tsx";
 export { MediaSurface } from "./media-surface.tsx";
@@ -7,6 +8,6 @@ export { MediaView } from "./media-view.tsx";
 export { PictureViewer } from "./media-viewer.tsx";
 export { hasAnimations, type Picture } from "./pictures.ts";
 export * from "./position-tracker.ts";
-export type { Sound } from "./reader-context.ts";
+export { ReaderContext, type ReaderTools, type Sound } from "./reader-context.ts";
 export * from "./reading-time.ts";
 export { useSelectedText } from "./use-selected-text.ts";

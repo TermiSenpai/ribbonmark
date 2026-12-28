@@ -183,9 +183,13 @@ export function WorkGridPlaceholder({ label, count = 12 }: { label: string; coun
   );
 }
 
-export type WorkRowItem = WorkItem & {
+export type WorkRowItem = Omit<WorkItem, "link"> & {
+  /** Something in the trash leads nowhere. */
+  link?: LinkElement;
   /** At the end of the row: how long it is, a badge or what can be done with it. */
   aside?: ReactNode;
+  /** How it stands, before what is at the end. On a phone there is no room: `short` takes the place of `meta`. */
+  note?: { content: ReactNode; short: string };
 };
 
 /** Works one under another. Only its title is the link, so the row can hold other controls. */
@@ -201,22 +205,40 @@ export function WorkRows({ items, ref }: { items: WorkRowItem[]; ref?: Ref<HTMLU
   );
 }
 
-export function WorkRow({ title, meta, cover, link, progress, aside }: Omit<WorkRowItem, "id" | "stacked">) {
+export function WorkRow({
+  title,
+  meta,
+  cover,
+  link,
+  progress,
+  aside,
+  note,
+}: Omit<WorkRowItem, "id" | "stacked">) {
   return (
     <div className={cx(styles.row, styles.wide)}>
       <span className={styles.thumb}>
         <Cover {...cover} sizes="4rem" />
       </span>
       <span className={styles.text}>
-        {cloneElement(link, { className: styles.cover, children: <strong>{title}</strong> })}
-        <span className={styles.meta}>{meta}</span>
+        {link ? (
+          cloneElement(link, { className: styles.cover, children: <strong>{title}</strong> })
+        ) : (
+          <strong>{title}</strong>
+        )}
+        <span className={cx(styles.meta, note && styles.long)}>{meta}</span>
+        {note && <span className={cx(styles.meta, styles.short)}>{note.short}</span>}
         {progress && (
           <span className={styles.bar}>
             <ProgressBar value={progress.value} label={progress.label} />
           </span>
         )}
       </span>
-      {aside && <span className={styles.aside}>{aside}</span>}
+      {(aside || note) && (
+        <span className={styles.aside}>
+          {note && <span className={styles.long}>{note.content}</span>}
+          {aside}
+        </span>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -24,6 +24,7 @@ The owner's own novel, outside of this repository, is the real test content. Tre
 pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev, with the invented works of scripts/samples.ts
 pnpm read           # reading version on 4300, data in .data/reading (read.cmd does the same)
 pnpm read:update    # run the checks, build, and replace the reading version
+pnpm restore        # list the daily backups of the reading version; with a date, go back to that one
 pnpm check          # types, Biome, Stylelint, package boundaries and tests; run it before finishing
 pnpm vitest run packages/content/test/locator.test.ts   # one test file; add -t "name" for one test
 pnpm lint:fix       # format
@@ -59,6 +60,7 @@ Boundaries that span several packages:
 
 - `packages/content` holds the versioned block schema, sanitizer and locators. It must not depend on React, Node or the database.
 - `packages/reader` renders content and emits position events. It makes no network requests, because both the reader and the editor preview use it.
+- `packages/editor` edits the same blocks with ProseMirror and shows media with `packages/reader`. It receives how to upload and never talks to the server. The reader does not know the editor exists, and only the writing screens load it.
 - `packages/importers` turns a file into a normalized document plus warnings. Importers never write to the database.
 - The web app reaches the server only through `packages/api-contract`.
 - `packages/ui` is presentational: data and callbacks arrive as props. No requests, routes, business rules or literal user-facing strings.
@@ -71,6 +73,7 @@ Model rules that are easy to break:
 - **`kind` and `readingProfile` are independent.** `kind` (novel, manga…) is metadata; `readingProfile` (`flow`, `paged`, `strip`, `fixed`) picks the renderer and can be overridden per chapter.
 - **Reading position is a `Locator`**, not a percentage: block id, then nearby quote, then percentage. Block ids must survive edits and re-imports. Notes use an `Anchor` (start, end, quote and the text around it), relocated on every new revision; a note without its place is kept and shown as such, never dropped.
 - **Chapter revisions are immutable.** Publishing creates a new revision.
+- **What is being written is a draft**, apart from the chapter: readers never see it. A save says which version it was written over, and a different one is a conflict that the writer decides. Whatever is replaced goes to the history.
 - **Files in watched folders are never modified.** Editing such a work creates a managed copy.
 - **The server returns error codes, not sentences**, so that the client can translate them.
 - **Library permissions also apply to media files, covers and search results.**

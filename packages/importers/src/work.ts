@@ -1,28 +1,22 @@
+import {
+  type ReadingProfile,
+  readingProfiles,
+  type WorkKind,
+  type WorkStatus,
+  workKinds,
+  workStatuses,
+} from "@app/content";
 import { parse } from "yaml";
 import type { ImportWarning } from "./warnings.ts";
-
-export const workKinds = [
-  "novel",
-  "light-novel",
-  "short-story",
-  "manga",
-  "comic",
-  "webtoon",
-  "artbook",
-  "magazine",
-  "other",
-] as const;
-export const readingProfiles = ["flow", "paged", "strip", "fixed"] as const;
-export const workStatuses = ["ongoing", "completed", "hiatus", "cancelled"] as const;
 
 export type WorkMetadata = {
   title: string | null;
   originalTitle: string | null;
   authors: string[];
   language: string;
-  kind: (typeof workKinds)[number];
-  readingProfile: (typeof readingProfiles)[number];
-  status: (typeof workStatuses)[number];
+  kind: WorkKind;
+  readingProfile: ReadingProfile;
+  status: WorkStatus;
   synopsis: string;
   genres: string[];
   tags: string[];

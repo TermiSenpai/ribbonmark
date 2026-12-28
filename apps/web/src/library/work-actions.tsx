@@ -1,20 +1,24 @@
-import type { List, WorkSummary } from "@app/api-contract";
+import { type List, TRASH_DAYS, type WorkSummary } from "@app/api-contract";
 import { Button, Checkbox, Dialog, Menu, type MenuItem, TextField, Toast } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BookmarkPlus,
   CheckCheck,
   CirclePlay,
   CircleX,
+  Copy,
   Ellipsis,
   LibraryBig,
   Pause,
+  PenLine,
   RotateCcw,
+  SquarePen,
+  Trash2,
 } from "lucide-react";
-import { createContext, type FormEvent, type ReactNode, use, useMemo, useState } from "react";
+import { createContext, type FormEvent, type ReactNode, use, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, queries, queryClient, refreshLists, refreshWorks } from "../api.ts";
+import { api, queries, queryClient, refreshCreations, refreshLists, refreshWorks } from "../api.ts";
 import { newId } from "../reading/notes.ts";
 import styles from "./work-actions.module.css";
 
@@ -25,7 +29,10 @@ type Actions = {
   itemsFor: (work: WorkSummary) => MenuItem[];
   setState: (works: readonly WorkSummary[], state: "paused" | "dropped" | null) => Promise<boolean>;
   markRead: (works: readonly WorkSummary[]) => Promise<boolean>;
+  /** Sends it to the trash, after asking. */
+  remove: (work: Removable) => void;
 };
+type Removable = Pick<WorkSummary, "id" | "title" | "written">;
 
 const ActionsContext = createContext<Actions | null>(null);
 
@@ -43,7 +50,10 @@ export function WorkActions({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [saving, setSaving] = useState<readonly WorkSummary[] | null>(null);
   const [forgetting, setForgetting] = useState<WorkSummary | null>(null);
+  const [removing, setRemoving] = useState<Removable | null>(null);
+  const [copying, setCopying] = useState<WorkSummary | null>(null);
   const [failed, setFailed] = useState(false);
+  const navigate = useNavigate();
 
   const actions = useMemo((): Actions => {
     const run: Actions["run"] = async (change, refresh = refreshWorks) => {
@@ -138,9 +148,40 @@ export function WorkActions({ children }: { children: ReactNode }) {
               },
             ]
           : []),
+        "separator",
+        ...(work.written
+          ? [
+              {
+                id: "write",
+                label: t("actions.write"),
+                icon: <PenLine size={18} aria-hidden />,
+                link: <Link to="/write/$workId" params={{ workId: work.id }} />,
+              },
+              {
+                id: "data",
+                label: t("actions.editData"),
+                icon: <SquarePen size={18} aria-hidden />,
+                link: <Link to="/create/$workId" params={{ workId: work.id }} />,
+              },
+            ]
+          : [
+              {
+                id: "copy",
+                label: t("actions.copy"),
+                icon: <Copy size={18} aria-hidden />,
+                onSelect: () => setCopying(work),
+              },
+            ]),
+        {
+          id: "trash",
+          label: t("actions.trash"),
+          icon: <Trash2 size={18} aria-hidden />,
+          danger: true,
+          onSelect: () => setRemoving(work),
+        },
       ];
     };
-    return { run, save: setSaving, itemsFor, setState, markRead };
+    return { run, save: setSaving, itemsFor, setState, markRead, remove: setRemoving };
   }, [t]);
 
   return (
@@ -173,6 +214,36 @@ export function WorkActions({ children }: { children: ReactNode }) {
           }
         />
       )}
+      {removing && (
+        <Dialog
+          title={t("actions.trashTitle", { title: removing.title })}
+          text={removing.written ? t("actions.trashText", { days: TRASH_DAYS }) : t("actions.trashLinked")}
+          onClose={() => setRemoving(null)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>
+                {t("actions.cancel")}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setRemoving(null);
+                  void actions.run(async () => {
+                    await api.removeWork(removing.id);
+                    // Its own page has nothing to show any more.
+                    if (window.location.pathname.startsWith(`/works/${removing.id}`)) {
+                      await navigate({ to: "/library" });
+                    }
+                  }, refreshCreations);
+                }}
+              >
+                {t("actions.trash")}
+              </Button>
+            </>
+          }
+        />
+      )}
+      {copying && <CopyDialog work={copying} run={actions.run} onClose={() => setCopying(null)} />}
       {failed && (
         <Toast
           action={
@@ -185,6 +256,51 @@ export function WorkActions({ children }: { children: ReactNode }) {
         </Toast>
       )}
     </ActionsContext>
+  );
+}
+
+/** What is read from a folder is changed in a copy, because the folder is not touched. */
+function CopyDialog({ work, run, onClose }: { work: WorkSummary; run: Actions["run"]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const form = useId();
+  const [title, setTitle] = useState(t("actions.copyDefault", { title: work.title }));
+  const [isBusy, setBusy] = useState(false);
+  const copy = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!title.trim() || isBusy) return;
+    setBusy(true);
+    let id = "";
+    let first: string | undefined;
+    const isDone = await run(async () => {
+      id = (await api.copyWork(work.id, title.trim())).id;
+      first = (await queryClient.fetchQuery(queries.manuscript(id))).chapters[0]?.id;
+    }, refreshCreations);
+    setBusy(false);
+    if (!isDone || !first) return;
+    onClose();
+    void navigate({ to: "/write/$workId/$chapterId", params: { workId: id, chapterId: first } });
+  };
+  return (
+    <Dialog
+      title={t("actions.copyTitle", { title: work.title })}
+      text={t("actions.copyText")}
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("actions.cancel")}
+          </Button>
+          <Button variant="primary" type="submit" form={form} disabled={isBusy || !title.trim()}>
+            {t("actions.copyCreate")}
+          </Button>
+        </>
+      }
+    >
+      <form id={form} onSubmit={copy}>
+        <TextField label={t("actions.copyName")} maxLength={300} value={title} onChange={setTitle} />
+      </form>
+    </Dialog>
   );
 }
 

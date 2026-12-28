@@ -1,14 +1,26 @@
+import type { Readable } from "node:stream";
 import {
   albumItemSchema,
   annotationInputSchema,
   annotationSchema,
   chapterSchema,
+  creationSchema,
+  draftInputSchema,
+  draftSavedSchema,
+  draftSchema,
   type ErrorCode,
   errorSchema,
+  folderInputSchema,
+  folderListSchema,
+  folderPreviewSchema,
+  historyEntrySchema,
+  historyTextSchema,
   imageWidths,
   listInputSchema,
   listSchema,
   listWorksInputSchema,
+  manuscriptSchema,
+  newWorkSchema,
   positionInputSchema,
   preferencesSchema,
   readChaptersInputSchema,
@@ -17,7 +29,11 @@ import {
   refreshResultSchema,
   searchResultSchema,
   settingsScopeSchema,
+  trashItemSchema,
+  uploadedFileSchema,
+  watchedFolderSchema,
   workDetailSchema,
+  workInputSchema,
   workStateInputSchema,
   workSummarySchema,
 } from "@app/api-contract";
@@ -26,8 +42,31 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { deleteAnnotation, listAnnotations, saveAnnotation } from "./annotations.ts";
+import { copyWork } from "./creating/copy.ts";
+import {
+  discardDraft,
+  getDraft,
+  getHistory,
+  getHistoryText,
+  publishChapter,
+  publishWork,
+  saveDraft,
+} from "./creating/drafts.ts";
+import { deleteFromTrash, emptyTrash, listTrash, removeWork, restoreFromTrash } from "./creating/trash.ts";
+import {
+  addChapter,
+  createWork,
+  getManuscript,
+  listCreations,
+  ownWork,
+  removeChapter,
+  reorderChapters,
+  saveCover,
+  saveWorkData,
+} from "./creating/works.ts";
 import type { Db } from "./db/database.ts";
 import type { AssetStore } from "./library/asset-store.ts";
+import { browseFolders } from "./library/browse.ts";
 import type { LinkedWorks } from "./library/linked-works.ts";
 import { getAlbum, getChapter, getWork, listWorks } from "./library/queries.ts";
 import { searchText } from "./library/search.ts";
@@ -42,15 +81,27 @@ import {
   setWorkState,
 } from "./organization.ts";
 import { getReaderSettings, savePosition, saveReaderSettings } from "./reading.ts";
+import { Refusal } from "./refusal.ts";
 
-export type Services = { db: Db; store: AssetStore; linkedWorks: LinkedWorks; userId: string };
+export type Services = {
+  db: Db;
+  store: AssetStore;
+  linkedWorks: LinkedWorks;
+  userId: string;
+  maxUpload: number;
+};
+
+/** A very long chapter, with all its format. */
+const MAX_DOCUMENT = 20 * 1024 ** 2;
 
 /** The document was checked when it was stored; checking 3,000 blocks again on every reading adds nothing. */
-const chapterResponseSchema = chapterSchema.extend({ document: z.custom<ContentDocument>() });
+const storedDocument = { document: z.custom<ContentDocument>() };
+const chapterResponseSchema = chapterSchema.extend(storedDocument);
 const byId = z.object({ id: z.string() });
 const failure = (error: ErrorCode) => ({ error });
 
-export async function apiRoutes(instance: FastifyInstance, { db, store, linkedWorks, userId }: Services) {
+export async function apiRoutes(instance: FastifyInstance, services: Services) {
+  const { db, store, linkedWorks, userId, maxUpload } = services;
   const app = instance.withTypeProvider<ZodTypeProvider>();
   const errors = { 400: errorSchema, 404: errorSchema };
 
@@ -209,6 +260,226 @@ export async function apiRoutes(instance: FastifyInstance, { db, store, linkedWo
     async ({ params }, reply) => {
       deleteAnnotation(db, userId, params.id);
       return reply.code(204).send();
+    },
+  );
+
+  const nothing = (reply: FastifyReply) => reply.code(204).send();
+  const created = z.object({ id: z.string() });
+
+  app.get("/creations", { schema: { response: { 200: z.array(creationSchema) } } }, async () =>
+    listCreations(db),
+  );
+
+  app.post(
+    "/works",
+    {
+      schema: {
+        body: newWorkSchema,
+        response: { 200: created.extend({ chapterId: z.string() }), ...errors },
+      },
+    },
+    async ({ body }) => createWork(db, body),
+  );
+
+  app.get(
+    "/works/:id/manuscript",
+    { schema: { params: byId, response: { 200: manuscriptSchema, ...errors } } },
+    async ({ params }) => getManuscript(db, params.id),
+  );
+
+  app.put(
+    "/works/:id/data",
+    { schema: { params: byId, body: workInputSchema, response: changed } },
+    async ({ params, body }, reply) => {
+      saveWorkData(db, params.id, body);
+      return nothing(reply);
+    },
+  );
+
+  app.put(
+    "/works/:id/cover",
+    { schema: { params: byId, body: z.object({ assetId: z.string().nullable() }), response: changed } },
+    async ({ params, body }, reply) => {
+      saveCover(db, params.id, body.assetId);
+      return nothing(reply);
+    },
+  );
+
+  app.post(
+    "/works/:id/copy",
+    {
+      schema: {
+        params: byId,
+        body: workInputSchema.pick({ title: true }),
+        response: { 200: created, ...errors },
+      },
+    },
+    async ({ params, body }) => copyWork(db, userId, params.id, body.title),
+  );
+
+  app.delete("/works/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
+    removeWork(db, params.id);
+    return nothing(reply);
+  });
+
+  app.post(
+    "/works/:id/publish",
+    { schema: { params: byId, response: { 200: z.object({ published: z.number().int() }), ...errors } } },
+    async ({ params }) => publishWork(db, params.id),
+  );
+
+  app.post(
+    "/works/:id/chapters",
+    {
+      schema: {
+        params: byId,
+        body: z.object({ afterId: z.string().optional() }),
+        response: { 200: created, ...errors },
+      },
+    },
+    async ({ params, body }) => addChapter(db, params.id, body.afterId),
+  );
+
+  app.put(
+    "/works/:id/chapters/order",
+    {
+      schema: {
+        params: byId,
+        body: z.object({ chapterIds: z.array(z.string()).max(10_000) }),
+        response: changed,
+      },
+    },
+    async ({ params, body }, reply) => {
+      reorderChapters(db, params.id, body.chapterIds);
+      return nothing(reply);
+    },
+  );
+
+  app.delete("/chapters/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
+    removeChapter(db, params.id);
+    return nothing(reply);
+  });
+
+  app.get(
+    "/chapters/:id/draft",
+    { schema: { params: byId, response: { 200: draftSchema.extend(storedDocument), ...errors } } },
+    async ({ params }) => getDraft(db, params.id),
+  );
+
+  app.put(
+    "/chapters/:id/draft",
+    {
+      bodyLimit: MAX_DOCUMENT,
+      schema: { params: byId, body: draftInputSchema, response: { 200: draftSavedSchema, ...errors } },
+    },
+    async ({ params, body }) => saveDraft(db, params.id, body),
+  );
+
+  app.delete(
+    "/chapters/:id/draft",
+    { schema: { params: byId, response: changed } },
+    async ({ params }, reply) => {
+      discardDraft(db, params.id);
+      return nothing(reply);
+    },
+  );
+
+  const version = z.object({ version: z.number().int() });
+  app.post(
+    "/chapters/:id/publish",
+    { schema: { params: byId, body: version, response: { 200: version, ...errors } } },
+    async ({ params, body }) => publishChapter(db, params.id, body.version),
+  );
+
+  app.get(
+    "/chapters/:id/history",
+    { schema: { params: byId, response: { 200: z.array(historyEntrySchema), ...errors } } },
+    async ({ params }) => getHistory(db, params.id),
+  );
+
+  app.get(
+    "/chapters/:id/history/:entry",
+    {
+      schema: {
+        params: byId.extend({ entry: z.string() }),
+        response: { 200: historyTextSchema.extend(storedDocument), ...errors },
+      },
+    },
+    async ({ params }) => getHistoryText(db, params.id, params.entry),
+  );
+
+  app.get("/trash", { schema: { response: { 200: z.array(trashItemSchema) } } }, async () => listTrash(db));
+
+  app.delete("/trash", { schema: { response: { 204: z.undefined() } } }, async (_, reply) => {
+    emptyTrash(db);
+    return nothing(reply);
+  });
+
+  const trashed = byId.extend({ type: trashItemSchema.shape.type });
+  app.post(
+    "/trash/:type/:id/restore",
+    { schema: { params: trashed, response: changed } },
+    async ({ params }, reply) => {
+      restoreFromTrash(db, params.type, params.id);
+      return nothing(reply);
+    },
+  );
+
+  app.delete(
+    "/trash/:type/:id",
+    { schema: { params: trashed, response: changed } },
+    async ({ params }, reply) => {
+      deleteFromTrash(db, params.type, params.id);
+      return nothing(reply);
+    },
+  );
+
+  app.get("/folders", { schema: { response: { 200: z.array(watchedFolderSchema) } } }, async () =>
+    linkedWorks.watched(),
+  );
+
+  app.get(
+    "/folders/browse",
+    {
+      schema: {
+        querystring: z.object({ path: z.string().max(1000).optional() }),
+        response: { 200: folderListSchema, ...errors },
+      },
+    },
+    async ({ query }) => browseFolders(query.path),
+  );
+
+  app.post(
+    "/folders/preview",
+    { schema: { body: folderInputSchema, response: { 200: folderPreviewSchema, ...errors } } },
+    async ({ body }) => linkedWorks.preview(body.path),
+  );
+
+  app.post(
+    "/folders/link",
+    {
+      schema: {
+        body: folderInputSchema,
+        response: { 200: z.object({ workIds: z.array(z.string()) }), ...errors },
+      },
+    },
+    async ({ body }) => ({ workIds: await linkedWorks.add(body.path) }),
+  );
+
+  app.delete("/folders/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) =>
+    done(reply, linkedWorks.stopWatching(params.id)),
+  );
+
+  // Files are kept as they arrive: a video does not fit in memory.
+  app.addContentTypeParser("application/octet-stream", (_, payload, parsed) => parsed(null, payload));
+  app.post(
+    "/works/:id/assets",
+    { schema: { params: byId, response: { 200: uploadedFileSchema, ...errors } } },
+    async ({ params, body, headers }) => {
+      ownWork(db, params.id);
+      if (Number(headers["content-length"] ?? 0) > maxUpload) throw new Refusal("file.tooLarge");
+      if (!body) throw new Refusal("file.unsupported");
+      return store.receive(params.id, body as Readable, maxUpload);
     },
   );
 

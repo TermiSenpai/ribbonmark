@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ApiError } from "./error.ts";
 import {
   type AlbumItem,
   type Annotation,
@@ -6,14 +7,31 @@ import {
   albumItemSchema,
   annotationSchema,
   type Chapter,
+  type Creation,
   chapterSchema,
-  type ErrorCode,
+  creationSchema,
+  type Draft,
+  type DraftInput,
+  type DraftSaved,
+  draftSavedSchema,
+  draftSchema,
   errorSchema,
+  type FolderList,
+  type FolderPreview,
+  folderListSchema,
+  folderPreviewSchema,
+  type HistoryEntry,
+  type HistoryText,
+  historyEntrySchema,
+  historyTextSchema,
   type imageWidths,
   type List,
   type ListInput,
   listSchema,
   type ManualState,
+  type Manuscript,
+  manuscriptSchema,
+  type NewWork,
   type PositionInput,
   type Preferences,
   preferencesSchema,
@@ -23,20 +41,16 @@ import {
   refreshResultSchema,
   type SearchResult,
   searchResultSchema,
+  type TrashItem,
+  trashItemSchema,
+  type WatchedFolder,
   type WorkDetail,
+  type WorkInput,
   type WorkSummary,
+  watchedFolderSchema,
   workDetailSchema,
   workSummarySchema,
 } from "./schemas.ts";
-
-export class ApiError extends Error {
-  readonly code: ErrorCode | "network";
-  constructor(code: ErrorCode | "network") {
-    super(code);
-    this.name = "ApiError";
-    this.code = code;
-  }
-}
 
 export const assetUrl = (assetId: string) => `/api/assets/${encodeURIComponent(assetId)}`;
 
@@ -78,7 +92,47 @@ export type ApiClient = {
   /** Creates it or replaces it. The id is chosen here, so sending it twice does no harm. */
   saveAnnotation(id: string, input: AnnotationInput, options?: { keepalive?: boolean }): Promise<void>;
   deleteAnnotation(id: string): Promise<void>;
+
+  /** The works written here, the last one written first. */
+  listCreations(): Promise<Creation[]>;
+  /** It has its first chapter from the start. */
+  createWork(input: NewWork): Promise<{ id: string; chapterId: string }>;
+  /** A work as its author sees it. */
+  getManuscript(workId: string): Promise<Manuscript>;
+  saveWorkData(workId: string, input: WorkInput): Promise<void>;
+  saveCover(workId: string, assetId: string | null): Promise<void>;
+  /** A work of its own, that can be written, with what can be read in another. */
+  copyWork(workId: string, title: string): Promise<{ id: string }>;
+  /** Sends it to the trash. */
+  removeWork(workId: string): Promise<void>;
+  /** Publishes every chapter with changes. */
+  publishWork(workId: string): Promise<{ published: number }>;
+  addChapter(workId: string, afterId?: string): Promise<{ id: string }>;
+  orderChapters(workId: string, chapterIds: string[]): Promise<void>;
+  removeChapter(chapterId: string): Promise<void>;
+  getDraft(chapterId: string): Promise<Draft>;
+  saveDraft(chapterId: string, input: DraftInput, options?: { keepalive?: boolean }): Promise<DraftSaved>;
+  /** Goes back to what is published. */
+  discardDraft(chapterId: string): Promise<void>;
+  publishChapter(chapterId: string, version: number): Promise<{ version: number }>;
+  getHistory(chapterId: string): Promise<HistoryEntry[]>;
+  getHistoryText(chapterId: string, entryId: string): Promise<HistoryText>;
+  listTrash(): Promise<TrashItem[]>;
+  restore(type: TrashItem["type"], id: string): Promise<void>;
+  deleteForever(type: TrashItem["type"], id: string): Promise<void>;
+  emptyTrash(): Promise<void>;
+  /** Folders of the server, to choose one. Without a path, where to begin. */
+  browseFolders(path?: string): Promise<FolderList>;
+  previewFolder(path: string): Promise<FolderPreview>;
+  linkFolder(path: string): Promise<{ workIds: string[] }>;
+  /** Folders whose new works are added by themselves. */
+  listWatchedFolders(): Promise<WatchedFolder[]>;
+  /** Its works stay. */
+  stopWatchingFolder(id: string): Promise<void>;
 };
+
+const created = z.object({ id: z.string() });
+const newWorkResult = created.extend({ chapterId: z.string() });
 
 export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...args)): ApiClient {
   const send = async (
@@ -151,6 +205,68 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
     },
     deleteAnnotation: async (annotationId) => {
       await send("DELETE", `/annotations/${id(annotationId)}`);
+    },
+
+    listCreations: async () => z.array(creationSchema).parse(await send("GET", "/creations")),
+    createWork: async (input) => newWorkResult.parse(await send("POST", "/works", input)),
+    getManuscript: async (workId) =>
+      manuscriptSchema.parse(await send("GET", `/works/${id(workId)}/manuscript`)),
+    saveWorkData: async (workId, input) => {
+      await send("PUT", `/works/${id(workId)}/data`, input);
+    },
+    saveCover: async (workId, assetId) => {
+      await send("PUT", `/works/${id(workId)}/cover`, { assetId });
+    },
+    copyWork: async (workId, title) =>
+      created.parse(await send("POST", `/works/${id(workId)}/copy`, { title })),
+    removeWork: async (workId) => {
+      await send("DELETE", `/works/${id(workId)}`);
+    },
+    publishWork: async (workId) =>
+      z.object({ published: z.number() }).parse(await send("POST", `/works/${id(workId)}/publish`)),
+    addChapter: async (workId, afterId) =>
+      created.parse(await send("POST", `/works/${id(workId)}/chapters`, afterId ? { afterId } : {})),
+    orderChapters: async (workId, chapterIds) => {
+      await send("PUT", `/works/${id(workId)}/chapters/order`, { chapterIds });
+    },
+    removeChapter: async (chapterId) => {
+      await send("DELETE", `/chapters/${id(chapterId)}`);
+    },
+    getDraft: async (chapterId) => draftSchema.parse(await send("GET", `/chapters/${id(chapterId)}/draft`)),
+    saveDraft: async (chapterId, input, options) =>
+      draftSavedSchema.parse(
+        await send("PUT", `/chapters/${id(chapterId)}/draft`, input, options?.keepalive),
+      ),
+    discardDraft: async (chapterId) => {
+      await send("DELETE", `/chapters/${id(chapterId)}/draft`);
+    },
+    publishChapter: async (chapterId, version) =>
+      z
+        .object({ version: z.number() })
+        .parse(await send("POST", `/chapters/${id(chapterId)}/publish`, { version })),
+    getHistory: async (chapterId) =>
+      z.array(historyEntrySchema).parse(await send("GET", `/chapters/${id(chapterId)}/history`)),
+    getHistoryText: async (chapterId, entryId) =>
+      historyTextSchema.parse(await send("GET", `/chapters/${id(chapterId)}/history/${id(entryId)}`)),
+    listTrash: async () => z.array(trashItemSchema).parse(await send("GET", "/trash")),
+    restore: async (type, itemId) => {
+      await send("POST", `/trash/${type}/${id(itemId)}/restore`);
+    },
+    deleteForever: async (type, itemId) => {
+      await send("DELETE", `/trash/${type}/${id(itemId)}`);
+    },
+    emptyTrash: async () => {
+      await send("DELETE", "/trash");
+    },
+    browseFolders: async (path) =>
+      folderListSchema.parse(await send("GET", `/folders/browse${path ? `?path=${id(path)}` : ""}`)),
+    previewFolder: async (path) =>
+      folderPreviewSchema.parse(await send("POST", "/folders/preview", { path })),
+    linkFolder: async (path) =>
+      z.object({ workIds: z.array(z.string()) }).parse(await send("POST", "/folders/link", { path })),
+    listWatchedFolders: async () => z.array(watchedFolderSchema).parse(await send("GET", "/folders")),
+    stopWatchingFolder: async (folderId) => {
+      await send("DELETE", `/folders/${id(folderId)}`);
     },
   };
 }

@@ -37,7 +37,7 @@ export function searchText(db: Db, userId: string, query: string, withinRead: bo
         join chapters c on c.id = b.chapter_id
         join works w on w.id = c.work_id
         left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}
-        where search_index match ${`${column} : (${match})`} and c.removed_at is null
+        where search_index match ${`${column} : (${match})`} and c.removed_at is null and w.removed_at is null
           and (${withinRead ? 0 : 1} or p.finished_at is not null
             or b.progress < json_extract(p.locator, '$.chapterProgress'))
         limit ${CANDIDATES}

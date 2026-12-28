@@ -52,8 +52,8 @@ Dos cosas que condicionan el plan:
 | **1. Lector multimedia** | Imágenes, GIF, vídeo, audio y bloques de la historia, con su visor y su índice | Hecha |
 | **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Hecha |
 | **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Hecha |
-| **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Siguiente |
-| **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Pendiente |
+| **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Hecha |
+| **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Siguiente |
 | **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Pendiente |
 | **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Pendiente |
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Pendiente |
@@ -134,6 +134,18 @@ Cómo quedó:
 - Primero se prueba que el editor y el formato de contenido van y vuelven sin perder identificadores.
 - **Hecha cuando:** cerrar de golpe no pierde más de 5 segundos de texto y una copia se restaura de verdad.
 
+Cómo quedó:
+
+- El editor usa ProseMirror con un esquema que tiene los mismos bloques que el formato de contenido. Un documento va y vuelve igual, con sus identificadores, y eso se prueba con documentos generados al azar.
+- El borrador se guarda en el servidor un segundo después de dejar de escribir y, sin pausas, cada cinco como mucho. Antes queda en el navegador, así que un corte de red no lo pierde. Matando la pestaña a mitad de palabra faltó medio segundo de texto.
+- Publicar crea una revisión nueva. Hasta entonces quien lee no ve los cambios.
+- Si el capítulo cambió en otro sitio se pregunta con cuál quedarse. La otra versión queda en el historial.
+- Se guarda una versión en el historial cada diez minutos de escritura y otra al publicar.
+- La papelera guarda obras y capítulos 30 días, con sus notas y su avance. Mover a ella una obra enlazada no toca su carpeta.
+- Cada día se hace una copia de la base de datos y de los medios. Se conservan los últimos 7 días y una por semana del mes anterior. `pnpm restore` las lista y las restaura.
+- La vista previa usa el lector real, en el ancho de un móvil, una tableta o un ordenador, y se abre por el párrafo que se estaba escribiendo.
+- «Importar archivos» aparece en Crear con la fase 5. El audio de ambiente, dibujado en el menú de insertar, espera a que el formato lo admita.
+
 ### Fase 5: importar y exportar
 
 - Asistente con división en capítulos, portada, datos, duplicados e informe de avisos.
@@ -189,7 +201,7 @@ Cómo quedó:
 | 1 | `Reader Novel`, `Reader Novel Settings`, `Media Viewer`, `Chapter End`, `Story Blocks` y `Reader Contents` (nuevas) |
 | 2 | `Notes`, `Work Notes` y el panel de notas del lector, por dibujar |
 | 3 | `Home`, `Updates`, `Search`, `Library`, `Library Table`, `Library Loading`, `Library Empty`, `Work Detail`, `Single Chapter Work`, `Work Album`, `Work Data`, `Lists`, `List Detail`, `Series` |
-| 4 | `Create`, `Editor`, `Trash` y enlazar carpeta, por dibujar |
+| 4 | `Create`, `Create Folder`, `Create Work Data`, `Editor`, `Editor Chapter`, `Editor History`, `Editor Preview`, `Writing Dialogs`, `Trash` |
 | 5 | `Import Wizard`, `Dialogs and Notices` |
 | 6 | `Reader Comic`, `Reader Strip`, `Tablet Comic Landscape` |
 | 7 | `Activity`, `History`, `Settings`, `Settings Reading`, `Settings Media`, `Settings Accessibility`, `Settings Shortcuts`, `Settings Privacy` |

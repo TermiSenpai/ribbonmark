@@ -55,6 +55,11 @@ export function HomeScreen() {
         icon={<LibraryBig size={40} aria-hidden />}
         title={t("home.emptyTitle")}
         text={t("home.emptyText")}
+        action={
+          <ButtonLink variant="primary" link={<Link to="/create" />}>
+            {t("nav.addWork")}
+          </ButtonLink>
+        }
       />
     );
   }
