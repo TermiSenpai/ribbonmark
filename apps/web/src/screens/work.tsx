@@ -97,7 +97,7 @@ export function WorkScreen({ workId }: { workId: string }) {
         {action && <ReadButton work={work} action={action} />}
         <span className={styles.tools}>
           <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
-            <BookmarkPlus size={20} aria-hidden />
+            <BookmarkPlus size="1.25rem" aria-hidden />
           </IconButton>
           <WorkMenu work={work} className={iconButtonClass("filled")} />
         </span>
@@ -109,7 +109,7 @@ export function WorkScreen({ workId }: { workId: string }) {
     <div className={styles.work}>
       <PhoneBar back={{ label: t("nav.back"), link: <Link to="/library" /> }}>
         <IconButton label={t("actions.save")} onClick={() => save([work])}>
-          <BookmarkPlus size={20} aria-hidden />
+          <BookmarkPlus size="1.25rem" aria-hidden />
         </IconButton>
         <WorkMenu work={work} className={iconButtonClass()} />
       </PhoneBar>

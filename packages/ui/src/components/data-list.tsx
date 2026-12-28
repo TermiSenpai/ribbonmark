@@ -61,7 +61,7 @@ export function ListRows({ rows }: { rows: ListRow[] }) {
             {detail && <span>{detail}</span>}
           </span>
           {aside && <span className={styles.aside}>{aside}</span>}
-          {(link || onSelect) && current === undefined && <ChevronRight size={20} aria-hidden />}
+          {(link || onSelect) && current === undefined && <ChevronRight size="1.25rem" aria-hidden />}
         </li>
       ))}
     </ul>

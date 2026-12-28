@@ -9,7 +9,7 @@
   overflow: hidden;
   align-self: start;
   aspect-ratio: 2 / 3;
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-lg);
 }
 

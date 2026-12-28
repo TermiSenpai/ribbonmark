@@ -71,8 +71,8 @@
   }
 
   &:has(:focus-visible) {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--color-focus);
+    outline-offset: 0.125rem;
   }
 }
 

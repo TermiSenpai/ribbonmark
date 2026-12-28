@@ -29,13 +29,36 @@ const NARROWEST = 320;
 export const scaleThatFits = (scale: number, width: number) =>
   Math.min(scale, Math.max(1, width / NARROWEST));
 
+type Screen = { width: number; screenWidth: number; screenHeight: number };
+
+/** The interface is drawn for screens up to this one. A bigger one shows the same, bigger. */
+const DESIGNED = { long: 1920, short: 1080 };
+/** A window has always the room of a small computer: every column fits in it. */
+const ROOM = 1440;
+/** Sixteenths, so that the letter has whole pixels. */
+const STEP = 1 / 16;
+
+/** How much bigger everything is on a big screen, in a window of that width. */
+export function scaleOfScreen({ width, screenWidth, screenHeight }: Screen) {
+  const long = Math.max(screenWidth, screenHeight) / DESIGNED.long;
+  const short = Math.min(screenWidth, screenHeight) / DESIGNED.short;
+  return Math.max(1, Math.floor(Math.min(long, short, width / ROOM) / STEP) * STEP);
+}
+
 let chosenScale = 1;
 
 function applyScale() {
   const { style } = document.documentElement;
-  const scale = scaleThatFits(chosenScale, window.innerWidth);
-  if (scale === 1) style.removeProperty("--ui-scale");
-  else style.setProperty("--ui-scale", String(scale));
+  const width = window.innerWidth;
+  const { width: screenWidth, height: screenHeight } = window.screen;
+  const scales = {
+    "--ui-scale": scaleThatFits(chosenScale, width),
+    "--screen-scale": scaleOfScreen({ width, screenWidth, screenHeight }),
+  };
+  for (const [name, scale] of Object.entries(scales)) {
+    if (scale === 1) style.removeProperty(name);
+    else style.setProperty(name, String(scale));
+  }
 }
 
 /** Keeps the size of the interface right when the window changes. Returns how to stop. */

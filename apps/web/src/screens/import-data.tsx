@@ -126,7 +126,7 @@ function ChooseCover({
       </span>
       <div className={form.coverActions}>
         <Button disabled={isBusy} onClick={() => void choose()}>
-          <ImageUp size={18} aria-hidden />
+          <ImageUp size="1.125rem" aria-hidden />
           {t(isBusy ? "workForm.uploading" : cover ? "workForm.changeCover" : "workForm.addCover")}
         </Button>
         {cover ? (

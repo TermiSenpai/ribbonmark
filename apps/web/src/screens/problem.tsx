@@ -15,7 +15,7 @@ export function Problem({ code, onRetry }: { code: ApiError["code"]; onRetry?: (
         : t("error.unexpected");
   return (
     <EmptyState
-      icon={<CircleAlert size={40} aria-hidden />}
+      icon={<CircleAlert size="2.5rem" aria-hidden />}
       title={t("error.title")}
       text={text}
       action={onRetry && <Button onClick={onRetry}>{t("error.retry")}</Button>}

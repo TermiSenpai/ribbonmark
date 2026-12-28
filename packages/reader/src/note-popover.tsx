@@ -60,7 +60,7 @@ export function NotePopover({
         <>
           <div className={styles.text}>{children(note.id)}</div>
           <IconButton label={labels.close} onClick={() => popover.current?.hidePopover()}>
-            <X size={18} aria-hidden />
+            <X size="1.125rem" aria-hidden />
           </IconButton>
         </>
       )}

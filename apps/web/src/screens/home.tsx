@@ -39,8 +39,8 @@ import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
 
 const CONTINUE = 4;
-const UPDATES = 6;
-const RECENT = 7;
+const UPDATES = 14;
+const RECENT = 16;
 const ALL_KINDS = "";
 const TURN_EVERY_MS = 8000;
 
@@ -54,7 +54,7 @@ export function HomeScreen() {
   if (works.length === 0) {
     return (
       <EmptyState
-        icon={<LibraryBig size={40} aria-hidden />}
+        icon={<LibraryBig size="2.5rem" aria-hidden />}
         title={t("home.emptyTitle")}
         text={t("home.emptyText")}
         action={
@@ -159,7 +159,7 @@ function Featured({ work, secondary }: { work: WorkSummary; secondary: boolean }
             </ButtonLink>
           ) : (
             <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
-              <BookmarkPlus size={20} aria-hidden />
+              <BookmarkPlus size="1.25rem" aria-hidden />
             </IconButton>
           )}
         </>
@@ -200,7 +200,10 @@ function NewChapters({ works, seenAt }: { works: WorkSummary[]; seenAt: string |
         </>
       }
     >
-      <UpdateGrid items={shown.slice(0, UPDATES).map((update) => updateItem(update, i18n.language, t))} />
+      <UpdateGrid
+        rows={2}
+        items={shown.slice(0, UPDATES).map((update) => updateItem(update, i18n.language, t))}
+      />
     </Panel>
   );
 }

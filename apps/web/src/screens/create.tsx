@@ -70,7 +70,7 @@ export function CreateScreen() {
         back={{ label: t("nav.back"), link: <Link to="/more" /> }}
         actions={
           <ButtonLink variant="ghost" iconOnPhone link={<Link to="/trash" />}>
-            <Trash2 size={18} aria-hidden />
+            <Trash2 size="1.125rem" aria-hidden />
             <span>{t("nav.trash")}</span>
           </ButtonLink>
         }
@@ -103,7 +103,7 @@ export function CreateScreen() {
       <RecentImports />
       {creations.length === 0 ? (
         <EmptyState
-          icon={<PenLine size={32} aria-hidden />}
+          icon={<PenLine size="2rem" aria-hidden />}
           title={t("create.emptyTitle")}
           text={t("create.emptyText")}
         />
@@ -167,7 +167,7 @@ function RecentImports() {
           const name = importName(item, t);
           return {
             id: item.id,
-            icon: <Icon size={20} className={styles[item.state]} aria-hidden />,
+            icon: <Icon size="1.25rem" className={styles[item.state]} aria-hidden />,
             title: name,
             detail: importText(item, formatTimeAgo(new Date(item.updatedAt), i18n.language, t), t),
             link: <Link to="/create/import/$importId" params={{ importId: item.id }} />,
@@ -180,7 +180,7 @@ function RecentImports() {
                 label={t("import.forget", { name })}
                 onClick={() => void run(() => forgetImport(item.id), refreshImports)}
               >
-                <X size={20} aria-hidden />
+                <X size="1.25rem" aria-hidden />
               </IconButton>
             ),
           };
@@ -213,13 +213,13 @@ function CreationMenu({ creation }: { creation: Creation }) {
     {
       id: "write",
       label: t("actions.write"),
-      icon: <PenLine size={18} aria-hidden />,
+      icon: <PenLine size="1.125rem" aria-hidden />,
       link: <Link to="/write/$workId" params={params} />,
     },
     {
       id: "data",
       label: t("actions.editData"),
-      icon: <SquarePen size={18} aria-hidden />,
+      icon: <SquarePen size="1.125rem" aria-hidden />,
       link: <Link to="/create/$workId" params={params} />,
     },
   ];
@@ -227,7 +227,7 @@ function CreationMenu({ creation }: { creation: Creation }) {
     items.push({
       id: "see",
       label: t("actions.see"),
-      icon: <BookOpen size={18} aria-hidden />,
+      icon: <BookOpen size="1.125rem" aria-hidden />,
       link: workLink(creation),
     });
   }
@@ -235,20 +235,20 @@ function CreationMenu({ creation }: { creation: Creation }) {
     items.push({
       id: "publish",
       label: t("write.publishAll", { count: creation.pending }),
-      icon: <Send size={18} aria-hidden />,
+      icon: <Send size="1.125rem" aria-hidden />,
       onSelect: () => void run(() => api.publishWork(creation.id), refreshCreations),
     });
   }
   items.push("separator", {
     id: "trash",
     label: t("actions.trash"),
-    icon: <Trash2 size={18} aria-hidden />,
+    icon: <Trash2 size="1.125rem" aria-hidden />,
     danger: true,
     onSelect: () => remove({ ...creation, written: true }),
   });
   return (
     <Menu label={t("actions.menu", { title: creation.title })} className={iconButtonClass()} items={items}>
-      <Ellipsis size={20} aria-hidden />
+      <Ellipsis size="1.25rem" aria-hidden />
     </Menu>
   );
 }

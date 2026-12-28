@@ -100,7 +100,7 @@ export function SlashMenu({
             onPointerMove={() => index !== chosen.index && setChosen({ query, index })}
             onClick={() => choose(name)}
           >
-            <Icon size={18} aria-hidden />
+            <Icon size="1.125rem" aria-hidden />
             {labels.insertions[name]}
           </div>
         );

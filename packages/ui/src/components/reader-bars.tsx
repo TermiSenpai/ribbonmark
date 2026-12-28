@@ -24,7 +24,7 @@ export function ReaderBar({
 }) {
   return (
     <header className={cx(styles.bar, styles.top, hidden && styles.hidden)}>
-      {iconLink(backLink, backLabel, <ArrowLeft size={20} aria-hidden />)}
+      {iconLink(backLink, backLabel, <ArrowLeft size="1.25rem" aria-hidden />)}
       <div className={styles.titles}>
         <span>{work}</span>
         <strong>{chapter}</strong>
@@ -78,7 +78,7 @@ export function ReaderFooter({
         disabled={!onPrevious}
         onClick={onPrevious}
       >
-        <ChevronFirst size={20} aria-hidden />
+        <ChevronFirst size="1.25rem" aria-hidden />
       </IconButton>
       <span className={styles.percent} aria-hidden>
         {progressText}
@@ -96,7 +96,7 @@ export function ReaderFooter({
       />
       <span className={styles.remaining}>{remaining}</span>
       <IconButton label={labels.next} shortcut={shortcuts.next} disabled={!onNext} onClick={onNext}>
-        <ChevronLast size={20} aria-hidden />
+        <ChevronLast size="1.25rem" aria-hidden />
       </IconButton>
     </footer>
   );

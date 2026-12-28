@@ -48,7 +48,7 @@ export function VoiceBar({
   return (
     <div role="toolbar" aria-label={labels.bar} className={cx(styles.bar, raised && styles.raised)}>
       <IconButton label={labels.previous} onClick={() => onSkip(-1)}>
-        <SkipBack size={20} aria-hidden />
+        <SkipBack size="1.25rem" aria-hidden />
       </IconButton>
       <button
         type="button"
@@ -57,10 +57,10 @@ export function VoiceBar({
         title={playing ? labels.pause : labels.play}
         onClick={onToggle}
       >
-        {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+        {playing ? <Pause size="1.25rem" aria-hidden /> : <Play size="1.25rem" aria-hidden />}
       </button>
       <IconButton label={labels.next} onClick={() => onSkip(1)}>
-        <SkipForward size={20} aria-hidden />
+        <SkipForward size="1.25rem" aria-hidden />
       </IconButton>
       <div className={styles.text}>
         <strong>{title}</strong>
@@ -80,10 +80,10 @@ export function VoiceBar({
         className={cx(iconButtonClass(), timer.active && styles.active)}
         items={timer.options}
       >
-        <TimerIcon size={20} aria-hidden />
+        <TimerIcon size="1.25rem" aria-hidden />
       </Menu>
       <IconButton label={labels.close} onClick={onClose}>
-        <X size={20} aria-hidden />
+        <X size="1.25rem" aria-hidden />
       </IconButton>
     </div>
   );

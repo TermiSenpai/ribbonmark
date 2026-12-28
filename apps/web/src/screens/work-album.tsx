@@ -43,7 +43,7 @@ export function WorkAlbum() {
   if (data.length === 0)
     return (
       <EmptyState
-        icon={<Images size={32} aria-hidden />}
+        icon={<Images size="2rem" aria-hidden />}
         title={t("album.empty")}
         text={t("album.emptyText")}
       />

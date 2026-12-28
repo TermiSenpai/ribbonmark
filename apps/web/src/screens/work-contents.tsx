@@ -123,7 +123,7 @@ function Chapters({ work }: { work: WorkDetail }) {
             label={t(isReversed ? "work.forward" : "work.reverse")}
             onClick={() => setReversed(!isReversed)}
           >
-            <ArrowDownUp size={18} aria-hidden />
+            <ArrowDownUp size="1.125rem" aria-hidden />
           </IconButton>
         </div>
       </header>
@@ -173,13 +173,13 @@ function Chapters({ work }: { work: WorkDetail }) {
                     ? {
                         id: "unread",
                         label: t("work.markUnread"),
-                        icon: <RotateCcw size={18} aria-hidden />,
+                        icon: <RotateCcw size="1.125rem" aria-hidden />,
                         onSelect: () => mark([chapter], false),
                       }
                     : {
                         id: "read",
                         label: t("work.markRead"),
-                        icon: <Check size={18} aria-hidden />,
+                        icon: <Check size="1.125rem" aria-hidden />,
                         onSelect: () => mark([chapter], true),
                       },
                   ...(chapters.slice(0, place).some(({ finished }) => !finished)
@@ -187,7 +187,7 @@ function Chapters({ work }: { work: WorkDetail }) {
                         {
                           id: "upTo",
                           label: t("work.markReadUpTo"),
-                          icon: <CheckCheck size={18} aria-hidden />,
+                          icon: <CheckCheck size="1.125rem" aria-hidden />,
                           onSelect: () =>
                             mark(
                               chapters.slice(0, place + 1).filter(({ finished }) => !finished),
@@ -198,7 +198,7 @@ function Chapters({ work }: { work: WorkDetail }) {
                     : []),
                 ]}
               >
-                <EllipsisVertical size={20} aria-hidden />
+                <EllipsisVertical size="1.25rem" aria-hidden />
               </Menu>
             ),
           };

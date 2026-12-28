@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { lookOf, scaleThatFits, startOf } from "../src/look.ts";
+import { lookOf, scaleOfScreen, scaleThatFits, startOf } from "../src/look.ts";
 
 describe("how the app looks", () => {
   test("without choices everything follows the device", () => {
@@ -63,4 +63,39 @@ test("the interface grows only while the screen still has the width of a small p
   expect(scaleThatFits(1.5, 390)).toBeCloseTo(1.22, 2);
   expect(scaleThatFits(1.5, 320)).toBe(1);
   expect(scaleThatFits(0.9, 300)).toBe(0.9);
+});
+
+describe("on a big screen everything is bigger", () => {
+  const full = (screenWidth: number, screenHeight: number, width = screenWidth) =>
+    scaleOfScreen({ width, screenWidth, screenHeight });
+
+  test("up to the size it was drawn for nothing changes", () => {
+    expect(full(320, 568)).toBe(1);
+    expect(full(834, 1112)).toBe(1);
+    expect(full(1440, 900)).toBe(1);
+    expect(full(1920, 1200)).toBe(1);
+  });
+
+  test("a bigger one shows the same, in proportion", () => {
+    expect(full(2560, 1440)).toBe(1.3125);
+    expect(full(3840, 2160)).toBe(2);
+    expect(full(7680, 4320)).toBe(4);
+  });
+
+  test("a very wide one grows by its height, and has more room to the sides", () => {
+    expect(full(3440, 1440)).toBe(1.3125);
+    expect(full(5120, 1440)).toBe(1.3125);
+  });
+
+  test("in half a screen, or in one that stands, the columns still fit", () => {
+    expect(full(3840, 2160, 1920)).toBe(1.3125);
+    expect(full(2160, 3840)).toBe(1.5);
+    expect(full(3840, 2160, 900)).toBe(1);
+  });
+
+  test("enlarging the page never makes it smaller", () => {
+    const sizes = [1, 1.25, 1.5, 2, 3, 4].map((zoom) => zoom * full(3840, 2160, 3840 / zoom));
+    expect(sizes.every((size, index) => index === 0 || size >= sizes[index - 1]! - 1 / 8)).toBe(true);
+    expect(sizes[2]).toBeGreaterThan(2.5);
+  });
 });

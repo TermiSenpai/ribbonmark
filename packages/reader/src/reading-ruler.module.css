@@ -4,7 +4,7 @@
   inset-block-start: var(--at, 40dvh);
   inset-inline: 0;
   block-size: calc(var(--read-size) * var(--read-leading) * 2);
-  border-block: 1px solid var(--reader-border);
+  border-block: 0.0625rem solid var(--reader-border);
   box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--reader-surface) 65%, transparent);
   pointer-events: none;
   translate: 0 -50%;

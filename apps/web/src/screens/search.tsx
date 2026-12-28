@@ -115,7 +115,7 @@ export function SearchBox({
           id: chapter.chapterId,
           title: chapterName({ number: chapter.chapterNumber, title: chapter.chapterTitle }, t),
           detail: chapter.workTitle,
-          icon: <BookOpenText size={20} aria-hidden />,
+          icon: <BookOpenText size="1.25rem" aria-hidden />,
           link: (
             <Link
               to="/read/$chapterId"
@@ -137,7 +137,7 @@ export function SearchBox({
           ),
           detail: source(passage),
           quote: true,
-          icon: <ListTree size={20} aria-hidden />,
+          icon: <ListTree size="1.25rem" aria-hidden />,
           link: (
             <Link
               to="/read/$chapterId"
@@ -272,7 +272,7 @@ function useLocalResults(query: string, onDone: (() => void) | undefined) {
             title: item.note || item.anchor.quote,
             detail: t(item.note ? "search.note" : "search.highlight", source),
             quote: item.note === "",
-            icon: <StickyNote size={20} aria-hidden />,
+            icon: <StickyNote size="1.25rem" aria-hidden />,
             link: (
               <Link
                 to="/read/$chapterId"
@@ -293,20 +293,20 @@ function useLocalResults(query: string, onDone: (() => void) | undefined) {
     link: withClick(link, () => onDone?.()),
   });
   const actions: (ResultRow & { title: string })[] = [
-    goTo("home", t("nav.home"), <House size={20} aria-hidden />, <Link to="/" />),
-    goTo("library", t("nav.library"), <LibraryBig size={20} aria-hidden />, <Link to="/library" />),
-    goTo("updates", t("nav.updates"), <Sparkles size={20} aria-hidden />, <Link to="/updates" />),
-    goTo("lists", t("lists.title"), <ListVideo size={20} aria-hidden />, <Link to="/lists" />),
+    goTo("home", t("nav.home"), <House size="1.25rem" aria-hidden />, <Link to="/" />),
+    goTo("library", t("nav.library"), <LibraryBig size="1.25rem" aria-hidden />, <Link to="/library" />),
+    goTo("updates", t("nav.updates"), <Sparkles size="1.25rem" aria-hidden />, <Link to="/updates" />),
+    goTo("lists", t("lists.title"), <ListVideo size="1.25rem" aria-hidden />, <Link to="/lists" />),
     goTo(
       "notes",
       t("notes.title"),
-      <ChartNoAxesColumn size={20} aria-hidden />,
+      <ChartNoAxesColumn size="1.25rem" aria-hidden />,
       <Link to="/activity/notes" />,
     ),
     {
       id: "mode",
       title: mode === "dark" ? t("nav.toLight") : t("nav.toDark"),
-      icon: mode === "dark" ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />,
+      icon: mode === "dark" ? <Sun size="1.25rem" aria-hidden /> : <Moon size="1.25rem" aria-hidden />,
       onSelect: toggle,
     },
   ];

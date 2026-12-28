@@ -526,6 +526,9 @@ Administración ─ bibliotecas, usuarios, tareas, almacenamiento, copias, regis
 | 600 a 1023 px | Carril lateral de iconos con texto | Dos columnas; doble página en horizontal |
 | 1024 a 1599 px | Barra lateral plegable | Lista y detalle |
 | Desde 1600 px | Barra lateral | Más columnas, sin alargar las líneas de texto |
+| Pantallas de más de 1920 × 1080 | Barra lateral | Lo mismo, más grande: 4K se ve como 1080p al doble |
+
+- **Del móvil a 4K como mínimo, y sin tope.** El autor lo pidió. En una pantalla mayor que 1920 × 1080 crece todo en proporción: letra, iconos, márgenes, imágenes del lector y bordes. Una muy ancha crece según su alto y usa el ancho que sobra para más columnas. En media pantalla, el tamaño se modera para que quepan las columnas.
 
 - Los componentes responden al espacio de su contenedor, no solo al de la ventana.
 - Se respetan muescas, teclado en pantalla, giro y plegables; al girar se mantiene la posición.

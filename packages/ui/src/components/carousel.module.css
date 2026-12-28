@@ -44,7 +44,7 @@
     transition: inline-size 0.2s;
 
     &::before {
-      block-size: 4px;
+      block-size: 0.25rem;
       border-radius: var(--radius-full);
       background: var(--color-switch-off);
       content: "";

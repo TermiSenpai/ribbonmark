@@ -72,7 +72,7 @@ export function SearchPanel({
     // biome-ignore lint/a11y/noStaticElementInteractions: it only moves the focus between controls that work by themselves.
     <div className={cx(styles.panel, variant === "dialog" && styles.dialog)} onKeyDown={handleKey}>
       <div className={styles.box}>
-        <Search size={22} aria-hidden />
+        <Search size="1.375rem" aria-hidden />
         <input
           ref={(element) => {
             input.current = element;
@@ -201,7 +201,7 @@ export function SearchButton({
 }) {
   return (
     <button type="button" className={styles.button} aria-keyshortcuts={keys} onClick={onClick}>
-      <Search size={18} aria-hidden />
+      <Search size="1.125rem" aria-hidden />
       <span>{label}</span>
       <kbd aria-hidden>{shortcut}</kbd>
     </button>

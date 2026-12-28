@@ -52,7 +52,7 @@ export function HistoryRows({
                   iconLink(
                     chapterLink(item.chapterId),
                     t("activity.keepReading", { title: item.workTitle }),
-                    <Play size={20} aria-hidden />,
+                    <Play size="1.25rem" aria-hidden />,
                   )}
                 {onRemove && (
                   <Menu
@@ -62,12 +62,12 @@ export function HistoryRows({
                       {
                         id: "remove",
                         label: t("activity.removeItem"),
-                        icon: <Trash2 size={18} aria-hidden />,
+                        icon: <Trash2 size="1.125rem" aria-hidden />,
                         onSelect: () => onRemove(day, item.workId),
                       },
                     ]}
                   >
-                    <Ellipsis size={20} aria-hidden />
+                    <Ellipsis size="1.25rem" aria-hidden />
                   </Menu>
                 )}
               </>

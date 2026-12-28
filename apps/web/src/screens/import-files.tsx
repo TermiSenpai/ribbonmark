@@ -89,19 +89,19 @@ export function ImportFiles({ importId, received }: { importId?: string; receive
       }
     >
       <DropZone
-        icon={<FileUp size={32} aria-hidden />}
+        icon={<FileUp size="2rem" aria-hidden />}
         title={t(isTouch ? "import.dropPhone" : "import.drop")}
         dropTitle={t("import.dropNow")}
         onDrop={(data) => void droppedFiles(data).then(add)}
         actions={
           <>
             <Button onClick={() => void chooseFiles("files").then(add)}>
-              <FileText size={18} aria-hidden />
+              <FileText size="1.125rem" aria-hidden />
               {t("import.chooseFiles")}
             </Button>
             {canChooseFolders() && (
               <Button onClick={() => void chooseFiles("folder").then(add)}>
-                <FolderOpen size={18} aria-hidden />
+                <FolderOpen size="1.125rem" aria-hidden />
                 {t("import.chooseFolder")}
               </Button>
             )}
@@ -113,7 +113,11 @@ export function ImportFiles({ importId, received }: { importId?: string; receive
           <ListRows
             rows={rows.map((row) => ({
               id: row.name,
-              icon: row.isFolder ? <FolderOpen size={20} aria-hidden /> : <FileText size={20} aria-hidden />,
+              icon: row.isFolder ? (
+                <FolderOpen size="1.25rem" aria-hidden />
+              ) : (
+                <FileText size="1.25rem" aria-hidden />
+              ),
               title: row.name,
               detail: sentText(row, i18n.language, t),
               aside: (
@@ -128,14 +132,14 @@ export function ImportFiles({ importId, received }: { importId?: string; receive
                   )}
                   {row.state === "failed" && row.error !== "file.tooLarge" && (
                     <IconButton label={t("import.retry")} onClick={() => sender?.retry(row.name)}>
-                      <RotateCcw size={20} aria-hidden />
+                      <RotateCcw size="1.25rem" aria-hidden />
                     </IconButton>
                   )}
                   <IconButton
                     label={t("import.remove", { name: row.name })}
                     onClick={() => void takeOut(row.name)}
                   >
-                    <X size={20} aria-hidden />
+                    <X size="1.25rem" aria-hidden />
                   </IconButton>
                 </span>
               ),

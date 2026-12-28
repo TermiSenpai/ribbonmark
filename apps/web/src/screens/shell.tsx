@@ -58,56 +58,56 @@ export function Shell() {
     home: {
       id: "home",
       label: t("nav.home"),
-      icon: <House size={20} aria-hidden />,
+      icon: <House size="1.25rem" aria-hidden />,
       link: <Link to="/" />,
       active: path === "/",
     },
     library: {
       id: "library",
       label: t("nav.library"),
-      icon: <LibraryBig size={20} aria-hidden />,
+      icon: <LibraryBig size="1.25rem" aria-hidden />,
       link: <Link to="/library" />,
       active: inLibrary,
     },
     updates: {
       id: "updates",
       label: t("nav.updates"),
-      icon: <Sparkles size={20} aria-hidden />,
+      icon: <Sparkles size="1.25rem" aria-hidden />,
       link: <Link to="/updates" />,
       active: path === "/updates",
     },
     search: {
       id: "search",
       label: t("nav.search"),
-      icon: <Search size={20} aria-hidden />,
+      icon: <Search size="1.25rem" aria-hidden />,
       link: <Link to="/search" />,
       active: path === "/search",
     },
     activity: {
       id: "activity",
       label: t("nav.activity"),
-      icon: <ChartNoAxesColumn size={20} aria-hidden />,
+      icon: <ChartNoAxesColumn size="1.25rem" aria-hidden />,
       link: <Link to="/activity" />,
       active: isIn("/activity"),
     },
     create: {
       id: "create",
       label: t("nav.create"),
-      icon: <PenLine size={20} aria-hidden />,
+      icon: <PenLine size="1.25rem" aria-hidden />,
       link: <Link to="/create" />,
       active: isIn("/create"),
     },
     more: {
       id: "more",
       label: t("nav.more"),
-      icon: <Ellipsis size={20} aria-hidden />,
+      icon: <Ellipsis size="1.25rem" aria-hidden />,
       link: <Link to="/more" />,
       active: isIn("/more", "/updates", "/create", "/trash", "/settings"),
     },
     settings: {
       id: "settings",
       label: t("options.title"),
-      icon: <Settings size={20} aria-hidden />,
+      icon: <Settings size="1.25rem" aria-hidden />,
       link: <Link to="/settings" />,
       active: isIn("/settings"),
     },
@@ -153,7 +153,7 @@ export function Shell() {
             )}
             {!isIn("/create") && (
               <ButtonLink variant="outline" link={<Link to="/create" />}>
-                <Plus size={18} aria-hidden />
+                <Plus size="1.125rem" aria-hidden />
                 {t("nav.addWork")}
               </ButtonLink>
             )}

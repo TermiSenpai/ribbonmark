@@ -3,7 +3,7 @@
   grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 2fr);
   gap: var(--space-4);
   padding-block: 0.9375rem;
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: 0.0625rem solid var(--color-border);
   font-size: var(--type-body);
 
   & dt {
@@ -87,8 +87,8 @@
     outline: none;
 
     &::after {
-      outline: 2px solid var(--color-focus);
-      outline-offset: -2px;
+      outline: 0.125rem solid var(--color-focus);
+      outline-offset: -0.125rem;
     }
   }
 }
@@ -103,7 +103,7 @@
 
 .nav {
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
 }

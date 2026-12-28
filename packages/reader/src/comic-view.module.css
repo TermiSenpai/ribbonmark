@@ -85,14 +85,14 @@
   gap: var(--space-3);
   block-size: 100%;
   padding: var(--space-4);
-  border: 1px solid var(--reader-border);
+  border: 0.0625rem solid var(--reader-border);
   color: var(--reader-muted);
   text-align: center;
 
   & button {
     min-block-size: var(--control-target);
     padding-inline: var(--space-4);
-    border: 1px solid var(--reader-border);
+    border: 0.0625rem solid var(--reader-border);
     border-radius: var(--radius-sm);
     color: var(--reader-text);
   }

@@ -24,7 +24,7 @@ export function Counts({ items }: { items: CountItem[] }) {
         const Icon = icons[kind];
         return (
           <li key={kind}>
-            <Icon size={16} aria-hidden />
+            <Icon size="1rem" aria-hidden />
             {label}
           </li>
         );

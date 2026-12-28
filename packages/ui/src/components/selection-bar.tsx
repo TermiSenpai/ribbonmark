@@ -101,32 +101,32 @@ export function SelectionBar<T extends string>({
       ))}
       <IconButton label={note.exists ? labels.seeNote : labels.addNote} shortcut="n" onClick={note.onOpen}>
         {note.exists ? (
-          <MessageSquareText size={20} aria-hidden />
+          <MessageSquareText size="1.25rem" aria-hidden />
         ) : (
-          <MessageSquarePlus size={20} aria-hidden />
+          <MessageSquarePlus size="1.25rem" aria-hidden />
         )}
       </IconButton>
       <IconButton label={labels.copy} shortcut="c" onClick={onCopy}>
-        <Copy size={20} aria-hidden />
+        <Copy size="1.25rem" aria-hidden />
       </IconButton>
       {onSpeak && labels.speak && (
         <IconButton label={labels.speak} onClick={onSpeak}>
-          <Headphones size={20} aria-hidden />
+          <Headphones size="1.25rem" aria-hidden />
         </IconButton>
       )}
       {onDefine && labels.define && (
         <IconButton label={labels.define} onClick={onDefine}>
-          <BookA size={20} aria-hidden />
+          <BookA size="1.25rem" aria-hidden />
         </IconButton>
       )}
       {onTranslate && labels.translate && (
         <IconButton label={labels.translate} onClick={onTranslate}>
-          <Languages size={20} aria-hidden />
+          <Languages size="1.25rem" aria-hidden />
         </IconButton>
       )}
       {onRemove && (
         <IconButton label={labels.remove} shortcut="delete" onClick={onRemove}>
-          <Trash2 size={20} aria-hidden />
+          <Trash2 size="1.25rem" aria-hidden />
         </IconButton>
       )}
     </div>

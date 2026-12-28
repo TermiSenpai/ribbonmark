@@ -50,6 +50,7 @@ A self-hosted, multi-user web app (PWA) for reading novels with images, GIFs, vi
 - The UI has its own design. The owner rejected a close copy of olympuszyz.com, so do not drift back toward it. They like the mobile home layout: keep its organization.
 - Red is the main color, not the whole palette: use it for primary actions, the newest chapter and the active section. Backgrounds stay neutral in light and dark modes, and reading progress is blue. Errors are orange (`danger`) so they do not read as the brand red.
 - The UI is modular and stays untouched when other code changes. Edit it only for new functionality, a visual or accessibility bug, or a design change the owner asks for.
+- The UI works from a phone to 4K and beyond, and rescales by itself. Everything hangs from the root font size (`--screen-scale`, in `apps/web/src/look.ts`), so write every measure in `rem`, icons included: a `px` stays small on a big screen. Pages fill the width up to `--page-max`; only text keeps a line length.
 - The app is called Ribbonmark. Keep the name in a single config file. The logo files are in `design/logo/`, and the `Brand` frame of `UI.pen` holds the same logo as components: change both together.
 
 ## Architecture

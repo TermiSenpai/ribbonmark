@@ -74,10 +74,10 @@ export function NoteCard(props: NoteCardProps) {
             <span>{source}</span>
             <span className={styles.tools}>
               <IconButton label={labels.edit} onClick={onEdit}>
-                <Pencil size={18} aria-hidden />
+                <Pencil size="1.125rem" aria-hidden />
               </IconButton>
               <IconButton label={labels.remove} onClick={onRemove}>
-                <Trash2 size={18} aria-hidden />
+                <Trash2 size="1.125rem" aria-hidden />
               </IconButton>
             </span>
           </footer>
@@ -127,10 +127,10 @@ export function NoteEditor<T extends string>({
         <ColorDots label={labels.color} {...colors} />
         <span className={styles.tools}>
           <IconButton label={labels.remove} onClick={onRemove}>
-            <Trash2 size={18} aria-hidden />
+            <Trash2 size="1.125rem" aria-hidden />
           </IconButton>
           <IconButton label={labels.done} onClick={onDone}>
-            <Check size={20} aria-hidden />
+            <Check size="1.25rem" aria-hidden />
           </IconButton>
         </span>
       </div>
@@ -170,11 +170,11 @@ export function BookmarkRow({
   );
   return (
     <div className={styles.bookmark}>
-      <Bookmark size={20} aria-hidden />
+      <Bookmark size="1.25rem" aria-hidden />
       {link ? cloneElement(link, { className: styles.link!, children: content }) : content}
       {meta && <span className={styles.small}>{meta}</span>}
       <IconButton label={removeLabel} onClick={onRemove}>
-        <Trash2 size={18} aria-hidden />
+        <Trash2 size="1.125rem" aria-hidden />
       </IconButton>
     </div>
   );

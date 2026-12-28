@@ -11,9 +11,9 @@ export const builtInOf = (id: BuiltInList, works: readonly WorkSummary[]) => {
 };
 
 const icons: Record<BuiltInList, ReactNode> = {
-  almost: <Flame size={20} aria-hidden />,
-  short: <Hourglass size={20} aria-hidden />,
-  stalled: <Pause size={20} aria-hidden />,
+  almost: <Flame size="1.25rem" aria-hidden />,
+  short: <Hourglass size="1.25rem" aria-hidden />,
+  stalled: <Pause size="1.25rem" aria-hidden />,
 };
 export const builtInRow = (id: BuiltInList, t: TFunction) => ({
   icon: icons[id],

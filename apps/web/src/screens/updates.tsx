@@ -49,7 +49,7 @@ export function UpdatesScreen() {
                 iconOnPhone
                 onClick={() => change({ updatesSeenAt: new Date().toISOString() })}
               >
-                <CheckCheck size={20} aria-hidden />
+                <CheckCheck size="1.25rem" aria-hidden />
                 <span>{t("updates.markSeen")}</span>
               </Button>
             )}
@@ -59,14 +59,14 @@ export function UpdatesScreen() {
               disabled={isLooking}
               onClick={() => void look()}
             >
-              <RefreshCw size={20} aria-hidden />
+              <RefreshCw size="1.25rem" aria-hidden />
             </IconButton>
           </>
         }
       />
       {days.length === 0 ? (
         <EmptyState
-          icon={<Sparkles size={32} aria-hidden />}
+          icon={<Sparkles size="2rem" aria-hidden />}
           title={t("updates.empty")}
           text={t("updates.emptyText")}
         />

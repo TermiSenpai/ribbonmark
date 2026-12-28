@@ -5,7 +5,7 @@
   gap: 0.5625rem;
   min-block-size: var(--control-md);
   padding: var(--space-1) 1.125rem;
-  border: 1px solid transparent;
+  border: 0.0625rem solid transparent;
   border-radius: var(--radius-md);
   font-size: var(--type-body);
   font-weight: 600;
@@ -82,7 +82,7 @@
 .lg {
   min-block-size: var(--control-lg);
   padding-inline: var(--space-5);
-  border-radius: 14px;
+  border-radius: 0.875rem;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -121,7 +121,7 @@
 .filled {
   inline-size: var(--control-lg);
   block-size: var(--control-lg);
-  border-radius: 14px;
+  border-radius: 0.875rem;
   background: var(--color-surface-pressed);
 }
 

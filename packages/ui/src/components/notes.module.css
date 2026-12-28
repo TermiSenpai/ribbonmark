@@ -34,13 +34,13 @@
   }
 
   & :checked + [data-color] {
-    outline: 3px solid var(--color-text);
-    outline-offset: 1px;
+    outline: 0.1875rem solid var(--color-text);
+    outline-offset: 0.0625rem;
   }
 
   &:has(:focus-visible) {
-    outline: 2px solid var(--color-focus);
-    outline-offset: -1px;
+    outline: 0.125rem solid var(--color-focus);
+    outline-offset: -0.0625rem;
   }
 }
 
@@ -70,7 +70,7 @@
   gap: var(--space-3);
   overflow: clip;
   padding: 1.125rem 1.125rem var(--space-3) 1.4375rem;
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   overflow-wrap: anywhere;
@@ -79,7 +79,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    border-inline-start: 5px solid var(--mark);
+    border-inline-start: 0.3125rem solid var(--mark);
     content: "";
   }
 }
@@ -96,7 +96,7 @@
 }
 
 .link {
-  border-radius: 4px;
+  border-radius: 0.25rem;
 
   &:hover .quote,
   &:hover strong {
@@ -145,7 +145,7 @@
     min-block-size: 5.5rem;
     max-block-size: 20rem;
     padding: var(--space-3);
-    border: 1px solid var(--color-border-strong);
+    border: 0.0625rem solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: inherit;
@@ -198,7 +198,7 @@
 
 .place {
   display: grid;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 .small {

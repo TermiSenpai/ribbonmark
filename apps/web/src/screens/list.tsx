@@ -101,7 +101,7 @@ function OwnList({
           <>
             {isManual(list) && (
               <Button iconOnPhone onClick={() => setDialog("add")}>
-                <Plus size={20} aria-hidden />
+                <Plus size="1.25rem" aria-hidden />
                 <span>{t("lists.addWorks")}</span>
               </Button>
             )}
@@ -112,20 +112,20 @@ function OwnList({
                 {
                   id: "edit",
                   label: t(isManual(list) ? "lists.rename" : "lists.edit"),
-                  icon: <Pencil size={18} aria-hidden />,
+                  icon: <Pencil size="1.125rem" aria-hidden />,
                   onSelect: () => setDialog("edit"),
                 },
                 "separator",
                 {
                   id: "delete",
                   label: t("lists.delete"),
-                  icon: <Trash2 size={18} aria-hidden />,
+                  icon: <Trash2 size="1.125rem" aria-hidden />,
                   danger: true,
                   onSelect: () => setDialog("delete"),
                 },
               ]}
             >
-              <Ellipsis size={20} aria-hidden />
+              <Ellipsis size="1.25rem" aria-hidden />
             </Menu>
           </>
         }
@@ -134,7 +134,7 @@ function OwnList({
         <Automatic works={inside} />
       ) : inside.length === 0 ? (
         <EmptyState
-          icon={<ListPlus size={32} aria-hidden />}
+          icon={<ListPlus size="2rem" aria-hidden />}
           title={t("lists.emptyList")}
           text={t("lists.emptyListText")}
           action={<Button onClick={() => setDialog("add")}>{t("lists.addWorks")}</Button>}
@@ -156,7 +156,7 @@ function OwnList({
                         label={t("lists.remove", { title: work.title })}
                         onClick={() => setWorks(list.workIds.filter((other) => other !== id))}
                       >
-                        <X size={20} aria-hidden />
+                        <X size="1.25rem" aria-hidden />
                       </IconButton>
                     </>
                   }
@@ -215,7 +215,7 @@ function Automatic({ works }: { works: WorkSummary[] }) {
   if (sorted.length === 0)
     return (
       <EmptyState
-        icon={<ListPlus size={32} aria-hidden />}
+        icon={<ListPlus size="2rem" aria-hidden />}
         title={t("lists.emptyAuto")}
         text={t("lists.emptyAutoText")}
       />

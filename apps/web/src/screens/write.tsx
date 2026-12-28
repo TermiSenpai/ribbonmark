@@ -333,7 +333,7 @@ function Writing({
           {
             id: "chapters",
             label: t("write.chapters"),
-            icon: <List size={18} aria-hidden />,
+            icon: <List size="1.125rem" aria-hidden />,
             onSelect: () => setPanel("chapters"),
           },
         ]
@@ -343,7 +343,7 @@ function Writing({
           {
             id: "history",
             label: t("write.history"),
-            icon: <History size={18} aria-hidden />,
+            icon: <History size="1.125rem" aria-hidden />,
             onSelect: () => setPanel("history"),
           },
         ]
@@ -351,7 +351,7 @@ function Writing({
     {
       id: "data",
       label: t("write.workData"),
-      icon: <SquarePen size={18} aria-hidden />,
+      icon: <SquarePen size="1.125rem" aria-hidden />,
       link: <Link to="/create/$workId" params={{ workId }} />,
     },
     ...(chapters.some((item) => item.published)
@@ -359,7 +359,7 @@ function Writing({
           {
             id: "see",
             label: t("write.seeWork"),
-            icon: <BookOpen size={18} aria-hidden />,
+            icon: <BookOpen size="1.125rem" aria-hidden />,
             link: workLink(manuscript),
           },
         ]
@@ -369,7 +369,7 @@ function Writing({
           {
             id: "all",
             label: t("write.publishAll", { count: pendingCount }),
-            icon: <Send size={18} aria-hidden />,
+            icon: <Send size="1.125rem" aria-hidden />,
             onSelect: () => void publishAll(),
           },
         ]
@@ -380,7 +380,7 @@ function Writing({
           {
             id: "discard",
             label: t("write.discard"),
-            icon: <Undo2 size={18} aria-hidden />,
+            icon: <Undo2 size="1.125rem" aria-hidden />,
             onSelect: () => setAsking("discard"),
           },
         ]
@@ -391,7 +391,7 @@ function Writing({
           {
             id: "remove",
             label: t("write.remove"),
-            icon: <Trash2 size={18} aria-hidden />,
+            icon: <Trash2 size="1.125rem" aria-hidden />,
             danger: true,
             onSelect: () => setAsking("remove"),
           },
@@ -410,7 +410,7 @@ function Writing({
   );
   const addButton = (
     <IconButton label={t("write.addChapter")} disabled={isBusy} onClick={() => void addChapter()}>
-      <Plus size={20} aria-hidden />
+      <Plus size="1.25rem" aria-hidden />
     </IconButton>
   );
   const historyList = (
@@ -463,22 +463,22 @@ function Writing({
                   aria-expanded={isInHistory}
                   onClick={() => (isInHistory ? closeHistory() : setPanel("history"))}
                 >
-                  <History size={20} aria-hidden />
+                  <History size="1.25rem" aria-hidden />
                 </IconButton>
               )}
               <Menu label={t("write.options")} className={iconButtonClass()} items={menu}>
-                <Ellipsis size={20} aria-hidden />
+                <Ellipsis size="1.25rem" aria-hidden />
               </Menu>
               {isPhone ? (
                 <IconButton
                   label={t("write.preview")}
                   onClick={() => void navigate({ to: ".", search: { view: "preview" } })}
                 >
-                  <Eye size={20} aria-hidden />
+                  <Eye size="1.25rem" aria-hidden />
                 </IconButton>
               ) : (
                 <Button onClick={() => void navigate({ to: ".", search: { view: "preview" } })}>
-                  <Eye size={18} aria-hidden />
+                  <Eye size="1.125rem" aria-hidden />
                   {t("write.preview")}
                 </Button>
               )}
@@ -569,7 +569,7 @@ function Writing({
         >
           {list}
           <Button disabled={isBusy} onClick={() => void addChapter()}>
-            <Plus size={18} aria-hidden />
+            <Plus size="1.125rem" aria-hidden />
             {t("write.addChapter")}
           </Button>
         </SidePanel>
@@ -945,7 +945,7 @@ function Versions({
         rows={[
           {
             id: "now",
-            icon: <PenLine size={20} aria-hidden />,
+            icon: <PenLine size="1.25rem" aria-hidden />,
             title: t("write.now"),
             detail: wordsText(words, i18n.language, t),
             current: value === null,
@@ -955,9 +955,9 @@ function Versions({
             id: entry.id,
             icon:
               entry.kind === "published" ? (
-                <BookCheck size={20} aria-hidden />
+                <BookCheck size="1.25rem" aria-hidden />
               ) : (
-                <History size={20} aria-hidden />
+                <History size="1.25rem" aria-hidden />
               ),
             title: entryTitle(entry, i18n.language, t),
             detail: wordsText(entry.words, i18n.language, t),
@@ -1006,7 +1006,7 @@ function Version({
           {t("write.close")}
         </Button>
         <Button iconOnPhone disabled={!written || isBusy} onClick={() => written && onRestore(written)}>
-          <RotateCcw size={18} aria-hidden />
+          <RotateCcw size="1.125rem" aria-hidden />
           <span>{t("write.restore")}</span>
         </Button>
       </header>
@@ -1058,7 +1058,7 @@ function Preview({
         chapter={chapterName({ number, title: written.title }, t)}
         tools={
           <Button iconOnPhone onClick={back}>
-            <PenLine size={18} aria-hidden />
+            <PenLine size="1.125rem" aria-hidden />
             <span>{t("write.keepWriting")}</span>
           </Button>
         }
@@ -1122,7 +1122,12 @@ function Checks({
           const { kind, blockId } = finding;
           return {
             id: kind,
-            icon: kind === "alt" ? <ImageOff size={20} aria-hidden /> : <FileWarning size={20} aria-hidden />,
+            icon:
+              kind === "alt" ? (
+                <ImageOff size="1.25rem" aria-hidden />
+              ) : (
+                <FileWarning size="1.25rem" aria-hidden />
+              ),
             title: findingText(finding, t),
             ...(blockId ? { detail: t("write.go"), onSelect: () => onGo(blockId) } : {}),
           };

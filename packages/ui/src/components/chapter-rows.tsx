@@ -31,7 +31,7 @@ export function ChapterRows({ rows }: { rows: ChapterRow[] }) {
         const Icon = icons[row.status];
         return (
           <li key={row.id} id={`chapter-${row.id}`} className={cx(styles.row, styles[row.status])}>
-            <Icon className={styles.status} size={20} role="img" aria-label={row.statusLabel} />
+            <Icon className={styles.status} size="1.25rem" role="img" aria-label={row.statusLabel} />
             <span className={styles.number}>{row.number}</span>
             <span className={styles.title}>
               {cloneElement(row.link, { className: styles.link, children: row.title })}

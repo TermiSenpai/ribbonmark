@@ -1,6 +1,6 @@
 .track {
   overflow: hidden;
-  block-size: 5px;
+  block-size: 0.3125rem;
   border-radius: var(--radius-full);
   background: var(--color-track);
 }

@@ -41,7 +41,7 @@ export function ChapterList({
                   )}
                 </span>
                 {item.finished ? (
-                  <Check className={styles.done} size={18} role="img" aria-label={labels.finished} />
+                  <Check className={styles.done} size="1.125rem" role="img" aria-label={labels.finished} />
                 ) : (
                   item.isNew && <span className={styles.badge}>{labels.isNew}</span>
                 )}

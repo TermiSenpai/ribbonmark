@@ -55,8 +55,8 @@ export function EditorToolbar({
   const state = useEditorState(editor);
   const { $from } = state.selection;
   const { ref, ...roving } = useRoving<HTMLDivElement>();
-  const icon = (Icon: LucideIcon) => <Icon size={20} aria-hidden />;
-  const small = (Icon: LucideIcon) => <Icon size={18} aria-hidden />;
+  const icon = (Icon: LucideIcon) => <Icon size="1.25rem" aria-hidden />;
+  const small = (Icon: LucideIcon) => <Icon size="1.125rem" aria-hidden />;
   const button = (
     label: string,
     Icon: LucideIcon,

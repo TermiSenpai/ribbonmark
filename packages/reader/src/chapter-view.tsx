@@ -348,7 +348,11 @@ function Cover({
   return (
     <details className={styles.cover} data-kind={kind}>
       <summary>
-        {kind === "spoiler" ? <EyeOff size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
+        {kind === "spoiler" ? (
+          <EyeOff size="1.125rem" aria-hidden />
+        ) : (
+          <ChevronRight size="1.125rem" aria-hidden />
+        )}
         {title}
       </summary>
       <div className={styles.covered}>{children}</div>

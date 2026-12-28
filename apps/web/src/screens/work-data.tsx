@@ -92,7 +92,7 @@ export function WorkData() {
         {work.written && (
           <span className={styles.bar}>
             <ButtonLink link={<Link to="/write/$workId" params={{ workId: work.id }} />}>
-              <PenLine size={18} aria-hidden />
+              <PenLine size="1.125rem" aria-hidden />
               {t("actions.write")}
             </ButtonLink>
           </span>
@@ -103,7 +103,7 @@ export function WorkData() {
             const Icon = icons[fileKind(file.path)];
             return {
               id: file.path,
-              icon: <Icon size={20} aria-hidden />,
+              icon: <Icon size="1.25rem" aria-hidden />,
               title: file.path,
               detail: t("data.modified", {
                 size: sizeText(file.size, language),

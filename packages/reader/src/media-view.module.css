@@ -26,7 +26,7 @@
 }
 
 .picture {
-  max-inline-size: calc(var(--width) * 1px);
+  max-inline-size: calc(var(--width) * 1px * var(--screen-scale, 1));
   cursor: zoom-in;
 
   /* Without measures there is nothing to reserve: the picture sets its own size. */
@@ -147,7 +147,7 @@
   max-inline-size: none;
   min-block-size: 10rem;
   padding: var(--space-4);
-  border: 1px dashed var(--reader-border);
+  border: 0.0625rem dashed var(--reader-border);
   color: var(--reader-muted);
   font-family: var(--font-ui);
   font-size: var(--type-body);
@@ -171,7 +171,7 @@
     place-items: center;
     min-block-size: var(--control-sm);
     padding-inline: var(--space-4);
-    border: 1px solid var(--reader-border);
+    border: 0.0625rem solid var(--reader-border);
     border-radius: var(--radius-md);
     color: var(--reader-text);
     font-weight: 600;

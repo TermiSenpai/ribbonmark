@@ -136,7 +136,7 @@ export function Carousel({
         <>
           <div className={styles.controls}>
             <IconButton className={styles.arrow} label={labels.previous} onClick={() => choose(from() - 1)}>
-              <ChevronLeft size={20} aria-hidden />
+              <ChevronLeft size="1.25rem" aria-hidden />
             </IconButton>
             <div className={styles.lines}>
               {items.map((item, index) => (
@@ -150,11 +150,11 @@ export function Carousel({
               ))}
             </div>
             <IconButton className={styles.arrow} label={labels.next} onClick={() => choose(from() + 1)}>
-              <ChevronRight size={20} aria-hidden />
+              <ChevronRight size="1.25rem" aria-hidden />
             </IconButton>
             {auto && (
               <IconButton label={isMoving ? auto.pause : auto.play} onClick={() => setMoving(!isMoving)}>
-                {isMoving ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
+                {isMoving ? <Pause size="1.125rem" aria-hidden /> : <Play size="1.125rem" aria-hidden />}
               </IconButton>
             )}
           </div>

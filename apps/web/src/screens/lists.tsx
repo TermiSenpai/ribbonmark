@@ -34,7 +34,7 @@ export function ListsScreen() {
         back={{ label: t("nav.back"), link: <Link to="/more" /> }}
         actions={
           <Button iconOnPhone onClick={() => setCreating(true)}>
-            <Plus size={20} aria-hidden />
+            <Plus size="1.25rem" aria-hidden />
             <span>{t("lists.new")}</span>
           </Button>
         }
@@ -55,7 +55,7 @@ export function ListsScreen() {
         />
       ) : (
         <EmptyState
-          icon={<ListPlus size={32} aria-hidden />}
+          icon={<ListPlus size="2rem" aria-hidden />}
           title={t("lists.empty")}
           text={t("lists.emptyText")}
         />

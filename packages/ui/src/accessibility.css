@@ -1,6 +1,6 @@
 /* What someone may need to use the app. Each choice is an attribute of the page, over the tokens. */
 html[data-contrast="more"] :focus-visible {
-  outline-width: 3px;
+  outline-width: 0.1875rem;
 }
 
 /* Its letters are wide and tall: with the usual room between lines they touch. */

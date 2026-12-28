@@ -12,11 +12,11 @@ export function tokensCss(): string {
   root.push(`--font-ui: "${tokens.font.ui} Variable", system-ui, sans-serif;`);
   root.push(`--font-read: "${tokens.font.read} Variable", Georgia, serif;`);
   root.push(`--font-dyslexia: "${tokens.font.dyslexia}", system-ui, sans-serif;`);
-  const scales = { type: tokens.type, space: tokens.space, control: tokens.control };
+  const scales = { type: tokens.type, space: tokens.space, control: tokens.control, page: tokens.page };
   for (const [scale, values] of Object.entries(scales)) {
     for (const [name, px] of Object.entries(values)) root.push(`--${scale}-${name}: ${rem(px)};`);
   }
-  for (const [name, px] of Object.entries(tokens.radius)) root.push(`--radius-${name}: ${px}px;`);
+  for (const [name, px] of Object.entries(tokens.radius)) root.push(`--radius-${name}: ${rem(px)};`);
 
   const rules = [rule(":root", root)];
   const { night, paper } = tokens.reader;

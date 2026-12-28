@@ -102,7 +102,7 @@
   & pre {
     overflow-x: auto;
     padding: 1em;
-    border: 1px solid var(--reader-border);
+    border: 0.0625rem solid var(--reader-border);
     border-radius: var(--radius-md);
     background: var(--reader-raised);
     font-size: 0.82em;
@@ -122,7 +122,7 @@
 
   & blockquote {
     padding-inline-start: 1.2em;
-    border-inline-start: 3px solid var(--reader-border);
+    border-inline-start: 0.1875rem solid var(--reader-border);
     color: var(--reader-muted);
   }
 
@@ -137,7 +137,7 @@
 
   & aside {
     padding: 0.9em 1.25em 1.1em;
-    border: 1px solid var(--reader-border);
+    border: 0.0625rem solid var(--reader-border);
     border-radius: var(--radius-md);
     background: var(--reader-raised);
 
@@ -198,7 +198,7 @@
     position: relative;
     min-inline-size: 4rem;
     padding: 0.6em 0.8em;
-    border: 1px solid var(--reader-border);
+    border: 0.0625rem solid var(--reader-border);
     text-align: start;
     vertical-align: top;
   }
@@ -243,7 +243,7 @@
   & :not(section) + section[data-footnote] {
     margin-block-start: 2.5em;
     padding-block-start: 1.2em;
-    border-block-start: 1px solid var(--reader-border);
+    border-block-start: 0.0625rem solid var(--reader-border);
   }
 
   & [data-island] {
@@ -252,13 +252,13 @@
   }
 
   & [data-selected] {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: 0.1875rem;
   }
 
   & hr:global(.ProseMirror-selectednode) {
     border-radius: var(--radius-sm);
-    outline: 2px solid var(--color-accent);
+    outline: 0.125rem solid var(--color-accent);
   }
 
   /* Between two pictures there is no line to put the cursor in. */
@@ -269,10 +269,10 @@
 
     &::after {
       position: absolute;
-      inset-block-start: -2px;
+      inset-block-start: -0.125rem;
       display: block;
       inline-size: 1.5rem;
-      border-block-start: 2px solid var(--reader-text);
+      border-block-start: 0.125rem solid var(--reader-text);
       content: "";
     }
   }
@@ -306,7 +306,7 @@
 
 .unknown {
   padding: 1em;
-  border: 1px dashed var(--reader-border);
+  border: 0.0625rem dashed var(--reader-border);
   border-radius: var(--radius-md);
   color: var(--reader-muted);
   font-family: var(--font-ui);
@@ -321,7 +321,7 @@
   gap: var(--space-3);
   margin-block: 1rem;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px dashed var(--reader-border);
+  border: 0.0625rem dashed var(--reader-border);
   border-radius: var(--radius-md);
   color: var(--reader-muted);
   font-family: var(--font-ui);
@@ -346,10 +346,10 @@
   inline-size: min(18.75rem, 100%);
   max-block-size: 17rem;
   padding: 0.3125rem;
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
-  box-shadow: 0 12px 32px var(--color-shadow-overlay);
+  box-shadow: 0 0.75rem 2rem var(--color-shadow-overlay);
   color: var(--color-text);
   font-family: var(--font-ui);
   font-size: var(--type-body);

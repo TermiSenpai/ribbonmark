@@ -107,7 +107,7 @@ function IslandView({
       </div>
       {content.selected && (
         <Button className={styles.edit} variant="outline" onClick={onDetails}>
-          <SlidersHorizontal size={18} aria-hidden />
+          <SlidersHorizontal size="1.125rem" aria-hidden />
           {labels.details.edit}
         </Button>
       )}
@@ -127,7 +127,7 @@ function UploadView({
       <span>{name}</span>
       <ProgressBar value={progress} label={labels.upload.progress(name, percent)} />
       <IconButton label={labels.upload.cancel} onClick={cancel}>
-        <X size={18} aria-hidden />
+        <X size="1.125rem" aria-hidden />
       </IconButton>
     </div>
   );

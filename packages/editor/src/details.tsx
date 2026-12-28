@@ -164,7 +164,7 @@ function MediaDetails({
                 label={text.removeCaptions}
                 onClick={() => change(withField(media, "captions", undefined))}
               >
-                <X size={18} aria-hidden />
+                <X size="1.125rem" aria-hidden />
               </IconButton>
             )}
           </div>
@@ -188,7 +188,7 @@ function MediaDetails({
         {isBusy ? text.uploading : text.replace}
       </FileButton>
       <Button variant="danger" onClick={() => editor.remove(position)}>
-        <Trash2 size={18} aria-hidden />
+        <Trash2 size="1.125rem" aria-hidden />
         {text.remove[media.kind]}
       </Button>
     </div>
@@ -240,7 +240,7 @@ function GalleryDetails({
                 disabled={items.length === 1}
                 onClick={() => change(items.filter((_, place) => place !== index))}
               >
-                <X size={18} aria-hidden />
+                <X size="1.125rem" aria-hidden />
               </IconButton>
             </div>
           ),
@@ -274,7 +274,7 @@ function GalleryDetails({
         {isBusy ? text.uploading : text.addPictures}
       </FileButton>
       <Button variant="danger" onClick={() => editor.remove(position)}>
-        <Trash2 size={18} aria-hidden />
+        <Trash2 size="1.125rem" aria-hidden />
         {text.remove.gallery}
       </Button>
     </div>
@@ -295,12 +295,12 @@ function TableDetails({ editor, labels }: Props) {
     <div className={styles.details}>
       {actions.map(([label, Icon, command]) => (
         <Button key={label} variant="secondary" onClick={() => editor.perform(command)}>
-          <Icon size={18} aria-hidden />
+          <Icon size="1.125rem" aria-hidden />
           {label}
         </Button>
       ))}
       <Button variant="danger" onClick={() => editor.perform(deleteTable)}>
-        <Trash2 size={18} aria-hidden />
+        <Trash2 size="1.125rem" aria-hidden />
         {text.remove.table}
       </Button>
     </div>
@@ -329,7 +329,7 @@ function CalloutDetails({
         onChange={(value) => editor.change(position, "title", value || null)}
       />
       <Button variant="danger" onClick={() => editor.remove(position)}>
-        <Trash2 size={18} aria-hidden />
+        <Trash2 size="1.125rem" aria-hidden />
         {text.remove.callout}
       </Button>
     </div>
@@ -359,7 +359,7 @@ function FileButton({
         if (file) onFile(file);
       }}
     >
-      <Icon size={18} aria-hidden />
+      <Icon size="1.125rem" aria-hidden />
       {children}
     </Button>
   );

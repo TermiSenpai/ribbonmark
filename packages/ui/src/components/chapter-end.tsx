@@ -26,7 +26,7 @@ export function ChapterEnd({ title, text, againLabel, onAgain, next, links, chil
           <p>{text}</p>
         </div>
         <IconButton label={againLabel} onClick={onAgain}>
-          <RotateCcw size={20} aria-hidden />
+          <RotateCcw size="1.25rem" aria-hidden />
         </IconButton>
       </div>
       {children && <div className={styles.card}>{children}</div>}

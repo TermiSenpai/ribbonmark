@@ -79,7 +79,7 @@ export function NoteBrowser({
       <Button
         onClick={() => download(`${t("notes.fileName")}.md`, "text/markdown", notesToMarkdown(exported, t))}
       >
-        <Download size={18} aria-hidden />
+        <Download size="1.125rem" aria-hidden />
         {t("notes.exportMarkdown")}
       </Button>
       <Button
@@ -96,7 +96,7 @@ export function NoteBrowser({
       {header?.(all, actions)}
       {all.length === 0 ? (
         <EmptyState
-          icon={<MessageSquareText size={32} aria-hidden />}
+          icon={<MessageSquareText size="2rem" aria-hidden />}
           title={t("notes.empty")}
           text={t("notes.emptyText")}
         />
@@ -145,7 +145,7 @@ export function NoteBrowser({
           </div>
           {shown.length === 0 ? (
             <EmptyState
-              icon={<MessageSquareText size={32} aria-hidden />}
+              icon={<MessageSquareText size="2rem" aria-hidden />}
               title={t("notes.noMatch")}
               text={t("notes.noMatchText")}
             />

@@ -35,7 +35,7 @@ export function Cover(props: CoverProps) {
     return (
       <img
         className={cx(styles.cover, sensitive && styles.sensitive, className)}
-        sizes={sizes}
+        sizes={sizes && onAnyScreen(sizes)}
         srcSet={srcSet}
         src={src}
         alt={alt}
@@ -61,6 +61,16 @@ export function Cover(props: CoverProps) {
     </div>
   );
 }
+
+/** Past this width everything grows with the screen, and `sizes` does not know it: it measures as at the start. */
+const DESIGNED_WIDTH = 1920;
+
+/** Asks for a cover as large as it will be on a big screen. The last measure is the one without conditions. */
+export const onAnyScreen = (sizes: string) =>
+  sizes.replace(/([\d.]+)rem$/, (rem, size) => {
+    const share = (Number(size) * 16 * 100) / DESIGNED_WIDTH;
+    return `max(${rem}, ${share.toFixed(2)}vw)`;
+  });
 
 const TONES = 3;
 

@@ -371,7 +371,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
         label={t(isNext ? "reader.nextPage" : "reader.previousPage")}
         onClick={() => turnTo(side)}
       >
-        <Icon size={20} aria-hidden />
+        <Icon size="1.25rem" aria-hidden />
       </IconButton>
     );
   };
@@ -401,7 +401,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
                 label={t(sound.playing ? "reader.pauseSound" : "reader.playSound", { title: sound.title })}
                 onClick={sound.toggle}
               >
-                {sound.playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+                {sound.playing ? <Pause size="1.25rem" aria-hidden /> : <Play size="1.25rem" aria-hidden />}
               </IconButton>
             )}
             {voice.isPossible && (
@@ -411,7 +411,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
                 aria-pressed={voice.state !== null}
                 onClick={voice.state ? voice.close : voice.toggle}
               >
-                <Headphones size={20} aria-hidden />
+                <Headphones size="1.25rem" aria-hidden />
               </IconButton>
             )}
             <IconButton
@@ -420,14 +420,14 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
               aria-expanded={panel !== null && panel !== "settings"}
               onClick={() => toggle("contents")}
             >
-              <List size={20} aria-hidden />
+              <List size="1.25rem" aria-hidden />
             </IconButton>
             <IconButton
               label={t(notes.bookmarkInView ? "reader.removeBookmark" : "reader.bookmark")}
               shortcut={own.bookmark}
               onClick={notes.toggleBookmark}
             >
-              <Bookmark size={20} fill={notes.bookmarkInView ? "currentColor" : "none"} aria-hidden />
+              <Bookmark size="1.25rem" fill={notes.bookmarkInView ? "currentColor" : "none"} aria-hidden />
             </IconButton>
             <IconButton
               label={t("reader.settings")}
@@ -435,7 +435,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
               aria-expanded={panel === "settings"}
               onClick={() => toggle("settings")}
             >
-              <ALargeSmall size={22} aria-hidden />
+              <ALargeSmall size="1.375rem" aria-hidden />
             </IconButton>
             {fullscreen.supported && (
               <IconButton
@@ -444,7 +444,11 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
                 shortcut={own.fullscreen}
                 onClick={fullscreen.toggle}
               >
-                {fullscreen.active ? <Minimize size={20} aria-hidden /> : <Maximize size={20} aria-hidden />}
+                {fullscreen.active ? (
+                  <Minimize size="1.25rem" aria-hidden />
+                ) : (
+                  <Maximize size="1.25rem" aria-hidden />
+                )}
               </IconButton>
             )}
           </>

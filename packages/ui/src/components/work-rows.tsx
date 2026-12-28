@@ -1,7 +1,8 @@
 import { ChevronRight } from "lucide-react";
-import { cloneElement, type ReactNode, type Ref } from "react";
+import { cloneElement, type ReactNode, type Ref, useRef } from "react";
 import { cx } from "../cx.ts";
 import type { LinkElement } from "../link.ts";
+import { useColumns } from "../use-columns.ts";
 import { type CountItem, Counts } from "./badge.tsx";
 import { Cover, type CoverProps } from "./cover.tsx";
 import { ProgressBar } from "./progress-bar.tsx";
@@ -34,7 +35,7 @@ export function MoreLink({ link, children }: { link: LinkElement; children: Reac
     children: (
       <>
         {children}
-        <ChevronRight size={18} aria-hidden />
+        <ChevronRight size="1.125rem" aria-hidden />
       </>
     ),
   });
@@ -87,11 +88,16 @@ export type UpdateItem = {
   isSeen?: boolean;
 };
 
-/** Works with new chapters: the newest in red, the one before in grey. */
-export function UpdateGrid({ items }: { items: UpdateItem[] }) {
+const LEAST_UPDATES = 6;
+
+/** Works with new chapters: the newest in red, the one before in grey. With `rows`, only the ones that fit in them. */
+export function UpdateGrid({ items, rows }: { items: UpdateItem[]; rows?: number }) {
+  const list = useRef<HTMLUListElement>(null);
+  const columns = useColumns(list);
+  const shown = rows && columns ? Math.max(LEAST_UPDATES, columns * rows) : items.length;
   return (
-    <ul className={styles.grid}>
-      {items.map((item) => (
+    <ul ref={list} className={styles.grid}>
+      {items.slice(0, shown).map((item) => (
         <li key={item.id} className={styles.update}>
           <span className={styles.art}>
             <Cover {...item.cover} sizes="(width < 45rem) 50vw, 7rem" />
@@ -145,9 +151,15 @@ export function WorkGrid({
   oneRow?: boolean;
   ref?: Ref<HTMLUListElement>;
 }) {
+  const row = useRef<HTMLUListElement>(null);
+  const columns = useColumns(row);
+  const shown = oneRow ? items.slice(0, columns ?? items.length) : items;
   return (
-    <ul ref={ref} className={cx(styles.works, size === "lg" && styles.large, oneRow && styles.oneRow)}>
-      {items.map((item) => (
+    <ul
+      ref={oneRow ? row : ref}
+      className={cx(styles.works, size === "lg" && styles.large, oneRow && styles.oneRow)}
+    >
+      {shown.map((item) => (
         <li key={item.id}>
           {cloneElement(item.link, {
             className: styles.work,

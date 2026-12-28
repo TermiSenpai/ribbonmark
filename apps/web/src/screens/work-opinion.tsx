@@ -43,7 +43,7 @@ function Readings({ work }: { work: WorkDetail }) {
           const dates = datesText(startedAt, finishedAt ?? startedAt, today, i18n.language, "short");
           return {
             id,
-            icon: <History size={20} aria-hidden />,
+            icon: <History size="1.25rem" aria-hidden />,
             title: dates,
             detail: t(finishedAt ? "review.readingEnd" : "review.readingPart"),
             aside: (

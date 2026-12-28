@@ -26,7 +26,7 @@ export function WritingBar({
 }) {
   return (
     <header className={styles.bar}>
-      {iconLink(backLink, backLabel, <ArrowLeft size={20} aria-hidden />)}
+      {iconLink(backLink, backLabel, <ArrowLeft size="1.25rem" aria-hidden />)}
       <div className={styles.titles} data-status={status ? true : undefined}>
         <span className={styles.work}>{work}</span>
         <h1>{chapter}</h1>

@@ -4,10 +4,10 @@
   inline-size: min(26rem, calc(100vw - 2rem));
   max-block-size: 40dvh;
   padding: 0.75rem 0.5rem 0.75rem 1.1rem;
-  border: 1px solid var(--reader-border);
+  border: 0.0625rem solid var(--reader-border);
   border-radius: var(--radius-md);
   background: var(--reader-raised);
-  box-shadow: 0 12px 32px var(--color-shadow-overlay);
+  box-shadow: 0 0.75rem 2rem var(--color-shadow-overlay);
   color: var(--reader-text);
   font-family: var(--read-font);
   font-size: calc(var(--read-size) * 0.85);

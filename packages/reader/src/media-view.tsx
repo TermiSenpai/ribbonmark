@@ -116,7 +116,7 @@ function Animation({
         onError={onError}
       />
       <span className={styles.motion} aria-hidden>
-        <Icon size={18} />
+        <Icon size="1.125rem" />
       </span>
     </button>
   );

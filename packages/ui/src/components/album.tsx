@@ -31,12 +31,12 @@ export function AlbumGrid({ tiles, compact = false }: { tiles: AlbumTile[]; comp
                 <img src={tile.src} alt={tile.name} loading="lazy" decoding="async" />
               ) : (
                 <span className={styles.blank}>
-                  {tile.hidden ? <EyeOff size={28} aria-hidden /> : <Icon size={28} aria-hidden />}
+                  {tile.hidden ? <EyeOff size="1.75rem" aria-hidden /> : <Icon size="1.75rem" aria-hidden />}
                   <span>{tile.hidden ?? tile.name}</span>
                 </span>
               )}
               <span className={styles.caption}>
-                <Icon size={16} aria-hidden />
+                <Icon size="1rem" aria-hidden />
                 <span>{tile.caption}</span>
               </span>
             </button>
@@ -51,7 +51,7 @@ export function AlbumGrid({ tiles, compact = false }: { tiles: AlbumTile[]; comp
 export function HiddenNotice({ title, text, action }: { title: string; text: string; action: ReactNode }) {
   return (
     <div className={styles.notice}>
-      <EyeOff size={22} aria-hidden />
+      <EyeOff size="1.375rem" aria-hidden />
       <div>
         <strong>{title}</strong>
         <p>{text}</p>

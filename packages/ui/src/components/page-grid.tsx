@@ -35,7 +35,7 @@ export function PageGrid({ pages }: { pages: PageThumb[] }) {
               <img src={page.src} alt="" loading="lazy" decoding="async" />
             ) : (
               <span className={styles.text}>
-                <FileText size={24} aria-hidden />
+                <FileText size="1.5rem" aria-hidden />
               </span>
             )}
             <span className={styles.number}>{page.number}</span>

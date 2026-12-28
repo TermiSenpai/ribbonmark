@@ -54,7 +54,7 @@ export function RatingField({
 export function RatingText({ value, label }: { value: number; label: ReactNode }) {
   return (
     <span className={styles.text}>
-      <Star size={16} className={styles.filled} aria-hidden />
+      <Star size="1rem" className={styles.filled} aria-hidden />
       <span aria-hidden>{value}</span>
       <span className={styles.said}>{label}</span>
     </span>

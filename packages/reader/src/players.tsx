@@ -179,7 +179,7 @@ export function AudioPlayer({
         aria-label={`${playing ? labels.player.pause : labels.player.play}${title && `: ${title}`}`}
         onClick={toggle}
       >
-        <Icon size={20} aria-hidden />
+        <Icon size="1.25rem" aria-hidden />
       </button>
       <div className={styles.sound}>
         <div className={styles.line}>
@@ -331,7 +331,7 @@ export function VideoPlayer({
         aria-label={playing ? labels.player.pause : labels.player.play}
         onClick={toggle}
       >
-        <Icon size={26} aria-hidden />
+        <Icon size="1.625rem" aria-hidden />
       </button>
       <div className={styles.controls}>
         <IconButton
@@ -340,26 +340,26 @@ export function VideoPlayer({
             if (ref.current) ref.current.muted = !muted;
           }}
         >
-          {muted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
+          {muted ? <VolumeX size="1.125rem" aria-hidden /> : <Volume2 size="1.125rem" aria-hidden />}
         </IconButton>
         <Clock controls={controls} />
         <Track controls={controls} />
         <Speed controls={controls} />
         {media.captions && (
           <IconButton label={labels.player.captions} aria-pressed={captions} onClick={toggleCaptions}>
-            <Captions size={18} aria-hidden />
+            <Captions size="1.125rem" aria-hidden />
           </IconButton>
         )}
         {document.pictureInPictureEnabled && (
           <IconButton className={styles.small} label={labels.player.pictureInPicture} onClick={toggleSmall}>
-            <PictureInPicture2 size={18} aria-hidden />
+            <PictureInPicture2 size="1.125rem" aria-hidden />
           </IconButton>
         )}
         <IconButton
           label={isFull ? labels.player.exitFullscreen : labels.player.fullscreen}
           onClick={toggleFull}
         >
-          {isFull ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
+          {isFull ? <Minimize size="1.125rem" aria-hidden /> : <Maximize size="1.125rem" aria-hidden />}
         </IconButton>
       </div>
     </div>

@@ -127,7 +127,7 @@ function CoverField({ manuscript }: { manuscript: Manuscript }) {
       </span>
       <div className={styles.coverActions}>
         <Button disabled={isBusy} onClick={choose}>
-          <ImageUp size={18} aria-hidden />
+          <ImageUp size="1.125rem" aria-hidden />
           {t(isBusy ? "workForm.uploading" : coverAssetId ? "workForm.changeCover" : "workForm.addCover")}
         </Button>
         {coverAssetId && (

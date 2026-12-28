@@ -110,11 +110,11 @@ export function ImportChapters({ detail, kept, isBusy, go, finish }: ReviewStep)
                   disabled={chosen.length < 2}
                   onClick={() => change(joinSelected(review))}
                 >
-                  <Combine size={18} aria-hidden />
+                  <Combine size="1.125rem" aria-hidden />
                   <span>{t("import.join")}</span>
                 </Button>
                 <Button variant="ghost" iconOnPhone disabled={!only} onClick={() => setDialog("divide")}>
-                  <Scissors size={18} aria-hidden />
+                  <Scissors size="1.125rem" aria-hidden />
                   <span>{t("import.divide")}</span>
                 </Button>
                 <Button
@@ -122,12 +122,16 @@ export function ImportChapters({ detail, kept, isBusy, go, finish }: ReviewStep)
                   iconOnPhone
                   onClick={() => change(toggleChapter(review, selected, allOut))}
                 >
-                  {allOut ? <CheckCheck size={18} aria-hidden /> : <CircleOff size={18} aria-hidden />}
+                  {allOut ? (
+                    <CheckCheck size="1.125rem" aria-hidden />
+                  ) : (
+                    <CircleOff size="1.125rem" aria-hidden />
+                  )}
                   <span>{t(allOut ? "import.includeBack" : "import.exclude")}</span>
                 </Button>
                 {!hasSide && (
                   <Button variant="ghost" iconOnPhone disabled={!only} onClick={() => setDialog("edit")}>
-                    <PenLine size={18} aria-hidden />
+                    <PenLine size="1.125rem" aria-hidden />
                     <span>{t("import.edit")}</span>
                   </Button>
                 )}

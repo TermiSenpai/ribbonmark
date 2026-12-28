@@ -128,7 +128,7 @@ export function PictureViewer({
     >
       <header className={styles.head}>
         <IconButton label={labels.close} onClick={close}>
-          <X size={22} aria-hidden />
+          <X size="1.375rem" aria-hidden />
         </IconButton>
         <strong className={styles.title}>{title}</strong>
         <span className={styles.count} aria-hidden>
@@ -139,7 +139,7 @@ export function PictureViewer({
             label={animation.moving ? labels.pauseAnimation : labels.playAnimation}
             onClick={animation.toggle}
           >
-            {animation.moving ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+            {animation.moving ? <Pause size="1.25rem" aria-hidden /> : <Play size="1.25rem" aria-hidden />}
           </IconButton>
         )}
         <IconButton
@@ -149,7 +149,7 @@ export function PictureViewer({
           disabled={!zoom.isZoomed}
           onClick={() => zoom.by(1 / 1.5)}
         >
-          <ZoomOut size={20} aria-hidden />
+          <ZoomOut size="1.25rem" aria-hidden />
         </IconButton>
         <IconButton
           className={styles.zoom}
@@ -157,13 +157,13 @@ export function PictureViewer({
           shortcut="+"
           onClick={() => zoom.by(1.5)}
         >
-          <ZoomIn size={20} aria-hidden />
+          <ZoomIn size="1.25rem" aria-hidden />
         </IconButton>
         {iconLink(
           // biome-ignore lint/a11y/useAnchorContent: iconLink gives it its icon and its name.
           <a href={assetUrl(picture.src)} download={picture.alt} />,
           labels.download,
-          <Download size={20} aria-hidden />,
+          <Download size="1.25rem" aria-hidden />,
         )}
       </header>
       <div
@@ -189,7 +189,7 @@ export function PictureViewer({
             disabled={index === 0}
             onClick={() => move(-1)}
           >
-            <ChevronLeft size={22} aria-hidden />
+            <ChevronLeft size="1.375rem" aria-hidden />
           </IconButton>
           <IconButton
             className={cx(styles.arrow, styles.next)}
@@ -197,7 +197,7 @@ export function PictureViewer({
             disabled={index === total - 1}
             onClick={() => move(1)}
           >
-            <ChevronRight size={22} aria-hidden />
+            <ChevronRight size="1.375rem" aria-hidden />
           </IconButton>
         </>
       )}

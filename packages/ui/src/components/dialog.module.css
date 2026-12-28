@@ -4,10 +4,10 @@
   max-inline-size: calc(100% - 2 * var(--space-4));
   max-block-size: calc(100dvh - 2 * var(--space-5));
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
-  box-shadow: 0 18px 48px var(--color-shadow-overlay);
+  box-shadow: 0 1.125rem 3rem var(--color-shadow-overlay);
   color: var(--color-text);
   font-family: var(--font-ui);
   overscroll-behavior: contain;

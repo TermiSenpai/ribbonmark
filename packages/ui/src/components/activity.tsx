@@ -101,7 +101,7 @@ export function GoalCard({
           <li key={day.id} className={cx(day.isDone && styles.reached, day.isToday && styles.now)}>
             <span className={styles.said}>{day.description}</span>
             <span className={styles.mark} aria-hidden>
-              {day.isDone && <Check size={16} />}
+              {day.isDone && <Check size="1rem" />}
             </span>
             <span aria-hidden>{day.label}</span>
           </li>

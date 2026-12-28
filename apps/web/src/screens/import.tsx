@@ -68,7 +68,7 @@ function Done({ detail: { works } }: { detail: ImportDetail }) {
   return (
     <div className={screens.page}>
       <section className={styles.state}>
-        <CircleCheck className={styles.success} size={40} aria-hidden />
+        <CircleCheck className={styles.success} size="2.5rem" aria-hidden />
         <h1 role="status">{isOne ? doneText(first, t) : t("import.doneMany")}</h1>
         {isOne ? (
           !first.firstAdded && <p>{t("work.chapters", { count: first.chapters })}</p>
@@ -110,7 +110,7 @@ function Failed({ detail }: { detail: ImportDetail }) {
   const { t } = useTranslation();
   return (
     <EmptyState
-      icon={<CircleAlert size={40} aria-hidden />}
+      icon={<CircleAlert size="2.5rem" aria-hidden />}
       title={t("import.failedTitle")}
       text={`${importName(detail, t)}. ${reasonText(detail.error, t)}`}
       action={

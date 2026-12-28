@@ -46,7 +46,7 @@ export function HistoryScreen() {
       actions={
         days.length > 0 && (
           <Button variant="ghost" iconOnPhone onClick={() => setClearing(true)}>
-            <Trash2 size={18} aria-hidden />
+            <Trash2 size="1.125rem" aria-hidden />
             <span>{t("activity.clear")}</span>
           </Button>
         )

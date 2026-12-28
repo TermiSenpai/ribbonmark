@@ -66,7 +66,7 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
                     ? [
                         {
                           id: "..",
-                          icon: <FolderUp size={20} aria-hidden />,
+                          icon: <FolderUp size="1.25rem" aria-hidden />,
                           title: folders.data.parent ? nameOf(folders.data.parent) : t("folder.disks"),
                           detail: t("folder.parent"),
                           onSelect: () => open(folders.data.parent),
@@ -75,7 +75,7 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
                     : []),
                   ...folders.data.folders.map((folder) => ({
                     id: folder.path,
-                    icon: <Folder size={20} aria-hidden />,
+                    icon: <Folder size="1.25rem" aria-hidden />,
                     title: folder.name,
                     detail: folders.data.path === null ? undefined : chaptersIn(folder.chapters),
                     onSelect: () => open(folder.path),
@@ -90,7 +90,7 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
         </section>
         {path === undefined || isWrong ? (
           <EmptyState
-            icon={<FolderSync size={32} aria-hidden />}
+            icon={<FolderSync size="2rem" aria-hidden />}
             title={t("folder.choose")}
             text={t("folder.chooseText")}
           />
@@ -118,7 +118,7 @@ function Preview({ path }: { path: string }) {
   if (error) {
     return (
       <EmptyState
-        icon={<FolderOpen size={32} aria-hidden />}
+        icon={<FolderOpen size="2rem" aria-hidden />}
         title={t("folder.noChapters")}
         text={problemCode(error) === "network" ? t("error.network") : t("folder.noChaptersText")}
       />
@@ -163,7 +163,11 @@ function Found({ found }: { found: FolderPreview }) {
         <ListRows
           rows={found.works.map((work) => ({
             id: work.path,
-            icon: work.linked ? <FolderCheck size={20} aria-hidden /> : <Folder size={20} aria-hidden />,
+            icon: work.linked ? (
+              <FolderCheck size="1.25rem" aria-hidden />
+            ) : (
+              <Folder size="1.25rem" aria-hidden />
+            ),
             title: work.title,
             detail: work.linked ? t("folder.already") : t("work.chapters", { count: work.chapters }),
           }))}
@@ -241,7 +245,11 @@ function WatchedFolders() {
       <ListRows
         rows={watched.map((folder) => ({
           id: folder.id,
-          icon: folder.available ? <FolderSync size={20} aria-hidden /> : <FolderX size={20} aria-hidden />,
+          icon: folder.available ? (
+            <FolderSync size="1.25rem" aria-hidden />
+          ) : (
+            <FolderX size="1.25rem" aria-hidden />
+          ),
           title: folder.path,
           detail: folder.available ? t("library.works", { count: folder.works }) : t("folder.missing"),
           aside: (

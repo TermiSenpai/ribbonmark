@@ -121,7 +121,7 @@ export function ImportDestination({ detail, kept, isBusy, go, finish }: ReviewSt
         <ListRows
           rows={units.map((unit, index) => ({
             id: `${index}`,
-            icon: unit.error ? <FileX size={20} aria-hidden /> : <FileText size={20} aria-hidden />,
+            icon: unit.error ? <FileX size="1.25rem" aria-hidden /> : <FileText size="1.25rem" aria-hidden />,
             title: isMany || unit.error ? unit.name : (unit.work.title ?? unit.name),
             detail:
               unit.duplicates.length > 0 && isMany

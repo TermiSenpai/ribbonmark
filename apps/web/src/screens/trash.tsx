@@ -41,7 +41,7 @@ export function TrashScreen() {
         actions={
           items.length > 0 && (
             <Button variant="danger" iconOnPhone onClick={() => setAsking("all")}>
-              <Trash2 size={18} aria-hidden />
+              <Trash2 size="1.125rem" aria-hidden />
               <span>{t("trash.empty")}</span>
             </Button>
           )
@@ -49,7 +49,7 @@ export function TrashScreen() {
       />
       {items.length === 0 ? (
         <EmptyState
-          icon={<Trash2 size={32} aria-hidden />}
+          icon={<Trash2 size="2rem" aria-hidden />}
           title={t("trash.nothing")}
           text={t("trash.nothingText")}
         />
@@ -79,11 +79,11 @@ export function TrashScreen() {
                     aria-label={t("trash.restoreItem", { title })}
                     onClick={() => void run(() => api.restore(item.type, item.id), refreshCreations)}
                   >
-                    <Undo2 size={18} aria-hidden />
+                    <Undo2 size="1.125rem" aria-hidden />
                     <span>{t("trash.restore")}</span>
                   </Button>
                   <IconButton label={t("trash.delete", { title })} onClick={() => setAsking(item)}>
-                    <Trash2 size={20} aria-hidden />
+                    <Trash2 size="1.25rem" aria-hidden />
                   </IconButton>
                 </>
               ),

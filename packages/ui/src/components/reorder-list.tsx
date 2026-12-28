@@ -163,7 +163,7 @@ export function ReorderList({
         move(item.id, to);
       }}
     >
-      <GripVertical size={20} aria-hidden />
+      <GripVertical size="1.25rem" aria-hidden />
     </button>
   );
   // The line goes after the rows that stay above, not counting the one that is being dragged.

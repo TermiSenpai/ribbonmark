@@ -187,7 +187,7 @@ export function SelectField<T extends string>({
             </option>
           ))}
         </select>
-        <ChevronDown size={18} aria-hidden />
+        <ChevronDown size="1.125rem" aria-hidden />
       </div>
     </div>
   );
@@ -282,9 +282,9 @@ export function StepperField({
         {label}
       </span>
       <div className={styles.stepper}>
-        {button(decreaseLabel, -step, value <= min, <Minus size={16} aria-hidden />)}
+        {button(decreaseLabel, -step, value <= min, <Minus size="1rem" aria-hidden />)}
         <output>{valueText}</output>
-        {button(increaseLabel, step, value >= max, <Plus size={16} aria-hidden />)}
+        {button(increaseLabel, step, value >= max, <Plus size="1rem" aria-hidden />)}
       </div>
     </fieldset>
   );
@@ -359,7 +359,7 @@ export function Checkbox({
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
         />
-        {partial ? <Minus size={15} aria-hidden /> : <Check size={15} aria-hidden />}
+        {partial ? <Minus size="0.9375rem" aria-hidden /> : <Check size="0.9375rem" aria-hidden />}
       </span>
       {children}
     </label>
@@ -442,7 +442,7 @@ export function TextAreaField({
 export function SearchField({ label, onChange, ...input }: TextInputProps & { label: string }) {
   return (
     <div className={styles.search}>
-      <Search size={18} aria-hidden />
+      <Search size="1.125rem" aria-hidden />
       <input
         type="search"
         autoComplete="off"

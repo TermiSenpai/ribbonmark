@@ -94,10 +94,10 @@ export function ActivityScreen() {
           disabled={period.from <= first}
           onClick={() => setOffset(offset - 1)}
         >
-          <ChevronLeft size={20} aria-hidden />
+          <ChevronLeft size="1.25rem" aria-hidden />
         </IconButton>
         <IconButton label={t("activity.next")} disabled={offset === 0} onClick={() => setOffset(offset + 1)}>
-          <ChevronRight size={20} aria-hidden />
+          <ChevronRight size="1.25rem" aria-hidden />
         </IconButton>
       </div>
       <Stats
@@ -210,7 +210,7 @@ export function NoActivity({ isOff }: { isOff: boolean }) {
   const { t } = useTranslation();
   return (
     <EmptyState
-      icon={<ChartNoAxesColumn size={32} aria-hidden />}
+      icon={<ChartNoAxesColumn size="2rem" aria-hidden />}
       title={t(isOff ? "activity.off" : "activity.empty")}
       text={t(isOff ? "activity.offText" : "activity.emptyText")}
       action={

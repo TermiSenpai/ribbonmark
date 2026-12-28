@@ -72,7 +72,7 @@ export function AppShell(props: AppShellProps) {
           <span className={styles.topTools}>
             {topTools}
             <IconButton label={modeLabel} onClick={onToggleMode}>
-              <ModeIcon size={20} aria-hidden />
+              <ModeIcon size="1.25rem" aria-hidden />
             </IconButton>
           </span>
         </header>
@@ -119,7 +119,7 @@ export function AppShell(props: AppShellProps) {
           onClick={onToggleMode}
           title={modeLabel}
         >
-          <ModeIcon size={20} aria-hidden />
+          <ModeIcon size="1.25rem" aria-hidden />
           <span className={styles.label}>{modeLabel}</span>
         </button>
       </div>

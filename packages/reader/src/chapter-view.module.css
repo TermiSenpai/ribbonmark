@@ -114,7 +114,7 @@ h4.heading {
 .code {
   overflow-x: auto;
   padding: 1em;
-  border: 1px solid var(--reader-border);
+  border: 0.0625rem solid var(--reader-border);
   border-radius: var(--radius-md);
   background: var(--reader-raised);
   font-size: 0.82em;
@@ -142,7 +142,7 @@ h4.heading {
 
 .quote {
   padding-inline-start: 1.2em;
-  border-inline-start: 3px solid var(--reader-border);
+  border-inline-start: 0.1875rem solid var(--reader-border);
   color: var(--reader-muted);
 }
 
@@ -157,7 +157,7 @@ h4.heading {
 
 .callout {
   padding: 1.1em 1.25em;
-  border: 1px solid var(--reader-border);
+  border: 0.0625rem solid var(--reader-border);
   border-radius: var(--radius-md);
   background: var(--reader-raised);
 
@@ -189,7 +189,7 @@ h4.heading {
 
   &[data-kind="author-note"] {
     padding: 1.1em 0 0;
-    border-width: 1px 0 0;
+    border-width: 0.0625rem 0 0;
     border-radius: 0;
     background: none;
     color: var(--reader-muted);
@@ -252,7 +252,7 @@ h4.heading {
 }
 
 .cover {
-  border: 1px solid var(--reader-border);
+  border: 0.0625rem solid var(--reader-border);
   border-radius: var(--radius-md);
   background: var(--reader-raised);
 
@@ -308,7 +308,7 @@ h4.heading {
   & th,
   & td {
     padding: 0.6em 0.8em;
-    border-block-end: 1px solid var(--reader-border);
+    border-block-end: 0.0625rem solid var(--reader-border);
     text-align: start;
     vertical-align: top;
   }
@@ -334,7 +334,7 @@ h4.heading {
 
 .unsupported {
   padding: 1em;
-  border: 1px dashed var(--reader-border);
+  border: 0.0625rem dashed var(--reader-border);
   border-radius: var(--radius-md);
   color: var(--reader-muted);
   font-family: var(--font-ui);
@@ -345,7 +345,7 @@ h4.heading {
 .noteRef {
   position: relative;
   padding-inline: 0.15em;
-  border-radius: 4px;
+  border-radius: 0.25rem;
   line-height: 1;
   color: var(--reader-link);
   font-family: var(--font-ui);
@@ -361,7 +361,7 @@ h4.heading {
 
 .notes {
   padding-block-start: 1.2em;
-  border-block-start: 1px solid var(--reader-border);
+  border-block-start: 0.0625rem solid var(--reader-border);
   font-size: 0.85em;
 
   & ol {
@@ -408,15 +408,15 @@ h4.heading {
 
   /* The one that was just looked for. */
   &:is([data-found], [data-color="passage"]) {
-    outline: 2px solid var(--reader-link);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--reader-link);
+    outline-offset: 0.125rem;
   }
 }
 
 .noteSign {
   position: relative;
   margin-inline-start: 0.2em;
-  border-radius: 4px;
+  border-radius: 0.25rem;
   color: var(--reader-muted);
   line-height: 1;
   user-select: none;

@@ -64,11 +64,12 @@
   --control-sm: 2.375rem;
   --control-md: 2.875rem;
   --control-lg: 3.125rem;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-full: 999px;
+  --page-max: 150rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 62.4375rem;
 }
 
 [data-reader-theme="auto"] {

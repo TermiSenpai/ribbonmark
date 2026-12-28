@@ -3,7 +3,7 @@
   overflow: hidden;
   grid-template-columns: minmax(0, 1fr) minmax(0, min(24.375rem, 52%));
   min-block-size: 28.5rem;
-  border: 1px solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
 }
@@ -27,6 +27,7 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
+  max-inline-size: 44rem;
   -webkit-line-clamp: 5;
   line-clamp: 5;
   font-size: var(--type-lead);

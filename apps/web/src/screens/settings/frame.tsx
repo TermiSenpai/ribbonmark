@@ -10,12 +10,12 @@ import { type SettingsPage, settingsGroups } from "./pages.ts";
 const PHONE = "(width < 45rem)";
 
 const icons: Record<SettingsPage, ReactNode> = {
-  appearance: <Palette size={20} aria-hidden />,
-  reading: <BookOpen size={20} aria-hidden />,
-  media: <Clapperboard size={20} aria-hidden />,
-  accessibility: <Accessibility size={20} aria-hidden />,
-  shortcuts: <Keyboard size={20} aria-hidden />,
-  privacy: <ShieldCheck size={20} aria-hidden />,
+  appearance: <Palette size="1.25rem" aria-hidden />,
+  reading: <BookOpen size="1.25rem" aria-hidden />,
+  media: <Clapperboard size="1.25rem" aria-hidden />,
+  accessibility: <Accessibility size="1.25rem" aria-hidden />,
+  shortcuts: <Keyboard size="1.25rem" aria-hidden />,
+  privacy: <ShieldCheck size="1.25rem" aria-hidden />,
 };
 
 /** The groups of settings beside the open one. On a phone each group is a page with its own way back. */

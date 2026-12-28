@@ -148,13 +148,17 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
                     .filter((value) => value !== "table" || hasTable)
                     .map((value) => {
                       const Icon = viewIcons[value];
-                      return { value, label: t(`library.${value}`), icon: <Icon size={20} aria-hidden /> };
+                      return {
+                        value,
+                        label: t(`library.${value}`),
+                        icon: <Icon size="1.25rem" aria-hidden />,
+                      };
                     })}
                   value={view}
                   onChange={(next) => arrange({ view: next })}
                 />
                 <Menu label={`${t("library.sort")}: ${sortName(sort)}`} look="secondary" items={sortItems}>
-                  <ArrowDownUp size={18} aria-hidden />
+                  <ArrowDownUp size="1.125rem" aria-hidden />
                   {sortName(sort)}
                 </Menu>
               </span>
@@ -163,7 +167,7 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
                   label={filters > 0 ? t("library.filtersCount", { count: filters }) : t("library.filters")}
                   onClick={() => setFiltering(true)}
                 >
-                  <ListFilter size={22} aria-hidden />
+                  <ListFilter size="1.375rem" aria-hidden />
                 </IconButton>
                 <Menu
                   label={t("library.options")}
@@ -179,7 +183,7 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
                     ...sortItems,
                   ]}
                 >
-                  <EllipsisVertical size={22} aria-hidden />
+                  <EllipsisVertical size="1.375rem" aria-hidden />
                 </Menu>
               </span>
             </>
@@ -210,7 +214,7 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
           />
           <span className={styles.filters}>
             <Button variant="outline" aria-expanded={isFiltering} onClick={() => setFiltering(!isFiltering)}>
-              <SlidersHorizontal size={18} aria-hidden />
+              <SlidersHorizontal size="1.125rem" aria-hidden />
               {filters > 0 ? t("library.filtersCount", { count: filters }) : t("library.filters")}
             </Button>
           </span>
@@ -220,13 +224,13 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
         <WorkGridPlaceholder label={t("library.loading")} />
       ) : isEmpty ? (
         <EmptyState
-          icon={<LibraryBig size={40} aria-hidden />}
+          icon={<LibraryBig size="2.5rem" aria-hidden />}
           title={t("home.emptyTitle")}
           text={t("home.emptyText")}
         />
       ) : shown.length === 0 ? (
         <EmptyState
-          icon={<LibraryBig size={32} aria-hidden />}
+          icon={<LibraryBig size="2rem" aria-hidden />}
           title={t(filters > 0 ? "library.noMatch" : "library.noState")}
           text={t(filters > 0 ? "library.noMatchText" : "library.noStateText")}
           action={
@@ -331,7 +335,7 @@ function Table({ works }: { works: WorkSummary[] }) {
       {chosen.length > 0 && (
         <SelectionActions text={t("library.selected", { count: chosen.length })}>
           <Button variant="ghost" onClick={() => save(chosen)}>
-            <BookmarkPlus size={18} aria-hidden />
+            <BookmarkPlus size="1.125rem" aria-hidden />
             {t("actions.save")}
           </Button>
           <Menu
@@ -341,32 +345,32 @@ function Table({ works }: { works: WorkSummary[] }) {
               {
                 id: "resume",
                 label: t("actions.resume"),
-                icon: <CirclePlay size={18} aria-hidden />,
+                icon: <CirclePlay size="1.125rem" aria-hidden />,
                 onSelect: () => after(setState(chosen, null)),
               },
               {
                 id: "pause",
                 label: t("actions.pause"),
-                icon: <Pause size={18} aria-hidden />,
+                icon: <Pause size="1.125rem" aria-hidden />,
                 onSelect: () => after(setState(chosen, "paused")),
               },
               {
                 id: "drop",
                 label: t("actions.drop"),
-                icon: <CircleX size={18} aria-hidden />,
+                icon: <CircleX size="1.125rem" aria-hidden />,
                 onSelect: () => after(setState(chosen, "dropped")),
               },
             ]}
           >
-            <CircleDot size={18} aria-hidden />
+            <CircleDot size="1.125rem" aria-hidden />
             {t("library.changeState")}
           </Menu>
           <Button variant="ghost" onClick={() => after(markRead(chosen))}>
-            <CheckCheck size={18} aria-hidden />
+            <CheckCheck size="1.125rem" aria-hidden />
             {t("work.markRead")}
           </Button>
           <IconButton label={t("library.unselect")} onClick={clear}>
-            <X size={20} aria-hidden />
+            <X size="1.25rem" aria-hidden />
           </IconButton>
         </SelectionActions>
       )}

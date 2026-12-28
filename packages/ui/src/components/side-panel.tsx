@@ -62,7 +62,7 @@ export function SidePanel({
         <header className={styles.head}>
           <h2 id={titleId}>{title}</h2>
           <IconButton label={closeLabel} onClick={onClose}>
-            <X size={20} aria-hidden />
+            <X size="1.25rem" aria-hidden />
           </IconButton>
         </header>
         {children}

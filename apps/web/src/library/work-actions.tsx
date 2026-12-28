@@ -115,7 +115,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
         {
           id: "save",
           label: t("actions.save"),
-          icon: <BookmarkPlus size={18} aria-hidden />,
+          icon: <BookmarkPlus size="1.125rem" aria-hidden />,
           onSelect: () => setSaving([work]),
         },
         "separator",
@@ -124,7 +124,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "resume",
                 label: t("actions.resume"),
-                icon: <CirclePlay size={18} aria-hidden />,
+                icon: <CirclePlay size="1.125rem" aria-hidden />,
                 onSelect: () => void setState([work], null),
               },
             ]
@@ -134,7 +134,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "pause",
                 label: t("actions.pause"),
-                icon: <Pause size={18} aria-hidden />,
+                icon: <Pause size="1.125rem" aria-hidden />,
                 onSelect: () => void setState([work], "paused"),
               },
             ]
@@ -144,7 +144,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "drop",
                 label: t("actions.drop"),
-                icon: <CircleX size={18} aria-hidden />,
+                icon: <CircleX size="1.125rem" aria-hidden />,
                 onSelect: () => void setState([work], "dropped"),
               },
             ]
@@ -155,7 +155,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "again",
                 label: t("work.readAgain"),
-                icon: <BookOpen size={18} aria-hidden />,
+                icon: <BookOpen size="1.125rem" aria-hidden />,
                 onSelect: () => void startAgain(work),
               },
             ]
@@ -165,7 +165,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "read",
                 label: t("actions.markRead"),
-                icon: <CheckCheck size={18} aria-hidden />,
+                icon: <CheckCheck size="1.125rem" aria-hidden />,
                 onSelect: () => void markRead([work]),
               },
             ]
@@ -175,7 +175,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "unread",
                 label: t("actions.markUnread"),
-                icon: <RotateCcw size={18} aria-hidden />,
+                icon: <RotateCcw size="1.125rem" aria-hidden />,
                 onSelect: () => setForgetting(work),
               },
             ]
@@ -186,7 +186,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "series",
                 label: t("actions.series"),
-                icon: <LibraryBig size={18} aria-hidden />,
+                icon: <LibraryBig size="1.125rem" aria-hidden />,
                 link: <Link to="/series/$name" params={{ name: work.series }} />,
               },
             ]
@@ -197,13 +197,13 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "write",
                 label: t("actions.write"),
-                icon: <PenLine size={18} aria-hidden />,
+                icon: <PenLine size="1.125rem" aria-hidden />,
                 link: <Link to="/write/$workId" params={{ workId: work.id }} />,
               },
               {
                 id: "data",
                 label: t("actions.editData"),
-                icon: <SquarePen size={18} aria-hidden />,
+                icon: <SquarePen size="1.125rem" aria-hidden />,
                 link: <Link to="/create/$workId" params={{ workId: work.id }} />,
               },
             ]
@@ -211,20 +211,20 @@ export function WorkActions({ children }: { children: ReactNode }) {
               {
                 id: "copy",
                 label: t("actions.copy"),
-                icon: <Copy size={18} aria-hidden />,
+                icon: <Copy size="1.125rem" aria-hidden />,
                 onSelect: () => setCopying(work),
               },
             ]),
         {
           id: "export",
           label: t("export.action"),
-          icon: <Download size={18} aria-hidden />,
+          icon: <Download size="1.125rem" aria-hidden />,
           onSelect: () => setExporting(work),
         },
         {
           id: "trash",
           label: t("actions.trash"),
-          icon: <Trash2 size={18} aria-hidden />,
+          icon: <Trash2 size="1.125rem" aria-hidden />,
           danger: true,
           onSelect: () => setRemoving(work),
         },
@@ -382,7 +382,7 @@ function ExportDialog({ work, onClose }: { work: WorkSummary; onClose: () => voi
           const Icon = exportIcons[format];
           return {
             id: format,
-            icon: <Icon size={20} aria-hidden />,
+            icon: <Icon size="1.25rem" aria-hidden />,
             title: t(`export.${format}`),
             detail: t(`export.${format}Text`),
             // biome-ignore lint/a11y/useAnchorContent: the row puts its title inside.
@@ -426,7 +426,7 @@ export function WorkMenu({ work, className }: { work: WorkSummary; className: st
   const { itemsFor } = useWorkActions();
   return (
     <Menu label={t("actions.menu", { title: work.title })} className={className} items={itemsFor(work)}>
-      <Ellipsis size={20} aria-hidden />
+      <Ellipsis size="1.25rem" aria-hidden />
     </Menu>
   );
 }

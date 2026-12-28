@@ -6,7 +6,7 @@
 
   & > li {
     padding-block-start: var(--space-3);
-    border-block-start: 3px solid var(--color-track);
+    border-block-start: 0.1875rem solid var(--color-track);
     color: var(--color-text-muted);
     font-size: var(--type-label);
     font-weight: 600;
