@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { cx } from "../cx.ts";
 import { IconButton } from "./button.tsx";
 import styles from "./side-panel.module.css";
 
@@ -11,11 +12,14 @@ export function SidePanel({
   title,
   closeLabel,
   onClose,
+  inPage = false,
   children,
 }: {
   title: string;
   closeLabel: string;
   onClose: () => void;
+  /** Takes the whole height, because the page has no bars above and below. */
+  inPage?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -44,7 +48,7 @@ export function SidePanel({
     // biome-ignore lint/a11y/useKeyWithClickEvents: the click only closes from the backdrop; Escape and the button do it with the keyboard.
     <dialog
       ref={ref}
-      className={styles.panel}
+      className={cx(styles.panel, inPage && styles.inPage)}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

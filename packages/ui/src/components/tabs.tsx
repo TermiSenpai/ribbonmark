@@ -1,5 +1,6 @@
-import { cloneElement, type ReactElement, type ReactNode, useId } from "react";
+import { cloneElement, type ReactNode, useId } from "react";
 import { cx } from "../cx.ts";
+import type { LinkElement } from "../link.ts";
 import { useRoving } from "../use-roving.ts";
 import styles from "./tabs.module.css";
 
@@ -48,21 +49,24 @@ export function Tabs<T extends string>({
 export function TabLinks({
   label,
   links,
+  variant = "tabs",
 }: {
   label: string;
+  /** Pills choose what is shown of one page. */
+  variant?: "tabs" | "pills";
   links: {
     id: string;
     label: string;
     active: boolean;
-    link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "page" | undefined }>;
+    link: LinkElement;
   }[];
 }) {
   return (
-    <nav aria-label={label} className={cx(styles.row, styles.links)}>
+    <nav aria-label={label} className={cx(variant === "pills" ? styles.pills : styles.row, styles.links)}>
       {links.map(({ id, link, label: text, active }) =>
         cloneElement(link, {
           key: id,
-          className: styles.tab!,
+          className: variant === "pills" ? styles.pill! : styles.tab!,
           "aria-current": active ? "page" : undefined,
           children: text,
         }),

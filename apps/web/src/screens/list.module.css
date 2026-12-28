@@ -1,0 +1,41 @@
+.time {
+  text-align: end;
+}
+
+.nothing {
+  color: var(--color-text-muted);
+}
+
+.found {
+  overflow-y: auto;
+  block-size: 22rem;
+  max-block-size: 45dvh;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  overscroll-behavior: contain;
+
+  & label {
+    min-block-size: 3.5rem;
+  }
+}
+
+.name {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & strong {
+    font-weight: 600;
+  }
+
+  & span {
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+  }
+}
+
+@media (width < 45rem) {
+  .time {
+    display: none;
+  }
+}

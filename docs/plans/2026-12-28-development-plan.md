@@ -51,8 +51,8 @@ Dos cosas que condicionan el plan:
 | **0. Leer la novela** | La carpeta enlazada se lee con ajustes y sin perder el sitio | Hecha |
 | **1. Lector multimedia** | Imágenes, GIF, vídeo, audio y bloques de la historia, con su visor y su índice | Hecha |
 | **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Hecha |
-| **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Siguiente |
-| **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Pendiente |
+| **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Hecha |
+| **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Siguiente |
 | **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Pendiente |
 | **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Pendiente |
 | **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Pendiente |
@@ -114,6 +114,17 @@ Cómo quedó:
 - Búsqueda por obra, autor, capítulo y texto, sin tildes y con opción contra spoilers.
 - **Hecha cuando:** la interfaz va fluida con 5.000 obras y se ve bien con cero, una y muchas.
 
+Cómo quedó:
+
+- El navegador recibe el catálogo entero y filtra, ordena y busca obras sin pedir nada. El servidor solo busca en los títulos de capítulo y en el texto. Con 5.000 obras, abrir la biblioteca o filtrarla tarda menos de una décima de segundo.
+- `work.yaml` admite `series`, `seriesNumber`, `year`, `ageRating` y `originalTitle`.
+- El estado de una obra sale de lo leído; solo «en pausa» y «dejada» se eligen a mano.
+- Una lista se ordena a mano o se llena sola con unos filtros. Hay tres automáticas de serie.
+- Lo no leído no aparece en el álbum ni en la búsqueda de texto hasta que se pide.
+- Un resultado de búsqueda abre el capítulo en su frase y la señala un momento.
+- Al terminar el último capítulo se ofrece el siguiente libro de la serie, salvo que se desactive en ella.
+- «Añadir obra» y «Crear» aparecen con la fase 4, el historial con la 7 y las descargas con la 9.
+
 ### Fase 4: crear
 
 - Enlazar una carpeta desde la app, con vista previa y avisos; deja de hacer falta el archivo `.env`.
@@ -152,6 +163,7 @@ Cómo quedó:
 - Abrir la app a la red de casa solo cuando exista una contraseña, con las instrucciones para una conexión segura.
 - Roles de administrador, editor, lector e infantil; permiso por biblioteca, comprobado también en medios, portadas y búsqueda. Una sola función decide el acceso y una ruta sin regla hace fallar las pruebas.
 - El avance y las notas que ya existan pasan al primer administrador.
+- La versión de desarrollo crea sola la cuenta `admin` con contraseña `admin`. Ninguna otra lo hace: la de lectura y la publicada piden crear la suya.
 - Administración, copias de seguridad programadas, registro e imagen Docker para x86-64 y ARM64.
 - **Hecha cuando:** se empieza un capítulo en el ordenador y se sigue en el móvil en la misma línea.
 

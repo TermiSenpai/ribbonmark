@@ -1,8 +1,20 @@
 .home,
-.work {
+.page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.75rem;
   max-inline-size: 84rem;
+}
+
+.page {
+  gap: var(--space-6);
+}
+
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-inline-size: 36rem;
 }
 
 .lead {
@@ -10,14 +22,17 @@
   gap: var(--space-6);
 }
 
-.warnings {
-  display: grid;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
-}
+.seeMore {
+  min-block-size: 2rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+  font-weight: 600;
 
-.chapters {
-  max-inline-size: 48rem;
+  &:hover {
+    color: var(--color-text);
+  }
 }
 
 @media (width >= 80rem) {
@@ -28,8 +43,11 @@
 }
 
 @media (width < 45rem) {
-  .home,
-  .work {
+  .home {
     gap: var(--space-6);
+  }
+
+  .page {
+    gap: var(--space-5);
   }
 }

@@ -1,12 +1,42 @@
 .header {
   display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  gap: var(--space-7);
-  align-items: start;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: center;
+  padding-block-start: var(--space-3);
+}
+
+/* Its own cover, out of focus, goes up behind the tools of the page. */
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  overflow: hidden;
+  block-size: 30rem;
+  mask-image: linear-gradient(to bottom, var(--color-image-shade), transparent);
+  opacity: 0.32;
+
+  /* In light mode a warm cover would tint the whole page. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: light-dark(color-mix(in srgb, var(--color-surface) 50%, transparent), transparent);
+    content: "";
+  }
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 35%;
+    filter: blur(28px);
+    scale: 1.15;
+  }
 }
 
 .cover {
   overflow: hidden;
+  align-self: start;
   aspect-ratio: 2 / 3;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -15,64 +45,125 @@
 .text {
   display: grid;
   gap: var(--space-4);
-  max-inline-size: 42rem;
+  min-inline-size: 0;
+  max-inline-size: 54rem;
+}
+
+.names {
+  display: grid;
+  gap: var(--space-2);
 
   & h1 {
-    font-family: var(--font-read);
     font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.08;
+    overflow-wrap: anywhere;
   }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .meta {
   color: var(--color-text-muted);
+  font-size: var(--type-body);
+}
+
+.about {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 44rem;
 }
 
 .synopsis {
-  font-size: var(--type-lead);
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   text-wrap: pretty;
   white-space: pre-line;
 }
 
 .label {
+  margin-block-end: var(--space-2);
   font-size: var(--type-label);
   font-weight: 600;
 }
 
-.warnings {
-  display: flex;
-  flex-wrap: wrap;
+.progress {
+  display: grid;
   gap: var(--space-2);
-  margin-block-start: var(--space-2);
-
-  & li {
-    padding: var(--space-1) 0.625rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-pressed);
-    font-size: var(--type-label);
-  }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.625rem;
-  margin-block-start: var(--space-2);
+}
+
+@media (width >= 70rem) {
+  .counts {
+    display: none;
+  }
 }
 
 @media (width < 45rem) {
   .header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    gap: var(--space-5) var(--space-4);
+    align-items: end;
+    padding: 0;
+  }
+
+  .backdrop {
+    display: none;
   }
 
   .cover {
-    inline-size: min(11rem, 55%);
+    border-radius: var(--radius-md);
   }
 
-  .actions > :first-child {
-    flex: 1 0 100%;
+  .text {
+    display: contents;
+
+    & > :not(.names) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .names {
+    gap: var(--space-1);
+
+    & h1 {
+      font-size: 1.5rem;
+      line-height: 1.15;
+    }
+
+    & .badges {
+      display: none;
+    }
+  }
+
+  .actions {
+    order: 1;
+
+    & > :first-child {
+      flex: 1 0 100%;
+    }
+  }
+
+  .progress {
+    order: 2;
+    margin-block-start: calc(-1 * var(--space-1));
+  }
+
+  .about {
+    order: 3;
+  }
+
+  .counts {
+    order: 4;
   }
 }

@@ -1,5 +1,5 @@
-import { ApiError, createApiClient } from "@app/api-contract";
-import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { ApiError, createApiClient, type Preferences } from "@app/api-contract";
+import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { NoteStore } from "./reading/notes.ts";
 import { PositionStore } from "./reading/positions.ts";
@@ -22,12 +22,44 @@ export const queries = {
   work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => api.getWork(id) }),
   chapter: (id: string) => queryOptions({ queryKey: ["chapters", id], queryFn: () => api.getChapter(id) }),
   annotations: queryOptions({ queryKey: ["annotations"], queryFn: api.listAnnotations }),
+  album: (id: string) => queryOptions({ queryKey: ["works", id, "album"], queryFn: () => api.getAlbum(id) }),
+  lists: queryOptions({ queryKey: ["lists"], queryFn: api.listLists }),
+  preferences: queryOptions({ queryKey: ["preferences"], queryFn: api.getPreferences, staleTime: Infinity }),
+  search: (query: string, withinRead: boolean) =>
+    queryOptions({
+      queryKey: ["search", query, withinRead],
+      queryFn: ({ signal }) => api.search(query, { withinRead, signal }),
+      enabled: query !== "",
+      placeholderData: keepPreviousData,
+      gcTime: 60_000,
+    }),
   readerSettings: queryOptions({
     queryKey: ["reader-settings"],
     queryFn: api.getReaderSettings,
     staleTime: Infinity,
   }),
 };
+
+/** Choices of the reader that are the same on every device. */
+export function usePreferences() {
+  const { data, isPending } = useQuery(queries.preferences);
+  return { preferences: data ?? {}, isLoaded: !isPending, change: changePreferences };
+}
+
+async function changePreferences(changes: Preferences) {
+  const { queryKey } = queries.preferences;
+  const before = queryClient.getQueryData(queryKey);
+  queryClient.setQueryData(queryKey, { ...before, ...changes });
+  try {
+    await api.savePreferences(changes);
+  } catch {
+    // It still holds until the page is closed.
+  }
+}
+
+/** Everything that says what has been read. */
+export const refreshWorks = () => queryClient.invalidateQueries({ queryKey: queries.works.queryKey });
+export const refreshLists = () => queryClient.invalidateQueries({ queryKey: queries.lists.queryKey });
 
 /** How often the folders are checked while the app is in view. It only looks at dates and sizes. */
 const REFRESH_MS = 15_000;
@@ -43,7 +75,8 @@ export function useLibraryRefresh() {
         const { changed } = await api.refreshLibrary();
         if (changed && !stopped)
           await queryClient.invalidateQueries({
-            predicate: ({ queryKey }) => queryKey[0] !== "reader-settings",
+            predicate: ({ queryKey }) =>
+              !["reader-settings", "preferences", "lists"].includes(String(queryKey[0])),
           });
       } catch {
         // The next turn tries again. What is on screen can still be read.

@@ -50,7 +50,7 @@ export function ViewerHost({
   );
   if (!opened) return null;
   return (
-    <MediaViewer
+    <PictureViewer
       title={title}
       pictures={opened.pictures}
       start={opened.index}
@@ -62,7 +62,8 @@ export function ViewerHost({
   );
 }
 
-function MediaViewer({
+/** Pictures over everything else, one at a time. */
+export function PictureViewer({
   title,
   pictures,
   start,

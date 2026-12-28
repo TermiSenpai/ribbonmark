@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { constants } from "node:zlib";
 import type { ErrorCode } from "@app/api-contract";
+import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import fastify from "fastify";
 import {
@@ -10,6 +12,7 @@ import {
 } from "fastify-type-provider-zod";
 import { openDatabase } from "./db/database.ts";
 import { AssetStore } from "./library/asset-store.ts";
+import { indexPending } from "./library/chapter-index.ts";
 import { LinkedWorks } from "./library/linked-works.ts";
 import { localUserId } from "./reading.ts";
 import { apiRoutes } from "./routes.ts";
@@ -42,6 +45,7 @@ const failure = (error: ErrorCode) => ({ error });
 
 export async function createServer(options: ServerOptions) {
   const { db, sqlite } = await openDatabase(options.dataDir, options.migrationsFolder);
+  indexPending(db);
   const store = new AssetStore(db, options.dataDir);
   const linkedWorks = new LinkedWorks(db, store);
   const app = fastify({ logger: options.log ? { level: "warn" } : false, bodyLimit: 1024 * 1024 });
@@ -66,6 +70,12 @@ export async function createServer(options: ServerOptions) {
     return reply.code(500).send(failure("server.unexpected"));
   });
 
+  await app.register(fastifyCompress, {
+    encodings: ["br", "gzip"],
+    threshold: 2048,
+    // The default quality takes seconds with the list of a big library.
+    brotliOptions: { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } },
+  });
   await app.register(fastifyStatic, { serve: false });
   await app.register(apiRoutes, { prefix: "/api", db, store, linkedWorks, userId: localUserId(db) });
 

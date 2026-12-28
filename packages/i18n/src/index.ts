@@ -39,7 +39,9 @@ export function formatTimeAgo(date: Date, language: string, t: TFunction, now = 
   const seconds = (now.getTime() - date.getTime()) / 1000;
   const unit = UNITS.find(([, size]) => seconds >= size);
   if (!unit) return t("time.now");
-  return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(
+  // The names of hours and minutes are cut short, as in reading times; "la semana pasada" is not.
+  const style = unit[1] < 86400 ? "short" : "long";
+  return new Intl.RelativeTimeFormat(language, { numeric: "auto", style }).format(
     -Math.floor(seconds / unit[1]),
     unit[0],
   );

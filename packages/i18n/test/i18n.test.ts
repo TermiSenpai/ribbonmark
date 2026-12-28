@@ -10,9 +10,9 @@ test("plurals and numbers in Spanish", () => {
 });
 
 test.each([
-  [20, "hace un momento"],
-  [5 * 60, "hace 5 minutos"],
-  [10 * 3600, "hace 10 horas"],
+  [20, "ahora"],
+  [5 * 60, "hace 5 min"],
+  [10 * 3600, "hace 10 h"],
   [30 * 3600, "ayer"],
   [8 * 86400, "la semana pasada"],
   [90 * 86400, "hace 3 meses"],

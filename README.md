@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, and picks up changes to the files while you read. It only answers to the computer it runs on.
+It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, and picks up changes to the files while you read. It only answers to the computer it runs on.
 
 ## Run it
 
@@ -18,13 +18,15 @@ You need Node 24.11 or later and pnpm 11.
 
 ```text
 my-novel/
-  work.yaml          title, author, synopsis, language, content warnings
+  work.yaml          title, author, synopsis, language, content warnings, series
   cover.jpg
   01-first-chapter.md
   media/
 ```
 
 Chapters are Markdown, ordered by the number at the start of the file name. The first line, `# Title`, is the chapter title. Ribbonmark never writes to these folders.
+
+`work.yaml` only needs a `title`. A work that belongs to a series takes `series` and `seriesNumber`; `year`, `ageRating` and `originalTitle` are also shown when present.
 
 Beyond ordinary Markdown:
 
@@ -43,7 +45,7 @@ In a `chat`, each line starts with the name in bold: `**Ana:** Are you there?`. 
 
 ## Develop
 
-`pnpm dev` starts the development version on <http://localhost:4310>, with its own data. `pnpm check` runs every check. [CLAUDE.md](CLAUDE.md) describes the architecture and its rules.
+`pnpm dev` starts the development version on <http://localhost:4310>, with its own data and some invented works to fill the library (`pnpm dev --no-samples` leaves them out). `pnpm check` runs every check. [CLAUDE.md](CLAUDE.md) describes the architecture and its rules.
 
 ## License
 

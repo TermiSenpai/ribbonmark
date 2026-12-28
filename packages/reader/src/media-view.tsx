@@ -7,7 +7,7 @@ import { AudioPlayer, VideoPlayer } from "./players.tsx";
 import { useAnimation, useInView, useReader } from "./reader-context.ts";
 
 /** An image, animation, video or sound with its caption. */
-export function MediaView({ media, pictureKey }: { media: Media; pictureKey: string }) {
+export function MediaView({ media, pictureKey = "" }: { media: Media; pictureKey?: string }) {
   const { labels } = useReader();
   const [failed, setFailed] = useState(false);
   const fail = () => setFailed(true);

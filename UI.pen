@@ -60245,6 +60245,1114 @@
               "width": "fill_container"
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "NFpSv",
+          "x": 6080,
+          "y": 10400,
+          "name": "Library Panels",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "AKVTJ",
+              "x": 60,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-label",
+              "fontWeight": "600",
+              "content": "Filtros de la biblioteca"
+            },
+            {
+              "type": "frame",
+              "id": "bnDhY",
+              "x": 60,
+              "y": 80,
+              "name": "Library Filters",
+              "width": 360,
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GwJYb",
+                  "name": "Filters Heading",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kt88L",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Filtros"
+                    },
+                    {
+                      "id": "L3wxrV",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Close",
+                      "variant": {
+                        "kind": "plain"
+                      },
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "x"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N2omEi",
+                  "name": "Tipo",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zgha7",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "600",
+                      "content": "Tipo"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Kq7Hq",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "ZF5kw",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Novela",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Novela"
+                            }
+                          }
+                        },
+                        {
+                          "id": "p4DD6K",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Relato",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Relato"
+                            }
+                          }
+                        },
+                        {
+                          "id": "wwWEu",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Manga",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Manga"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H6zWD5",
+                  "name": "Género",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "C0qqwM",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "600",
+                      "content": "Género"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lRNRy",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "Op1nw",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Misterio",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Misterio"
+                            }
+                          }
+                        },
+                        {
+                          "id": "tK9JR",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Fantasía",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Fantasía"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aQAq8",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "MPuhA",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Ciencia ficción",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Ciencia ficción"
+                            }
+                          }
+                        },
+                        {
+                          "id": "FeSgc",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Drama",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Drama"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pF3BQ",
+                  "name": "Con",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IGuym",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "600",
+                      "content": "Con"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XgMHc",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "u5BAWL",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Imágenes",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Imágenes"
+                            }
+                          }
+                        },
+                        {
+                          "id": "mUGhx",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Vídeo",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Vídeo"
+                            }
+                          }
+                        },
+                        {
+                          "id": "T0yA1E",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Audio",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Audio"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JxCn5",
+                  "name": "Duración",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BQSWf",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "600",
+                      "content": "Duración"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jnqFp",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "r61Se",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Todas",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Todas"
+                            }
+                          }
+                        },
+                        {
+                          "id": "zo1xP",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Menos de 1 h",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Menos de 1 h"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ux31y",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "iNJA9",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Menos de 5 h",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Menos de 5 h"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "WxV9t",
+                  "type": "ref",
+                  "ref": "AdfEq",
+                  "name": "Author",
+                  "width": "fill_container",
+                  "descendants": {
+                    "GV6D4": {
+                      "content": "Autoría"
+                    },
+                    "yAz5n": {
+                      "content": "Cualquiera"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "mqpXp",
+                  "name": "Filters Actions",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "id": "Fs7bR",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Save As List",
+                      "width": "fill_container",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "OQcHB": {
+                          "content": "Guardar como lista"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ROwSQ",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Clear",
+                      "width": "fill_container",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Quitar los filtros"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "SC0Ep",
+              "x": 500,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-label",
+              "fontWeight": "600",
+              "content": "Guardar una obra en listas"
+            },
+            {
+              "type": "frame",
+              "id": "KRE46",
+              "x": 500,
+              "y": 80,
+              "name": "Save to List",
+              "width": 480,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow-overlay",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 48
+              },
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": "$radius-xl",
+              "layout": "vertical",
+              "gap": 22,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "gzB4q",
+                  "name": "Label",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Guardar «Carta a nadie»",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "qq2qA",
+                  "name": "List Choices",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iAC65",
+                      "name": "Para esta noche",
+                      "width": "fill_container",
+                      "height": 48,
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "tfRvg",
+                          "type": "ref",
+                          "ref": "nA3VB",
+                          "name": "Check",
+                          "variant": {
+                            "state": "on"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "b9iNW",
+                          "name": "Label",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Para esta noche",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "x7Yjo",
+                          "name": "Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-label",
+                          "fontWeight": "normal",
+                          "content": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uiJXd",
+                      "name": "Relatos cortos",
+                      "width": "fill_container",
+                      "height": 48,
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "KdZHO",
+                          "type": "ref",
+                          "ref": "nA3VB",
+                          "name": "Check",
+                          "variant": {
+                            "state": "off"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "g6hJqM",
+                          "name": "Label",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Relatos cortos",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SFeKl",
+                          "name": "Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-label",
+                          "fontWeight": "normal",
+                          "content": "14"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jZRRf",
+                      "name": "Para releer",
+                      "width": "fill_container",
+                      "height": 48,
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "i5cNMb",
+                          "type": "ref",
+                          "ref": "nA3VB",
+                          "name": "Check",
+                          "variant": {
+                            "state": "off"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "WbjCg",
+                          "name": "Label",
+                          "width": "fill_container",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Para releer",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "b1WBl1",
+                          "name": "Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-label",
+                          "fontWeight": "normal",
+                          "content": "3"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bZfz7",
+                  "name": "New List",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "id": "JDFzn",
+                      "type": "ref",
+                      "ref": "o0Ks5d",
+                      "name": "New List Name",
+                      "width": "fill_container",
+                      "descendants": {
+                        "J9K7l": {
+                          "content": "Lista nueva"
+                        },
+                        "lI7Gp": {
+                          "content": "Nombre",
+                          "fill": "$text-muted"
+                        },
+                        "hfJBf": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "dwdvQ",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Create List",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "OQcHB": {
+                          "content": "Crear"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IdFcA",
+                  "name": "Dialog Actions",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "justifyContent": "end",
+                  "children": [
+                    {
+                      "id": "julKy",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Confirm",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Hecho"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "RGuGM",
+              "x": 500,
+              "y": 560,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-label",
+              "fontWeight": "600",
+              "content": "Lista nueva"
+            },
+            {
+              "type": "frame",
+              "id": "VCLrj",
+              "x": 500,
+              "y": 590,
+              "name": "New List",
+              "width": 480,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow-overlay",
+                "offset": {
+                  "x": 0,
+                  "y": 18
+                },
+                "blur": 48
+              },
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": "$radius-xl",
+              "layout": "vertical",
+              "gap": 22,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "hiQyq",
+                  "name": "Label",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Lista nueva",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "id": "L8t7of",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "List Name",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Nombre"
+                    },
+                    "lI7Gp": {
+                      "content": "Con audio"
+                    },
+                    "hfJBf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "c658nf",
+                  "name": "Automatic",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "xqjSR",
+                      "name": "Automatic Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "j6MSbN",
+                          "name": "Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Se llena sola"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wAC4R",
+                          "name": "Label",
+                          "width": "fill_container",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-label",
+                          "fontWeight": "normal",
+                          "content": "Reúne las obras que cumplen unos filtros.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "J56jWF",
+                      "type": "ref",
+                      "ref": "M9R6yQ",
+                      "name": "Automatic Switch",
+                      "variant": {
+                        "state": "on"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NIFHP",
+                  "name": "Con",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W6IuZL",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-label",
+                      "fontWeight": "600",
+                      "content": "Con"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mPtLN",
+                      "name": "Chip Row",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "IVSNU",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Imágenes",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Imágenes"
+                            }
+                          }
+                        },
+                        {
+                          "id": "c5Kvk",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Vídeo",
+                          "variant": {
+                            "state": "default"
+                          },
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Vídeo"
+                            }
+                          }
+                        },
+                        {
+                          "id": "KNKo5",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Audio",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Audio"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "km7cd",
+                  "name": "Dialog Actions",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "justifyContent": "end",
+                  "children": [
+                    {
+                      "id": "qA2UA",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Cancel",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Cancelar"
+                        }
+                      }
+                    },
+                    {
+                      "id": "j03E8",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Confirm",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Crear la lista"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "LLdm8",
+              "x": 1060,
+              "y": 50,
+              "name": "Notice Label",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-label",
+              "fontWeight": "600",
+              "content": "Menú de una obra"
+            },
+            {
+              "type": "frame",
+              "id": "v8g7A",
+              "x": 1060,
+              "y": 80,
+              "name": "Work Menu",
+              "width": 300,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow-overlay",
+                "offset": {
+                  "x": 0,
+                  "y": 12
+                },
+                "blur": 32
+              },
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": "$radius-md",
+              "layout": "vertical",
+              "gap": 2,
+              "padding": 8,
+              "children": [
+                {
+                  "id": "M61nc",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Guardar en una lista",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "bookmark-plus"
+                    },
+                    "VtNjt": {
+                      "content": "Guardar en una lista"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "yWPZb",
+                  "name": "Separator",
+                  "width": "fill_container",
+                  "height": 1,
+                  "fill": "$border"
+                },
+                {
+                  "id": "GLaNK",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Poner en pausa",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "pause"
+                    },
+                    "VtNjt": {
+                      "content": "Poner en pausa"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "d3vMgM",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Dejar de leer",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "circle-x"
+                    },
+                    "VtNjt": {
+                      "content": "Dejar de leer"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "zTZ7P",
+                  "name": "Separator",
+                  "width": "fill_container",
+                  "height": 1,
+                  "fill": "$border"
+                },
+                {
+                  "id": "cV6FJ",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Marcar todo como leído",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "check-check"
+                    },
+                    "VtNjt": {
+                      "content": "Marcar todo como leído"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "XRmmY",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Marcar todo como no leído",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "rotate-ccw"
+                    },
+                    "VtNjt": {
+                      "content": "Marcar todo como no leído"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "S8vUR",
+                  "name": "Separator",
+                  "width": "fill_container",
+                  "height": 1,
+                  "fill": "$border"
+                },
+                {
+                  "id": "P30tlf",
+                  "type": "ref",
+                  "ref": "lM60d",
+                  "name": "Ver la serie",
+                  "width": "fill_container",
+                  "descendants": {
+                    "cJEZ9": {
+                      "icon": "library"
+                    },
+                    "VtNjt": {
+                      "content": "Ver la serie"
+                    },
+                    "L7cUTf": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }

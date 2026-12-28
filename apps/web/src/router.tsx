@@ -1,11 +1,24 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
 import { useLibraryRefresh } from "./api.ts";
+import { readSearch } from "./connectors/catalogue.ts";
+import { type ReadTarget, readTarget } from "./reading/target.ts";
 import { HomeScreen } from "./screens/home.tsx";
+import { LibraryScreen } from "./screens/library.tsx";
+import { ListScreen } from "./screens/list.tsx";
+import { ListsScreen } from "./screens/lists.tsx";
+import { MoreScreen } from "./screens/more.tsx";
 import { NotesScreen } from "./screens/notes.tsx";
 import { Problem } from "./screens/problem.tsx";
 import { ReaderScreen } from "./screens/reader.tsx";
+import { SearchScreen } from "./screens/search.tsx";
+import { SeriesScreen } from "./screens/series.tsx";
 import { Shell } from "./screens/shell.tsx";
+import { UpdatesScreen } from "./screens/updates.tsx";
 import { WorkScreen } from "./screens/work.tsx";
+import { WorkAlbum } from "./screens/work-album.tsx";
+import { WorkContents } from "./screens/work-contents.tsx";
+import { WorkData } from "./screens/work-data.tsx";
+import { WorkNotes } from "./screens/work-notes.tsx";
 
 const root = createRootRoute({
   component: function Root() {
@@ -18,37 +31,88 @@ const root = createRootRoute({
 
 const shell = createRoute({ getParentRoute: () => root, id: "shell", component: Shell });
 const home = createRoute({ getParentRoute: () => shell, path: "/", component: HomeScreen });
+const library = createRoute({
+  getParentRoute: () => shell,
+  path: "/library",
+  validateSearch: readSearch,
+  component: function Library() {
+    return <LibraryScreen search={library.useSearch()} />;
+  },
+});
+const updates = createRoute({ getParentRoute: () => shell, path: "/updates", component: UpdatesScreen });
+const search = createRoute({
+  getParentRoute: () => shell,
+  path: "/search",
+  validateSearch: ({ q }: Record<string, unknown>): { q?: string } =>
+    typeof q === "string" || typeof q === "number" ? { q: String(q) } : {},
+  component: function Search() {
+    return <SearchScreen query={search.useSearch().q ?? ""} />;
+  },
+});
+const lists = createRoute({ getParentRoute: () => shell, path: "/lists", component: ListsScreen });
+const list = createRoute({
+  getParentRoute: () => shell,
+  path: "/lists/$listId",
+  component: function List() {
+    const { listId } = list.useParams();
+    return <ListScreen key={listId} listId={listId} />;
+  },
+});
+const series = createRoute({
+  getParentRoute: () => shell,
+  path: "/series/$name",
+  component: function Series() {
+    return <SeriesScreen name={series.useParams().name} />;
+  },
+});
+const more = createRoute({ getParentRoute: () => shell, path: "/more", component: MoreScreen });
+const notes = createRoute({ getParentRoute: () => shell, path: "/activity/notes", component: NotesScreen });
+
 const work = createRoute({
   getParentRoute: () => shell,
   path: "/works/$workId",
   component: function Work() {
-    return <WorkScreen workId={work.useParams().workId} />;
+    const { workId } = work.useParams();
+    return <WorkScreen key={workId} workId={workId} />;
   },
 });
-const workNotes = createRoute({
-  getParentRoute: () => shell,
-  path: "/works/$workId/notes",
-  component: function WorkNotes() {
-    return <WorkScreen workId={workNotes.useParams().workId} tab="notes" />;
-  },
-});
-const notes = createRoute({ getParentRoute: () => shell, path: "/activity/notes", component: NotesScreen });
+const workTabs = [
+  createRoute({ getParentRoute: () => work, path: "/", component: WorkContents }),
+  createRoute({ getParentRoute: () => work, path: "/album", component: WorkAlbum }),
+  createRoute({ getParentRoute: () => work, path: "/notes", component: WorkNotes }),
+  createRoute({ getParentRoute: () => work, path: "/data", component: WorkData }),
+] as const;
+
 const reader = createRoute({
   getParentRoute: () => root,
   path: "/read/$chapterId",
-  /** Note to open the chapter at. */
-  validateSearch: ({ note }: Record<string, unknown>): { note?: string } =>
-    typeof note === "string" ? { note } : {},
+  /** Note or passage to open the chapter at. */
+  validateSearch: (search: Record<string, unknown>): ReadTarget => readTarget(search),
   component: function Read() {
     const { chapterId } = reader.useParams();
     // A new chapter starts from scratch: nothing of the previous position may leak into it.
-    return <ReaderScreen key={chapterId} chapterId={chapterId} noteId={reader.useSearch().note} />;
+    return <ReaderScreen key={chapterId} chapterId={chapterId} target={reader.useSearch()} />;
   },
 });
 
 export const router = createRouter({
-  routeTree: root.addChildren([shell.addChildren([home, work, workNotes, notes]), reader]),
-  scrollRestoration: false,
+  routeTree: root.addChildren([
+    shell.addChildren([
+      home,
+      library,
+      updates,
+      search,
+      lists,
+      list,
+      series,
+      more,
+      notes,
+      work.addChildren([...workTabs]),
+    ]),
+    reader,
+  ]),
+  // The reader takes care of its own position.
+  scrollRestoration: ({ location }) => !location.pathname.startsWith("/read/"),
 });
 
 declare module "@tanstack/react-router" {

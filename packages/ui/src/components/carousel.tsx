@@ -1,0 +1,126 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { IconButton } from "./button.tsx";
+import styles from "./carousel.module.css";
+
+const SETTLE_MS = 150;
+
+/**
+ * One item at a time, with the browser's own scrolling. Under it, thin lines tell the place between two
+ * arrows; on phones the finger does the work of the arrows.
+ */
+export function Carousel({
+  label,
+  items,
+  labels,
+}: {
+  label: string;
+  items: { id: string; name: string; content: ReactNode }[];
+  labels: {
+    /** What this is and what each part is, for screen readers. */
+    carousel: string;
+    slide: string;
+    place: (number: number, total: number) => string;
+    previous: string;
+    next: string;
+  };
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  /** Where a press is taking it, so that quick presses add up. */
+  const target = useRef<number | null>(null);
+  const [current, setCurrent] = useState(0);
+  const [announced, setAnnounced] = useState("");
+  const total = items.length;
+  const { place } = labels;
+
+  const indexInView = useCallback(() => {
+    const element = track.current;
+    if (!element || element.clientWidth === 0) return 0;
+    return Math.min(total - 1, Math.round(Math.abs(element.scrollLeft) / element.clientWidth));
+  }, [total]);
+
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    let timer = 0;
+    let frame = 0;
+    const settle = () => {
+      const index = indexInView();
+      if (target.current !== null && target.current !== index && target.current < total) return;
+      target.current = null;
+      setCurrent(index);
+      setAnnounced((before) => (before === "" && index === 0 ? before : place(index + 1, total)));
+    };
+    const follow = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_MS);
+      if (target.current !== null || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setCurrent(indexInView());
+      });
+    };
+    element.addEventListener("scroll", follow, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      element.removeEventListener("scroll", follow);
+    };
+  }, [indexInView, total, place]);
+
+  const goTo = (index: number) => {
+    const element = track.current;
+    if (!element) return;
+    const next = (index + total) % total;
+    target.current = next;
+    setCurrent(next);
+    const direction = getComputedStyle(element).direction === "rtl" ? -1 : 1;
+    element.scrollTo({ left: direction * next * element.clientWidth });
+  };
+  const from = () => target.current ?? current;
+
+  return (
+    <section className={styles.carousel} aria-roledescription={labels.carousel} aria-label={label}>
+      <div className={styles.track} ref={track}>
+        {items.map((item, index) => (
+          // biome-ignore lint/a11y/useSemanticElements: a slide is a group, not a set of fields.
+          <div
+            key={item.id}
+            role="group"
+            className={styles.slide}
+            aria-roledescription={labels.slide}
+            aria-label={place(index + 1, total)}
+          >
+            {item.content}
+          </div>
+        ))}
+      </div>
+      {total > 1 && (
+        <>
+          <div className={styles.controls}>
+            <IconButton className={styles.arrow} label={labels.previous} onClick={() => goTo(from() - 1)}>
+              <ChevronLeft size={20} aria-hidden />
+            </IconButton>
+            <div className={styles.lines}>
+              {items.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.name}
+                  aria-current={index === current ? "true" : undefined}
+                  onClick={() => goTo(index)}
+                />
+              ))}
+            </div>
+            <IconButton className={styles.arrow} label={labels.next} onClick={() => goTo(from() + 1)}>
+              <ChevronRight size={20} aria-hidden />
+            </IconButton>
+          </div>
+          <p className={styles.status} role="status">
+            {announced}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

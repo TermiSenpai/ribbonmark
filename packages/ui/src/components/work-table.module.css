@@ -1,0 +1,120 @@
+.table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  font-size: var(--type-body);
+  text-align: start;
+
+  & :is(th, td) {
+    padding: var(--space-1) var(--space-3);
+    font-weight: 400;
+    text-align: start;
+    white-space: nowrap;
+
+    &:first-child {
+      inline-size: 2.75rem;
+      border-start-start-radius: var(--radius-md);
+      border-end-start-radius: var(--radius-md);
+    }
+
+    &:last-child {
+      inline-size: 3.5rem;
+      border-start-end-radius: var(--radius-md);
+      border-end-end-radius: var(--radius-md);
+    }
+  }
+
+  & thead th {
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+    font-weight: 600;
+  }
+
+  & tbody tr {
+    block-size: 4.5rem;
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &[data-selected] {
+      background: var(--color-surface-raised);
+    }
+  }
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.thumb {
+  overflow: hidden;
+  flex: none;
+  inline-size: 2.375rem;
+  block-size: 3.5rem;
+  border-radius: 6px;
+}
+
+.text {
+  display: grid;
+  min-inline-size: 0;
+  white-space: normal;
+
+  & a {
+    font-size: 1rem;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: 6.875rem 3rem;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.selection {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0.625rem var(--space-2) 1.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-pressed);
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  & button {
+    background: none;
+    color: var(--color-text);
+  }
+}

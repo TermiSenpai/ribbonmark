@@ -1,11 +1,12 @@
 import type { Annotation, Chapter, MarkColor, WorkDetail } from "@app/api-contract";
-import { bookmarkAnchor, createAnchor, resolveAnchor } from "@app/content";
+import { allBlocks, bookmarkAnchor, createAnchor, resolveAnchor } from "@app/content";
 import { type TextMark, useSelectedText } from "@app/reader";
 import { Button, ButtonLink, SelectionBar, Toast } from "@app/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { colorOptions } from "../connectors/notes.ts";
+import type { ReadTarget } from "../reading/target.ts";
 import type { useChapterPosition } from "../reading/use-chapter-position.ts";
 import { newNote, useNotes } from "../reading/use-notes.ts";
 import { NoteList, useNoteRemoval } from "./note-list.tsx";
@@ -13,14 +14,16 @@ import styles from "./notes.module.css";
 
 const MESSAGE_MS = 4000;
 const FOUND_MS = 2500;
+const PASSAGE = "passage";
+type Point = TextMark["start"];
 
 type Options = {
   chapter: Chapter;
   work: WorkDetail;
   article: RefObject<HTMLElement | null>;
   position: ReturnType<typeof useChapterPosition>;
-  /** Note to go to when the chapter opens. */
-  noteId: string | undefined;
+  /** Note or passage to go to when the chapter opens. */
+  target: ReadTarget;
   isReady: boolean;
   onMove: () => void;
   /** A note is about to be written: its place is the panel. */
@@ -29,7 +32,7 @@ type Options = {
 
 /** Highlights, notes and bookmarks of the chapter that is open. */
 export function useChapterNotes(options: Options) {
-  const { chapter, work, article, position, noteId, isReady, onMove, onWrite } = options;
+  const { chapter, work, article, position, target, isReady, onMove, onWrite } = options;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const store = useNotes();
@@ -54,21 +57,22 @@ export function useChapterNotes(options: Options) {
         .sort((a, b) => a.anchor.progress - b.anchor.progress),
     [store.list, chapter],
   );
-  const marks = useMemo(
-    (): TextMark[] =>
-      notes
-        .filter((note) => note.located)
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-        .map(({ id, kind, color, note, anchor }) => ({
-          id,
-          kind,
-          color: color ?? undefined,
-          hasNote: note !== "",
-          start: anchor.start,
-          end: anchor.end,
-        })),
-    [notes],
-  );
+  /** A passage that was searched, while it is pointed out. */
+  const [passage, setPassage] = useState<TextMark | null>(null);
+  const marks = useMemo((): TextMark[] => {
+    const own = notes
+      .filter((note) => note.located)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map(({ id, kind, color, note, anchor }) => ({
+        id,
+        kind,
+        color: color ?? undefined,
+        hasNote: note !== "",
+        start: anchor.start,
+        end: anchor.end,
+      }));
+    return passage ? [...own, passage] : own;
+  }, [notes, passage]);
   const active = selected ? null : (notes.find((note) => note.id === activeId) ?? null);
 
   useEffect(() => {
@@ -93,9 +97,7 @@ export function useChapterNotes(options: Options) {
   const { goToPoint } = position;
   const goTo = (note: Annotation) => {
     const { blockId, offset } = note.anchor.start;
-    const block = article.current?.querySelector(`[data-block-id="${CSS.escape(blockId)}"]`);
-    for (let cover = block?.closest("details"); cover; cover = cover.parentElement?.closest("details"))
-      cover.open = true;
+    uncoverBlock(article.current, blockId);
     onMove();
     goToPoint({ blockId, charOffset: offset });
     const pieces = marksOf(article.current, note.id);
@@ -105,16 +107,30 @@ export function useChapterNotes(options: Options) {
     }, FOUND_MS);
   };
 
-  const wanted = useRef(noteId);
-  const latestGoTo = useRef(goTo);
-  latestGoTo.current = goTo;
+  const goToPassage = ({ block, from = 0, to }: ReadTarget) => {
+    const isThere = allBlocks(chapter.document).some(({ id }) => id === block);
+    if (!block || !isThere) return;
+    uncoverBlock(article.current, block);
+    onMove();
+    goToPoint({ blockId: block, charOffset: from });
+    if (to === undefined) return;
+    const [start, end] = [from, to].map((offset) => ({ blockId: block, offset })) as [Point, Point];
+    setPassage({ id: PASSAGE, kind: "highlight", color: PASSAGE, hasNote: false, start, end });
+    window.setTimeout(() => setPassage(null), FOUND_MS);
+  };
+
+  const wanted = useRef<ReadTarget | null>(target.note || target.block ? target : null);
+  const latest = useRef({ goTo, goToPassage });
+  latest.current = { goTo, goToPassage };
   useEffect(() => {
-    if (!isReady || !store.isLoaded || !wanted.current) return;
-    const note = notes.find((candidate) => candidate.id === wanted.current && candidate.located);
-    wanted.current = undefined;
+    if (!isReady || !wanted.current || (wanted.current.note && !store.isLoaded)) return;
+    const place = wanted.current;
+    const note = notes.find((candidate) => candidate.id === place.note && candidate.located);
+    wanted.current = null;
     // Without it in the address, loading the page again returns to the line being read.
     void navigate({ to: "/read/$chapterId", params: { chapterId: chapter.id }, search: {}, replace: true });
-    if (note) latestGoTo.current(note);
+    if (note) latest.current.goTo(note);
+    else latest.current.goToPassage(place);
   }, [isReady, store.isLoaded, notes, navigate, chapter.id]);
 
   const highlight = (color: MarkColor): Annotation | null => {
@@ -186,8 +202,8 @@ export function useChapterNotes(options: Options) {
     setMessage(t("notes.bookmarked"));
   };
 
-  const passage = selected ? [selected.range] : marksOf(article.current, active?.id);
-  const box = boxOf(passage);
+  const pointed = selected ? [selected.range] : marksOf(article.current, active?.id);
+  const box = boxOf(pointed);
   const colors = colorOptions(t).map((color, index) => ({ ...color, shortcut: `${index + 1}` }));
 
   return {
@@ -312,4 +328,11 @@ async function copyText(text: string): Promise<boolean> {
     field.remove();
     return isCopied;
   }
+}
+
+/** Opens what keeps a block out of sight, as a spoiler. */
+function uncoverBlock(article: HTMLElement | null, blockId: string) {
+  const block = article?.querySelector(`[data-block-id="${CSS.escape(blockId)}"]`);
+  for (let cover = block?.closest("details"); cover; cover = cover.parentElement?.closest("details"))
+    cover.open = true;
 }

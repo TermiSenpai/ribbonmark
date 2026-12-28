@@ -11,17 +11,25 @@
   font-weight: 600;
   text-align: center;
   transition: background-color 0.12s;
+
+  &:disabled {
+    background: var(--color-surface-pressed);
+    color: var(--color-text-disabled);
+    cursor: default;
+  }
 }
 
-.primary {
+.primary:not(:disabled) {
   background: var(--color-accent);
   color: var(--color-on-accent);
 
-  &:hover {
+  &:enabled:hover,
+  &:any-link:hover {
     background: var(--color-accent-hover);
   }
 
-  &:active {
+  &:enabled:active,
+  &:any-link:active {
     background: var(--color-accent-pressed);
   }
 }
@@ -51,6 +59,15 @@
   &:hover {
     background: var(--color-surface-hover);
     color: var(--color-text);
+  }
+}
+
+.danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+
+  &:hover {
+    background: var(--color-surface-hover);
   }
 }
 
@@ -90,5 +107,31 @@
 
   &:disabled:hover {
     background: none;
+  }
+}
+
+.filled {
+  inline-size: var(--control-lg);
+  block-size: var(--control-lg);
+  border-radius: 14px;
+  background: var(--color-surface-pressed);
+}
+
+@media (width < 45rem) {
+  .iconOnPhone {
+    inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+
+    & > span {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }

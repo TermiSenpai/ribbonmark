@@ -9,19 +9,22 @@ export type FeaturedWorkProps = {
   cover: CoverProps;
   /** Main button and, if there is one, a second action. */
   actions: ReactNode;
+  /** Not the first one in view: its cover can wait, and the title is not the one of the page. */
+  secondary?: boolean;
 };
 
-export function FeaturedWork({ title, synopsis, meta, cover, actions }: FeaturedWorkProps) {
+export function FeaturedWork({ title, synopsis, meta, cover, actions, secondary }: FeaturedWorkProps) {
+  const Title = secondary ? "h2" : "h1";
   return (
     <article className={styles.card}>
       <div className={styles.copy}>
-        <h1 className={styles.title}>{title}</h1>
+        <Title className={styles.title}>{title}</Title>
         {synopsis && <p className={styles.synopsis}>{synopsis}</p>}
         <p className={styles.meta}>{meta}</p>
         <div className={styles.actions}>{actions}</div>
       </div>
       <div className={styles.art}>
-        <Cover {...cover} eager />
+        <Cover {...cover} sizes="(width < 45rem) 100vw, 25rem" eager={!secondary} />
       </div>
     </article>
   );

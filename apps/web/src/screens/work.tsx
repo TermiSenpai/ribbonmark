@@ -1,44 +1,135 @@
-import { ButtonLink, ChapterList, Notice, TabLinks, WorkHeader } from "@app/ui";
+import type { WorkDetail } from "@app/api-contract";
+import {
+  ButtonLink,
+  IconButton,
+  iconButtonClass,
+  Notice,
+  PhoneBar,
+  StoryHeader,
+  TabLinks,
+  WorkHeader,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, Outlet, useParams, useRouterState } from "@tanstack/react-router";
+import { BookmarkPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
-import { chapterMeta, chapterName, coverOf, isUnread, readAction, workMeta } from "../connectors/library.ts";
-import { warningText } from "../i18n.ts";
-import { NoteBrowser } from "./notes.tsx";
+import {
+  bylineOf,
+  countsOf,
+  coverOf,
+  mediaTotal,
+  progressOf,
+  progressText,
+  readAction,
+  readingTime,
+  stateTones,
+  workMeta,
+} from "../connectors/library.ts";
+import { kindText, warningText } from "../i18n.ts";
+import { useWorkActions, WorkMenu } from "../library/work-actions.tsx";
+import { chapterLink } from "../library/work-items.tsx";
 import { Problem, problemCode } from "./problem.tsx";
-import styles from "./screens.module.css";
+import styles from "./work.module.css";
 
-export function WorkScreen({ workId, tab = "contents" }: { workId: string; tab?: "contents" | "notes" }) {
+/** The work whose page is open, for each one of its tabs. */
+export function useOpenWork(): WorkDetail {
+  const { workId = "" } = useParams({ strict: false });
+  return useQuery(queries.work(workId)).data!;
+}
+
+/** What is said of a work, whatever part of it is being looked at. The part goes under it. */
+export function WorkScreen({ workId }: { workId: string }) {
   const { t } = useTranslation();
   const { data: work, error, refetch } = useQuery(queries.work(workId));
+  const { save } = useWorkActions();
+  const path = useRouterState({ select: (state) => state.location.pathname });
   if (error && !work) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
   if (!work) return null;
+
   const action = readAction(work, t);
-  const recent = new Set(work.newChapters.filter(isUnread).map((chapter) => chapter.id));
+  const isSingle = work.chapterCount === 1;
+  const byline = bylineOf(work, t);
+  const age = work.ageRating && (/^\d+$/.test(work.ageRating) ? `+${work.ageRating}` : work.ageRating);
+  const badges = [
+    ...(work.state === "pending" ? [] : [{ label: t(`state.${work.state}`), tone: stateTones[work.state] }]),
+    ...[kindText(t, work.kind), isSingle && t("work.single"), ...work.genres.slice(0, 3), age].flatMap(
+      (label) => (label ? [{ label }] : []),
+    ),
+  ];
+  const progress = progressOf(work, t);
+  const tab = path.split("/")[3] || "contents";
+  const params = { workId };
+  const tabs = [
+    {
+      id: "contents",
+      label: t(isSingle ? "work.page" : "work.contents"),
+      link: <Link to="/works/$workId" params={params} activeOptions={{ exact: true }} resetScroll={false} />,
+    },
+    ...(mediaTotal(work.media) > 0 || tab === "album"
+      ? [
+          {
+            id: "album",
+            label: t("work.album"),
+            link: <Link to="/works/$workId/album" params={params} resetScroll={false} />,
+          },
+        ]
+      : []),
+    {
+      id: "notes",
+      label: t("work.notes"),
+      link: <Link to="/works/$workId/notes" params={params} resetScroll={false} />,
+    },
+    {
+      id: "data",
+      label: t("work.data"),
+      link: <Link to="/works/$workId/data" params={params} resetScroll={false} />,
+    },
+  ];
+  const header = {
+    title: work.title,
+    byline: byline || undefined,
+    synopsis: work.synopsis,
+    cover: { ...coverOf(work), alt: t("work.coverOf", { title: work.title }) },
+    badges,
+    warnings: { label: t("work.warnings"), items: work.contentWarnings },
+    progress: progress && { ...progress, text: progressText(work, t) },
+    actions: (
+      <>
+        {action && (
+          <ButtonLink variant="primary" size="lg" link={chapterLink(action.chapterId)}>
+            {action.label}
+          </ButtonLink>
+        )}
+        <span className={styles.tools}>
+          <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
+            <BookmarkPlus size={20} aria-hidden />
+          </IconButton>
+          <WorkMenu work={work} className={iconButtonClass("filled")} />
+        </span>
+      </>
+    ),
+  };
 
   return (
     <div className={styles.work}>
+      <PhoneBar back={{ label: t("nav.back"), link: <Link to="/library" /> }}>
+        <IconButton label={t("actions.save")} onClick={() => save([work])}>
+          <BookmarkPlus size={20} aria-hidden />
+        </IconButton>
+        <WorkMenu work={work} className={iconButtonClass()} />
+      </PhoneBar>
       {!work.available && <Notice tone="warning">{t("work.folderMissing")}</Notice>}
-      <WorkHeader
-        title={work.title}
-        byline={work.authors.length > 0 ? t("work.by", { authors: work.authors.join(", ") }) : undefined}
-        meta={workMeta(work, t)}
-        synopsis={work.synopsis}
-        cover={{ ...coverOf(work), alt: t("work.coverOf", { title: work.title }) }}
-        warnings={{ label: t("work.warnings"), items: work.contentWarnings }}
-        actions={
-          action && (
-            <ButtonLink
-              variant="primary"
-              size="lg"
-              link={<Link to="/read/$chapterId" params={{ chapterId: action.chapterId }} />}
-            >
-              {action.label}
-            </ButtonLink>
-          )
-        }
-      />
+      {isSingle ? (
+        <StoryHeader
+          {...header}
+          language={work.language}
+          excerpt={work.excerpt ? `«${work.excerpt}»` : undefined}
+          counts={[{ kind: "time", label: readingTime(work.words, t) }, ...countsOf(work.media, t)]}
+        />
+      ) : (
+        <WorkHeader {...header} meta={workMeta(work, t)} counts={countsOf(work.media, t)} />
+      )}
       {work.warnings.length > 0 && (
         <Notice tone="warning">
           <strong>{t("work.authorNotes")}</strong>
@@ -50,42 +141,8 @@ export function WorkScreen({ workId, tab = "contents" }: { workId: string; tab?:
           </ul>
         </Notice>
       )}
-      <TabLinks
-        label={t("work.tabs")}
-        links={[
-          {
-            id: "contents",
-            label: t("work.contents"),
-            active: tab === "contents",
-            link: <Link to="/works/$workId" params={{ workId }} activeOptions={{ exact: true }} />,
-          },
-          {
-            id: "notes",
-            label: t("work.notes"),
-            active: tab === "notes",
-            link: <Link to="/works/$workId/notes" params={{ workId }} />,
-          },
-        ]}
-      />
-      {tab === "notes" ? (
-        <NoteBrowser workId={workId} order="reading" />
-      ) : (
-        <div className={styles.chapters}>
-          <ChapterList
-            labels={{ finished: t("work.finished"), isNew: t("work.new"), progress: t("work.progress") }}
-            items={work.chapters.map((chapter) => ({
-              id: chapter.id,
-              title: chapterName(chapter, t),
-              meta: chapterMeta(chapter, t),
-              progress: chapter.progress,
-              finished: chapter.finished,
-              isNew: recent.has(chapter.id),
-              current: false,
-              link: <Link to="/read/$chapterId" params={{ chapterId: chapter.id }} />,
-            }))}
-          />
-        </div>
-      )}
+      <TabLinks label={t("work.tabs")} links={tabs.map((item) => ({ ...item, active: item.id === tab }))} />
+      <Outlet />
     </div>
   );
 }

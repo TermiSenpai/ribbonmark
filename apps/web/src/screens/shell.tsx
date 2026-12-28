@@ -1,40 +1,140 @@
-import { AppShell } from "@app/ui";
+import { AppShell, SearchButton, SearchDialog, type Section } from "@app/ui";
+import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { ChartNoAxesColumn, House } from "lucide-react";
+import { ChartNoAxesColumn, Ellipsis, House, LibraryBig, Search, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { queries } from "../api.ts";
 import { APP_NAME } from "../app-config.ts";
 import { useColorMode } from "../color-mode.ts";
+import { worksOfList } from "../connectors/catalogue.ts";
+import { WorkActions } from "../library/work-actions.tsx";
+import { SearchBox } from "./search.tsx";
+
+/** Lists in the side menu. The rest are in their page. */
+const SIDE_LISTS = 8;
 
 export function Shell() {
   const { t } = useTranslation();
   const { mode, toggle } = useColorMode();
   const path = useRouterState({ select: (state) => state.location.pathname });
+  const [isSearching, setSearching] = useState(false);
+  const { data: works } = useQuery(queries.works);
+  const { data: lists } = useQuery(queries.lists);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another page has been opened.
+  useEffect(() => setSearching(false), [path]);
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if (
+        event.key.toLowerCase() !== "k" ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
+      event.preventDefault();
+      if (!document.querySelector("dialog:modal")) setSearching(true);
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, []);
+
+  const isIn = (...places: string[]) => places.some((place) => path.startsWith(place));
+  const sideLists = (lists ?? []).slice(0, SIDE_LISTS);
+  const hasActiveList = sideLists.some(({ id }) => path === `/lists/${id}`);
+  const inLibrary = isIn("/library", "/works/", "/series/", "/lists");
+  const sections = {
+    home: {
+      id: "home",
+      label: t("nav.home"),
+      icon: <House size={20} aria-hidden />,
+      link: <Link to="/" />,
+      active: path === "/",
+    },
+    library: {
+      id: "library",
+      label: t("nav.library"),
+      icon: <LibraryBig size={20} aria-hidden />,
+      link: <Link to="/library" />,
+      active: inLibrary,
+    },
+    updates: {
+      id: "updates",
+      label: t("nav.updates"),
+      icon: <Sparkles size={20} aria-hidden />,
+      link: <Link to="/updates" />,
+      active: path === "/updates",
+    },
+    search: {
+      id: "search",
+      label: t("nav.search"),
+      icon: <Search size={20} aria-hidden />,
+      link: <Link to="/search" />,
+      active: path === "/search",
+    },
+    activity: {
+      id: "activity",
+      label: t("nav.activity"),
+      icon: <ChartNoAxesColumn size={20} aria-hidden />,
+      link: <Link to="/activity/notes" />,
+      active: isIn("/activity"),
+    },
+    more: {
+      id: "more",
+      label: t("nav.more"),
+      icon: <Ellipsis size={20} aria-hidden />,
+      link: <Link to="/more" />,
+      active: isIn("/more", "/updates"),
+    },
+  } satisfies Record<string, Section>;
+
   return (
-    <AppShell
-      appName={APP_NAME}
-      logo={<img src="/favicon.svg" alt="" />}
-      navLabel={t("nav.label")}
-      sections={[
-        {
-          id: "home",
-          label: t("nav.home"),
-          icon: <House size={20} aria-hidden />,
-          link: <Link to="/" />,
-          active: path === "/",
-        },
-        {
-          id: "activity",
-          label: t("nav.activity"),
-          icon: <ChartNoAxesColumn size={20} aria-hidden />,
-          link: <Link to="/activity/notes" />,
-          active: path.startsWith("/activity"),
-        },
-      ]}
-      mode={mode}
-      modeLabel={mode === "dark" ? t("nav.toLight") : t("nav.toDark")}
-      onToggleMode={toggle}
-    >
-      <Outlet />
-    </AppShell>
+    <WorkActions>
+      <AppShell
+        appName={APP_NAME}
+        logo={<img src="/favicon.svg" alt="" />}
+        navLabel={t("nav.label")}
+        sections={[
+          sections.home,
+          { ...sections.library, active: inLibrary && !hasActiveList },
+          sections.updates,
+          sections.activity,
+        ]}
+        compactSections={[sections.home, sections.library, sections.search, sections.activity, sections.more]}
+        lists={{
+          title: t("nav.lists"),
+          link: <Link to="/lists" />,
+          items: sideLists.map((list) => ({
+            id: list.id,
+            name: list.name,
+            count: worksOfList(list, works ?? []).length,
+            link: <Link to="/lists/$listId" params={{ listId: list.id }} />,
+            active: path === `/lists/${list.id}`,
+          })),
+        }}
+        toolbar={
+          path !== "/search" && (
+            <SearchButton
+              label={t("search.placeholder")}
+              shortcut={t("search.shortcut")}
+              keys="Control+K"
+              onClick={() => setSearching(true)}
+            />
+          )
+        }
+        showTop={path === "/"}
+        mode={mode}
+        modeLabel={mode === "dark" ? t("nav.toLight") : t("nav.toDark")}
+        onToggleMode={toggle}
+      >
+        <Outlet />
+      </AppShell>
+      {isSearching && (
+        <SearchDialog label={t("search.title")} onClose={() => setSearching(false)}>
+          <SearchBox variant="dialog" onDone={() => setSearching(false)} />
+        </SearchDialog>
+      )}
+    </WorkActions>
   );
 }

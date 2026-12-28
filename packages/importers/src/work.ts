@@ -17,6 +17,7 @@ export const workStatuses = ["ongoing", "completed", "hiatus", "cancelled"] as c
 
 export type WorkMetadata = {
   title: string | null;
+  originalTitle: string | null;
   authors: string[];
   language: string;
   kind: (typeof workKinds)[number];
@@ -26,10 +27,16 @@ export type WorkMetadata = {
   genres: string[];
   tags: string[];
   contentWarnings: string[];
+  series: string | null;
+  seriesNumber: number | null;
+  year: number | null;
+  /** Minimum age, as "12", or the name of a rating. */
+  ageRating: string | null;
 };
 
 const defaults = (): WorkMetadata => ({
   title: null,
+  originalTitle: null,
   authors: [],
   language: "es",
   kind: "novel",
@@ -39,6 +46,10 @@ const defaults = (): WorkMetadata => ({
   genres: [],
   tags: [],
   contentWarnings: [],
+  series: null,
+  seriesNumber: null,
+  year: null,
+  ageRating: null,
 });
 
 export function parseWork(source: string): { work: WorkMetadata; warnings: ImportWarning[] } {
@@ -66,6 +77,10 @@ export function parseWork(source: string): { work: WorkMetadata; warnings: Impor
 
   const text = (value: unknown) =>
     typeof value === "string" || typeof value === "number" ? String(value).trim() : undefined;
+  const number = (value: unknown) => {
+    const converted = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+    return typeof converted === "number" && Number.isFinite(converted) ? converted : undefined;
+  };
   const list = (value: unknown) => {
     const items = (Array.isArray(value) ? value : [value]).map(text);
     return items.every((item) => item !== undefined) ? items.filter((item) => item !== "") : undefined;
@@ -76,6 +91,7 @@ export function parseWork(source: string): { work: WorkMetadata; warnings: Impor
       options.find((option) => option === value);
 
   read("title", text, (value) => (work.title = value || null));
+  read("originalTitle", text, (value) => (work.originalTitle = value || null));
   read("authors", list, (value) => (work.authors = value));
   read("language", text, (value) => (work.language = value));
   read("kind", oneOf(workKinds), (value) => (work.kind = value));
@@ -85,5 +101,9 @@ export function parseWork(source: string): { work: WorkMetadata; warnings: Impor
   read("genres", list, (value) => (work.genres = value));
   read("tags", list, (value) => (work.tags = value));
   read("contentWarnings", list, (value) => (work.contentWarnings = value));
+  read("series", text, (value) => (work.series = value || null));
+  read("seriesNumber", number, (value) => (work.seriesNumber = value));
+  read("year", number, (value) => (work.year = Math.trunc(value)));
+  read("ageRating", text, (value) => (work.ageRating = value.replace(/^\+/, "") || null));
   return { work, warnings };
 }

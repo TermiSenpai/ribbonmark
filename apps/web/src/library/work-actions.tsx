@@ -1,0 +1,283 @@
+import type { List, WorkSummary } from "@app/api-contract";
+import { Button, Checkbox, Dialog, Menu, type MenuItem, TextField, Toast } from "@app/ui";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import {
+  BookmarkPlus,
+  CheckCheck,
+  CirclePlay,
+  CircleX,
+  Ellipsis,
+  LibraryBig,
+  Pause,
+  RotateCcw,
+} from "lucide-react";
+import { createContext, type FormEvent, type ReactNode, use, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { api, queries, queryClient, refreshLists, refreshWorks } from "../api.ts";
+import { newId } from "../reading/notes.ts";
+import styles from "./work-actions.module.css";
+
+type Actions = {
+  /** Tries a change and brings what it changed. If it fails, it says so. */
+  run: (change: () => Promise<unknown>, refresh?: () => Promise<unknown>) => Promise<boolean>;
+  save: (works: readonly WorkSummary[]) => void;
+  itemsFor: (work: WorkSummary) => MenuItem[];
+  setState: (works: readonly WorkSummary[], state: "paused" | "dropped" | null) => Promise<boolean>;
+  markRead: (works: readonly WorkSummary[]) => Promise<boolean>;
+};
+
+const ActionsContext = createContext<Actions | null>(null);
+
+export function useWorkActions(): Actions {
+  const actions = use(ActionsContext);
+  if (!actions) throw new Error("Works are drawn inside WorkActions");
+  return actions;
+}
+
+const chaptersOf = async (work: WorkSummary) =>
+  (await queryClient.fetchQuery(queries.work(work.id))).chapters;
+
+/** What can be done with a work from anywhere it is shown. Its dialogs live here, once. */
+export function WorkActions({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const [saving, setSaving] = useState<readonly WorkSummary[] | null>(null);
+  const [forgetting, setForgetting] = useState<WorkSummary | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const actions = useMemo((): Actions => {
+    const run: Actions["run"] = async (change, refresh = refreshWorks) => {
+      try {
+        await change();
+        setFailed(false);
+        await refresh();
+        return true;
+      } catch {
+        setFailed(true);
+        return false;
+      }
+    };
+    const setState: Actions["setState"] = (works, state) =>
+      run(() => Promise.all(works.map((work) => api.setWorkState(work.id, state))));
+    const markRead: Actions["markRead"] = (works) =>
+      run(async () => {
+        for (const work of works) {
+          const unread = (await chaptersOf(work)).filter(({ finished }) => !finished).map(({ id }) => id);
+          if (unread.length > 0) await api.markChapters(work.id, unread, true);
+        }
+      });
+    const itemsFor = (work: WorkSummary): MenuItem[] => {
+      const isChosen = work.state === "paused" || work.state === "dropped";
+      return [
+        {
+          id: "save",
+          label: t("actions.save"),
+          icon: <BookmarkPlus size={18} aria-hidden />,
+          onSelect: () => setSaving([work]),
+        },
+        "separator",
+        ...(isChosen
+          ? [
+              {
+                id: "resume",
+                label: t("actions.resume"),
+                icon: <CirclePlay size={18} aria-hidden />,
+                onSelect: () => void setState([work], null),
+              },
+            ]
+          : []),
+        ...(work.state !== "paused" && work.state !== "finished"
+          ? [
+              {
+                id: "pause",
+                label: t("actions.pause"),
+                icon: <Pause size={18} aria-hidden />,
+                onSelect: () => void setState([work], "paused"),
+              },
+            ]
+          : []),
+        ...(work.state !== "dropped" && work.state !== "finished"
+          ? [
+              {
+                id: "drop",
+                label: t("actions.drop"),
+                icon: <CircleX size={18} aria-hidden />,
+                onSelect: () => void setState([work], "dropped"),
+              },
+            ]
+          : []),
+        ...(work.state === "finished" ? [] : ["separator" as const]),
+        ...(work.next
+          ? [
+              {
+                id: "read",
+                label: t("actions.markRead"),
+                icon: <CheckCheck size={18} aria-hidden />,
+                onSelect: () => void markRead([work]),
+              },
+            ]
+          : []),
+        ...(work.reading
+          ? [
+              {
+                id: "unread",
+                label: t("actions.markUnread"),
+                icon: <RotateCcw size={18} aria-hidden />,
+                onSelect: () => setForgetting(work),
+              },
+            ]
+          : []),
+        ...(work.series
+          ? [
+              "separator" as const,
+              {
+                id: "series",
+                label: t("actions.series"),
+                icon: <LibraryBig size={18} aria-hidden />,
+                link: <Link to="/series/$name" params={{ name: work.series }} />,
+              },
+            ]
+          : []),
+      ];
+    };
+    return { run, save: setSaving, itemsFor, setState, markRead };
+  }, [t]);
+
+  return (
+    <ActionsContext value={actions}>
+      {children}
+      {saving && <SaveDialog works={saving} run={actions.run} onClose={() => setSaving(null)} />}
+      {forgetting && (
+        <Dialog
+          title={t("actions.unreadTitle", { title: forgetting.title })}
+          text={t("actions.unreadText")}
+          onClose={() => setForgetting(null)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setForgetting(null)}>
+                {t("actions.cancel")}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setForgetting(null);
+                  void actions.run(async () => {
+                    const ids = (await chaptersOf(forgetting)).map(({ id }) => id);
+                    await api.markChapters(forgetting.id, ids, false);
+                  });
+                }}
+              >
+                {t("actions.markUnread")}
+              </Button>
+            </>
+          }
+        />
+      )}
+      {failed && (
+        <Toast
+          action={
+            <Button variant="ghost" onClick={() => setFailed(false)}>
+              {t("reader.dismiss")}
+            </Button>
+          }
+        >
+          {t("actions.failed")}
+        </Toast>
+      )}
+    </ActionsContext>
+  );
+}
+
+/** The three dots of a work. */
+export function WorkMenu({ work, className }: { work: WorkSummary; className: string }) {
+  const { t } = useTranslation();
+  const { itemsFor } = useWorkActions();
+  return (
+    <Menu label={t("actions.menu", { title: work.title })} className={className} items={itemsFor(work)}>
+      <Ellipsis size={20} aria-hidden />
+    </Menu>
+  );
+}
+
+function SaveDialog({
+  works,
+  run,
+  onClose,
+}: {
+  works: readonly WorkSummary[];
+  run: Actions["run"];
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { data } = useQuery(queries.lists);
+  const [name, setName] = useState("");
+  const lists = data?.filter((list) => list.rules === null);
+  const ids = works.map((work) => work.id);
+
+  const toggle = (list: List, isIn: boolean) => {
+    const others = list.workIds.filter((id) => !ids.includes(id));
+    // The ones that were there keep their place.
+    const next = isIn ? [...list.workIds, ...ids.filter((id) => !list.workIds.includes(id))] : others;
+    void run(() => api.setListWorks(list.id, next), refreshLists);
+  };
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim()) return;
+    const id = newId();
+    const isDone = await run(async () => {
+      await api.saveList(id, { name, rules: null });
+      await api.setListWorks(id, ids);
+    }, refreshLists);
+    if (isDone) setName("");
+  };
+
+  return (
+    <Dialog
+      title={
+        works.length === 1
+          ? t("actions.saveTitle", { title: works[0]!.title })
+          : t("actions.saveMany", { count: works.length })
+      }
+      onClose={onClose}
+      actions={
+        <Button variant="primary" onClick={onClose}>
+          {t("actions.done")}
+        </Button>
+      }
+    >
+      {lists && lists.length > 0 ? (
+        <ul className={styles.lists}>
+          {lists.map((list) => {
+            const there = ids.filter((id) => list.workIds.includes(id)).length;
+            return (
+              <li key={list.id}>
+                <Checkbox
+                  checked={there === ids.length}
+                  partial={there > 0 && there < ids.length}
+                  onChange={(isIn) => toggle(list, isIn)}
+                >
+                  <span className={styles.name}>{list.name}</span>
+                </Checkbox>
+                <span className={styles.count}>{list.workIds.length}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        lists && <p className={styles.count}>{t("actions.noLists")}</p>
+      )}
+      <form className={styles.create} onSubmit={create}>
+        <TextField
+          label={t("actions.newList")}
+          placeholder={t("actions.name")}
+          maxLength={80}
+          value={name}
+          onChange={setName}
+        />
+        <Button type="submit" disabled={!name.trim()}>
+          {t("actions.create")}
+        </Button>
+      </form>
+    </Dialog>
+  );
+}

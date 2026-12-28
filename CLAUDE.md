@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -21,7 +21,7 @@ The owner's own novel, outside of this repository, is the real test content. Tre
 ## Commands
 
 ```sh
-pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev
+pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev, with the invented works of scripts/samples.ts
 pnpm read           # reading version on 4300, data in .data/reading (read.cmd does the same)
 pnpm read:update    # run the checks, build, and replace the reading version
 pnpm check          # types, Biome, Stylelint, package boundaries and tests; run it before finishing

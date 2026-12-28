@@ -5,6 +5,9 @@ export type CoverProps = {
   title: string;
   authors?: string | undefined;
   src?: string | undefined;
+  /** The same cover in several widths, and the width it is shown at. */
+  srcSet?: string | undefined;
+  sizes?: string | undefined;
   /** Leave it out where the title is already written next to the cover. */
   alt?: string;
   className?: string | undefined;
@@ -12,11 +15,13 @@ export type CoverProps = {
 };
 
 /** A work's cover or, if it has none, one made from its title with a colour of its own. */
-export function Cover({ title, authors, src, alt = "", className, eager }: CoverProps) {
+export function Cover({ title, authors, src, srcSet, sizes, alt = "", className, eager }: CoverProps) {
   if (src) {
     return (
       <img
         className={cx(styles.cover, className)}
+        sizes={sizes}
+        srcSet={srcSet}
         src={src}
         alt={alt}
         loading={eager ? "eager" : "lazy"}

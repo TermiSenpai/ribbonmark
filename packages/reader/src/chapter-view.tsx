@@ -6,7 +6,6 @@ import {
   memo,
   type ReactNode,
   type Ref,
-  type SyntheticEvent,
   useId,
   useMemo,
   useRef,
@@ -17,6 +16,7 @@ import { Gallery } from "./gallery.tsx";
 import { InlineView, type NoteLink, PlainInline } from "./inline-view.tsx";
 import type { ReaderLabels } from "./labels.ts";
 import { BlockRibbon, MarksContext, type TextMark, useMarksByBlock } from "./marks.tsx";
+import { silenceOthers } from "./media-surface.tsx";
 import { MediaView } from "./media-view.tsx";
 import { type ViewerHandle, ViewerHost } from "./media-viewer.tsx";
 import { type NoteHandle, NotePopover } from "./note-popover.tsx";
@@ -148,12 +148,6 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
     </ReaderContext>
   );
 });
-
-function silenceOthers({ currentTarget, target }: SyntheticEvent<HTMLElement>) {
-  for (const media of currentTarget.querySelectorAll<HTMLMediaElement>("video, audio")) {
-    if (media !== target) media.pause();
-  }
-}
 
 type Context = { labels: ReaderLabels; note: NoteLink };
 

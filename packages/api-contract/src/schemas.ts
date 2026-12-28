@@ -24,6 +24,22 @@ export type Warning = z.infer<typeof warningSchema>;
 
 const isoDate = z.iso.datetime();
 
+/** How many of each kind there are in a chapter or in a work. */
+export const mediaCountsSchema = z.object({
+  images: z.number().int(),
+  animations: z.number().int(),
+  videos: z.number().int(),
+  audios: z.number().int(),
+});
+export type MediaCounts = z.infer<typeof mediaCountsSchema>;
+
+/** The first three follow from what has been read. The others are chosen, until it is opened again. */
+export const workStates = ["pending", "reading", "finished", "paused", "dropped"] as const;
+export const workStateSchema = z.enum(workStates);
+export type WorkState = z.infer<typeof workStateSchema>;
+export const manualStateSchema = z.enum(["paused", "dropped"]);
+export type ManualState = z.infer<typeof manualStateSchema>;
+
 export const readingSchema = z.object({
   chapterId: z.string(),
   chapterNumber: z.string(),
@@ -45,7 +61,10 @@ export const chapterSummarySchema = z.object({
   /** Who tells the chapter, if the text says it. */
   narrator: z.string().nullable(),
   words: z.number().int(),
+  media: mediaCountsSchema,
   addedAt: isoDate,
+  /** It appeared after the work was added. */
+  isNew: z.boolean(),
   progress: z.number(),
   finished: z.boolean(),
 });
@@ -63,14 +82,24 @@ export const workSummarySchema = z.object({
   genres: z.array(z.string()),
   tags: z.array(z.string()),
   contentWarnings: z.array(z.string()),
+  originalTitle: z.string().nullable(),
+  series: z.string().nullable(),
+  seriesNumber: z.number().nullable(),
+  year: z.number().int().nullable(),
+  /** Minimum age, as "12", or the name of a rating. */
+  ageRating: z.string().nullable(),
   coverAssetId: z.string().nullable(),
   words: z.number().int(),
   chapterCount: z.number().int(),
   addedAt: isoDate,
   /** False while the linked folder cannot be read. What was already read from it stays. */
   available: z.boolean(),
+  state: workStateSchema,
   reading: readingSchema.nullable(),
-  /** Chapters that appeared after the work was added, newest first. */
+  /** Chapter to open to go on: the first one not finished from where it was left. Null with all of them read. */
+  next: z.object({ id: z.string(), number: z.string() }).nullable(),
+  media: mediaCountsSchema,
+  /** The last chapters that appeared after the work was added and have not been opened, newest first. */
   newChapters: z.array(chapterSummarySchema),
 });
 export type WorkSummary = z.infer<typeof workSummarySchema>;
@@ -78,6 +107,11 @@ export type WorkSummary = z.infer<typeof workSummarySchema>;
 export const workDetailSchema = workSummarySchema.extend({
   chapters: z.array(chapterSummarySchema),
   warnings: z.array(warningSchema),
+  /** Its first lines, for when there is more to say than the synopsis. */
+  excerpt: z.string().nullable(),
+  /** Linked folder it is read from. */
+  folder: z.string().nullable(),
+  files: z.array(z.object({ path: z.string(), size: z.number().int(), modifiedAt: isoDate })),
 });
 export type WorkDetail = z.infer<typeof workDetailSchema>;
 
@@ -151,3 +185,102 @@ export const annotationSchema = annotationFields.extend({
   chapterAvailable: z.boolean(),
 });
 export type Annotation = z.infer<typeof annotationSchema>;
+
+export const workStateInputSchema = z.object({ state: manualStateSchema.nullable() });
+export const readChaptersInputSchema = z.object({
+  chapterIds: z.array(z.string()).min(1).max(10_000),
+  finished: z.boolean(),
+});
+
+export const albumItemSchema = z.object({
+  chapterId: z.string(),
+  chapterNumber: z.string(),
+  blockId: z.string(),
+  kind: z.enum(["image", "animation", "video", "audio"]),
+  assetId: z.string(),
+  /** Still picture of a video. */
+  posterId: z.string().nullable(),
+  title: z.string(),
+  width: z.number().int().nullable(),
+  height: z.number().int().nullable(),
+  spoiler: z.boolean(),
+  /** The reading has already got to it. */
+  reached: z.boolean(),
+});
+export type AlbumItem = z.infer<typeof albumItemSchema>;
+
+const names = z.array(z.string().max(200)).max(100);
+/** What a work must meet to be shown. Inside a field any value is enough; every field has to be met. */
+export const workFilterSchema = z
+  .object({
+    states: z.array(workStateSchema),
+    kinds: names,
+    genres: names,
+    tags: names,
+    authors: names,
+    languages: names,
+    media: z.array(z.enum(["images", "videos", "audios"])),
+    /** Reading time of the whole work. */
+    maxMinutes: z.number().int().positive(),
+  })
+  .partial();
+export type WorkFilter = z.infer<typeof workFilterSchema>;
+
+export const listInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  /** With filters, the list fills itself. */
+  rules: workFilterSchema.nullable(),
+});
+export type ListInput = z.infer<typeof listInputSchema>;
+export const listWorksInputSchema = z.object({ workIds: z.array(z.string()).max(10_000) });
+export const listSchema = listInputSchema.extend({
+  id: z.string(),
+  /** In the order they were given. Empty in an automatic list. */
+  workIds: z.array(z.string()),
+});
+export type List = z.infer<typeof listSchema>;
+
+export const libraryViews = ["grid", "list", "table"] as const;
+export const librarySorts = ["recent", "added", "title", "author", "progress", "length"] as const;
+export const preferencesSchema = z
+  .object({
+    library: z.object({ view: z.enum(libraryViews), sort: z.enum(librarySorts) }),
+    /** New chapters up to this moment are no longer announced. */
+    updatesSeenAt: isoDate,
+    /** Series shown in the library as one work. */
+    groupedSeries: z.array(z.string()).max(1000),
+    /** Series that do not offer their next book at the end of one. */
+    endingSeries: z.array(z.string()).max(1000),
+    /** Shows in the album what has not been read yet. */
+    albumShowsAll: z.boolean(),
+    /** Searches the text only up to where it has been read. */
+    searchWithinRead: z.boolean(),
+  })
+  .partial();
+export type Preferences = z.infer<typeof preferencesSchema>;
+
+const searchChapter = z.object({
+  workId: z.string(),
+  workTitle: z.string(),
+  chapterId: z.string(),
+  chapterNumber: z.string(),
+  chapterTitle: z.string().nullable(),
+});
+export const searchResultSchema = z.object({
+  chapters: z.array(searchChapter),
+  passages: z.array(
+    searchChapter.extend({
+      blockId: z.string(),
+      /** Where the match starts in the block, and the text around it. */
+      offset: z.number().int(),
+      before: z.string(),
+      match: z.string(),
+      after: z.string(),
+    }),
+  ),
+});
+export type SearchResult = z.infer<typeof searchResultSchema>;
+export type Passage = SearchResult["passages"][number];
+
+/** Widths a picture can be asked in. */
+export const imageWidths = [160, 320, 640, 1280] as const;

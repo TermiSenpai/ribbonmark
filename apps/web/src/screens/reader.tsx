@@ -1,12 +1,5 @@
 import { assetUrl, type Chapter, markColors, stillUrl, type WorkDetail } from "@app/api-contract";
-import {
-  ChapterView,
-  hasAnimations,
-  minutesToRead,
-  type ReaderLabels,
-  type Sound,
-  typographyStyle,
-} from "@app/reader";
+import { ChapterView, hasAnimations, minutesToRead, type Sound, typographyStyle } from "@app/reader";
 import {
   Button,
   ButtonLink,
@@ -25,8 +18,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ALargeSmall, Bookmark, List, Maximize, Minimize, Pause, Play } from "lucide-react";
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient } from "../api.ts";
+import { queries, queryClient, usePreferences } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
+import { nextInSeries } from "../connectors/catalogue.ts";
 import {
   chapterMeta,
   chapterName,
@@ -35,9 +29,11 @@ import {
   readingTime,
   sectionsOf,
 } from "../connectors/library.ts";
+import type { ReadTarget } from "../reading/target.ts";
 import { useAnimationsPaused } from "../reading/use-animations.ts";
 import { useBars } from "../reading/use-bars.ts";
 import { useChapterPosition } from "../reading/use-chapter-position.ts";
+import { useReaderLabels } from "../reading/use-reader-labels.ts";
 import { useReaderSettings } from "../reading/use-reader-settings.ts";
 import { useFullscreen, useWakeLock } from "../reading/use-screen.ts";
 import { useChapterNotes } from "./chapter-notes.tsx";
@@ -45,12 +41,12 @@ import { Problem, problemCode } from "./problem.tsx";
 import styles from "./reader.module.css";
 import { ReaderSettingsForm } from "./reader-settings-form.tsx";
 
-export function ReaderScreen({ chapterId, noteId }: { chapterId: string; noteId?: string | undefined }) {
+export function ReaderScreen({ chapterId, target }: { chapterId: string; target: ReadTarget }) {
   const chapter = useQuery(queries.chapter(chapterId));
   const work = useQuery({ ...queries.work(chapter.data?.workId ?? ""), enabled: chapter.data !== undefined });
   const error = chapter.error ?? work.error;
   if (chapter.data && work.data && (chapter.isFetchedAfterMount || chapter.isError)) {
-    return <OpenChapter chapter={chapter.data} work={work.data} noteId={noteId} />;
+    return <OpenChapter chapter={chapter.data} work={work.data} target={target} />;
   }
   if (!error) return null;
   const retry = () => {
@@ -62,15 +58,7 @@ export function ReaderScreen({ chapterId, noteId }: { chapterId: string; noteId?
 
 const RETURN_OFFER_MS = 20_000;
 
-function OpenChapter({
-  chapter,
-  work,
-  noteId,
-}: {
-  chapter: Chapter;
-  work: WorkDetail;
-  noteId: string | undefined;
-}) {
+function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDetail; target: ReadTarget }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
@@ -94,7 +82,7 @@ function OpenChapter({
     work,
     article,
     position,
-    noteId,
+    target,
     isReady: position.isReady && ready,
     onMove: bars.ignoreNextScroll,
     onWrite: showNotes,
@@ -407,7 +395,12 @@ function End({
   onAgain: () => void;
 }) {
   const { t } = useTranslation();
+  const { data: works } = useQuery(queries.works);
+  const { preferences, isLoaded } = usePreferences();
   const next = work.chapters.find((item) => item.id === chapter.nextId);
+  const offersBook =
+    !next && isLoaded && work.series !== null && !preferences.endingSeries?.includes(work.series);
+  const book = offersBook ? nextInSeries(work, works ?? []) : undefined;
   const read = work.chapters.reduce(
     (sum, item) =>
       sum + item.words * (item.finished || (item.id === chapter.id && finished) ? 1 : item.progress),
@@ -432,7 +425,7 @@ function End({
         againLabel={t("chapterEnd.again")}
         onAgain={onAgain}
         next={
-          next && {
+          (next && {
             meta: t("chapterEnd.next", { time: readingTime(next.words, t) }),
             title: chapterName(next, t),
             cover: coverOf(work),
@@ -445,7 +438,21 @@ function End({
                 {t("chapterEnd.keepReading")}
               </ButtonLink>
             ),
-          }
+          }) ??
+          (book && {
+            meta: t("chapterEnd.nextBook", { time: readingTime(book.words, t) }),
+            title: book.title,
+            cover: coverOf(book),
+            action: (
+              <ButtonLink
+                variant="primary"
+                size="lg"
+                link={<Link to="/works/$workId" params={{ workId: book.id }} />}
+              >
+                {t("chapterEnd.startNext")}
+              </ButtonLink>
+            ),
+          })
         }
         links={
           <>
@@ -459,55 +466,5 @@ function End({
         }
       />
     </div>
-  );
-}
-
-function useReaderLabels(): ReaderLabels {
-  const { t } = useTranslation();
-  return useMemo(
-    () => ({
-      unsupported: t("content.unsupported"),
-      mediaFailed: t("content.mediaFailed"),
-      retry: t("content.retry"),
-      download: t("content.download"),
-      openImage: t("content.openImage"),
-      moreImages: (count) => t("content.moreImages", { count }),
-      playAnimation: t("content.playAnimation"),
-      pauseAnimation: t("content.pauseAnimation"),
-      close: t("reader.close"),
-      footnotes: t("content.footnotes"),
-      backToText: t("content.backToText"),
-      footnote: (number) => t("content.footnote", { number }),
-      seeNote: t("notes.see"),
-      bookmark: t("notes.bookmark"),
-      callout: {
-        letter: t("content.letter"),
-        chat: t("content.chat"),
-        system: t("content.system"),
-        "author-note": t("content.author-note"),
-        spoiler: t("content.showSpoiler"),
-        details: t("content.details"),
-      },
-      player: {
-        play: t("player.play"),
-        pause: t("player.pause"),
-        mute: t("player.mute"),
-        unmute: t("player.unmute"),
-        position: t("player.position"),
-        speed: (rate) => t("player.speed", { rate }),
-        captions: t("player.captions"),
-        pictureInPicture: t("player.pictureInPicture"),
-        fullscreen: t("reader.fullscreen"),
-        exitFullscreen: t("reader.exitFullscreen"),
-      },
-      viewer: {
-        previous: t("viewer.previous"),
-        next: t("viewer.next"),
-        zoomIn: t("viewer.zoomIn"),
-        zoomOut: t("viewer.zoomOut"),
-        count: (number, total) => t("viewer.count", { number, total }),
-      },
-    }),
-    [t],
   );
 }

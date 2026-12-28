@@ -1,0 +1,55 @@
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-inline-size: 84rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.wide {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.filters {
+  flex: none;
+}
+
+.narrow {
+  display: none;
+}
+
+.panelActions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.time {
+  text-align: end;
+}
+
+@media (width < 45rem) {
+  .library {
+    gap: var(--space-4);
+  }
+
+  .wide,
+  .filters {
+    display: none;
+  }
+
+  .narrow {
+    display: flex;
+  }
+
+  .time {
+    display: none;
+  }
+}

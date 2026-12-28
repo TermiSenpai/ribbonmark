@@ -1,10 +1,11 @@
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import { cloneElement, type ReactNode, type Ref } from "react";
 import { cx } from "../cx.ts";
+import type { LinkElement } from "../link.ts";
+import { type CountItem, Counts } from "./badge.tsx";
 import { Cover, type CoverProps } from "./cover.tsx";
 import { ProgressBar } from "./progress-bar.tsx";
 import styles from "./work-rows.module.css";
-
-type LinkElement = ReactElement<{ className?: string; children?: ReactNode }>;
 
 export function Panel({
   title,
@@ -24,6 +25,19 @@ export function Panel({
       {children}
     </section>
   );
+}
+
+/** Leads from a section to everything in it. */
+export function MoreLink({ link, children }: { link: LinkElement; children: ReactNode }) {
+  return cloneElement(link, {
+    className: styles.more,
+    children: (
+      <>
+        {children}
+        <ChevronRight size={18} aria-hidden />
+      </>
+    ),
+  });
 }
 
 export type ContinueItem = {
@@ -46,7 +60,7 @@ export function ContinueList({ items }: { items: ContinueItem[] }) {
             children: (
               <>
                 <span className={styles.thumb}>
-                  <Cover {...item.cover} />
+                  <Cover {...item.cover} sizes="4rem" />
                 </span>
                 <span className={styles.text}>
                   <strong>{item.title}</strong>
@@ -68,7 +82,9 @@ export type UpdateItem = {
   kind: string;
   cover: CoverProps;
   link: LinkElement;
-  chapters: { id: string; label: string; age: string; link: LinkElement }[];
+  chapters: { id: string; label: string; shortLabel: string; age: string; link: LinkElement }[];
+  /** They are not news any more. */
+  isSeen?: boolean;
 };
 
 /** Works with new chapters: the newest in red, the one before in grey. */
@@ -78,7 +94,7 @@ export function UpdateGrid({ items }: { items: UpdateItem[] }) {
       {items.map((item) => (
         <li key={item.id} className={styles.update}>
           <span className={styles.art}>
-            <Cover {...item.cover} />
+            <Cover {...item.cover} sizes="(width < 45rem) 50vw, 7rem" />
           </span>
           <div className={styles.body}>
             <h3>{cloneElement(item.link, { children: item.title })}</h3>
@@ -87,10 +103,11 @@ export function UpdateGrid({ items }: { items: UpdateItem[] }) {
               {item.chapters.map((chapter, index) => (
                 <li key={chapter.id}>
                   {cloneElement(chapter.link, {
-                    className: cx(styles.chapter, index === 0 && styles.newest),
+                    className: cx(styles.chapter, index === 0 && !item.isSeen && styles.newest),
                     children: (
                       <>
-                        <span>{chapter.label}</span>
+                        <span className={styles.long}>{chapter.label}</span>
+                        <span className={styles.short}>{chapter.shortLabel}</span>
                         <span className={styles.age}>{chapter.age}</span>
                       </>
                     ),
@@ -105,25 +122,140 @@ export function UpdateGrid({ items }: { items: UpdateItem[] }) {
   );
 }
 
-export type WorkItem = { id: string; title: string; meta: string; cover: CoverProps; link: LinkElement };
+export type WorkItem = {
+  id: string;
+  title: string;
+  meta: string;
+  cover: CoverProps;
+  link: LinkElement;
+  progress?: { value: number; label: string } | undefined;
+  /** Under one cover there is more than one work. */
+  stacked?: boolean;
+};
 
-export function WorkGrid({ items }: { items: WorkItem[] }) {
+export function WorkGrid({
+  items,
+  size = "md",
+  oneRow = false,
+  ref,
+}: {
+  items: WorkItem[];
+  size?: "md" | "lg";
+  /** Only the ones that fit side by side. On phones, a row that slides. */
+  oneRow?: boolean;
+  ref?: Ref<HTMLUListElement>;
+}) {
   return (
-    <ul className={styles.works}>
+    <ul ref={ref} className={cx(styles.works, size === "lg" && styles.large, oneRow && styles.oneRow)}>
       {items.map((item) => (
         <li key={item.id}>
           {cloneElement(item.link, {
-            className: styles.work!,
+            className: styles.work,
             children: (
               <>
-                <span className={styles.poster}>
-                  <Cover {...item.cover} />
+                <span className={cx(styles.poster, item.stacked && styles.stacked)}>
+                  <Cover {...item.cover} sizes="(width < 45rem) 50vw, 12rem" />
                 </span>
                 <strong>{item.title}</strong>
                 <span className={styles.meta}>{item.meta}</span>
+                {item.progress && <ProgressBar value={item.progress.value} label={item.progress.label} />}
               </>
             ),
           })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The shape of a grid while its works arrive. */
+export function WorkGridPlaceholder({ label, count = 12 }: { label: string; count?: number }) {
+  return (
+    <div className={styles.works} role="status" aria-label={label}>
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className={styles.placeholder} aria-hidden>
+          <span className={styles.poster} />
+          <span />
+          <span />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export type WorkRowItem = WorkItem & {
+  /** At the end of the row: how long it is, a badge or what can be done with it. */
+  aside?: ReactNode;
+};
+
+/** Works one under another. Only its title is the link, so the row can hold other controls. */
+export function WorkRows({ items, ref }: { items: WorkRowItem[]; ref?: Ref<HTMLUListElement> }) {
+  return (
+    <ul ref={ref} className={styles.rows}>
+      {items.map((item) => (
+        <li key={item.id}>
+          <WorkRow {...item} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function WorkRow({ title, meta, cover, link, progress, aside }: Omit<WorkRowItem, "id" | "stacked">) {
+  return (
+    <div className={cx(styles.row, styles.wide)}>
+      <span className={styles.thumb}>
+        <Cover {...cover} sizes="4rem" />
+      </span>
+      <span className={styles.text}>
+        {cloneElement(link, { className: styles.cover, children: <strong>{title}</strong> })}
+        <span className={styles.meta}>{meta}</span>
+        {progress && (
+          <span className={styles.bar}>
+            <ProgressBar value={progress.value} label={progress.label} />
+          </span>
+        )}
+      </span>
+      {aside && <span className={styles.aside}>{aside}</span>}
+    </div>
+  );
+}
+
+export type StoryItem = {
+  id: string;
+  title: string;
+  meta: string;
+  /** Its first lines. The first story shows them instead of its data. */
+  excerpt?: string | undefined;
+  /** Language of those lines. */
+  language?: string;
+  counts: CountItem[];
+  cover: CoverProps;
+  link: LinkElement;
+};
+
+/** Works to come into through what they have: the first one with its first lines. */
+export function StoryCards({ items }: { items: StoryItem[] }) {
+  return (
+    <ul className={styles.stories}>
+      {items.map((item) => (
+        <li key={item.id} className={cx(styles.story, item.excerpt && styles.lead)}>
+          <span className={styles.art}>
+            <Cover {...item.cover} sizes="14rem" />
+          </span>
+          <div className={styles.storyText}>
+            <h3>{cloneElement(item.link, { className: styles.cover, children: item.title })}</h3>
+            {item.excerpt ? (
+              <p className={styles.excerpt} lang={item.language}>
+                {item.excerpt}
+              </p>
+            ) : (
+              <p className={styles.meta}>{item.meta}</p>
+            )}
+            <div className={styles.counts}>
+              <Counts items={item.counts} />
+            </div>
+          </div>
         </li>
       ))}
     </ul>

@@ -30,6 +30,7 @@ legend.label {
 }
 
 .hidden,
+.view input,
 .chip input,
 .theme input {
   position: absolute;
@@ -39,6 +40,38 @@ legend.label {
   margin: 0;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.views {
+  display: flex;
+  gap: 0.625rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &:has(:checked) {
+    background: var(--color-surface-pressed);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
 .chips {
@@ -225,6 +258,170 @@ legend.label {
     font-size: var(--type-body);
     font-weight: 600;
     text-align: center;
+  }
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  & label {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  &.divided {
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+
+.switchLabel {
+  color: var(--color-text-muted);
+  font-size: var(--type-body);
+
+  &.strong {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  inline-size: 3rem;
+  block-size: 1.75rem;
+  margin: 0;
+  border-radius: var(--radius-full);
+  appearance: none;
+  background: var(--color-switch-off);
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &::before {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-start: 0.25rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    background: var(--color-knob);
+    content: "";
+    transition: translate 0.15s;
+  }
+
+  &:checked {
+    background: var(--color-accent);
+
+    &::before {
+      translate: 1.25rem;
+    }
+
+    &:dir(rtl)::before {
+      translate: -1.25rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid ButtonBorder;
+
+    &:checked {
+      background: Highlight;
+    }
+
+    &::before {
+      background: ButtonText;
+    }
+  }
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.box {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    border: 1.5px solid var(--color-text-muted);
+    border-radius: 6px;
+    appearance: none;
+    cursor: pointer;
+
+    &:is(:checked, :indeterminate) {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+  }
+
+  & svg {
+    position: relative;
+    visibility: hidden;
+    color: var(--color-on-accent);
+    pointer-events: none;
+  }
+
+  & :is(:checked, :indeterminate) + svg {
+    visibility: visible;
+  }
+}
+
+.field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-md);
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-size: 1rem;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  &[aria-invalid] {
+    border-color: var(--color-danger);
+  }
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.search {
+  position: relative;
+  min-inline-size: 0;
+
+  & .field {
+    padding-inline-start: 2.75rem;
+  }
+
+  & svg {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.875rem;
+    margin-block: auto;
+    color: var(--color-text-muted);
+    pointer-events: none;
   }
 }
 

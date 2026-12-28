@@ -1,0 +1,90 @@
+.carousel {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+  border-radius: var(--radius-xl);
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: manipulation pan-x pan-y;
+}
+
+.slide {
+  display: grid;
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.lines {
+  display: flex;
+
+  & button {
+    display: grid;
+    align-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.5rem;
+    padding-inline: 0.1875rem;
+    transition: inline-size 0.2s;
+
+    &::before {
+      block-size: 4px;
+      border-radius: var(--radius-full);
+      background: var(--color-switch-off);
+      content: "";
+    }
+
+    &:hover::before {
+      background: var(--color-text-muted);
+    }
+
+    &[aria-current] {
+      inline-size: 2.125rem;
+
+      &::before {
+        background: var(--color-accent);
+      }
+    }
+  }
+}
+
+.status {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (width < 45rem) {
+  .arrow {
+    display: none;
+  }
+
+  .controls {
+    min-block-size: 2rem;
+  }
+}

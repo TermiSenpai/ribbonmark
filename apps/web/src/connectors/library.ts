@@ -1,21 +1,29 @@
 import {
-  assetUrl,
   type ChapterSummary,
-  type Reading,
-  type WorkDetail,
+  imageWidths,
+  type MediaCounts,
+  sizedUrl,
+  type WorkState,
   type WorkSummary,
 } from "@app/api-contract";
 import { allBlocks, blockText, type ContentDocument } from "@app/content";
 import { formatReadingTime, formatTimeAgo } from "@app/i18n";
 import { WORDS_PER_MINUTE } from "@app/reader";
-import type { CoverProps } from "@app/ui";
+import type { BadgeTone, CountItem, CoverProps } from "@app/ui";
 import type { TFunction } from "i18next";
 import { kindText, statusText } from "../i18n.ts";
+import { minutesOf, progressOfWork } from "./catalogue.ts";
 
 export const coverOf = (work: Pick<WorkSummary, "title" | "authors" | "coverAssetId">): CoverProps => ({
   title: work.title,
   authors: work.authors.join(", ") || undefined,
-  src: work.coverAssetId ? assetUrl(work.coverAssetId) : undefined,
+  ...(work.coverAssetId && imageOf(work.coverAssetId)),
+});
+
+/** A picture in every width the server has it. The browser takes the one it needs. */
+export const imageOf = (assetId: string) => ({
+  src: sizedUrl(assetId, 640),
+  srcSet: imageWidths.map((width) => `${sizedUrl(assetId, width)} ${width}w`).join(", "),
 });
 
 export const readingTime = (words: number, t: TFunction) => formatReadingTime(words / WORDS_PER_MINUTE, t);
@@ -52,29 +60,84 @@ export const workMeta = (work: WorkSummary, t: TFunction) =>
     readingTime(work.words, t),
   ].join(", ");
 
-export const readingMeta = (reading: Reading, language: string, t: TFunction) =>
-  `${t("work.chapterShort", { number: reading.chapterNumber })}, ${formatTimeAgo(new Date(reading.readAt), language, t)}`;
+const timeLeft = (work: WorkSummary, t: TFunction) =>
+  formatReadingTime(minutesOf(work) * (1 - progressOfWork(work)), t);
 
-export const progressOf = (reading: Reading) => (reading.chapterFinished ? 1 : reading.chapterProgress);
+/** What a work is and how it stands, in one line. */
+export function workLine(work: WorkSummary, t: TFunction): string {
+  const isSingle = work.chapterCount === 1;
+  const place: Record<WorkState, () => string> = {
+    pending: () => (isSingle ? readingTime(work.words, t) : t("work.chapters", { count: work.chapterCount })),
+    reading: () =>
+      isSingle || !work.next
+        ? t("work.left", { time: timeLeft(work, t) })
+        : t("work.chapterOf", { number: work.next.number, total: work.chapterCount }),
+    finished: () => t("state.finished").toLocaleLowerCase(),
+    paused: () => t("state.paused").toLocaleLowerCase(),
+    dropped: () => t("state.dropped").toLocaleLowerCase(),
+  };
+  return `${kindText(t, work.kind)}, ${place[work.state]()}`;
+}
+
+/** Who wrote it, when, and its place in a series. */
+export function bylineOf(work: WorkSummary, t: TFunction): string {
+  const { series, seriesNumber, year } = work;
+  const authors = [...work.authors, year].filter((part) => part !== null).join(", ");
+  const place =
+    series &&
+    (seriesNumber === null
+      ? t("work.ofSeries", { series })
+      : t("work.book", { series, number: seriesNumber }));
+  return [authors, place].filter(Boolean).join(". ");
+}
+
+export const percentOf = (value: number) =>
+  value >= 1 ? 100 : Math.min(99, Math.round(Math.max(0, value) * 100));
+
+/** For the bar of a work. Without having started, there is no bar. */
+export const progressOf = (work: WorkSummary, t: TFunction) =>
+  work.reading && work.state !== "pending"
+    ? { value: progressOfWork(work), label: t("work.progress") }
+    : undefined;
+
+export function progressText(work: WorkSummary, t: TFunction): string {
+  const percent = percentOf(progressOfWork(work));
+  return percent === 100
+    ? t("work.read", { percent })
+    : t("work.readLeft", { percent, time: timeLeft(work, t) });
+}
+
+export const lastReadText = (readAt: string, chapter: string, language: string, t: TFunction) =>
+  `${t("work.chapterShort", { number: chapter })}, ${formatTimeAgo(new Date(readAt), language, t)}`;
+
+export const stateTones: Record<WorkState, BadgeTone> = {
+  pending: "neutral",
+  reading: "info",
+  finished: "success",
+  paused: "warning",
+  dropped: "neutral",
+};
+
+/** How many pictures, videos and audios there are, without the ones there are none of. */
+export const countsOf = (media: MediaCounts, t: TFunction): CountItem[] =>
+  (["images", "animations", "videos", "audios"] as const)
+    .filter((kind) => media[kind] > 0)
+    .map((kind) => ({ kind, label: t(`media.${kind}`, { count: media[kind] }) }));
+export const mediaTotal = ({ images, animations, videos, audios }: MediaCounts) =>
+  images + animations + videos + audios;
 
 /** A chapter that arrived later and has not been opened yet. */
 export const isUnread = (chapter: ChapterSummary) => !chapter.finished && chapter.progress === 0;
 
-/** Most recently read first, then the most recently added. */
-export const byRecentReading = (works: WorkSummary[]) =>
-  works.toSorted((a, b) => (b.reading?.readAt ?? b.addedAt).localeCompare(a.reading?.readAt ?? a.addedAt));
-
 export type ReadAction = { chapterId: string; label: string } | null;
 
 /** Where the main button of a work leads, and what it says. */
-export function readAction(work: WorkDetail, t: TFunction): ReadAction {
-  const { chapters, reading } = work;
-  const [first] = chapters;
-  if (!first) return null;
-  if (!reading) return { chapterId: first.id, label: t("work.start") };
-  if (!reading.chapterFinished) return { chapterId: reading.chapterId, label: t("work.continue") };
-  const next = chapters[chapters.findIndex((chapter) => chapter.id === reading.chapterId) + 1];
-  return next
-    ? { chapterId: next.id, label: t("work.readNext") }
-    : { chapterId: reading.chapterId, label: t("work.readAgain") };
+export function readAction(work: WorkSummary, t: TFunction): ReadAction {
+  const { next, reading } = work;
+  if (!next) return reading && { chapterId: reading.chapterId, label: t("work.readAgain") };
+  if (!reading) return { chapterId: next.id, label: t("work.start") };
+  return {
+    chapterId: next.id,
+    label: work.chapterCount === 1 ? t("work.continue") : t("work.continueAt", { number: next.number }),
+  };
 }

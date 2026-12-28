@@ -1,40 +1,226 @@
-import type { Chapter, ChapterSummary, Reading, WorkDetail, WorkSummary } from "@app/api-contract";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import type {
+  AlbumItem,
+  Chapter,
+  ChapterSummary,
+  MediaCounts,
+  Reading,
+  WorkDetail,
+  WorkState,
+  WorkSummary,
+} from "@app/api-contract";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/database.ts";
-import { chapterRevisions, chapters, linkedFolders, readingPositions, works } from "../db/schema.ts";
+import {
+  chapterMedia,
+  chapterRevisions,
+  chapters,
+  linkedFolders,
+  readingPositions,
+  sourceFiles,
+  workStates,
+  works,
+} from "../db/schema.ts";
+import { NEVER_OPENED } from "../organization.ts";
 
-type Row = {
-  chapters: typeof chapters.$inferSelect;
-  reading_positions: typeof readingPositions.$inferSelect | null;
+/** Enough to tell what is new without sending the whole index of every work. */
+const MAX_NEW_CHAPTERS = 10;
+const EXCERPT_LENGTH = 400;
+
+const noMedia = (): MediaCounts => ({ images: 0, animations: 0, videos: 0, audios: 0 });
+const mediaField = { image: "images", animation: "animations", video: "videos", audio: "audios" } as const;
+
+/** Counts from rows of one kind each. */
+function countMedia(rows: { owner: string; kind: AlbumItem["kind"]; count: number }[]) {
+  const result = new Map<string, MediaCounts>();
+  for (const { owner, kind, count } of rows) {
+    const counts = result.get(owner) ?? noMedia();
+    counts[mediaField[kind]] += count;
+    result.set(owner, counts);
+  }
+  return result;
+}
+
+type Totals = { workId: string; chapterCount: number; words: number; read: number; finished: number };
+type Latest = {
+  workId: string;
+  id: string;
+  number: string;
+  title: string | null;
+  progress: number;
+  finishedAt: number | null;
+  readAt: number;
+};
+type ChapterRow = {
+  workId: string;
+  id: string;
+  number: string;
+  title: string | null;
+  narrator: string | null;
+  words: number;
+  initial: number;
+  createdAt: number;
+  progress: number | null;
+  finishedAt: number | null;
 };
 
-export function listWorks(db: Db, userId: string): WorkSummary[] {
+const progressOf = sql`json_extract(p.locator, '$.chapterProgress')`;
+
+/** Every work, or only one. It is read in a few passes: a library may have thousands. */
+function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
+  const ofWork = workId === undefined ? sql`` : sql`and c.work_id = ${workId}`;
+  const positions = sql`left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}`;
+  const byWork = <T extends { workId: string }>(rows: T[]) => new Map(rows.map((row) => [row.workId, row]));
+
+  const totals = byWork(
+    db.all<Totals>(sql`
+      select c.work_id as workId, count(*) as chapterCount, sum(c.words) as words,
+        sum(case when p.finished_at is not null then c.words else c.words * ifnull(${progressOf}, 0) end) as read,
+        count(p.finished_at) as finished
+      from chapters c ${positions}
+      where c.removed_at is null ${ofWork} group by c.work_id`),
+  );
+  const latest = byWork(
+    db.all<Latest>(sql`
+      select * from (
+        select c.work_id as workId, c.id, c.number, c.title, ${progressOf} as progress,
+          p.finished_at as finishedAt, p.read_at as readAt,
+          row_number() over (partition by c.work_id order by p.read_at desc, c.sort desc) as place
+        from reading_positions p join chapters c on c.id = p.chapter_id
+        where p.user_id = ${userId} and c.removed_at is null ${ofWork}
+      ) where place = 1`),
+  );
+  const next = byWork(
+    db.all<{ workId: string; id: string; number: string }>(sql`
+      with last as (
+        select work_id, sort, max(read_at) from (
+          select c.work_id, c.sort, p.read_at from reading_positions p join chapters c on c.id = p.chapter_id
+          where p.user_id = ${userId} and c.removed_at is null ${ofWork} order by c.sort desc
+        ) group by work_id
+      )
+      select workId, id, number from (
+        select c.work_id as workId, c.id, c.number,
+          row_number() over (partition by c.work_id order by c.sort < ifnull(l.sort, 0), c.sort) as place
+        from chapters c ${positions} left join last l on l.work_id = c.work_id
+        where c.removed_at is null and p.finished_at is null ${ofWork}
+      ) where place = 1`),
+  );
+  const recent = Map.groupBy(
+    db.all<ChapterRow>(sql`
+      select * from (
+        select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.initial,
+          c.created_at as createdAt, null as progress, null as finishedAt,
+          row_number() over (partition by c.work_id order by c.sort desc) as place
+        from chapters c ${positions}
+        where c.initial = 0 and c.removed_at is null and p.chapter_id is null ${ofWork}
+      ) where place <= ${MAX_NEW_CHAPTERS} order by place`),
+    (row) => row.workId,
+  );
+  const media = countMedia(
+    db.all(sql`
+      select c.work_id as owner, m.kind, count(*) as count
+      from chapter_media m join chapters c on c.id = m.chapter_id
+      where c.removed_at is null ${ofWork} group by c.work_id, m.kind`),
+  );
+
   return db
     .select()
     .from(works)
     .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
-    .orderBy(asc(works.createdAt))
+    .leftJoin(workStates, and(eq(workStates.workId, works.id), eq(workStates.userId, userId)))
+    .where(workId === undefined ? undefined : eq(works.id, workId))
+    .orderBy(asc(works.createdAt), asc(works.id))
     .all()
-    .map((row) => summarize(row.works, row.linked_folders, visibleChapters(db, userId, row.works.id)));
+    .map(({ works: { createdAt, ...work }, linked_folders: folder, work_states: chosen }) => {
+      const total = totals.get(work.id);
+      const last = latest.get(work.id);
+      const reading = last && total ? currentReading(last, total) : null;
+      const toRead = next.get(work.id);
+      return {
+        ...work,
+        words: total?.words ?? 0,
+        chapterCount: total?.chapterCount ?? 0,
+        addedAt: createdAt.toISOString(),
+        available: folder?.available ?? true,
+        state: stateOf(reading, total, chosen),
+        reading,
+        next: toRead ? { id: toRead.id, number: toRead.number } : null,
+        media: media.get(work.id) ?? noMedia(),
+        newChapters: (recent.get(work.id) ?? []).map((row) => summarizeChapter(row, noMedia())),
+      };
+    });
 }
 
+export const listWorks = (db: Db, userId: string): WorkSummary[] => summaries(db, userId);
+
 export function getWork(db: Db, userId: string, workId: string): WorkDetail | null {
-  const row = db
-    .select()
-    .from(works)
-    .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
-    .where(eq(works.id, workId))
-    .get();
-  if (!row) return null;
-  const rows = visibleChapters(db, userId, workId);
+  const [summary] = summaries(db, userId, workId);
+  if (!summary) return null;
+  const rows = db.all<ChapterRow & { warnings: string }>(sql`
+    select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.initial, c.warnings,
+      c.created_at as createdAt, ${progressOf} as progress, p.finished_at as finishedAt
+    from chapters c left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}
+    where c.work_id = ${workId} and c.removed_at is null order by c.sort, c.source_file`);
+  const media = countMedia(
+    db.all(sql`
+      select m.chapter_id as owner, m.kind, count(*) as count
+      from chapter_media m join chapters c on c.id = m.chapter_id
+      where c.work_id = ${workId} group by m.chapter_id, m.kind`),
+  );
+  const folder = db.select().from(linkedFolders).where(eq(linkedFolders.workId, workId)).get();
   return {
-    ...summarize(row.works, row.linked_folders, rows),
-    chapters: rows.map(summarizeChapter),
-    warnings: [
-      ...(row.linked_folders?.warnings ?? []),
-      ...rows.flatMap(({ chapters: chapter }) => chapter.warnings),
-    ],
+    ...summary,
+    chapters: rows.map((row) => summarizeChapter(row, media.get(row.id) ?? noMedia())),
+    warnings: [...(folder?.warnings ?? []), ...rows.flatMap((row) => JSON.parse(row.warnings))],
+    excerpt: rows[0] ? firstLines(db, rows[0].id) : null,
+    folder: folder?.path ?? null,
+    files: sourceFilesOf(db, workId),
   };
+}
+
+function sourceFilesOf(db: Db, workId: string): WorkDetail["files"] {
+  const texts = db
+    .select({ path: chapters.sourceFile, size: chapters.sourceSize, modifiedMs: chapters.sourceModifiedMs })
+    .from(chapters)
+    .where(and(eq(chapters.workId, workId), isNull(chapters.removedAt)))
+    .orderBy(asc(chapters.sort))
+    .all();
+  const media = db
+    .select({ path: sourceFiles.path, size: sourceFiles.size, modifiedMs: sourceFiles.modifiedMs })
+    .from(sourceFiles)
+    .where(eq(sourceFiles.workId, workId))
+    .orderBy(asc(sourceFiles.path))
+    .all();
+  return [...texts, ...media].flatMap(({ path, size, modifiedMs }) =>
+    path === null ? [] : [{ path, size: size ?? 0, modifiedAt: new Date(modifiedMs ?? 0).toISOString() }],
+  );
+}
+
+function firstLines(db: Db, chapterId: string): string | null {
+  const row = db.get<{ text: string } | undefined>(sql`
+    select text from search_blocks where chapter_id = ${chapterId} and type = 'paragraph' order by id limit 1`);
+  if (!row) return null;
+  const text = row.text.replaceAll("\n", " ");
+  return text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH).replace(/\s+\S*$/, "")}…` : text;
+}
+
+export function getAlbum(db: Db, userId: string, workId: string): AlbumItem[] {
+  return db
+    .select({ media: chapterMedia, number: chapters.number, position: readingPositions })
+    .from(chapterMedia)
+    .innerJoin(chapters, eq(chapters.id, chapterMedia.chapterId))
+    .leftJoin(
+      readingPositions,
+      and(eq(readingPositions.chapterId, chapters.id), eq(readingPositions.userId, userId)),
+    )
+    .where(and(eq(chapters.workId, workId), isNull(chapters.removedAt)))
+    .orderBy(asc(chapters.sort), asc(chapterMedia.position))
+    .all()
+    .map(({ media: { position: _, progress, ...item }, number, position }) => ({
+      ...item,
+      chapterNumber: number,
+      reached:
+        position !== null && (position.finishedAt !== null || progress <= position.locator.chapterProgress),
+    }));
 }
 
 export function getChapter(db: Db, userId: string, chapterId: string): Chapter | null {
@@ -46,9 +232,18 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
     .where(and(eq(chapterRevisions.chapterId, chapterId), eq(chapterRevisions.revision, chapter.revision)))
     .get();
   if (!revision) return null;
-  const siblings = visibleChapters(db, userId, chapter.workId);
-  const index = siblings.findIndex((row) => row.chapters.id === chapterId);
-  const position = siblings[index]?.reading_positions;
+  const siblings = db
+    .select({ id: chapters.id })
+    .from(chapters)
+    .where(and(eq(chapters.workId, chapter.workId), isNull(chapters.removedAt)))
+    .orderBy(asc(chapters.sort), asc(chapters.sourceFile))
+    .all();
+  const index = siblings.findIndex((row) => row.id === chapterId);
+  const position = db
+    .select()
+    .from(readingPositions)
+    .where(and(eq(readingPositions.chapterId, chapterId), eq(readingPositions.userId, userId)))
+    .get();
   return {
     id: chapter.id,
     workId: chapter.workId,
@@ -57,83 +252,49 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
     revision: chapter.revision,
     words: chapter.words,
     document: revision.document,
-    position: position
-      ? {
-          locator: position.locator,
-          readAt: position.readAt.toISOString(),
-          finished: position.finishedAt !== null,
-        }
-      : null,
-    previousId: siblings[index - 1]?.chapters.id ?? null,
-    nextId: index === -1 ? null : (siblings[index + 1]?.chapters.id ?? null),
+    position:
+      position && position.readAt > NEVER_OPENED
+        ? {
+            locator: position.locator,
+            readAt: position.readAt.toISOString(),
+            finished: position.finishedAt !== null,
+          }
+        : null,
+    previousId: siblings[index - 1]?.id ?? null,
+    nextId: index === -1 ? null : (siblings[index + 1]?.id ?? null),
   };
 }
 
-function visibleChapters(db: Db, userId: string, workId: string): Row[] {
-  return db
-    .select()
-    .from(chapters)
-    .leftJoin(
-      readingPositions,
-      and(eq(readingPositions.chapterId, chapters.id), eq(readingPositions.userId, userId)),
-    )
-    .where(and(eq(chapters.workId, workId), isNull(chapters.removedAt)))
-    .orderBy(asc(chapters.sort), asc(chapters.sourceFile))
-    .all();
-}
+const summarizeChapter = (row: ChapterRow, media: MediaCounts): ChapterSummary => ({
+  id: row.id,
+  number: row.number,
+  title: row.title,
+  narrator: row.narrator,
+  words: row.words,
+  media,
+  addedAt: new Date(row.createdAt).toISOString(),
+  isNew: row.initial === 0,
+  progress: row.progress ?? 0,
+  finished: row.finishedAt !== null,
+});
 
-function summarizeChapter({ chapters: chapter, reading_positions: position }: Row): ChapterSummary {
-  return {
-    id: chapter.id,
-    number: chapter.number,
-    title: chapter.title,
-    narrator: chapter.narrator,
-    words: chapter.words,
-    addedAt: chapter.createdAt.toISOString(),
-    progress: position?.locator.chapterProgress ?? 0,
-    finished: position?.finishedAt != null,
-  };
-}
+const currentReading = (last: Latest, total: Totals): Reading => ({
+  chapterId: last.id,
+  chapterNumber: last.number,
+  chapterTitle: last.title,
+  chapterProgress: last.progress,
+  chapterFinished: last.finishedAt !== null,
+  workProgress: total.words === 0 ? 0 : total.read / total.words,
+  // A chapter marked as read without opening it only has the date of the mark.
+  readAt: new Date(last.readAt || (last.finishedAt ?? 0)).toISOString(),
+});
 
-function summarize(
-  work: typeof works.$inferSelect,
-  folder: typeof linkedFolders.$inferSelect | null,
-  rows: Row[],
-): WorkSummary {
-  const { createdAt, ...fields } = work;
-  return {
-    ...fields,
-    words: rows.reduce((sum, row) => sum + row.chapters.words, 0),
-    chapterCount: rows.length,
-    addedAt: createdAt.toISOString(),
-    available: folder?.available ?? true,
-    reading: currentReading(rows),
-    newChapters: rows
-      .filter((row) => !row.chapters.initial)
-      .map(summarizeChapter)
-      .reverse(),
-  };
-}
-
-function currentReading(rows: Row[]): Reading | null {
-  let latest: { chapter: Row["chapters"]; position: NonNullable<Row["reading_positions"]> } | null = null;
-  let read = 0;
-  let total = 0;
-  for (const { chapters: chapter, reading_positions: position } of rows) {
-    total += chapter.words;
-    if (!position) continue;
-    read += chapter.words * (position.finishedAt ? 1 : position.locator.chapterProgress);
-    if (!latest || position.readAt > latest.position.readAt) latest = { chapter, position };
-  }
-  if (!latest) return null;
-  const { chapter, position } = latest;
-  return {
-    chapterId: chapter.id,
-    chapterNumber: chapter.number,
-    chapterTitle: chapter.title,
-    chapterProgress: position.locator.chapterProgress,
-    chapterFinished: position.finishedAt !== null,
-    workProgress: total === 0 ? 0 : read / total,
-    readAt: position.readAt.toISOString(),
-  };
+function stateOf(
+  reading: Reading | null,
+  total: Totals | undefined,
+  chosen: typeof workStates.$inferSelect | null,
+): WorkState {
+  if (chosen && (!reading || Date.parse(reading.readAt) <= chosen.updatedAt.getTime())) return chosen.state;
+  if (!reading || !total) return "pending";
+  return total.finished === total.chapterCount ? "finished" : "reading";
 }

@@ -12,6 +12,11 @@ synopsis: "Un faro."
 genres: [fantasía]
 tags: [mar]
 contentWarnings: [muerte]
+originalTitle: The salt
+series: La costa sin mar
+seriesNumber: 1.5
+year: 2026
+ageRating: +12
 `);
   expect(warnings).toEqual([]);
   expect(work).toEqual({
@@ -25,6 +30,11 @@ contentWarnings: [muerte]
     genres: ["fantasía"],
     tags: ["mar"],
     contentWarnings: ["muerte"],
+    originalTitle: "The salt",
+    series: "La costa sin mar",
+    seriesNumber: 1.5,
+    year: 2026,
+    ageRating: "12",
   });
 });
 

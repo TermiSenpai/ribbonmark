@@ -1,4 +1,12 @@
-import type { AnnotationInput, ReaderSettings, Warning } from "@app/api-contract";
+import type {
+  AlbumItem,
+  AnnotationInput,
+  ManualState,
+  Preferences,
+  ReaderSettings,
+  Warning,
+  WorkFilter,
+} from "@app/api-contract";
 import type { Anchor, ContentDocument, Locator } from "@app/content";
 import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
@@ -24,6 +32,11 @@ export const works = sqliteTable("works", {
   genres: strings("genres"),
   tags: strings("tags"),
   contentWarnings: strings("content_warnings"),
+  originalTitle: text("original_title"),
+  series: text("series"),
+  seriesNumber: real("series_number"),
+  year: integer("year"),
+  ageRating: text("age_rating"),
   coverAssetId: text("cover_asset_id"),
   createdAt: time("created_at").notNull(),
 });
@@ -94,6 +107,8 @@ export const chapters = sqliteTable(
     warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
     revision: integer("revision").notNull(),
     words: integer("words").notNull(),
+    /** Revision whose text and media can be searched. */
+    indexedRevision: integer("indexed_revision").notNull().default(0),
     /** The chapter was already there when the work was added. */
     initial: integer("initial", { mode: "boolean" }).notNull(),
     createdAt: time("created_at").notNull(),
@@ -170,3 +185,97 @@ export const readerSettings = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.scope] })],
 );
+
+/**
+ * Text of every chapter, block by block. `search_index` is an FTS5 table over `title` and `text`, kept
+ * in step by the triggers of its migration. The title of the chapter is one more row, without text.
+ */
+export const searchBlocks = sqliteTable(
+  "search_blocks",
+  {
+    id: integer("id").primaryKey(),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    blockId: text("block_id").notNull(),
+    type: text("type").notNull(),
+    /** 0..1, where it starts in the chapter. */
+    progress: real("progress").notNull(),
+    title: text("title").notNull(),
+    text: text("text").notNull(),
+  },
+  (table) => [index("search_blocks_by_chapter").on(table.chapterId)],
+);
+
+/** Pictures, animations, videos and audios of the current text of every chapter. */
+export const chapterMedia = sqliteTable(
+  "chapter_media",
+  {
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    blockId: text("block_id").notNull(),
+    kind: text("kind").$type<AlbumItem["kind"]>().notNull(),
+    assetId: text("asset_id").notNull(),
+    posterId: text("poster_id"),
+    title: text("title").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    progress: real("progress").notNull(),
+    spoiler: integer("spoiler", { mode: "boolean" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.chapterId, table.position] })],
+);
+
+/** What cannot be told from the reading: that someone left a work for later, or for good. */
+export const workStates = sqliteTable(
+  "work_states",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    state: text("state").$type<ManualState>().notNull(),
+    updatedAt: time("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.workId] })],
+);
+
+export const lists = sqliteTable(
+  "lists",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Filters of an automatic list. Null when its works are chosen by hand. */
+    rules: text("rules", { mode: "json" }).$type<WorkFilter>(),
+    createdAt: time("created_at").notNull(),
+  },
+  (table) => [index("lists_by_user").on(table.userId)],
+);
+
+export const listWorks = sqliteTable(
+  "list_works",
+  {
+    listId: text("list_id")
+      .notNull()
+      .references(() => lists.id, { onDelete: "cascade" }),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.listId, table.workId] })],
+);
+
+export const preferences = sqliteTable("preferences", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  values: text("values", { mode: "json" }).$type<Preferences>().notNull(),
+});

@@ -1,33 +1,55 @@
 import type { WorkSummary } from "@app/api-contract";
-import { formatTimeAgo } from "@app/i18n";
-import { ButtonLink, ContinueList, cx, EmptyState, FeaturedWork, Panel, UpdateGrid, WorkGrid } from "@app/ui";
+import {
+  ButtonLink,
+  Carousel,
+  ChipGroup,
+  ContinueList,
+  cx,
+  EmptyState,
+  FeaturedWork,
+  IconButton,
+  MoreLink,
+  Panel,
+  StoryCards,
+  UpdateGrid,
+  WorkGrid,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { LibraryBig } from "lucide-react";
+import { BookmarkPlus, LibraryBig } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { queries } from "../api.ts";
+import { queries, usePreferences } from "../api.ts";
+import { featuredOf, mediaKinds, sortWorks, updatesByDay } from "../connectors/catalogue.ts";
 import {
-  byRecentReading,
+  countsOf,
   coverOf,
-  isUnread,
+  lastReadText,
+  mediaTotal,
   progressOf,
   readAction,
-  readingMeta,
+  workLine,
   workMeta,
 } from "../connectors/library.ts";
 import { kindText } from "../i18n.ts";
+import { useWorkActions } from "../library/work-actions.tsx";
+import { chapterLink, updateItem, workItem, workLink } from "../library/work-items.tsx";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
 
+const CONTINUE = 4;
+const UPDATES = 6;
+const RECENT = 7;
+const ALL_KINDS = "";
+
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
-  const { data, error, refetch } = useQuery(queries.works);
-  if (error && !data) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
-  if (!data) return null;
-
-  const works = byRecentReading(data);
-  const [featured, ...others] = works;
-  if (!featured) {
+  const { data: works, error, refetch } = useQuery(queries.works);
+  const { preferences, isLoaded } = usePreferences();
+  const featured = useMemo(() => featuredOf(works ?? []), [works]);
+  if (error && !works) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
+  if (!works || !isLoaded) return null;
+  if (works.length === 0) {
     return (
       <EmptyState
         icon={<LibraryBig size={40} aria-hidden />}
@@ -36,99 +58,170 @@ export function HomeScreen() {
       />
     );
   }
-  const started = works.filter((work) => work.reading);
-  const updated = works
-    .map((work) => ({ work, chapters: work.newChapters.filter(isUnread).slice(0, 2) }))
-    .filter(({ chapters }) => chapters.length > 0);
+  const started = sortWorks(works, "recent", i18n.language)
+    .filter((work) => work.state === "reading" && work.next)
+    .slice(0, CONTINUE);
+  const recent = sortWorks(works, "added", i18n.language)
+    .filter((work) => work.state === "pending")
+    .slice(0, RECENT);
 
   return (
     <div className={styles.home}>
       <div className={cx(styles.lead, started.length > 0 && styles.withSide)}>
-        <Featured work={featured} />
+        <Carousel
+          label={t("home.featured")}
+          items={featured.map((work, index) => ({
+            id: work.id,
+            name: work.title,
+            content: <Featured work={work} secondary={index > 0} />,
+          }))}
+          labels={{
+            carousel: t("home.carousel"),
+            slide: t("home.slide"),
+            place: (number, total) => t("home.place", { number, total }),
+            previous: t("home.previous"),
+            next: t("home.next"),
+          }}
+        />
         {started.length > 0 && (
           <Panel title={t("home.continue")}>
             <ContinueList
-              items={started.slice(0, 4).map((work) => ({
+              items={started.map((work) => ({
                 id: work.id,
                 title: work.title,
-                meta: readingMeta(work.reading!, i18n.language, t),
-                progress: progressOf(work.reading!),
+                meta: lastReadText(work.reading!.readAt, work.next!.number, i18n.language, t),
+                progress: progressOf(work, t)?.value ?? 0,
                 progressLabel: t("work.progress"),
                 cover: coverOf(work),
-                link: <Link to="/read/$chapterId" params={{ chapterId: work.reading!.chapterId }} />,
+                link: chapterLink(work.next!.id),
               }))}
             />
           </Panel>
         )}
       </div>
-      {updated.length > 0 && (
-        <Panel title={t("home.newChapters")}>
-          <UpdateGrid
-            items={updated.map(({ work, chapters }) => ({
-              id: work.id,
-              title: work.title,
-              kind: kindText(t, work.kind),
-              cover: coverOf(work),
-              link: <Link to="/works/$workId" params={{ workId: work.id }} />,
-              chapters: chapters.map((chapter) => ({
-                id: chapter.id,
-                label: t("work.chapter", { number: chapter.number }),
-                age: formatTimeAgo(new Date(chapter.addedAt), i18n.language, t),
-                link: <Link to="/read/$chapterId" params={{ chapterId: chapter.id }} />,
-              })),
-            }))}
-          />
-        </Panel>
-      )}
-      {others.length > 0 && (
-        <Panel title={t("home.library")}>
-          <WorkGrid
-            items={works.map((work) => ({
-              id: work.id,
-              title: work.title,
-              meta: t("work.chapters", { count: work.chapterCount }),
-              cover: coverOf(work),
-              link: <Link to="/works/$workId" params={{ workId: work.id }} />,
-            }))}
-          />
+      <NewChapters works={works} seenAt={preferences.updatesSeenAt} />
+      <WithMedia works={works} />
+      {recent.length > 1 && (
+        <Panel
+          title={t("home.recent")}
+          action={
+            <MoreLink link={<Link to="/library" search={{ state: "pending", sort: "added" }} />}>
+              {t("home.seeAll")}
+            </MoreLink>
+          }
+        >
+          <WorkGrid items={recent.map((work) => workItem(work, t))} oneRow />
         </Panel>
       )}
     </div>
   );
 }
 
-function Featured({ work }: { work: WorkSummary }) {
+function Featured({ work, secondary }: { work: WorkSummary; secondary: boolean }) {
   const { t } = useTranslation();
-  const { data: detail } = useQuery(queries.work(work.id));
-  const action = detail && readAction(detail, t);
-  const toWork = <Link to="/works/$workId" params={{ workId: work.id }} />;
+  const { save } = useWorkActions();
+  const action = readAction(work, t);
+  // The first time goes through the front page, with the synopsis and the content warnings.
+  const link = action && work.reading ? chapterLink(action.chapterId) : workLink(work);
   return (
     <FeaturedWork
       title={work.title}
       synopsis={work.synopsis}
       meta={workMeta(work, t)}
       cover={coverOf(work)}
+      secondary={secondary}
       actions={
-        // The first time goes through the front page, with the synopsis and the content warnings.
-        !work.reading || !action ? (
-          <ButtonLink variant="primary" size="lg" link={toWork}>
-            {t("work.start")}
+        <>
+          <ButtonLink variant="primary" size="lg" link={link}>
+            {action?.label ?? t("work.details")}
           </ButtonLink>
-        ) : (
-          <>
-            <ButtonLink
-              variant="primary"
-              size="lg"
-              link={<Link to="/read/$chapterId" params={{ chapterId: action.chapterId }} />}
-            >
-              {action.label}
-            </ButtonLink>
-            <ButtonLink variant="secondary" size="lg" link={toWork}>
+          {work.reading ? (
+            <ButtonLink variant="secondary" size="lg" link={workLink(work)}>
               {t("work.details")}
             </ButtonLink>
-          </>
-        )
+          ) : (
+            <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
+              <BookmarkPlus size={20} aria-hidden />
+            </IconButton>
+          )}
+        </>
       }
     />
   );
 }
+
+function NewChapters({ works, seenAt }: { works: WorkSummary[]; seenAt: string | undefined }) {
+  const { t, i18n } = useTranslation();
+  const [chosen, setKind] = useState(ALL_KINDS);
+  const updates = useMemo(
+    () => updatesByDay(works, seenAt, new Date()).flatMap(({ items }) => items.filter(({ isNew }) => isNew)),
+    [works, seenAt],
+  );
+  if (updates.length === 0) return null;
+  const kinds = [...new Set(updates.map(({ work }) => work.kind))];
+  const kind = kinds.includes(chosen) ? chosen : ALL_KINDS;
+  const shown = updates.filter(({ work }) => kind === ALL_KINDS || work.kind === kind);
+  return (
+    <Panel
+      title={t("home.newChapters")}
+      action={
+        <>
+          {kinds.length > 1 && (
+            <ChipGroup
+              hideLabel
+              label={t("home.kinds")}
+              options={[
+                { value: ALL_KINDS, label: t("home.allKinds") },
+                ...kinds.map((value) => ({ value, label: kindText(t, value) })),
+              ]}
+              value={kind}
+              onChange={setKind}
+            />
+          )}
+          <MoreLink link={<Link to="/updates" />}>{t("home.seeUpdates")}</MoreLink>
+        </>
+      }
+    >
+      <UpdateGrid items={shown.slice(0, UPDATES).map((update) => updateItem(update, i18n.language, t))} />
+    </Panel>
+  );
+}
+
+/** Works to come into through what they have besides text. */
+function WithMedia({ works }: { works: WorkSummary[] }) {
+  const { t } = useTranslation();
+  const chosen = useMemo(
+    () =>
+      works
+        .filter(({ media, state }) => mediaTotal(media) > 0 && state !== "finished" && state !== "dropped")
+        .sort((a, b) => kindsOfMedia(b) - kindsOfMedia(a) || mediaTotal(b.media) - mediaTotal(a.media))
+        .slice(0, 3),
+    [works],
+  );
+  const [lead] = chosen;
+  const { data: detail } = useQuery({ ...queries.work(lead?.id ?? ""), enabled: chosen.length > 1 });
+  if (chosen.length < 2) return null;
+  return (
+    <Panel
+      title={t("home.withMedia")}
+      action={
+        <MoreLink link={<Link to="/library" search={{ media: mediaKinds }} />}>{t("home.seeAll")}</MoreLink>
+      }
+    >
+      <StoryCards
+        items={chosen.map((work) => ({
+          id: work.id,
+          title: work.title,
+          meta: workLine(work, t),
+          excerpt: work === lead ? (detail?.excerpt ?? work.synopsis) : undefined,
+          language: work.language,
+          counts: countsOf(work.media, t),
+          cover: coverOf(work),
+          link: workLink(work),
+        }))}
+      />
+    </Panel>
+  );
+}
+
+const kindsOfMedia = ({ media }: WorkSummary) => Object.values(media).filter((count) => count > 0).length;

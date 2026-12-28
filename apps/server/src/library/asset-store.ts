@@ -39,6 +39,8 @@ const MIME: Record<string, string> = {
 export class AssetStore {
   private readonly db: Db;
   private readonly folder: string;
+  /** Versions being made: a second one asked for meanwhile waits for the first. */
+  private readonly making = new Map<string, Promise<string | null>>();
 
   constructor(db: Db, dataDir: string) {
     this.db = db;
@@ -56,17 +58,32 @@ export class AssetStore {
   }
 
   /** First frame of an animation, for when it is not playing. Null for anything else. */
-  async still(asset: Asset): Promise<string | null> {
-    if (!asset.animated) return null;
-    const path = `${this.location(asset)}.still`;
-    const target = join(this.folder, path);
-    if (await stat(target).catch(() => null)) return path;
+  still = (asset: Asset) => (asset.animated ? this.version(asset, "still") : Promise.resolve(null));
+
+  /** The picture made smaller, for covers and lists. Null for what is not a picture. */
+  sized = (asset: Asset, width: number) =>
+    asset.mime.startsWith("image/") ? this.version(asset, `w${width}`, width) : Promise.resolve(null);
+
+  /** A copy in another size or format, made the first time it is asked for. */
+  private async version(asset: Asset, name: string, width?: number): Promise<string | null> {
+    const path = `${this.location(asset)}.${name}`;
+    if (await stat(join(this.folder, path)).catch(() => null)) return path;
+    const started = this.making.get(path);
+    if (started) return started;
+    const made = this.make(asset, path, width).finally(() => this.making.delete(path));
+    this.making.set(path, made);
+    return made;
+  }
+
+  private async make(asset: Asset, path: string, width?: number): Promise<string | null> {
     const temporary = join(this.folder, `${createId()}.tmp`);
     try {
       await sharp(join(this.folder, this.location(asset)))
+        .rotate()
+        .resize(width ? { width, withoutEnlargement: true } : {})
         .webp({ quality: 85 })
         .toFile(temporary);
-      await rename(temporary, target);
+      await rename(temporary, join(this.folder, path));
       return path;
     } catch {
       return null;

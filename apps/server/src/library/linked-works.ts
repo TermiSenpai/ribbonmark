@@ -25,6 +25,7 @@ import type { Db } from "../db/database.ts";
 import { chapterRevisions, chapters, linkedFolders, works } from "../db/schema.ts";
 import { createId } from "../ids.ts";
 import type { Asset, AssetStore } from "./asset-store.ts";
+import { indexChapter } from "./chapter-index.ts";
 import { type FileInfo, WorkFolder } from "./work-folder.ts";
 
 type ChapterRow = typeof chapters.$inferSelect;
@@ -240,9 +241,13 @@ export class LinkedWorks {
         tx.insert(chapters)
           .values({ id, workId, initial, createdAt: now, ...values })
           .run();
-      if (!isNewText) return;
+      if (!isNewText) {
+        if (row?.title !== parsed.title) indexChapter(tx, { id, title: parsed.title, revision, document });
+        return;
+      }
       tx.insert(chapterRevisions).values({ chapterId: id, revision, document, createdAt: now }).run();
       relocateAnnotations(tx, id, revision, document);
+      indexChapter(tx, { id, title: parsed.title, revision, document });
     });
     return changed;
   }

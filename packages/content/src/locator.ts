@@ -48,6 +48,20 @@ function pieces(document: ContentDocument): Piece[] {
     .map((block) => ({ id: block.id, text: withText.get(block.id) ?? "", isText: withText.has(block.id) }));
 }
 
+/** 0..1, where each block starts. Measured like `chapterProgress`, so both can be compared. */
+export function blockStarts(document: ContentDocument): Map<string, number> {
+  const texts = new Map(pieces(document).map((piece) => [piece.id, piece.text.length]));
+  const total = [...texts.values()].reduce((sum, length) => sum + length, 0);
+  let before = 0;
+  return new Map(
+    allBlocks(document).map((block) => {
+      const start = total === 0 ? 0 : before / total;
+      before += texts.get(block.id) ?? 0;
+      return [block.id, start];
+    }),
+  );
+}
+
 const textLength = (list: readonly Piece[]) => list.reduce((sum, piece) => sum + piece.text.length, 0);
 
 export function createLocator(input: {

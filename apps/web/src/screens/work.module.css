@@ -1,0 +1,117 @@
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-inline-size: 84rem;
+}
+
+.warnings {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--space-6) var(--space-7);
+  align-items: start;
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-7);
+  align-items: start;
+}
+
+.column,
+.album {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.album {
+  gap: var(--space-5);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.chapterTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.goTo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.625rem;
+
+  & > :first-child {
+    inline-size: 9rem;
+  }
+}
+
+.chapters {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+
+  & > ol,
+  & > :first-child {
+    inline-size: 100%;
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-4);
+}
+
+.video {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Nothing to put beside the chapters. */
+.split:not(:has(.column > *)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width < 70rem) {
+  .split,
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    order: 1;
+  }
+}
+
+@media (width < 45rem) {
+  .tools {
+    display: none;
+  }
+}
