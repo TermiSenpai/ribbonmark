@@ -26,6 +26,9 @@ export class ApiError extends Error {
 
 export const assetUrl = (assetId: string) => `/api/assets/${encodeURIComponent(assetId)}`;
 
+/** First frame of an animation. */
+export const stillUrl = (assetId: string) => `${assetUrl(assetId)}/still`;
+
 export type ApiClient = {
   listWorks(): Promise<WorkSummary[]>;
   getWork(id: string): Promise<WorkDetail>;

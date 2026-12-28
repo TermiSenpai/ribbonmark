@@ -6,7 +6,12 @@ import { NOT_TEXT } from "./dom-text.ts";
 /** A longer run would leave a hole in the line above if it could not be broken. */
 const MAX_UNBROKEN = 24;
 
-export type NoteLink = (id: string) => { number: number; label: string; id: string; onOpen: () => void };
+export type NoteLink = (id: string) => {
+  number: number;
+  label: string;
+  id: string;
+  onOpen: (from: HTMLElement) => void;
+};
 
 export function InlineView({ content, note }: { content: readonly Inline[]; note: NoteLink }) {
   return content.map((inline, index) => {
@@ -17,7 +22,13 @@ export function InlineView({ content, note }: { content: readonly Inline[]; note
       const { number, label, id, onOpen } = note(inline.footnoteId);
       return (
         <sup key={key} {...{ [NOT_TEXT]: "" }}>
-          <button type="button" id={id} className={styles.noteRef} aria-label={label} onClick={onOpen}>
+          <button
+            type="button"
+            id={id}
+            className={styles.noteRef}
+            aria-label={label}
+            onClick={(event) => onOpen(event.currentTarget)}
+          >
             {number}
           </button>
         </sup>

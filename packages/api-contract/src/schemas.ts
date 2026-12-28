@@ -42,6 +42,8 @@ export const chapterSummarySchema = z.object({
   id: z.string(),
   number: z.string(),
   title: z.string().nullable(),
+  /** Who tells the chapter, if the text says it. */
+  narrator: z.string().nullable(),
   words: z.number().int(),
   addedAt: isoDate,
   progress: z.number(),

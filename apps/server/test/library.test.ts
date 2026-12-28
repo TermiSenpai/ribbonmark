@@ -1,6 +1,9 @@
 import { mkdir, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import sharp from "sharp";
 import { expect, test } from "vitest";
+import { openDatabase } from "../src/db/database.ts";
+import { chapters } from "../src/db/schema.ts";
 import { fingerprint, picture, sampleWork, startServer, temporaryFolder, writeWork } from "./helpers.ts";
 
 async function linked(files?: Record<string, string | Buffer>) {
@@ -209,4 +212,81 @@ test("a cover that is removed is no longer shown", async () => {
   await rm(join(folder, "cover.png"));
   await request("POST", "/library/refresh");
   expect((await detail()).coverAssetId).toBeNull();
+});
+
+test("a video takes its still and captions from the files with its name", async () => {
+  const { folder, request, detail, get } = await linked({
+    "01-a.md": "# A\n\n![Olas](media/olas.mp4)",
+    "media/olas.mp4": Buffer.from("not really a video"),
+    "media/olas.vtt": "WEBVTT\n\n00:00.000 --> 00:01.000\nHola",
+  });
+  const media = async () =>
+    (await get(`/chapters/${(await detail()).chapters[0].id}`)).document.blocks[0].media;
+  const before = await media();
+  expect(before.poster).toBeUndefined();
+  expect((await detail()).warnings).toEqual([]);
+
+  await writeWork(folder, { "media/olas.jpg": await picture(32, 18) });
+  expect((await request("POST", "/library/refresh")).body).toEqual({ changed: true });
+  const after = await media();
+  expect(after).toMatchObject({ kind: "video", captions: before.captions, width: 32, height: 18 });
+  expect(after.poster).toEqual(expect.any(String));
+});
+
+test("captions are served as captions", async () => {
+  const { detail, get, app } = await linked({
+    "01-a.md": "# A\n\n![Olas](media/olas.mp4)",
+    "media/olas.mp4": Buffer.from("not really a video"),
+    "media/olas.vtt": "WEBVTT\n",
+  });
+  const { document } = await get(`/chapters/${(await detail()).chapters[0].id}`);
+  const response = await app.inject(`/api/assets/${document.blocks[0].media.captions}`);
+  expect(response.headers["content-type"]).toBe("text/vtt; charset=utf-8");
+});
+
+test("an animation has a still picture, and other files do not", async () => {
+  const frame = (color: string) =>
+    sharp({ create: { width: 8, height: 8, channels: 3, background: color } })
+      .png()
+      .toBuffer();
+  const gif = await sharp([await frame("#ff0000"), await frame("#0000ff")], { join: { animated: true } })
+    .gif()
+    .toBuffer();
+  const { detail, get, app } = await linked({
+    "01-a.md": "# A\n\n![Luz](media/luz.gif)\n\n![Viento](media/viento.mp3)",
+    "media/luz.gif": gif,
+    "media/viento.mp3": Buffer.from("not really a sound"),
+  });
+  const { blocks } = (await get(`/chapters/${(await detail()).chapters[0].id}`)).document;
+  expect(blocks[0].media.animated).toBe(true);
+  const still = await app.inject(`/api/assets/${blocks[0].media.src}/still`);
+  expect(still.headers["content-type"]).toBe("image/webp");
+  expect((await sharp(still.rawPayload).metadata()).pages ?? 1).toBe(1);
+  expect((await app.inject(`/api/assets/${blocks[1].media.src}/still`)).statusCode).toBe(404);
+});
+
+test("the list of chapters says who tells each one", async () => {
+  const { detail } = await linked({
+    "01-a.md": "# A\n\n## POV: Inés\n\nTexto.",
+    "02-b.md": "# B\n\nTexto.",
+  });
+  const { chapters } = await detail();
+  expect(chapters.map((chapter: { narrator: string | null }) => chapter.narrator)).toEqual(["Inés", null]);
+});
+
+test("chapters read by an older version are read again without changing the text", async () => {
+  const folder = await temporaryFolder();
+  await writeWork(folder, { "01-a.md": "# A\n\n## POV: Inés\n\nTexto." });
+  const first = await startServer({ linkedFolders: [folder] });
+  const [work] = await first.get("/works");
+  await first.close();
+
+  const { db, sqlite } = await openDatabase(first.dataDir);
+  db.update(chapters).set({ importVersion: 0, narrator: null }).run();
+  sqlite.close();
+
+  const second = await startServer({ dataDir: first.dataDir, linkedFolders: [folder] });
+  const [chapter] = (await second.get(`/works/${work.id}`)).chapters;
+  expect(chapter.narrator).toBe("Inés");
+  expect((await second.get(`/chapters/${chapter.id}`)).revision).toBe(1);
 });

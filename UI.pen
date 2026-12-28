@@ -58418,6 +58418,1250 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "b0Rvd",
+          "x": 6080,
+          "y": 4500,
+          "name": "Story Blocks",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "id": "yGujF",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "vNCxm",
+              "name": "Chapter Text",
+              "width": 680,
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                56,
+                0,
+                72,
+                0
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "P50xK",
+                  "name": "Paragraph",
+                  "width": "fill_container",
+                  "fill": "$reader-text",
+                  "fontFamily": "$font-read",
+                  "fontSize": 19,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "La radio llevaba once años muda. Aquella noche escupió tres cosas seguidas, y Mirta las apuntó por orden.",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "K6CEcO",
+                  "name": "Letter",
+                  "width": "fill_container",
+                  "stroke": "$reader-border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$reader-raised",
+                  "cornerRadius": "$radius-sm",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": [
+                    32,
+                    40
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "VmVeE",
+                      "name": "Letter Title",
+                      "width": "fill_container",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-read",
+                      "fontSize": 19,
+                      "fontWeight": "600",
+                      "lineHeight": 1.6,
+                      "content": "Carta sin sello",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A40pkB",
+                      "name": "Letter Text",
+                      "width": "fill_container",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-read",
+                      "fontSize": 19,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "Querida Mirta: si lees esto, el mar ya se ha ido. No bajes a la sal hasta que amanezca.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WLqS5",
+                      "name": "Letter Signature",
+                      "width": "fill_container",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-read",
+                      "fontSize": 19,
+                      "fontWeight": "normal",
+                      "fontStyle": "italic",
+                      "lineHeight": 1.6,
+                      "textAlign": "right",
+                      "content": "Tu padre",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jDe3f",
+                  "name": "System Panel",
+                  "width": "fill_container",
+                  "stroke": "$reader-link",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$reader-raised",
+                  "cornerRadius": "$radius-sm",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    18,
+                    22
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JrMHd",
+                      "name": "System Title",
+                      "width": "fill_container",
+                      "fill": "$reader-link",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.45,
+                      "content": "Marea detectada",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qqCZB",
+                      "name": "System Text",
+                      "width": "fill_container",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Profundidad: 0 m. Regreso previsto: desconocido.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "p8X6o",
+                  "name": "Chat",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vSgDO",
+                      "name": "Chat Row",
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "spG2G",
+                          "name": "Chat Message",
+                          "fill": "$reader-raised",
+                          "cornerRadius": "$radius-lg",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            10,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aBRLj",
+                              "name": "Chat Name",
+                              "fill": "$reader-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Teo"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Kw498",
+                              "name": "Chat Text",
+                              "fill": "$reader-text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.45,
+                              "content": "¿Has visto el puerto?"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a0LFXo",
+                      "name": "Chat Row",
+                      "width": "fill_container",
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JzdmR",
+                          "name": "Chat Message",
+                          "fill": "$reader-border",
+                          "cornerRadius": "$radius-lg",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            10,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "g60o1",
+                              "name": "Chat Name",
+                              "fill": "$reader-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Mirta"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QkisF",
+                              "name": "Chat Text",
+                              "fill": "$reader-text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.45,
+                              "content": "No hay puerto."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lsg4Y",
+                      "name": "Chat Row",
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "gGDCS",
+                          "name": "Chat Message",
+                          "fill": "$reader-raised",
+                          "cornerRadius": "$radius-lg",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            10,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gA1Nw",
+                              "name": "Chat Name",
+                              "fill": "$reader-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Teo"
+                            },
+                            {
+                              "type": "text",
+                              "id": "R57yvB",
+                              "name": "Chat Text",
+                              "fill": "$reader-text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.45,
+                              "content": "Pues eso digo."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WyLON",
+                  "name": "Verse Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    32
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "o57ooT",
+                      "name": "Verse",
+                      "width": "fill_container",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-read",
+                      "fontSize": 19,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "Se fue la mar de puntillas,\nse llevó la barca y el pan,\nnos dejó la sal por orilla.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oRHqc",
+                  "name": "Paragraph With Note",
+                  "width": "fill_container",
+                  "height": 152,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HhoZd",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Paragraph",
+                      "width": 680,
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-read",
+                      "fontSize": 19,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "El faro de Orsa se encendió en 1911 ¹ y desde entonces solo había fallado una noche.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ARr89",
+                      "x": 150,
+                      "y": 40,
+                      "name": "Footnote Popover",
+                      "width": 380,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$shadow-overlay",
+                        "offset": {
+                          "x": 0,
+                          "y": 12
+                        },
+                        "blur": 32
+                      },
+                      "stroke": "$reader-border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$reader-raised",
+                      "cornerRadius": "$radius-lg",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        10,
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rvPZU",
+                          "name": "Footnote Text",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.5,
+                          "content": "Con aceite de ballena. La luz eléctrica llegó veinte años después.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D99km",
+                          "name": "Footnote Close",
+                          "width": 36,
+                          "height": 36,
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "A6eR2C",
+                              "name": "Close Icon",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "x",
+                              "fill": "$reader-muted"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Z7jE3",
+                  "name": "Animation",
+                  "width": "fill_container",
+                  "height": 382,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "design/art/orsa-storm.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": "$radius-md",
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bWvdm",
+                      "x": 12,
+                      "y": 326,
+                      "name": "Animation Control",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$image-control",
+                      "cornerRadius": "$radius-md",
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dJO5e",
+                          "name": "Pause Icon",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "pause",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "W8baX",
+                  "name": "Gallery",
+                  "width": "fill_container",
+                  "height": 320,
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VSRoG",
+                      "name": "Gallery Main",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "design/art/orsa-storm.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-md",
+                      "layout": "vertical"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a0CzZb",
+                      "name": "Gallery Side",
+                      "width": 220,
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a8QlhL",
+                          "name": "Gallery Tile",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/orsa-storm.png",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": "$radius-md",
+                          "layout": "vertical"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HOvWU",
+                          "name": "Gallery More",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": [
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "design/art/orsa-storm.png",
+                              "mode": "cover"
+                            },
+                            "$scrim"
+                          ],
+                          "cornerRadius": "$radius-md",
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LnggS",
+                              "name": "Gallery Count",
+                              "fill": "$on-image",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 22,
+                              "fontWeight": "600",
+                              "content": "+3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TAyEr",
+                  "name": "Spoiler",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$reader-border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$reader-raised",
+                  "cornerRadius": "$radius-md",
+                  "gap": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "sTxeW",
+                      "name": "Spoiler Icon",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "eye-off",
+                      "fill": "$reader-muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "S00GW",
+                      "name": "Spoiler Label",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Mostrar spoiler"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mH9fi",
+                  "name": "Details",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$reader-border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$reader-raised",
+                  "cornerRadius": "$radius-md",
+                  "gap": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "c7XeR",
+                      "name": "Details Icon",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$reader-muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JXHG0",
+                      "name": "Details Label",
+                      "fill": "$reader-text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "El mapa de la llanura"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sVaAV",
+                  "name": "Author Note",
+                  "width": "fill_container",
+                  "stroke": "$reader-border",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": [
+                    18,
+                    0,
+                    0,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jVv0W",
+                      "name": "Author Note Label",
+                      "fill": "$reader-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Nota del autor"
+                    },
+                    {
+                      "type": "text",
+                      "id": "JqM0q",
+                      "name": "Author Note Text",
+                      "width": "fill_container",
+                      "fill": "$reader-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "El próximo capítulo sale el domingo. Gracias por leer.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "Y9bIX1",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "RipY3",
+          "x": 6080,
+          "y": 6700,
+          "name": "Reader Contents",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "T2EGX",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "ZSnV3": {
+                  "variant": {
+                    "kind": "filled"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "WWGFs",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "NysmF",
+                  "name": "Text Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "padding": [
+                    56,
+                    0,
+                    0,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "i7NJJp",
+                      "name": "Chapter Text",
+                      "width": 640,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mPE4c",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "No eran de bota ni de pie descalzo. Alguien había caminado de puntillas durante kilómetros, sin detenerse, sin desviarse, como quien vuelve a casa a oscuras y se sabe el pasillo de memoria.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "D7Xzk",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uNpn7",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Entonces la luz volvió. Barrió la llanura de izquierda a derecha, despacio, y en mitad del recorrido se detuvo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "id": "s3ylN",
+                          "type": "ref",
+                          "ref": "J8wzU9",
+                          "name": "Audio Wind",
+                          "width": "fill_container"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iQQ1Y",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Había alguien de pie en el centro exacto del haz. No se cubría los ojos.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FCgAe",
+                  "name": "Contents Panel",
+                  "width": 360,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    22,
+                    12,
+                    24,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "CpaRj",
+                      "name": "Contents Head",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        0,
+                        10,
+                        12
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kyZPc",
+                          "name": "Contents Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Índice"
+                        },
+                        {
+                          "id": "Az2Ow",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Close",
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u8g7os",
+                      "name": "Contents Row",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nyCml",
+                          "name": "Contents Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "z2x4H",
+                              "name": "Contents Name",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "10. Once años de radio",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HwcYp",
+                              "name": "Contents Meta",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-caption",
+                              "fontWeight": "normal",
+                              "content": "Mirta, 14 min"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "tpbMn",
+                          "name": "Read",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "check",
+                          "fill": "$success"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d4rac",
+                      "name": "Contents Row",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "D23Em",
+                          "name": "Contents Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B7me3o",
+                              "name": "Contents Name",
+                              "width": "fill_container",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "11. El último barco",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "M6LaT",
+                              "name": "Contents Meta",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-caption",
+                              "fontWeight": "normal",
+                              "content": "Teo, 21 min"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "XbYjj",
+                          "name": "Read",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "check",
+                          "fill": "$success"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p52RrL",
+                      "name": "Contents Row",
+                      "width": "fill_container",
+                      "fill": "$surface-pressed",
+                      "cornerRadius": "$radius-md",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Dnlcv",
+                          "name": "Contents Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zKJnG",
+                              "name": "Contents Name",
+                              "width": "fill_container",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "12. La llanura de sal",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ArCYh",
+                              "name": "Contents Meta",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-caption",
+                              "fontWeight": "normal",
+                              "content": "Mirta, 18 min"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "yiaAv",
+                          "name": "Percent",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-caption",
+                          "fontWeight": "normal",
+                          "content": "38 %"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pjEA7",
+                      "name": "Sections",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "padding": [
+                        2,
+                        0,
+                        8,
+                        24
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VYCKI",
+                          "name": "Section Row",
+                          "width": "fill_container",
+                          "height": 44,
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "left": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Zumb1",
+                              "name": "Section Name",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-body",
+                              "fontWeight": "normal",
+                              "content": "Las tres y diez"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tqzP6",
+                          "name": "Section Row",
+                          "width": "fill_container",
+                          "height": 44,
+                          "stroke": "$progress",
+                          "strokeWidth": {
+                            "left": 2
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kNidj",
+                              "name": "Section Name",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-body",
+                              "fontWeight": "600",
+                              "content": "Pisadas"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gXpnp",
+                          "name": "Section Row",
+                          "width": "fill_container",
+                          "height": 44,
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "left": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QOciD",
+                              "name": "Section Name",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-body",
+                              "fontWeight": "normal",
+                              "content": "La luz vuelve"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xISiR",
+                      "name": "Contents Row",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DlK7J",
+                          "name": "Contents Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XIR5j",
+                              "name": "Contents Name",
+                              "width": "fill_container",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "13. Lo que trajo la sal",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FQ8rd",
+                              "name": "Contents Meta",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-caption",
+                              "fontWeight": "normal",
+                              "content": "Teo, 16 min"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O0ho2M",
+                      "name": "Contents Row",
+                      "width": "fill_container",
+                      "cornerRadius": "$radius-md",
+                      "gap": 12,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "w3zzJ",
+                          "name": "Contents Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 3,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KghFE",
+                              "name": "Contents Name",
+                              "width": "fill_container",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "14. Cuarenta y uno",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EklQH",
+                              "name": "Contents Meta",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-caption",
+                              "fontWeight": "normal",
+                              "content": "Mirta, 19 min"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "abD3V",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container"
+            }
+          ]
         }
       ]
     }

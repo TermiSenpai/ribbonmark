@@ -151,6 +151,13 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     saveSoon();
   };
 
+  /** A jump that offers to come back. */
+  const jumpAway = (move: (follow: PositionTracker) => void) => {
+    const here = tracker.current?.current() ?? firstPoint(chapter.document);
+    setOrigin((before) => before ?? here);
+    jump(move);
+  };
+
   return {
     progress,
     finished,
@@ -160,11 +167,10 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     /** Where the reader was before the first of a series of jumps. */
     canReturn: origin !== null,
     forgetOrigin: useCallback(() => setOrigin(null), []),
-    seek: (value: number) => {
-      const here = tracker.current?.current() ?? firstPoint(chapter.document);
-      setOrigin((before) => before ?? here);
-      jump((follow) => follow.seek(value));
-    },
+    /** Block being read, to know in which part of the chapter it is. */
+    currentBlockId: tracker.current?.current()?.blockId ?? null,
+    goToBlock: (blockId: string) => jumpAway((follow) => follow.goTo({ blockId, charOffset: 0 })),
+    seek: (value: number) => jumpAway((follow) => follow.seek(value)),
     returnToOrigin: () => {
       if (origin) jump((follow) => follow.goTo(origin));
       setOrigin(null);

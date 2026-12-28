@@ -2,7 +2,8 @@
  * Reading version: a finished build with its own data. Work on the code does not touch it.
  *
  *   node scripts/read.ts            open it, building it only if there is none
- *   node scripts/read.ts --update   check the code, build it and replace the previous one
+ *   node scripts/read.ts --update   check the code, build it and replace the previous one;
+ *                                   if it is open, the new one waits until it is opened again
  */
 import { spawn } from "node:child_process";
 import { cp, rename, rm, stat } from "node:fs/promises";
@@ -11,6 +12,8 @@ import { loadEnv, root, run } from "./processes.ts";
 const PORT = "4300";
 const url = `http://localhost:${PORT}`;
 const release = `${root}/apps/server/dist`;
+/** Finished, but not in use yet. */
+const prepared = `${release}-next`;
 const vite = `${root}/node_modules/vite/bin/vite.js`;
 
 if (process.argv.includes("--update")) await update();
@@ -26,11 +29,16 @@ async function update() {
   };
   await step(["scripts/check.ts"]);
   await build(step);
-  console.log((await isRunning()) ? `Updated. Restart it to use it: ${url}` : "Updated.");
+  if (await isRunning()) {
+    console.log("Ready. It is open now, so the new version starts the next time you open it.");
+    return;
+  }
+  await usePrepared();
+  console.log("Updated.");
 }
 
 async function build(step: (args: string[], cwd?: string) => Promise<void>) {
-  const next = `${release}-next`;
+  const next = `${release}-building`;
   await rm(next, { recursive: true, force: true });
   await step(
     [vite, "build", "--logLevel", "warn", "--outDir", `${next}/web`, "--emptyOutDir"],
@@ -42,17 +50,26 @@ async function build(step: (args: string[], cwd?: string) => Promise<void>) {
     `${root}/apps/server`,
   );
   await cp(`${root}/apps/server/migrations`, `${next}/migrations`, { recursive: true });
+  await rm(prepared, { recursive: true, force: true });
+  await rename(next, prepared);
+}
+
+/** Never while it is open: the page and the server have to be of the same version. */
+async function usePrepared() {
+  if (!(await stat(prepared).catch(() => null))) return;
   await rm(release, { recursive: true, force: true });
-  await rename(next, release);
+  await rename(prepared, release);
 }
 
 async function open() {
   if (await isRunning()) return openBrowser();
+  await usePrepared();
   if (!(await stat(`${release}/server/main.js`).catch(() => null))) {
     await build(async (args, cwd = root) => {
       const { code } = await run({ name: "build", args, cwd }).done;
       if (code !== 0) process.exit(code);
     });
+    await usePrepared();
   }
   loadEnv();
   const { child, done } = run({

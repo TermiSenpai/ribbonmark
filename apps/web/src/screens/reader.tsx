@@ -1,5 +1,12 @@
-import { assetUrl, type Chapter, type WorkDetail } from "@app/api-contract";
-import { ChapterView, minutesToRead, type ReaderLabels, typographyStyle } from "@app/reader";
+import { assetUrl, type Chapter, stillUrl, type WorkDetail } from "@app/api-contract";
+import {
+  ChapterView,
+  hasAnimations,
+  minutesToRead,
+  type ReaderLabels,
+  type Sound,
+  typographyStyle,
+} from "@app/reader";
 import {
   Button,
   ButtonLink,
@@ -14,12 +21,20 @@ import {
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ALargeSmall, List, Maximize, Minimize } from "lucide-react";
+import { ALargeSmall, List, Maximize, Minimize, Pause, Play } from "lucide-react";
 import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queries, queryClient } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
-import { chapterName, coverOf, isUnread, readingTime } from "../connectors/library.ts";
+import {
+  chapterMeta,
+  chapterName,
+  coverOf,
+  isUnread,
+  readingTime,
+  sectionsOf,
+} from "../connectors/library.ts";
+import { useAnimationsPaused } from "../reading/use-animations.ts";
 import { useBars } from "../reading/use-bars.ts";
 import { useChapterPosition } from "../reading/use-chapter-position.ts";
 import { useReaderSettings } from "../reading/use-reader-settings.ts";
@@ -56,6 +71,10 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   const bars = useBars();
   const fullscreen = useFullscreen();
   const [panel, setPanel] = useState<"contents" | "settings" | null>(null);
+  const [animationsPaused, setAnimationsPaused] = useAnimationsPaused();
+  const [sound, setSound] = useState<Sound | null>(null);
+  const isAnimated = useMemo(() => hasAnimations(chapter.document), [chapter.document]);
+  const noteWasOpen = useRef(false);
   const theme = settings.theme === "auto" ? (mode === "dark" ? "night" : "paper") : settings.theme;
   const title = chapter.title ?? t("work.chapter", { number: chapter.number });
   const barsHidden = !bars.visible && panel === null;
@@ -96,9 +115,17 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   };
   const toggle = (name: "contents" | "settings") => setPanel((current) => (current === name ? null : name));
 
+  const goToSection = (blockId: string) => {
+    // On small screens the index covers the text it leads to.
+    if (document.querySelector("dialog:modal")) setPanel(null);
+    bars.ignoreNextScroll();
+    position.goToBlock(blockId);
+  };
+
   const keys: Record<string, () => void> = {
     t: () => toggle("contents"),
     a: () => toggle("settings"),
+    p: () => isAnimated && setAnimationsPaused(!animationsPaused),
     f: () => fullscreen.supported && fullscreen.toggle(),
     "[": () => open(chapter.previousId),
     "]": () => open(chapter.nextId),
@@ -132,8 +159,8 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
   const handleTap = (event: MouseEvent) => {
     const onControl =
       event.target instanceof Element &&
-      event.target.closest("a, button, summary, audio, video, input, dialog");
-    if (!onControl && !window.getSelection()?.toString()) bars.toggle();
+      event.target.closest("a, button, summary, input, dialog, [data-player]");
+    if (!onControl && !noteWasOpen.current && !window.getSelection()?.toString()) bars.toggle();
   };
 
   const percent = Math.round(position.progress * 100);
@@ -154,6 +181,14 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
         toolsLabel={t("reader.tools")}
         tools={
           <>
+            {sound && (
+              <IconButton
+                label={t(sound.playing ? "reader.pauseSound" : "reader.playSound", { title: sound.title })}
+                onClick={sound.toggle}
+              >
+                {sound.playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+              </IconButton>
+            )}
             <IconButton
               label={t("reader.contents")}
               shortcut="t"
@@ -184,7 +219,15 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
         }
       />
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Escape does the same with the keyboard. */}
-      <main className={styles.page} data-ready={position.isReady && ready} onClick={handleTap}>
+      <main
+        className={styles.page}
+        data-ready={position.isReady && ready}
+        onPointerDownCapture={() => {
+          // A tap that closes a footnote does nothing else.
+          noteWasOpen.current = document.querySelector("[popover]:popover-open") !== null;
+        }}
+        onClick={handleTap}
+      >
         <ChapterView
           ref={article}
           document={chapter.document}
@@ -193,12 +236,16 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
           language={work.language}
           labels={labels}
           assetUrl={assetUrl}
+          stillUrl={stillUrl}
+          viewerTitle={`${work.title}, ${t("work.chapterShort", { number: chapter.number }).toLocaleLowerCase()}`}
+          finished={position.finished}
+          animationsPaused={animationsPaused}
+          onSound={setSound}
         />
         <End chapter={chapter} work={work} finished={position.finished} onAgain={position.toStart} />
       </main>
       <ReaderFooter
         hidden={barsHidden}
-        besidePanel={panel !== null}
         progress={position.progress}
         progressText={t("reader.percent", { percent })}
         remaining={
@@ -214,7 +261,11 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
       />
       {panel === "settings" && (
         <SidePanel title={t("reader.settings")} closeLabel={t("reader.close")} onClose={() => setPanel(null)}>
-          <ReaderSettingsForm settings={{ ...settings, theme }} onChange={change} />
+          <ReaderSettingsForm
+            settings={{ ...settings, theme }}
+            animations={isAnimated ? { paused: animationsPaused, onChange: setAnimationsPaused } : undefined}
+            onChange={change}
+          />
         </SidePanel>
       )}
       {panel === "contents" && (
@@ -224,12 +275,19 @@ function OpenChapter({ chapter, work }: { chapter: Chapter; work: WorkDetail }) 
             items={work.chapters.map((item) => ({
               id: item.id,
               title: chapterName(item, t),
-              meta: readingTime(item.words, t),
+              meta: chapterMeta(item, t),
               progress: item.id === chapter.id ? position.progress : item.progress,
               finished: item.id === chapter.id ? position.finished : item.finished,
               isNew:
                 item.id !== chapter.id && isUnread(item) && work.newChapters.some(({ id }) => id === item.id),
               current: item.id === chapter.id,
+              sections:
+                item.id === chapter.id
+                  ? sectionsOf(chapter.document, position.currentBlockId, item.narrator).map((section) => ({
+                      ...section,
+                      onSelect: () => goToSection(section.id),
+                    }))
+                  : [],
               link: (
                 <Link
                   to="/read/$chapterId"
@@ -351,7 +409,11 @@ function useReaderLabels(): ReaderLabels {
       unsupported: t("content.unsupported"),
       mediaFailed: t("content.mediaFailed"),
       retry: t("content.retry"),
+      download: t("content.download"),
       openImage: t("content.openImage"),
+      moreImages: (count) => t("content.moreImages", { count }),
+      playAnimation: t("content.playAnimation"),
+      pauseAnimation: t("content.pauseAnimation"),
       close: t("reader.close"),
       footnotes: t("content.footnotes"),
       backToText: t("content.backToText"),
@@ -363,6 +425,25 @@ function useReaderLabels(): ReaderLabels {
         "author-note": t("content.author-note"),
         spoiler: t("content.showSpoiler"),
         details: t("content.details"),
+      },
+      player: {
+        play: t("player.play"),
+        pause: t("player.pause"),
+        mute: t("player.mute"),
+        unmute: t("player.unmute"),
+        position: t("player.position"),
+        speed: (rate) => t("player.speed", { rate }),
+        captions: t("player.captions"),
+        pictureInPicture: t("player.pictureInPicture"),
+        fullscreen: t("reader.fullscreen"),
+        exitFullscreen: t("reader.exitFullscreen"),
+      },
+      viewer: {
+        previous: t("viewer.previous"),
+        next: t("viewer.next"),
+        zoomIn: t("viewer.zoomIn"),
+        zoomOut: t("viewer.zoomOut"),
+        count: (number, total) => t("viewer.count", { number, total }),
       },
     }),
     [t],

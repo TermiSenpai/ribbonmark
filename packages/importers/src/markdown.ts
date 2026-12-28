@@ -1,5 +1,6 @@
 import {
   type Block,
+  blockText,
   type CalloutKind,
   CONTENT_VERSION,
   type ContentDocument,
@@ -26,6 +27,35 @@ export type ParsedChapter = {
 };
 
 const COLON = 58;
+
+/** Splits a conversation where a line starts with a name in bold. Other line breaks are only spaces. */
+function messages(content: Inline[]): Inline[][] {
+  const result: Inline[][] = [[]];
+  content.forEach((inline, index) => {
+    if (inline.type !== "break") {
+      result.at(-1)!.push(inline);
+      return;
+    }
+    const next = content[index + 1];
+    const startsMessage = next?.type === "text" && next.marks?.some((mark) => mark.type === "bold");
+    if (startsMessage) result.push([]);
+    else result.at(-1)!.push({ type: "text", text: " " });
+  });
+  return result.filter((message) => message.length > 0);
+}
+
+/**
+ * Raise it when the same file would give a different result than before,
+ * so that works already in the library are read again.
+ */
+export const IMPORT_VERSION = 1;
+
+/** Who tells the chapter, when its text opens with a heading such as "POV: Name". */
+export function narratorOf({ blocks }: ContentDocument): string | null {
+  const [first] = blocks;
+  if (first?.type !== "heading") return null;
+  return /^POV:\s*(\S.*)$/i.exec(blockText(first).trim())?.[1] ?? null;
+}
 
 /**
  * Only `:::name` blocks. The inline (`:name`) and one-line (`::name`) forms of the same extension
@@ -140,12 +170,31 @@ class ChapterBuilder {
       );
       return items.length > 0 ? [{ id: this.id(), type: "gallery", items }] : [];
     }
+    if (node.name === "wide" || node.name === "plate") {
+      const placement = node.name;
+      return children.flatMap((child) =>
+        this.block(child).map((block) =>
+          block.type === "media" ? { ...block, media: { ...block.media, placement } } : block,
+        ),
+      );
+    }
     if (node.name === "verse") {
       return children.flatMap((child) =>
         child.type === "paragraph"
           ? [{ id: this.id(), type: "verse", content: this.inlines(child.children, true) } as const]
           : this.block(child),
       );
+    }
+    if (node.name === "chat") {
+      const blocks = children.flatMap((child) =>
+        child.type === "paragraph"
+          ? messages(this.inlines(child.children, true)).map(
+              (content) => ({ id: this.id(), type: "paragraph", content }) as const,
+            )
+          : this.block(child),
+      );
+      const title = isLabel ? { title: plainText(first.children) } : {};
+      return [{ id: this.id(), type: "callout", kind: "chat", ...title, blocks }];
     }
     const kind = calloutKinds.find((known): known is CalloutKind => known === node.name);
     if (!kind) {

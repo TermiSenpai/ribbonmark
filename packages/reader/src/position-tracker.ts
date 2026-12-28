@@ -15,6 +15,8 @@ export class PositionTracker {
   private readonly onMove: (point: Point) => void;
   private readonly observer: ResizeObserver;
   private point: Point | null = null;
+  /** Pixels between the line being read and where the reader left it. Putting it back must not move it. */
+  private lead = 0;
   private ownScroll: number | null = null;
   private frame = 0;
   private width = 0;
@@ -36,8 +38,9 @@ export class PositionTracker {
 
   /** Moves to a point and stays there until the reader scrolls. */
   goTo(point: Point | null) {
+    if (point !== this.point) this.lead = 0;
     this.point = point;
-    this.scrollTo(point ? this.scrollFor(point) : 0);
+    this.scrollTo(point ? this.scrollFor(point) - this.lead : 0);
   }
 
   /** 0 at the start and 1 when the last line is on screen. */
@@ -47,13 +50,12 @@ export class PositionTracker {
 
   seek(progress: number) {
     this.scrollTo(progress * this.scrollRange());
-    this.point = this.read();
-    if (this.point) this.onMove(this.point);
+    this.follow();
   }
 
   /** Puts the line being read back in its place. */
   hold() {
-    if (this.point) this.scrollTo(this.scrollFor(this.point));
+    if (this.point) this.scrollTo(this.scrollFor(this.point) - this.lead);
     this.width = this.root.clientWidth;
   }
 
@@ -67,11 +69,15 @@ export class PositionTracker {
     // Turning the device can scroll the page before the new layout is announced.
     if (this.root.clientWidth !== this.width) return;
     cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => {
-      this.point = this.read();
-      if (this.point) this.onMove(this.point);
-    });
+    this.frame = requestAnimationFrame(() => this.follow());
   };
+
+  private follow() {
+    this.point = this.read();
+    if (!this.point) return;
+    this.lead = this.scrollFor(this.point) - window.scrollY;
+    this.onMove(this.point);
+  }
 
   private scrollTo(top: number) {
     window.scrollTo({ top, behavior: "instant" });
@@ -86,12 +92,20 @@ export class PositionTracker {
   /** Does not change when a phone hides its address bar. */
   private screenHeight = () => document.documentElement.clientHeight;
   private line = () => this.screenHeight() * READING_LINE;
-  private blocks = () => [...this.root.querySelectorAll<HTMLElement>("[data-block-id]")];
+  /** Blocks that are laid out: what is inside something closed has no place. */
+  private blocks = () => [
+    ...this.root.querySelectorAll<HTMLElement>("[data-block-id]:not(details:not([open]) *)"),
+  ];
 
   private scrollFor(point: Point): number {
     const blocks = this.blocks();
     const element = blocks.find((candidate) => candidate.dataset.blockId === point.blockId);
-    if (!element) return window.scrollY;
+    if (!element) {
+      const closed = this.root
+        .querySelector(`[data-block-id="${CSS.escape(point.blockId)}"]`)
+        ?.closest("details:not([open])");
+      return closed ? closed.getBoundingClientRect().top + window.scrollY - this.line() : window.scrollY;
+    }
     const box = element.getBoundingClientRect();
     if (element === blocks[0] && point.charOffset === 0 && !point.blockFraction) return 0;
     const top =

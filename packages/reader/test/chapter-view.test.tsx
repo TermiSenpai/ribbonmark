@@ -1,58 +1,11 @@
 // @vitest-environment jsdom
-import { type Block, blockText, type ContentDocument, textBlocks } from "@app/content";
+import { blockText, textBlocks } from "@app/content";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { textOf } from "../src/dom-text.ts";
-import { ChapterView, type ReaderLabels } from "../src/index.ts";
+import { pretendBrowser, render, text } from "./render.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const labels: ReaderLabels = {
-  unsupported: "UNSUPPORTED",
-  mediaFailed: "FAILED",
-  retry: "RETRY",
-  openImage: "OPEN",
-  close: "CLOSE",
-  footnotes: "NOTES",
-  backToText: "BACK",
-  footnote: (id) => `NOTE ${id}`,
-  callout: {
-    letter: "LETTER",
-    chat: "CHAT",
-    system: "SYSTEM",
-    "author-note": "NOTE",
-    spoiler: "SPOILER",
-    details: "MORE",
-  },
-};
-const text = (value: string, ...marks: { type: "bold" | "italic" }[]) => ({
-  type: "text" as const,
-  text: value,
-  marks,
-});
-
-async function render(blocks: Block[], footnotes: ContentDocument["footnotes"] = []) {
-  const document_: ContentDocument = { version: 1, blocks, footnotes };
-  const host = document.body.appendChild(document.createElement("div"));
-  const root = createRoot(host);
-  await act(() =>
-    root.render(
-      <ChapterView
-        document={document_}
-        title="Uno"
-        language="es"
-        labels={labels}
-        assetUrl={(id) => `/a/${id}`}
-      />,
-    ),
-  );
-  onTestFinished(async () => {
-    await act(() => root.unmount());
-    host.remove();
-  });
-  return { host, document: document_ };
-}
+beforeEach(() => void pretendBrowser());
 
 test("what is on the page is exactly the text that positions count on", async () => {
   const { host, document: chapter } = await render(

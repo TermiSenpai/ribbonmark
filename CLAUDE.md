@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-MVP in development. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position. The status table in the MVP plan says what is missing.
+In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
-The first milestone is an MVP: home, reader and creating a work, with the reader as the most important and detailed part. Its scope, reader behavior and 20 tasks are in [docs/plans/2026-12-28-mvp-plan.md](docs/plans/2026-12-28-mvp-plan.md) (in Spanish).
+The behavior of the reader, the home and creating a work is described in detail in [docs/plans/2026-12-28-mvp-plan.md](docs/plans/2026-12-28-mvp-plan.md) (in Spanish).
 
 The owner's own novel, outside of this repository, is the real test content. Treat it as read-only, never read its `notas/` folder, and never copy its text into this repository.
 
-[docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) covers what comes after the MVP and sets the order of work: phases, phase 0 tasks with their "done when", which screens belong to each phase, and the tool versions already checked together. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
+[docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) sets the order of work: phases with their "done when", the tasks of the current phase, which screens belong to each one, and the tool versions already checked together. Accounts come late (phase 8) because the owner asked for it; until then the server only answers to this computer. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
 
 `UI.pen` holds the design: home in light and dark, every other screen in dark only, plus the `Component Library`, `Design Tokens` and `Brand` frames. It is encrypted, so open it only with the Pencil MCP tools. Build new screens from the library components instead of drawing loose shapes. The canvas links to the images in `design/covers/` and `design/art/`, so do not move or rename them.
 
@@ -34,6 +34,7 @@ pnpm db:generate    # new migration after editing apps/server/src/db/schema.ts
 - **The reading version belongs to the owner**, who reads their novel in it while the app is developed. Never test in it: opening a chapter there changes their progress. Test in the development version, or in a throwaway server with its own `PORT`, `DATA_DIR` and `LINKED_FOLDERS`.
 - `.env` holds `LINKED_FOLDERS` (absolute paths separated by `;`); see `.env.example`.
 - Packages export TypeScript source with `.ts` import extensions, and Node runs it by stripping types: no enums, parameter properties or namespaces.
+- Raise `IMPORT_VERSION` in `packages/importers` when the same file would now give a different document; otherwise chapters already in the library are not read again.
 - Look at visual changes in a production build too. It has already broken colors that were right in development.
 
 ## What this is

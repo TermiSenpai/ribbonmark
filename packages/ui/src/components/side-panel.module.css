@@ -1,7 +1,7 @@
 .panel {
   position: fixed;
   z-index: 20;
-  inset: 4rem 0 0 auto;
+  inset: 4rem 0 calc(3.75rem + env(safe-area-inset-bottom)) auto;
   overflow-y: auto;
   inline-size: 22.5rem;
   max-inline-size: none;

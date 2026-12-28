@@ -6,9 +6,12 @@ import { SIZE } from "../reading/use-reader-settings.ts";
 
 export function ReaderSettingsForm({
   settings,
+  animations,
   onChange,
 }: {
   settings: EffectiveSettings;
+  /** Only in chapters that have something that moves. */
+  animations: { paused: boolean; onChange: (paused: boolean) => void } | undefined;
   onChange: (scope: ScopeName, change: AllSettings) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -82,6 +85,17 @@ export function ReaderSettingsForm({
           { value: "indented", label: t("settings.indented") },
         ]}
       />
+      {animations && (
+        <ChipGroup
+          label={t("settings.animations")}
+          value={animations.paused ? "still" : "moving"}
+          onChange={(value) => animations.onChange(value === "still")}
+          options={[
+            { value: "moving", label: t("settings.moving") },
+            { value: "still", label: t("settings.still") },
+          ]}
+        />
+      )}
     </>
   );
 }

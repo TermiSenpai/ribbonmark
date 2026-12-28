@@ -83,11 +83,14 @@ export const chapters = sqliteTable(
     number: text("number").notNull(),
     sort: real("sort").notNull(),
     title: text("title"),
+    narrator: text("narrator"),
     sourceFile: text("source_file"),
     sourceSize: integer("source_size"),
     sourceModifiedMs: real("source_modified_ms"),
     /** Media the file asks for, by path, and the asset found for each one. */
     sourceMedia: text("source_media", { mode: "json" }).$type<Record<string, string | null>>().notNull(),
+    /** Version of the importer that read the file. */
+    importVersion: integer("import_version").notNull().default(0),
     warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
     revision: integer("revision").notNull(),
     words: integer("words").notNull(),

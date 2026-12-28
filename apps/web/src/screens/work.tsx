@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
-import { chapterName, coverOf, isUnread, readAction, readingTime, workMeta } from "../connectors/library.ts";
+import { chapterMeta, chapterName, coverOf, isUnread, readAction, workMeta } from "../connectors/library.ts";
 import { warningText } from "../i18n.ts";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
@@ -56,7 +56,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             items={work.chapters.map((chapter) => ({
               id: chapter.id,
               title: chapterName(chapter, t),
-              meta: readingTime(chapter.words, t),
+              meta: chapterMeta(chapter, t),
               progress: chapter.progress,
               finished: chapter.finished,
               isNew: recent.has(chapter.id),

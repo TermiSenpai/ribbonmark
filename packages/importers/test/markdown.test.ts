@@ -1,6 +1,6 @@
 import { type Block, blockText, countWords } from "@app/content";
 import { expect, test } from "vitest";
-import { parseChapter } from "../src/index.ts";
+import { narratorOf, parseChapter } from "../src/index.ts";
 
 const blocks = (source: string) => parseChapter(source).document.blocks;
 const texts = (source: string) => blocks(source).map(blockText);
@@ -160,4 +160,31 @@ test("block ids are unique", () => {
 test("no words are lost", () => {
   const body = "—¿Cuándo? —dijo ella—. Yo no la **esperaba** hoy, a las 10:30.\n\n***\n\nEl cartero.";
   expect(countWords(parseChapter(`# T\n\n${body}`).document)).toBe(14);
+});
+
+test("wide and plate say how big a picture is drawn", () => {
+  expect(blocks("# T\n\n:::plate\n![a](media/a.png)\n:::")).toMatchObject([
+    { type: "media", media: { src: "media/a.png", placement: "plate" } },
+  ]);
+  expect(blocks("# T\n\n:::wide\nAntes.\n\n![a](media/a.png)\n:::")).toMatchObject([
+    { type: "paragraph" },
+    { type: "media", media: { placement: "wide" } },
+  ]);
+});
+
+test("the narrator is the one named in the first heading", () => {
+  const narrator = (source: string) => narratorOf(parseChapter(source).document);
+  expect(narrator("# T\n\n## POV: Inés\n\nTexto.")).toBe("Inés");
+  expect(narrator("# T\n\n## Al llegar\n\n## POV: Inés")).toBeNull();
+  expect(narrator("# T\n\nPOV: Inés")).toBeNull();
+});
+
+test("in a conversation each line is a message", () => {
+  const source =
+    "# T\n\n:::chat\n**Teo:** ¿Has visto el puerto?\n**Mirta:** No hay puerto,\nno hay nada.\n:::";
+  const [chat] = blocks(source);
+  expect(chat?.type === "callout" && chat.blocks.map(blockText)).toEqual([
+    "Teo: ¿Has visto el puerto?",
+    "Mirta: No hay puerto, no hay nada.",
+  ]);
 });

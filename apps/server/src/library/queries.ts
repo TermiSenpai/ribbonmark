@@ -87,6 +87,7 @@ function summarizeChapter({ chapters: chapter, reading_positions: position }: Ro
     id: chapter.id,
     number: chapter.number,
     title: chapter.title,
+    narrator: chapter.narrator,
     words: chapter.words,
     addedAt: chapter.createdAt.toISOString(),
     progress: position?.locator.chapterProgress ?? 0,

@@ -11,13 +11,11 @@
 
   & > * + *,
   & blockquote > * + *,
-  & li > * + *,
-  & aside > * + *,
-  & details > * + * {
+  & li > * + * {
     margin-block-start: var(--read-gap);
   }
 
-  & a {
+  & a:not([download]) {
     color: var(--reader-link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -162,27 +160,137 @@ h4.heading {
   border-radius: var(--radius-md);
   background: var(--reader-raised);
 
+  & > * + * {
+    margin-block-start: max(0.6em, var(--read-gap));
+  }
+
   &[data-kind="system"],
   &[data-kind="chat"],
   &[data-kind="author-note"] {
     font-family: var(--font-ui);
-    font-size: 0.9em;
+    font-size: 0.84em;
+    line-height: 1.5;
+  }
+
+  /* A sheet of paper. */
+  &[data-kind="letter"] {
+    padding: clamp(1.25rem, 6cqi, 2.5rem) clamp(1.1rem, 5cqi, 2.25rem);
+    border-radius: var(--radius-sm);
   }
 
   &[data-kind="system"] {
     border-color: var(--reader-link);
+
+    & > .calloutTitle {
+      color: var(--reader-link);
+    }
   }
 
-  & summary {
-    font-family: var(--font-ui);
-    font-size: 0.9em;
-    font-weight: 600;
-    cursor: pointer;
+  &[data-kind="author-note"] {
+    padding: 1.1em 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: none;
+    color: var(--reader-muted);
+  }
+
+  &[data-kind="chat"] {
+    display: grid;
+    gap: 0.6em;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    & > * {
+      margin: 0;
+    }
+
+    & > .calloutTitle {
+      color: var(--reader-muted);
+      text-align: center;
+    }
   }
 }
 
 .calloutTitle {
   font-weight: 600;
+}
+
+.paragraph[data-signature] {
+  text-align: end;
+  text-indent: 0;
+}
+
+.message {
+  justify-self: start;
+  max-inline-size: 82%;
+  padding: 0.6em 0.9em;
+  border-radius: var(--radius-lg);
+  background: var(--reader-raised);
+
+  &[data-side="end"] {
+    justify-self: end;
+    background: var(--reader-border);
+  }
+
+  & > strong:first-child {
+    display: block;
+    color: var(--reader-muted);
+    font-size: 0.86em;
+    line-height: 1.4;
+  }
+
+  &[data-side="end"] > strong:first-child {
+    color: var(--reader-text);
+  }
+}
+
+/* Part of the text, so that positions and copies stay right, but the bubble already says it. */
+.colon {
+  font-size: 0;
+}
+
+.cover {
+  border: 1px solid var(--reader-border);
+  border-radius: var(--radius-md);
+  background: var(--reader-raised);
+
+  & > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.875rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
+    font-family: var(--font-ui);
+    font-size: max(var(--type-label), 0.78em);
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & svg {
+      flex: none;
+      color: var(--reader-muted);
+      transition: rotate 0.15s;
+    }
+  }
+
+  &[data-kind="details"][open] > summary svg {
+    rotate: 90deg;
+  }
+}
+
+.covered {
+  padding: 0.4rem 1rem 1.1rem;
+
+  & > * + * {
+    margin-block-start: var(--read-gap);
+  }
 }
 
 .table {
@@ -205,11 +313,22 @@ h4.heading {
   }
 }
 
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-3);
-  align-items: start;
+/* Out of the column, up to the space that the page leaves around it. */
+.chapter > .media:is([data-placement="wide"], [data-placement="plate"]) {
+  --room: min(100cqi, 60rem);
+
+  inline-size: max(100%, var(--room));
+  margin-inline: calc((100% - max(100%, var(--room))) / 2);
+}
+
+.chapter > .media[data-placement="plate"] {
+  --room: calc(100cqi + 2 * var(--reader-gutter, 0px));
+
+  margin-block-start: 2em;
+
+  & + * {
+    margin-block-start: 2em;
+  }
 }
 
 .unsupported {
@@ -223,11 +342,20 @@ h4.heading {
 }
 
 .noteRef {
-  min-inline-size: 1.6em;
-  padding: 0.4em 0.2em;
+  position: relative;
+  padding-inline: 0.15em;
+  border-radius: 4px;
+  line-height: 1;
   color: var(--reader-link);
   font-family: var(--font-ui);
   font-weight: 600;
+}
+
+/* A finger needs more room than the number takes. */
+.noteRef::after {
+  position: absolute;
+  inset: -0.9em -0.7em;
+  content: "";
 }
 
 .notes {

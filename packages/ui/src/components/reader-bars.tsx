@@ -38,7 +38,6 @@ export function ReaderBar({
 
 export function ReaderFooter({
   hidden,
-  besidePanel = false,
   progress,
   progressText,
   remaining,
@@ -48,8 +47,6 @@ export function ReaderFooter({
   onNext,
 }: {
   hidden: boolean;
-  /** Leaves room for an open `SidePanel` on wide screens. */
-  besidePanel?: boolean;
   /** 0..1 */
   progress: number;
   progressText: string;
@@ -60,9 +57,7 @@ export function ReaderFooter({
   onNext: (() => void) | undefined;
 }) {
   return (
-    <footer
-      className={cx(styles.bar, styles.bottom, besidePanel && styles.besidePanel, hidden && styles.hidden)}
-    >
+    <footer className={cx(styles.bar, styles.bottom, hidden && styles.hidden)}>
       <IconButton label={labels.previous} shortcut="[" disabled={!onPrevious} onClick={onPrevious}>
         <ChevronFirst size={20} aria-hidden />
       </IconButton>

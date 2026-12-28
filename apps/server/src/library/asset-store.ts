@@ -9,6 +9,9 @@ import { assets, sourceFiles } from "../db/schema.ts";
 import { createId } from "../ids.ts";
 import type { FileInfo } from "./work-folder.ts";
 
+// Its cache keeps files open, and Windows then stops the writer from replacing or deleting them.
+sharp.cache(false);
+
 export type Asset = typeof assets.$inferSelect;
 
 const MIME: Record<string, string> = {
@@ -29,6 +32,7 @@ const MIME: Record<string, string> = {
   ".opus": "audio/ogg",
   ".wav": "audio/wav",
   ".flac": "audio/flac",
+  ".vtt": "text/vtt; charset=utf-8",
 };
 
 /** Copies of the media of every work, stored by content. */
@@ -49,6 +53,26 @@ export class AssetStore {
 
   find(id: string): Asset | undefined {
     return this.db.select().from(assets).where(eq(assets.id, id)).get();
+  }
+
+  /** First frame of an animation, for when it is not playing. Null for anything else. */
+  async still(asset: Asset): Promise<string | null> {
+    if (!asset.animated) return null;
+    const path = `${this.location(asset)}.still`;
+    const target = join(this.folder, path);
+    if (await stat(target).catch(() => null)) return path;
+    const temporary = join(this.folder, `${createId()}.tmp`);
+    try {
+      await sharp(join(this.folder, this.location(asset)))
+        .webp({ quality: 85 })
+        .toFile(temporary);
+      await rename(temporary, target);
+      return path;
+    } catch {
+      return null;
+    } finally {
+      await rm(temporary, { force: true });
+    }
   }
 
   /** Returns the asset for a file of a work, copying it only if it is new or has changed. */

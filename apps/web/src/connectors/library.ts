@@ -5,6 +5,7 @@ import {
   type WorkDetail,
   type WorkSummary,
 } from "@app/api-contract";
+import { allBlocks, blockText, type ContentDocument } from "@app/content";
 import { formatReadingTime, formatTimeAgo } from "@app/i18n";
 import { WORDS_PER_MINUTE } from "@app/reader";
 import type { CoverProps } from "@app/ui";
@@ -18,6 +19,25 @@ export const coverOf = (work: Pick<WorkSummary, "title" | "authors" | "coverAsse
 });
 
 export const readingTime = (words: number, t: TFunction) => formatReadingTime(words / WORDS_PER_MINUTE, t);
+
+/** Who tells it and how long it takes. */
+export const chapterMeta = ({ narrator, words }: Pick<ChapterSummary, "narrator" | "words">, t: TFunction) =>
+  [narrator, readingTime(words, t)].filter(Boolean).join(", ");
+
+/** Headings of a chapter, with the one being read marked. */
+export function sectionsOf(
+  document: ContentDocument,
+  currentBlockId: string | null,
+  narrator: string | null,
+) {
+  const order = allBlocks(document).map((block) => block.id);
+  const here = currentBlockId === null ? -1 : order.indexOf(currentBlockId);
+  const sections = document.blocks
+    .filter((block, index) => block.type === "heading" && !(index === 0 && narrator !== null))
+    .map((block) => ({ id: block.id, title: blockText(block) }));
+  const current = sections.findLast((section) => order.indexOf(section.id) <= here);
+  return sections.map((section) => ({ ...section, current: section === current }));
+}
 
 export const chapterName = (chapter: Pick<ChapterSummary, "number" | "title">, t: TFunction) =>
   chapter.title

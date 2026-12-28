@@ -76,13 +76,6 @@
   min-inline-size: 3em;
 }
 
-/* The same width as `SidePanel`, from the width at which it sits next to the text. */
-@media (width >= 64rem) {
-  .besidePanel {
-    inset-inline-end: 22.5rem;
-  }
-}
-
 @media (width < 45rem) {
   .top,
   .bottom {

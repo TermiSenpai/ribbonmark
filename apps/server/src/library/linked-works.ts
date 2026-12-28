@@ -11,9 +11,12 @@ import {
 import {
   type ChapterFile,
   chapterFilesInOrder,
+  IMPORT_VERSION,
   mediaKind,
+  narratorOf,
   parseChapter,
   parseWork,
+  videoCompanions,
   type WorkMetadata,
 } from "@app/importers";
 import { and, eq } from "drizzle-orm";
@@ -182,10 +185,17 @@ export class LinkedWorks {
     }
 
     const sourceMedia: Record<string, string | null> = {};
-    for (const { src } of documentMedia(parsed.document)) {
-      const asset = await this.findMedia(workId, folder, src, media);
-      sourceMedia[src] = asset?.id ?? null;
-      if (!asset) warnings.push({ code: "media.notFound", detail: src, file });
+    const find = async (path: string) => {
+      const asset = await this.findMedia(workId, folder, path, media);
+      // Also when it is missing: if it arrives later, the chapter is read again.
+      sourceMedia[path] = asset?.id ?? null;
+      return asset;
+    };
+    for (const { kind, src } of documentMedia(parsed.document)) {
+      if (!(await find(src))) warnings.push({ code: "media.notFound", detail: src, file });
+      if (kind !== "video") continue;
+      const { posters, captions } = videoCompanions(src);
+      for (const path of [...posters, captions]) await find(path);
     }
     const imported = withAssets(parsed.document, media);
     const previous = row
@@ -202,6 +212,8 @@ export class LinkedWorks {
       number,
       sort: Number(number),
       title: parsed.title,
+      narrator: narratorOf(document),
+      importVersion: IMPORT_VERSION,
       sourceFile: file,
       sourceSize: info.size,
       sourceModifiedMs: info.modifiedMs,
@@ -215,6 +227,7 @@ export class LinkedWorks {
       isNewText ||
       !row ||
       row.title !== parsed.title ||
+      row.narrator !== values.narrator ||
       row.number !== number ||
       row.removedAt !== null ||
       JSON.stringify(row.warnings) !== JSON.stringify(warnings);
@@ -234,6 +247,7 @@ export class LinkedWorks {
 
   private async isUpToDate(folder: WorkFolder, info: FileInfo, row: ChapterRow, media: MediaByPath) {
     if (
+      row.importVersion !== IMPORT_VERSION ||
       row.sourceFile !== info.path ||
       row.sourceSize !== info.size ||
       row.sourceModifiedMs !== info.modifiedMs
@@ -281,6 +295,7 @@ function pairWithRows(files: ChapterFile[], rows: ChapterRow[]) {
 function withAssets(document: ContentDocument, media: MediaByPath): ContentDocument {
   const copy = structuredClone(document);
   const replace = (item: Media) => {
+    if (item.kind === "video") addCompanions(item, media);
     const asset = media.get(item.src);
     if (!asset) return;
     item.src = asset.id;
@@ -297,6 +312,20 @@ function withAssets(document: ContentDocument, media: MediaByPath): ContentDocum
     else if (block.type === "gallery") block.items.forEach(replace);
   }
   return copy;
+}
+
+function addCompanions(video: Extract<Media, { kind: "video" }>, media: MediaByPath) {
+  const companions = videoCompanions(video.src);
+  const poster = companions.posters.map((path) => media.get(path)).find((asset) => asset != null);
+  const captions = media.get(companions.captions);
+  if (captions) video.captions = captions.id;
+  if (!poster) return;
+  video.poster = poster.id;
+  // Without tools to open videos, its still is what tells how much space to keep.
+  if (poster.width && poster.height) {
+    video.width = poster.width;
+    video.height = poster.height;
+  }
 }
 
 const sameValues = (next: object, current: object) =>

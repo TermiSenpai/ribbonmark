@@ -12,6 +12,8 @@ export type ChapterItem = {
   finished: boolean;
   isNew: boolean;
   current: boolean;
+  /** Parts of the chapter, shown under it. */
+  sections?: { id: string; title: string; current: boolean; onSelect: () => void }[];
   link: ReactElement<{ className?: string; children?: ReactNode; "aria-current"?: "true" | undefined }>;
 };
 
@@ -46,6 +48,21 @@ export function ChapterList({
               </>
             ),
           })}
+          {item.sections && item.sections.length > 0 && (
+            <ol className={styles.sections}>
+              {item.sections.map((section) => (
+                <li key={section.id}>
+                  <button
+                    type="button"
+                    aria-current={section.current ? "true" : undefined}
+                    onClick={section.onSelect}
+                  >
+                    {section.title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </li>
       ))}
     </ol>

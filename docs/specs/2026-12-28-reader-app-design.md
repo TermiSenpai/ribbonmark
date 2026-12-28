@@ -1,7 +1,7 @@
 # Diseño de la app de lectura
 
 - **Fecha:** 28 de diciembre de 2026
-- **Estado:** tecnología y licencia aceptadas; dirección visual en revisión sobre `UI.pen`. No hay código todavía.
+- **Estado:** tecnología y licencia aceptadas; dirección visual aprobada sobre `UI.pen`; en desarrollo.
 - **Nombre:** Ribbonmark, elegido por el autor. En este documento se la llama «la app».
 
 ## Índice
@@ -787,19 +787,9 @@ Contenido inicial:
 
 ## 22. Fases
 
-Antes de las fases va un MVP con inicio, lector y crear la obra, pedido por el autor y detallado en el [plan del MVP](../plans/2026-12-28-mvp-plan.md). Cada fase termina con algo utilizable. El [plan de desarrollo](../plans/2026-12-28-development-plan.md) detalla sus tareas, su orden y las pantallas de cada una. La primera versión pública razonable es la de la fase 2.
+El orden de trabajo, el resultado de cada fase y sus pantallas están en el [plan de desarrollo](../plans/2026-12-28-development-plan.md): lector multimedia, notas, biblioteca, crear, importar y exportar, páginas y cómic, actividad y ajustes, cuentas y otros dispositivos, sin conexión, extensiones y versión 1.0. Las cuentas van al final por decisión del autor. Los números de fase que aparecen en otros apartados de este documento son del orden anterior.
 
-| Fase | Entrega | Se da por terminada cuando |
-|---|---|---|
-| **0. Cimientos** | Monorepo, base de datos, cuentas, sistema visual, traducciones, Docker | Se instala, se crea una cuenta y la interfaz cambia de idioma |
-| **1. Leer** | EPUB, TXT, Markdown y HTML; biblioteca, ficha, lector de texto con imagen, GIF, vídeo y audio; progreso | Una novela larga y un relato suelto se leen de principio a fin en móvil y escritorio, y continúan en otro dispositivo |
-| **2. Crear** | Editor, galerías, historial, DOCX, exportación, notas, búsqueda de texto, copias de seguridad | Se escribe una obra multimedia, se exporta y se reimporta sin pérdidas |
-| **3. Cómic y carpetas** | Manga, cómic, tira y PDF; carpetas vigiladas; colecciones inteligentes | Una carpeta mixta se detecta sola y cada obra abre en su modo |
-| **4. Sin conexión** | Descargas, cola de cambios, conflictos, estadísticas, voz | Se lee en modo avión en Android e iOS y todo se sincroniza al volver |
-| **5. Extensiones** | OPDS, SDK, aislamiento, repositorios de terceros | La extensión de muestra funciona y las pruebas de aislamiento no logran salir |
-| **6. Versión 1.0** | Accesibilidad auditada, inglés completo, _passkeys_, OIDC, documentación | Se cumplen los presupuestos y se restaura una copia en un equipo limpio |
-
-Los permisos, los perfiles de lectura, los identificadores de bloque y las traducciones se diseñan en la fase 0 aunque se usen después: añadirlos tarde obligaría a migrar los datos de todos.
+Los identificadores de bloque, los perfiles de lectura, el usuario de cada dato y las traducciones están desde el principio aunque se usen después: añadirlos tarde obligaría a migrar los datos de todos.
 
 ## 23. Fuera de alcance
 
@@ -827,7 +817,6 @@ Para la 1.0 no se incluyen:
 
 | Decisión | Propuesta | Cuándo |
 |---|---|---|
-| Empezar el MVP | Las tareas del plan del MVP | Cuando el autor lo pida |
 | Registro del nombre | Ribbonmark: reservar GitHub, npm y Docker Hub, y consultar marcas registradas | Antes de publicar el repositorio |
 
 ### Fuentes consultadas

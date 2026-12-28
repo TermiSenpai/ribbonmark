@@ -8,6 +8,13 @@
       "when": 1798457955441,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798459968098,
+      "tag": "0001_freezing_triton",
+      "breakpoints": true
     }
   ]
 }

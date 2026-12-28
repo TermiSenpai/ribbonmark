@@ -11,7 +11,7 @@ import {
   workSummarySchema,
 } from "@app/api-contract";
 import type { ContentDocument } from "@app/content";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Db } from "./db/database.ts";
@@ -86,13 +86,23 @@ export async function apiRoutes(instance: FastifyInstance, { db, store, linkedWo
     },
   );
 
+  const sendMedia = (reply: FastifyReply, mime: string, path: string) =>
+    reply
+      .type(mime)
+      .header("cache-control", "private, max-age=31536000, immutable")
+      .header("x-content-type-options", "nosniff")
+      .sendFile(path, store.root, { contentType: false, cacheControl: false });
+
   app.get("/assets/:id", { schema: { params: byId } }, async ({ params }, reply) => {
     const asset = store.find(params.id);
     if (!asset) return reply.code(404).send(failure("notFound"));
-    return reply
-      .type(asset.mime)
-      .header("cache-control", "private, max-age=31536000, immutable")
-      .header("x-content-type-options", "nosniff")
-      .sendFile(store.location(asset), store.root, { contentType: false, cacheControl: false });
+    return sendMedia(reply, asset.mime, store.location(asset));
+  });
+
+  app.get("/assets/:id/still", { schema: { params: byId } }, async ({ params }, reply) => {
+    const asset = store.find(params.id);
+    const path = asset && (await store.still(asset));
+    if (!path) return reply.code(404).send(failure("notFound"));
+    return sendMedia(reply, "image/webp", path);
   });
 }

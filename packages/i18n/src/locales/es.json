@@ -73,7 +73,9 @@
     "approximate": "El texto ha cambiado y no se ha encontrado el punto exacto. Esta es la posición aproximada.",
     "updated": "El capítulo se ha actualizado",
     "offline": "Sin conexión con la app. Tu posición se guarda en este dispositivo.",
-    "dismiss": "Entendido"
+    "dismiss": "Entendido",
+    "pauseSound": "Pausar: {{title}}",
+    "playSound": "Reproducir: {{title}}"
   },
   "settings": {
     "scope": "Aplicar a",
@@ -95,7 +97,10 @@
     "decrease": "Reducir el interlineado",
     "paragraphs": "Párrafos",
     "spaced": "Separados",
-    "indented": "Con sangría"
+    "indented": "Con sangría",
+    "animations": "Animaciones",
+    "moving": "En movimiento",
+    "still": "Quietas"
   },
   "chapterEnd": {
     "finished": "Has terminado el capítulo {{number}}",
@@ -113,7 +118,13 @@
     "unsupported": "Contenido no compatible con esta versión",
     "mediaFailed": "No se ha podido cargar",
     "retry": "Reintentar",
+    "download": "Descargar",
     "openImage": "Ampliar la imagen",
+    "moreImages_one": "Hay {{count}} imagen más",
+    "moreImages_many": "Hay {{count}} imágenes más",
+    "moreImages_other": "Hay {{count}} imágenes más",
+    "playAnimation": "Mover la animación",
+    "pauseAnimation": "Parar la animación",
     "footnote": "Nota {{number}}",
     "footnotes": "Notas",
     "backToText": "Volver al texto",
@@ -124,6 +135,23 @@
     "author-note": "Nota del autor",
     "spoiler": "Spoiler",
     "details": "Más información"
+  },
+  "player": {
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "mute": "Quitar el sonido",
+    "unmute": "Activar el sonido",
+    "position": "Punto de la reproducción",
+    "speed": "Velocidad: {{rate}}",
+    "captions": "Subtítulos",
+    "pictureInPicture": "Ver en una ventana aparte"
+  },
+  "viewer": {
+    "previous": "Imagen anterior",
+    "next": "Imagen siguiente",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "count": "{{number}} de {{total}}"
   },
   "warning": {
     "chapter.missingTitle": "Falta el título en la primera línea",

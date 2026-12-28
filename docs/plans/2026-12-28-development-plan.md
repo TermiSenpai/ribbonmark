@@ -1,25 +1,27 @@
 # Plan de desarrollo
 
-Fecha: 28 de diciembre de 2026. Parte del [documento de diseño](../specs/2026-12-28-reader-app-design.md), que sigue siendo la fuente de las decisiones. Aquí se decide el orden, el tamaño de cada pieza y cuándo se da por hecha.
+Fecha: 28 de diciembre de 2026. Parte del [documento de diseño](../specs/2026-12-28-reader-app-design.md), que sigue siendo la fuente de las decisiones. Aquí se decide el orden, el contenido de cada fase y cuándo se da por hecha.
 
-**Primero va el MVP:** inicio, lector y crear la obra, en su [propio plan](2026-12-28-mvp-plan.md). Adelanta piezas de las fases 0, 1 y 2; lo que entregue se descuenta de ellas.
+El [plan del MVP](2026-12-28-mvp-plan.md) sigue vigente como descripción detallada del lector, el inicio y la creación. **El orden de trabajo es el de este documento.**
 
-La fase 0 está detallada tarea a tarea. Las demás llegan hasta sus bloques: su detalle se escribe al cerrar la anterior, con lo aprendido en ella.
+La fase en curso está detallada tarea a tarea. Las demás llegan hasta sus bloques: su detalle se escribe al empezarlas, con lo aprendido en la anterior.
 
 ## 1. Forma de trabajar
 
-- **Cada fase deja algo que se puede usar.** No se empieza una sin cerrar la anterior.
+- **Cada fase deja algo que se puede usar**, y al cerrarla se puede pasar a la versión de lectura con `pnpm read:update`.
 - **Cada tarea entra completa:** código, pruebas, textos en castellano y documentación afectada.
-- **Primero la prueba** en lo que tiene reglas: esquemas, posición, permisos, importadores y conflictos.
+- **Primero la prueba** en lo que tiene reglas: esquemas, posición, importadores, notas y conflictos.
+- **Primero el dibujo.** Lo que no está en `UI.pen` se dibuja allí con los componentes existentes antes de programarlo, solo en oscuro.
 - **La interfaz se construye una vez.** `packages/ui` sale de `UI.pen` y de `design/tokens.json`. Después solo se toca por una función nueva, un fallo visual o de accesibilidad, o un cambio de diseño pedido.
-- **El modo claro sale de los tokens**, sin pantallas dibujadas aparte. Cada componente se comprueba en los dos modos.
+- **El modo claro sale de los tokens.** Cada pantalla se comprueba en los dos modos.
+- **Se prueba con obras inventadas.** La novela del autor solo se mira, y su avance de lectura no se toca.
 
 Una tarea está hecha cuando:
 
-1. `pnpm check` pasa: tipos, lint, límites entre paquetes, traducciones y pruebas.
-2. Funciona con teclado y a 390, 834 y 1440 px de ancho, en claro y oscuro.
+1. `pnpm check` pasa: tipos, lint, estilos, límites entre paquetes y pruebas.
+2. Funciona con teclado y a 390, 834 y 1440 px de ancho, en claro y oscuro, también en la versión compilada.
 3. No hay textos, colores ni medidas escritos a mano en el código.
-4. Toda ruta nueva tiene prueba de permisos.
+4. Toda consulta de datos de lectura recibe el usuario, aunque hoy solo haya uno.
 
 ## 2. Herramientas
 
@@ -40,217 +42,159 @@ Instaladas juntas y probadas el 28 de diciembre de 2026 en Windows con Node 24.1
 Dos cosas que condicionan el plan:
 
 - **Lint con Biome, no con ESLint.** `typescript-eslint` solo admite TypeScript anterior a la 6.1. Biome cubre lint y formato; Stylelint y dependency-cruiser vigilan los tokens y los límites.
-- **`better-sqlite3` se compiló desde el código en este equipo.** Quien no tenga compilador de C++ podría no poder instalarlo. Se comprueba en un equipo limpio en la tarea 0.1. Si falla, la alternativa es `node:sqlite`, incluido en Node y también con FTS5, pero habría que probar su encaje con Drizzle.
+- **`better-sqlite3` se compiló desde el código en este equipo.** Quien no tenga compilador de C++ podría no poder instalarlo. Se comprueba en un equipo limpio en la fase 8. Si falla, la alternativa es `node:sqlite`, incluido en Node y también con FTS5, pero habría que probar su encaje con Drizzle.
 
 ## 3. Orden general
 
-```
-MVP ─ 0 Cimientos ─ 1 Leer ─ 2 Crear ─┬─ 3 Cómic y carpetas ─┬─ 6 Versión 1.0
-                             │        ├─ 4 Sin conexión ─────┤
-                             │        └─ 5 Extensiones ──────┘
-                             └─ primera versión pública
-```
-
-Las fases 3, 4 y 5 no dependen entre sí. Se propone ese orden, pero se puede cambiar al cerrar la 2 según lo que más se eche en falta.
-
-## 4. Fase 0: cimientos
-
-**Resultado:** se instala, se crea la cuenta de administrador, se entra desde el móvil y el ordenador, se cambia de modo y de idioma, y se invita a otra persona.
-
-Tamaño relativo: S, M o L.
-
-| Tarea | Depende de | Tamaño |
+| Fase | Resultado para quien la usa | Estado |
 |---|---|---|
-| 0.1 Repositorio y comprobaciones | | M |
-| 0.2 Tokens a CSS | 0.1 | S |
-| 0.3 Componentes base | 0.2 | L |
-| 0.4 Traducciones | 0.1 | M |
-| 0.5 Modelo de contenido | 0.1 | M |
-| 0.6 Servidor y contrato de API | 0.1 | M |
-| 0.7 Base de datos | 0.6 | M |
-| 0.8 Cuentas y permisos | 0.7 | L |
-| 0.9 Estructura de la web | 0.3, 0.4, 0.6 | M |
-| 0.10 Pantallas de la fase | 0.8, 0.9 | L |
-| 0.11 Docker | 0.10 | M |
-| 0.12 Cierre | Todas | M |
+| **0. Leer la novela** | La carpeta enlazada se lee con ajustes y sin perder el sitio | Hecha |
+| **1. Lector multimedia** | Imágenes, GIF, vídeo, audio y bloques de la historia, con su visor y su índice | Hecha |
+| **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Siguiente |
+| **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Pendiente |
+| **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Pendiente |
+| **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Pendiente |
+| **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Pendiente |
+| **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Pendiente |
+| **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Pendiente |
+| **9. Sin conexión** | App instalable, descargas y sincronización | Pendiente |
+| **10. Extensiones** | OPDS y fuentes aisladas | Pendiente |
+| **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Pendiente |
 
-Tras la 0.1 hay tres líneas independientes: interfaz (0.2 y 0.3), textos y contenido (0.4 y 0.5) y servidor (0.6 a 0.8).
+**Por qué este orden**
 
-### 0.1 Repositorio y comprobaciones
+- **Las cuentas van al final**, por decisión del autor: no hacen falta para probar ni para la interfaz. Retrasarlas no obliga a rehacer nada, porque los datos de lectura ya guardan a qué usuario pertenecen.
+- **Mientras no haya cuentas, la app solo atiende a este ordenador.** Abrirla a la red sin contraseña dejaría la biblioteca a la vista de cualquiera conectado a ella. Por eso leer desde el móvil llega con la fase 8. Si hace falta antes, se puede adelantar solo ese bloque con un código de acceso, sin cuentas.
+- **El lector va primero** porque es lo más importante para el autor y su novela ya lleva imágenes.
+- **La biblioteca va antes que crear** para tener dónde poner las obras nuevas.
+- **Sin conexión va después de las cuentas**: instalar la app en un móvil exige una conexión segura.
+- Las fases 5, 6 y 7 no dependen entre sí y se pueden cambiar de orden.
 
-- **Crea:** `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`, `.stylelintrc.json`, `.dependency-cruiser.cjs`, `.gitignore`, `LICENSE` (MIT), `.github/workflows/ci.yml` y las carpetas de `apps/` y `packages/` con un paquete mínimo cada una.
-- **Órdenes:** `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm check`. Una sola prueba: `pnpm vitest run <archivo> -t "<nombre>"`.
-- **Límites automáticos:**
+## 4. Fase 1: lector multimedia
 
-| Paquete | No puede importar |
-|---|---|
-| `content` | React, Node, base de datos, ningún otro paquete del repositorio |
-| `reader` | `api-contract`, `apps/*` |
-| `importers` | Base de datos, `apps/*` |
-| `ui` | `api-contract`, `reader`, i18next, rutas, `apps/*` |
-| `apps/web` | `apps/server` |
+**Resultado:** una obra de muestra con todos los medios y bloques se lee entera, en los cinco temas, sin saltos de texto. El comportamiento está en el [plan del MVP](2026-12-28-mvp-plan.md), apartados 3.7 a 3.9.
 
-- **Integración continua:** Linux y Windows, con las comprobaciones repartidas en tareas paralelas.
-- **Hecha cuando:** un import prohibido, un color a mano y un error de tipos hacen fallar `pnpm check`, cada uno por su motivo, y la instalación funciona en un equipo sin compilador.
-
-### 0.2 Tokens a CSS
-
-- **Crea:** `packages/ui/scripts/build-tokens.ts`, que lee `design/tokens.json` y genera `packages/ui/src/tokens.css` y `tokens.ts`, con los nombres tipados.
-- **Salida:** una variable por token (`--surface`, `--accent-hover`…). El modo se elige con `data-mode="dark|light"` en la raíz y, si falta, con la preferencia del sistema. El tema del lector va aparte, con `data-reader`, y arrastra sus propios colores de subrayado.
-- **Pruebas:** cada par de `contrast` cumple su mínimo; todo color tiene valor en los dos modos; el CSS generado coincide con el guardado.
-- **Hecha cuando:** cambiar un color en `tokens.json` lo cambia en toda la app y bajar un contraste rompe la prueba.
-
-### 0.3 Componentes base
-
-- **Crea:** `packages/ui/src/<Component>/` con `Component.tsx`, `Component.module.css` y `Component.stories.tsx`.
-- **Solo los que usa esta fase:** Button, Icon Button, Field, Select, Switch, Checkbox, Badge, Avatar, Option Card, Nav Item, Sidebar, Nav Rail, Bottom Bar, Top Bar, Page Header, Mobile Header, Menu Item, List Row, Setting Row, Table Row, Banner, Toast, Dialog, Empty State. Los demás llegan con la pantalla que los necesita.
-- **Estados:** normal, puntero encima, pulsado, foco, desactivado y cargando. El foco usa `focus`, con 2 px de separación.
-- **Reglas:** textos y acciones entran como propiedades; se amplían con variantes, propiedades opcionales o huecos; dimensiones con propiedades lógicas de CSS.
-- **Pruebas:** captura por variante en claro y oscuro, uso con teclado y revisión con axe.
-- **Hecha cuando:** cada componente coincide con el de `UI.pen` y Storybook los muestra en los dos modos.
-
-### 0.4 Traducciones
-
-- **Crea:** `packages/i18n` con `locales/es`, `locales/en` y sus archivos `common`, `library`, `reader`, `editor`, `admin` y `errors`; carga por idioma, formatos de fecha, número y duración con `Intl`, y el pseudoidioma.
-- **Pruebas:** claves ausentes en castellano bloquean; en otros idiomas avisan; las variables coinciden entre idiomas; todo código de error tiene su texto.
-- **Hecha cuando:** se cambia de idioma sin recargar y añadir uno consiste en añadir una carpeta.
-
-### 0.5 Modelo de contenido
-
-- **Crea:** en `packages/content`, el esquema versionado de bloques, el tipo `Locator` y su recuperación, la lista de HTML permitido y las migraciones entre versiones.
-- **Alcance:** todos los bloques del apartado 3 del diseño quedan definidos, aunque se dibujen en fases posteriores. Un bloque desconocido se conserva.
-- **Pruebas:** para cualquier edición generada al azar, una posición se recupera exacta, por texto cercano o por porcentaje, y dice cuál de las tres; un documento antiguo se migra sin perder identificadores; ningún HTML malicioso de la colección de casos sobrevive.
-- **Hecha cuando:** el paquete funciona sin React, Node ni base de datos.
-
-### 0.6 Servidor y contrato de API
-
-- **Crea:** `packages/api-contract`, con esquemas Zod, códigos de error y cliente tipado, y la base de `apps/server`: configuración, registro sin datos de lectura, `/api/health`, OpenAPI y servicio de la web compilada.
-- **Errores:** siempre `{ "code": "auth.invalidCredentials", "params": {} }`. Nunca frases.
-- **Hecha cuando:** cambiar un esquema rompe los tipos del cliente y del servidor a la vez.
-
-### 0.7 Base de datos
-
-- **Tablas de esta fase:** `users`, `sessions`, `devices`, `user_settings`, `libraries`, `library_access`, `jobs` y `audit_log`. El catálogo llega en la fase 1.
-- **Funcionamiento:** modo WAL, claves foráneas activas, identificadores UUIDv7 y migraciones al arrancar.
-- **Copia antes de migrar:** se adelanta de la fase 2, porque desde la primera actualización hay datos que perder.
-- **Pruebas:** migrar desde cada versión anterior; si una migración falla, se conserva la copia y el servidor explica cómo volver.
-- **Hecha cuando:** apagar el servidor a mitad de una escritura no daña los datos.
-
-### 0.8 Cuentas y permisos
-
-| Ruta | Quién |
-|---|---|
-| `GET /api/setup`, `POST /api/setup` | Cualquiera, solo si no hay administrador |
-| `POST /api/session`, `DELETE /api/session` | Entrar y salir |
-| `GET /api/me`, `PATCH /api/me/settings` | Usuario con sesión |
-| `GET /api/me/devices`, `DELETE /api/me/devices/:id` | Usuario con sesión |
-| `POST /api/me/password` | Usuario con sesión |
-| `GET`, `POST`, `PATCH`, `DELETE` en `/api/users` | Administrador |
-| `GET`, `POST`, `PATCH` en `/api/libraries` y sus accesos | Administrador |
-
-- **Seguridad:** Argon2id, cookie `HttpOnly` y `SameSite`, comprobación del origen, límite de intentos y cierre de sesión por dispositivo.
-- **Roles:** administrador, editor, lector e infantil, desde el primer día. Una sola función decide el acceso y todas las rutas pasan por ella.
-- **Pruebas:** tabla de rol por ruta con SQLite real; el alta inicial no se puede repetir, ni con dos peticiones a la vez; no se puede borrar al último administrador.
-- **Hecha cuando:** una ruta sin regla de permisos hace fallar las pruebas.
-
-### 0.9 Estructura de la web
-
-- **Crea:** rutas, conectores, tema, idioma y `apps/web/src/app.config.ts`, el único sitio con el nombre de la app.
-- **Navegación:** barra inferior hasta 599 px, carril hasta 1023 y barra lateral desde 1024.
-- **Sin parpadeo:** el modo guardado se aplica antes de pintar.
-- **Hecha cuando:** se recorre toda la navegación con teclado y ninguna pantalla pide datos fuera de su conector.
-
-### 0.10 Pantallas de la fase
-
-`First Run`, `Login`, `Library Empty`, `Settings` (apariencia), `Settings Account`, `Settings Accessibility`, `Administration` y `Users`, con sus versiones móviles o la misma composición donde no estén dibujadas. Las secciones que aún no funcionan no se muestran.
-
-### 0.11 Docker
-
-- **Crea:** `Dockerfile` por etapas, `compose.yaml` y la publicación desde integración continua para x86-64 y ARM64.
-- **Funcionamiento:** usuario sin privilegios, `/data` y `/library` separados, comprobación de estado y cierre ordenado.
-- **Hecha cuando:** `docker compose up` deja la app lista y actualizar la imagen conserva los datos.
-
-### 0.12 Cierre
-
-- **Recorrido completo** en Chromium, Firefox y WebKit: instalar, crear administrador, invitar, entrar con la segunda cuenta, cambiar idioma y modo, y revocar un dispositivo.
-- **Documentos:** `README` en inglés y castellano, `CONTRIBUTING`, `TRANSLATING`, `SECURITY` y la política de extensiones.
-- **Hecha cuando:** se cumple el resultado de la fase en un equipo limpio siguiendo solo el `README`.
-
-## 5. Fase 1: leer
-
-**Resultado:** una novela larga y un relato suelto se leen de principio a fin en móvil y escritorio, y continúan en otro dispositivo.
-
-Empieza por un recorrido corto y completo: importar «Carta a nadie» en TXT, abrirla, leerla y retomarla en otro dispositivo. Todo lo demás amplía ese recorrido.
-
-| Bloque | Contenido | Tamaño |
+| N.º | Tarea | Hecha cuando |
 |---|---|---|
-| 1.1 Prueba de paginación | Prototipo desechable de texto con imagen y vídeo por páginas en Chromium, Firefox y Safari de iOS. Decide si el modo páginas entra en esta fase | M |
-| 1.2 Catálogo | Obras, volúmenes, capítulos, revisiones, personas, etiquetas y series, con permisos por biblioteca | L |
-| 1.3 Medios | Guardado por SHA-256, tamaños, miniaturas, envío por rangos y permisos en cada archivo | L |
-| 1.4 Trabajos e importadores | Cola que se reanuda; TXT, Markdown, HTML y EPUB, en ese orden; informe de avisos | L |
-| 1.5 Lector de texto | Desplazamiento continuo, temas, letra, índice y capítulo siguiente | L |
-| 1.6 Multimedia | Imagen, GIF detenido hasta pedirlo, vídeo, audio, galería y visor | M |
-| 1.7 Seguimiento | Posición, estados, relecturas, historial y sincronización al abrir | L |
-| 1.8 Pantallas | Inicio con carrusel, novedades, biblioteca, ficha en sus dos formas y búsqueda por título y autor | L |
-| 1.9 Modo páginas | Solo si la prueba 1.1 sale bien; si no, pasa a la fase 3 | L |
+| 1.1 | **Dibujar** los bloques de la historia, el índice, la nota junto al texto y el control del GIF | Están en `UI.pen` con sus componentes |
+| 1.2 | **Medios en el servidor:** imagen fija de cada GIF, e imagen y subtítulos de un vídeo por nombre de archivo | `tormenta.mp4` usa `tormenta.jpg` y `tormenta.vtt`; cambiar uno actualiza el capítulo |
+| 1.3 | **GIF:** se mueve solo si está a la vista, un toque lo para y con «reducir movimiento» empieza quieto | `P` para y reanuda toda animación |
+| 1.4 | **Vídeo y audio** con los controles diseñados; solo suena una cosa a la vez; el audio sigue al avanzar, con un control en la barra | Se usan con teclado; si el navegador no admite el archivo, se ofrece descargarlo |
+| 1.5 | **Visor:** pasar entre las imágenes del capítulo, ampliar, pie y vuelta al punto exacto | Funciona con teclado, rueda y dedos |
+| 1.6 | **Galería** en mosaico y colocación ancha o a pantalla completa | La galería abre el visor en su imagen |
+| 1.7 | **Bloques de la historia** con su aspecto propio | Se ven bien en los cinco temas y a 320 px |
+| 1.8 | **Nota al pie** junto al texto | Se abre y se cierra sin perder el sitio |
+| 1.9 | **Índice** con el narrador de cada capítulo y los apartados del actual | Ir a un apartado ofrece volver a donde estabas |
 
-**Comprobaciones propias:** 5.000 obras de prueba dentro de los presupuestos; colección de EPUB dañados y maliciosos; lectura real en un iPhone y un Android.
+## 5. Fases 2 a 7
 
-## 6. Fase 2: crear
+### Fase 2: marcadores y notas
 
-**Resultado:** se escribe una obra multimedia, se exporta y se reimporta sin pérdidas. Es la primera versión pública.
+- Subrayar en cuatro colores, anotar y copiar con la barra de selección diseñada; marcador con `B`.
+- Las notas usan los identificadores de bloque y la cita, como la posición. Si el texto desaparece, quedan «sin ubicar» con su cita.
+- Panel en el lector, pestaña de notas en la ficha y pantalla común con filtros.
+- Exportar a Markdown y JSON.
+- **Hecha cuando:** una nota sobrevive a retocar, partir, unir y mover su párrafo, y nunca se pierde en silencio.
 
-| Bloque | Contenido | Tamaño |
-|---|---|---|
-| 2.1 Editor de texto | Tiptap sobre el esquema de `content`, guardado automático, borrador y versión publicada | L |
-| 2.2 Medios en el editor | Arrastrar, galerías, pies, texto alternativo, subtítulos y portada | L |
-| 2.3 Historial | Versiones, comparación, restauración y aviso de dos editores | M |
-| 2.4 Exportar | EPUB 3, Markdown con medios y paquete propio; ida y vuelta comprobada | L |
-| 2.5 Importar DOCX | Con el mismo informe de avisos | M |
-| 2.6 Notas y marcadores | Subrayados con color, notas y su lista | M |
-| 2.7 Búsqueda de texto | FTS5, sin tildes, solo en bibliotecas permitidas y con opción contra spoilers | M |
-| 2.8 Listas y papelera | Listas manuales, series y recuperación de borrados | M |
-| 2.9 Copias de seguridad | Programadas, comprobadas y con restauración probada | M |
-| 2.10 Publicación | Nombre reservado y marcas comprobadas, Weblate, imágenes firmadas y obras de ejemplo con licencia | M |
+### Fase 3: biblioteca
 
-## 7. Fases 3 a 6
+- **Obras de muestra** inventadas, con y sin portada, de 1 a 900 capítulos, para probar la interfaz con mucho contenido. Solo se cargan en la versión de desarrollo.
+- Inicio con carrusel, continuar leyendo y capítulos nuevos; navegación completa en ordenador, tableta y móvil.
+- Biblioteca en cuadrícula y tabla, con filtros, orden y estados de lectura.
+- Ficha en sus dos formas, álbum con lo no leído velado, datos y archivos.
+- Listas propias, series y novedades.
+- Búsqueda por obra, autor, capítulo y texto, sin tildes y con opción contra spoilers.
+- **Hecha cuando:** la interfaz va fluida con 5.000 obras y se ve bien con cero, una y muchas.
 
-| Fase | Bloques, en orden |
-|---|---|
-| **3. Cómic y carpetas** | CBZ y carpetas de imágenes; páginas y doble página; tira vertical; PDF; carpetas vigiladas de solo lectura; detección del tipo de obra; colecciones inteligentes |
-| **4. Sin conexión** | App instalable; descargas; cola de cambios; conflictos; pruebas en iOS; estadísticas y objetivos; lectura en voz alta; avisos |
-| **5. Extensiones** | OPDS como cliente y servidor; contrato y SDK; aislamiento y permisos; repositorios añadidos por el usuario; extensión de muestra; intento de romper el aislamiento |
-| **6. Versión 1.0** | Auditoría de accesibilidad; inglés completo; _passkeys_ y OIDC; perfil infantil con PIN; rendimiento; guía de instalación y restauración en un equipo limpio |
+### Fase 4: crear
 
-## 8. Pantallas por fase
+- Enlazar una carpeta desde la app, con vista previa y avisos; deja de hacer falta el archivo `.env`.
+- Obra nueva, editor de texto con guardado automático, medios, vista previa con el lector real y publicar.
+- Historial de versiones, papelera y copia de una obra enlazada para editarla.
+- **Copia de seguridad diaria**, porque desde aquí hay textos que solo existen en la app.
+- Primero se prueba que el editor y el formato de contenido van y vuelven sin perder identificadores.
+- **Hecha cuando:** cerrar de golpe no pierde más de 5 segundos de texto y una copia se restaura de verdad.
+
+### Fase 5: importar y exportar
+
+- Asistente con división en capítulos, portada, datos, duplicados e informe de avisos.
+- TXT, Markdown, HTML, EPUB y DOCX, en ese orden.
+- Exportar a la misma carpeta de Markdown que se importa, a EPUB 3 y a un paquete propio.
+- **Hecha cuando:** una obra multimedia sale y vuelve a entrar sin pérdidas, y los archivos dañados o maliciosos no rompen nada.
+
+### Fase 6: páginas y cómic
+
+- Prototipo de páginas de texto con imagen y vídeo en Chromium, Firefox y Safari. Si falla en uno, ahí solo se ofrece desplazar.
+- Novela por páginas y a doble página.
+- Manga y cómic con sentido de lectura, doble página y miniaturas; tira vertical; CBZ, carpetas de imágenes y PDF.
+- **Hecha cuando:** cambiar de modo conserva el sitio y ninguna línea ni imagen queda cortada.
+
+### Fase 7: actividad y ajustes
+
+- Tiempo real de lectura, que mejora también el «quedan 11 min»; historial, relecturas y valoraciones; objetivos opcionales.
+- Lectura en voz alta con las voces del dispositivo.
+- Pantallas de ajustes: apariencia, lectura, audio y vídeo, accesibilidad, atajos y privacidad.
+- **Hecha cuando:** todo ajuste tiene efecto visible y los datos de actividad se pueden exportar y borrar.
+
+## 6. Fases 8 a 11
+
+### Fase 8: cuentas y otros dispositivos
+
+- Primer inicio, acceso, contraseña con Argon2id, sesiones que se pueden revocar y límite de intentos.
+- Abrir la app a la red de casa solo cuando exista una contraseña, con las instrucciones para una conexión segura.
+- Roles de administrador, editor, lector e infantil; permiso por biblioteca, comprobado también en medios, portadas y búsqueda. Una sola función decide el acceso y una ruta sin regla hace fallar las pruebas.
+- El avance y las notas que ya existan pasan al primer administrador.
+- Administración, copias de seguridad programadas, registro e imagen Docker para x86-64 y ARM64.
+- **Hecha cuando:** se empieza un capítulo en el ordenador y se sigue en el móvil en la misma línea.
+
+### Fase 9: sin conexión
+
+- App instalable, descargas por capítulo y por obra, cola de cambios y resolución de conflictos según el diseño (§16).
+- **Hecha cuando:** se lee en modo avión en Android e iOS y todo se sincroniza al volver.
+
+### Fase 10: extensiones
+
+- OPDS como cliente y servidor, contrato, aislamiento con QuickJS, permisos y extensión de muestra con contenido de dominio público. Se mantiene la política del diseño (§4.4).
+- **Hecha cuando:** los intentos de salir del aislamiento fallan.
+
+### Fase 11: versión 1.0
+
+- Auditoría WCAG 2.2 AA, inglés completo, Weblate, rendimiento, guías de instalación y restauración, integración continua y publicación.
+- **Hecha cuando:** alguien instala la app y restaura una copia en un equipo limpio siguiendo solo la guía.
+
+## 7. Pantallas por fase
 
 | Fase | Pantallas de `UI.pen` |
 |---|---|
-| 0 | `First Run`, `Login`, `Library Empty`, `Settings`, `Settings Account`, `Settings Accessibility`, `Administration`, `Users`, `Dialogs and Notices` |
-| 1 | `Home`, `Updates`, `Search`, `Library`, `Library Table`, `Library Loading`, `Work Detail`, `Single Chapter Work`, `Work Album`, `Work Data`, `Reader Novel`, `Reader Novel Settings`, `Media Viewer`, `Chapter End`, `Import Wizard`, `History`, `Settings Reading`, `Settings Media`, `Settings Shortcuts`, `Admin Libraries`, `Admin Tasks` |
-| 2 | `Create`, `Editor`, `Notes`, `Work Notes`, `Lists`, `List Detail`, `Series`, `Trash`, `Settings Privacy`, `Admin Backups`, `Admin Log` |
-| 3 | `Reader Comic`, `Reader Strip`, `Tablet Comic Landscape`, `Admin Folders` |
-| 4 | `Downloads`, `Offline`, `Activity`, `Settings Notifications` |
-| 5 | `Extensions` |
+| 1 | `Reader Novel`, `Reader Novel Settings`, `Media Viewer`, `Chapter End`, `Story Blocks` y `Reader Contents` (nuevas) |
+| 2 | `Notes`, `Work Notes` y el panel de notas del lector, por dibujar |
+| 3 | `Home`, `Updates`, `Search`, `Library`, `Library Table`, `Library Loading`, `Library Empty`, `Work Detail`, `Single Chapter Work`, `Work Album`, `Work Data`, `Lists`, `List Detail`, `Series` |
+| 4 | `Create`, `Editor`, `Trash` y enlazar carpeta, por dibujar |
+| 5 | `Import Wizard`, `Dialogs and Notices` |
+| 6 | `Reader Comic`, `Reader Strip`, `Tablet Comic Landscape` |
+| 7 | `Activity`, `History`, `Settings`, `Settings Reading`, `Settings Media`, `Settings Accessibility`, `Settings Shortcuts`, `Settings Privacy` |
+| 8 | `First Run`, `Login`, `Settings Account`, `Users`, `Administration`, `Admin Libraries`, `Admin Folders`, `Admin Tasks`, `Admin Backups`, `Admin Log` |
+| 9 | `Downloads`, `Offline`, `Settings Notifications` |
+| 10 | `Extensions` |
 
-Las versiones de móvil y tableta entran con su pantalla de escritorio.
+Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secciones que aún no funcionan no se muestran.
 
-## 9. Lo que se prueba antes por ser más arriesgado
+## 8. Lo que se prueba antes por ser más arriesgado
 
 | Duda | Cuándo | Si sale mal |
 |---|---|---|
-| Instalar SQLite sin compilador | 0.1 | Probar `node:sqlite` |
-| Páginas de texto con multimedia en Safari | 1.1 | Solo desplazamiento hasta la fase 3 |
-| EPUB reales mal formados | 1.4 | Importar lo legible y listar el resto |
-| Ida y vuelta del editor sin perder identificadores | Inicio de la fase 2 | Ajustar el esquema antes de publicar nada |
-| Espacio y permanencia de descargas en iOS | Inicio de la fase 4 | Limitar el tamaño y avisar |
-| Aislamiento de extensiones | Inicio de la fase 5 | Solo OPDS |
+| Ida y vuelta del editor sin perder identificadores | Al empezar la fase 4 | Ajustar el esquema antes de construir el editor |
+| EPUB reales mal formados | Al empezar el EPUB | Importar lo legible y listar el resto |
+| Páginas de texto con multimedia en Safari | Al empezar la fase 6 | Allí solo desplazamiento |
+| Instalar SQLite sin compilador | Fase 8, con Docker | Probar `node:sqlite` |
+| Espacio y permanencia de descargas en iOS | Al empezar la fase 9 | Limitar el tamaño y avisar |
+| Aislamiento de extensiones | Al empezar la fase 10 | Solo OPDS |
 
-## 10. Decisiones del autor
+## 9. Decisiones del autor
 
 | Decisión | Propuesta | Cuándo |
 |---|---|---|
-| Empezar el MVP y crear el repositorio Git local | Sí, sin publicarlo | Ahora |
-| Docker no está instalado en este PC | Construir y probar la imagen en integración continua; instalar Docker Desktop solo si se quiere probar en local | Antes de la 0.11 |
-| Reservar Ribbonmark en GitHub, npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: el nombre estaba libre en los tres el 28 de diciembre de 2026 | Antes de la 2.10 |
-| Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a `UI.pen`; las portadas, solo si su licencia permite publicarlas | Antes de la 2.10 |
+| Leer en el móvil antes de la fase 8 | Esperar; si se echa en falta, adelantar un código de acceso sin cuentas | Cuando el autor quiera |
+| Docker no está instalado en este PC | Construir y probar la imagen en integración continua | Fase 8 |
+| Reservar Ribbonmark en GitHub, npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: estaba libre en los tres el 28 de diciembre de 2026 | Antes de publicar |
+| Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a `UI.pen`; las portadas, solo si su licencia permite publicarlas | Antes de publicar |

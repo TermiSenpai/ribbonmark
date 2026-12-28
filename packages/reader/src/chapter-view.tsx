@@ -1,9 +1,25 @@
 import { type Block, blockText, type ContentDocument, type Footnote } from "@app/content";
-import { type CSSProperties, memo, type ReactNode, type Ref, useId, useMemo } from "react";
+import { ChevronRight, EyeOff } from "lucide-react";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  type Ref,
+  type SyntheticEvent,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import styles from "./chapter-view.module.css";
+import { ChatMessage, chatSides } from "./chat.tsx";
+import { Gallery } from "./gallery.tsx";
 import { InlineView, type NoteLink } from "./inline-view.tsx";
 import type { ReaderLabels } from "./labels.ts";
 import { MediaView } from "./media-view.tsx";
+import { type ViewerHandle, ViewerHost } from "./media-viewer.tsx";
+import { type NoteHandle, NotePopover } from "./note-popover.tsx";
+import { pictureKey } from "./pictures.ts";
+import { ReaderContext, type ReaderTools, type Sound } from "./reader-context.ts";
 
 export type Typography = {
   /** Pixels at the normal text size of the browser. */
@@ -23,6 +39,15 @@ export type ChapterViewProps = {
   labels: ReaderLabels;
   /** Address of a media source. The reader itself knows nothing about the server. */
   assetUrl: (src: string) => string;
+  /** Address of the first frame of an animation. */
+  stillUrl: (src: string) => string;
+  /** What the picture viewer says on top. */
+  viewerTitle: string;
+  /** Once a chapter is read, the viewer has no reason to hide its last pictures. */
+  finished?: boolean;
+  animationsPaused?: boolean;
+  /** The sound that is playing, so that it can be stopped from anywhere. */
+  onSound?: (sound: Sound | null) => void;
   ref?: Ref<HTMLElement>;
 };
 
@@ -37,36 +62,76 @@ export function typographyStyle({ size, measure, lineHeight, font }: Typography)
 }
 
 export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
-  const { document, title, eyebrow, language, labels, assetUrl, ref } = props;
+  const { document, title, eyebrow, language, labels, assetUrl, stillUrl, onSound, ref } = props;
+  const { viewerTitle, finished = false, animationsPaused = false } = props;
   const base = useId();
+  const viewer = useRef<ViewerHandle>(null);
+  const popover = useRef<NoteHandle>(null);
+  const soundSource = useRef<HTMLMediaElement | null>(null);
+
   const note = useMemo((): NoteLink => {
     const order = new Map(document.footnotes.map((item, index) => [item.id, index + 1]));
     return (id) => ({
       number: order.get(id) ?? 0,
       label: labels.footnote(String(order.get(id) ?? id)),
       id: `${base}-ref-${id}`,
-      onOpen: () => focusOn(`${base}-note-${id}`),
+      onOpen: (from) => popover.current?.open(id, from),
     });
   }, [document, labels, base]);
-  const context = { labels, assetUrl, note };
+  const tools = useMemo(
+    (): ReaderTools => ({
+      labels,
+      assetUrl,
+      stillUrl,
+      animationsPaused,
+      openPicture: (key, from) => viewer.current?.open(key, from),
+      reportSound: (source, sound) => {
+        // The one that was stopped by another has nothing more to say.
+        if (sound?.playing) soundSource.current = source;
+        if (soundSource.current === source) onSound?.(sound);
+      },
+    }),
+    [labels, assetUrl, stillUrl, animationsPaused, onSound],
+  );
+  const context = { labels, note };
 
   return (
-    <article ref={ref} className={styles.chapter} lang={language}>
-      <header className={styles.header}>
-        {eyebrow && <p>{eyebrow}</p>}
-        <h1>{title}</h1>
-      </header>
-      {document.blocks.map((block) => (
-        <BlockView key={block.id} block={block} {...context} />
-      ))}
-      {document.footnotes.length > 0 && <Footnotes base={base} notes={document.footnotes} {...context} />}
-    </article>
+    <ReaderContext value={tools}>
+      <article ref={ref} className={styles.chapter} lang={language} onPlayCapture={silenceOthers}>
+        <header className={styles.header}>
+          {eyebrow && <p>{eyebrow}</p>}
+          <h1>{title}</h1>
+        </header>
+        {document.blocks.map((block) => (
+          <BlockView key={block.id} block={block} {...context} />
+        ))}
+        {document.footnotes.length > 0 && <Footnotes base={base} notes={document.footnotes} {...context} />}
+      </article>
+      <NotePopover ref={popover} language={language}>
+        {(id) =>
+          document.footnotes
+            .find((item) => item.id === id)
+            ?.blocks.map((block) => <BlockView key={block.id} block={block} {...context} />)
+        }
+      </NotePopover>
+      <ViewerHost ref={viewer} document={document} title={viewerTitle} finished={finished} />
+    </ReaderContext>
   );
 });
 
-type Context = { labels: ReaderLabels; assetUrl: (src: string) => string; note: NoteLink };
+function silenceOthers({ currentTarget, target }: SyntheticEvent<HTMLElement>) {
+  for (const media of currentTarget.querySelectorAll<HTMLMediaElement>("video, audio")) {
+    if (media !== target) media.pause();
+  }
+}
 
-function BlockView({ block, ...context }: { block: Block } & Context): ReactNode {
+type Context = { labels: ReaderLabels; note: NoteLink };
+
+function BlockView({
+  block,
+  isSignature,
+  ...context
+}: { block: Block; isSignature?: boolean } & Context): ReactNode {
   const { labels, note } = context;
   const text = { "data-block-id": block.id, "data-text": "" };
   const place = { "data-block-id": block.id };
@@ -76,7 +141,7 @@ function BlockView({ block, ...context }: { block: Block } & Context): ReactNode
   switch (block.type) {
     case "paragraph":
       return (
-        <p {...text} className={styles.paragraph}>
+        <p {...text} className={styles.paragraph} data-signature={isSignature || undefined}>
           <InlineView content={block.content} note={note} />
         </p>
       );
@@ -117,25 +182,36 @@ function BlockView({ block, ...context }: { block: Block } & Context): ReactNode
         </Tag>
       );
     }
-    case "callout":
+    case "callout": {
+      const title = block.title ?? labels.callout[block.kind];
       if (block.kind === "details" || block.kind === "spoiler") {
         return (
-          <details className={styles.callout} data-kind={block.kind}>
-            <summary>{block.title ?? labels.callout[block.kind]}</summary>
+          <Cover kind={block.kind} title={title}>
             {children(block.blocks)}
-          </details>
+          </Cover>
         );
       }
+      const sides = block.kind === "chat" ? chatSides(block.blocks) : [];
       return (
-        <aside
-          className={styles.callout}
-          data-kind={block.kind}
-          aria-label={block.title ?? labels.callout[block.kind]}
-        >
-          {block.title && <p className={styles.calloutTitle}>{block.title}</p>}
-          {children(block.blocks)}
+        <aside className={styles.callout} data-kind={block.kind} aria-label={title}>
+          {(block.title || block.kind === "author-note") && <p className={styles.calloutTitle}>{title}</p>}
+          {block.blocks.map((child, index) => {
+            const isLast = index === block.blocks.length - 1;
+            if (block.kind === "chat" && child.type === "paragraph") {
+              return <ChatMessage key={child.id} block={child} side={sides[index]!} note={note} />;
+            }
+            return (
+              <BlockView
+                key={child.id}
+                block={child}
+                {...context}
+                isSignature={block.kind === "letter" && index > 0 && isLast && isAllItalic(child)}
+              />
+            );
+          })}
         </aside>
       );
+    }
     case "table":
       return (
         <section
@@ -169,25 +245,34 @@ function BlockView({ block, ...context }: { block: Block } & Context): ReactNode
           </table>
         </section>
       );
-    case "media":
+    case "media": {
+      const view = <MediaView media={block.media} pictureKey={pictureKey(block.id)} />;
+      return (
+        <div {...place} data-placement={block.media.placement} className={styles.media}>
+          {block.media.spoiler ? (
+            <Cover kind="spoiler" title={labels.callout.spoiler}>
+              {view}
+            </Cover>
+          ) : (
+            view
+          )}
+        </div>
+      );
+    }
+    case "gallery": {
+      const view = <Gallery blockId={block.id} items={block.items} />;
       return (
         <div {...place}>
-          <MediaView media={block.media} assetUrl={context.assetUrl} labels={labels} />
+          {block.items.some((item) => item.spoiler) ? (
+            <Cover kind="spoiler" title={labels.callout.spoiler}>
+              {view}
+            </Cover>
+          ) : (
+            view
+          )}
         </div>
       );
-    case "gallery":
-      return (
-        <div {...place} className={styles.gallery}>
-          {block.items.map((item, index) => (
-            <MediaView
-              key={`${index}-${item.src}`}
-              media={item}
-              assetUrl={context.assetUrl}
-              labels={labels}
-            />
-          ))}
-        </div>
-      );
+    }
     case "unknown":
       return (
         <p {...place} className={styles.unsupported}>
@@ -196,6 +281,33 @@ function BlockView({ block, ...context }: { block: Block } & Context): ReactNode
       );
   }
 }
+
+/** Something that stays closed until the reader asks for it. */
+function Cover({
+  kind,
+  title,
+  children,
+}: {
+  kind: "spoiler" | "details";
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className={styles.cover} data-kind={kind}>
+      <summary>
+        {kind === "spoiler" ? <EyeOff size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
+        {title}
+      </summary>
+      <div className={styles.covered}>{children}</div>
+    </details>
+  );
+}
+
+const isAllItalic = (block: Block) =>
+  block.type === "paragraph" &&
+  block.content.every(
+    (inline) => inline.type === "text" && inline.marks?.some((mark) => mark.type === "italic"),
+  );
 
 function Footnotes({ base, notes, ...context }: { base: string; notes: Footnote[] } & Context) {
   return (

@@ -5,6 +5,7 @@ export {
   type ButtonProps,
   IconButton,
   type IconButtonProps,
+  iconLink,
 } from "./components/button.tsx";
 export * from "./components/chapter-end.tsx";
 export * from "./components/chapter-list.tsx";
