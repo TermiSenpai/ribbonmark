@@ -18,6 +18,7 @@ export type BookPackage = {
   /** The picture, or null. */
   cover: string | null;
   isFixed: boolean;
+  isRightToLeft: boolean;
 };
 
 /** Ways to hide a font so that it is not copied out of the book. The text is not locked. */
@@ -60,6 +61,7 @@ export async function readPackage(files: FileTree): Promise<BookPackage> {
       items.get(spineElement?.attribs.toc ?? "") ??
       all.find(({ type }) => type === "application/x-dtbncx+xml") ??
       null,
+    isRightToLeft: spineElement?.attribs["page-progression-direction"] === "rtl",
     cover: await findCover(files, path, document, metas, all),
     isFixed: metas.some(
       (meta) =>

@@ -25,6 +25,7 @@ ageRating: +12
     language: "es",
     kind: "novel",
     readingProfile: "flow",
+    readingDirection: "ltr",
     status: "ongoing",
     synopsis: "Un faro.",
     genres: ["fantasía"],
@@ -36,6 +37,13 @@ ageRating: +12
     year: 2026,
     ageRating: "12",
   });
+});
+
+test("a manga is read in pages and from right to left, unless it says something else", () => {
+  expect(parseWork("kind: manga").work).toMatchObject({ readingProfile: "paged", readingDirection: "rtl" });
+  expect(parseWork("kind: webtoon").work).toMatchObject({ readingProfile: "strip", readingDirection: "ltr" });
+  const own = parseWork("kind: manga\nreadingProfile: strip\nreadingDirection: ltr").work;
+  expect(own).toMatchObject({ readingProfile: "strip", readingDirection: "ltr" });
 });
 
 test("missing fields get defaults", () => {

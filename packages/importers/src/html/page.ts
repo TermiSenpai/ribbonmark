@@ -1,3 +1,4 @@
+import { type ReadingProfile, readingProfiles } from "@app/content";
 import { type ChildNode, type Document, Element, isTag, isText, Text } from "domhandler";
 import { parseDocument } from "htmlparser2";
 import { linkedPath } from "../media-path.ts";
@@ -24,6 +25,8 @@ export class Page {
   readonly stylesheets: string[] = [];
   title: string | null = null;
   language: string | null = null;
+  /** How this app said that it is read, when it wrote the page. */
+  readingProfile: ReadingProfile | undefined;
   private readonly withBlocks = new Set<Element>();
 
   constructor(source: string, path: string) {
@@ -80,6 +83,7 @@ export class Page {
     else if (name === "style") this.css.push(textOf(element));
     else if (name === "html" || name === "body") {
       this.language = attribs.lang || attribs["xml:lang"] || this.language;
+      this.readingProfile ??= readingProfiles.find((profile) => profile === attribs["data-reading-profile"]);
     } else if (name === "link" && /\bstylesheet\b/i.test(attribs.rel ?? "") && attribs.href) {
       const path = linkedPath(this.path, attribs.href);
       if (path) this.stylesheets.push(path);

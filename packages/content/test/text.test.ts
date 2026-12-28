@@ -6,6 +6,7 @@ import {
   countWords,
   documentMedia,
   documentSchema,
+  pictureText,
   textBlocks,
 } from "../src/index.ts";
 import { doc, p } from "./helpers.ts";
@@ -54,4 +55,14 @@ test("the media of a chapter are all found, also deep inside a note", () => {
     footnotes: [{ id: "n", blocks: [{ id: "l", type: "list", ordered: false, items: [[image("b")]] }] }],
   };
   expect(documentMedia(document).map(({ src }) => src)).toEqual(["a", "b"]);
+});
+
+test("what a picture says is read too, and its description is not", () => {
+  const page: Block = {
+    id: "a",
+    type: "media",
+    media: { kind: "image", src: "1", alt: "Una viñeta", text: "¿Ya se ha ido?" },
+  };
+  expect(pictureText(page)).toBe("¿Ya se ha ido?");
+  expect(countWords(doc(page, p("b", "Era el último.")))).toBe(7);
 });

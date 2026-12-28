@@ -1,29 +1,37 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReadChapter } from "@app/api-contract";
 import {
   type ImportErrorCode,
   type ImportedChapter,
   ImportRefusal,
+  type KeepPage,
   openArchive,
   type ReadUnit,
+  readPdf,
   readTree,
   splitByPattern,
 } from "@app/importers";
+import sharp from "sharp";
 import { describeChapter } from "./describe.ts";
 import { LooseFiles, readChapter, type StagedUnit, writeChapters } from "./staging.ts";
 
 export type SentFile = { position: number; name: string; path: string; size: number };
 
+/** What the files are inside of. What is loose was sent one by one. */
+export type Container = "zip" | "pdf" | "loose";
+
 export type Task =
-  /** Reads a ZIP, or the files that were sent one by one, and leaves its units in folders with their number. */
-  | { type: "read"; folder: string; first: number; files: SentFile[]; isArchive: boolean }
+  /** Reads a file, or the ones that were sent one by one, and leaves its units in folders with their number. */
+  | { type: "read"; folder: string; first: number; files: SentFile[]; container: Container }
   | { type: "split"; folder: string; chapters: number; pattern: string };
 
 export type Results = {
   read: StagedUnit[];
   split: { chapters: ReadChapter[]; matches: number };
 };
+/** Part that is done, from 0 to 1. Whoever waits knows that it is not stuck. */
+export type Notice = { progress: number };
 export type Reply = { result: Results[Task["type"]] } | { refused: ImportErrorCode } | { failed: string };
 
 process.on("message", (task) => {
@@ -38,15 +46,20 @@ process.on("message", (task) => {
   );
 });
 
-const reply = (message: Reply) => process.send?.(message);
+const reply = (message: Reply | Notice) => process.send?.(message);
 // Without the server there is nobody to read for.
 process.on("disconnect", () => process.exit());
 
 const run = (task: Task) => (task.type === "read" ? read(task) : split(task));
 
-async function read({ folder, first, files, isArchive }: Extract<Task, { type: "read" }>) {
+async function read({ folder, first, files, container }: Extract<Task, { type: "read" }>) {
   const [file] = files;
-  if (!isArchive) return save(await readTree(new LooseFiles(files), ""), null);
+  if (container === "loose") return save(await readTree(new LooseFiles(files), ""), null);
+  if (container === "pdf") {
+    const pages = new PageFolder(join(folder, String(first)));
+    const work = await readPdf(await readFile(file!.path), file!.name, pages.keep);
+    return save([{ name: file!.name, work }], null, await pages.finish());
+  }
   const archive = await openArchive(file!.path);
   try {
     return await save(await readTree(archive, file!.name), file!.position);
@@ -54,7 +67,7 @@ async function read({ folder, first, files, isArchive }: Extract<Task, { type: "
     archive.close();
   }
 
-  async function save(units: ReadUnit[], position: number | null): Promise<StagedUnit[]> {
+  async function save(units: ReadUnit[], position: number | null, kept = {}): Promise<StagedUnit[]> {
     const saved: StagedUnit[] = [];
     for (const [index, unit] of units.entries()) {
       const place = join(folder, String(first + index));
@@ -73,7 +86,7 @@ async function read({ folder, first, files, isArchive }: Extract<Task, { type: "
       }
       const { format, work, cover, chapters, warnings } = unit.work;
       await writeChapters(place, chapters, false);
-      const embedded: Record<string, string> = {};
+      const embedded: Record<string, string> = { ...kept };
       for (const [path, data] of unit.work.embedded) {
         const name = `embedded-${Object.keys(embedded).length}`;
         await writeFile(join(place, name), data);
@@ -92,6 +105,43 @@ async function read({ folder, first, files, isArchive }: Extract<Task, { type: "
       });
     }
     return saved;
+  }
+}
+
+/** How many are written at the same time. A page without compressing takes some 15 MB. */
+const AT_ONCE = 4;
+
+/** Pages that are drawn one by one, and written as pictures next to the chapters of their unit. */
+class PageFolder {
+  private readonly folder: string;
+  private readonly names: Record<string, string> = {};
+  private readonly writing = new Set<Promise<void>>();
+
+  constructor(folder: string) {
+    this.folder = folder;
+  }
+
+  keep: KeepPage = async (path, page, progress) => {
+    await mkdir(this.folder, { recursive: true });
+    const name = `embedded-${Object.keys(this.names).length}`;
+    this.names[path] = name;
+    while (this.writing.size >= AT_ONCE) await Promise.race(this.writing);
+    const { width, height, data } = page;
+    const done = sharp(data, { raw: { width, height, channels: 4 } })
+      .removeAlpha()
+      .webp({ quality: 90, smartSubsample: true })
+      .toFile(join(this.folder, name))
+      .then(() => {});
+    // An error is told to whoever waits for it, at the latest at the end.
+    const own = done.finally(() => this.writing.delete(own));
+    own.catch(() => {});
+    this.writing.add(own);
+    reply({ progress });
+  };
+
+  async finish() {
+    await Promise.all(this.writing);
+    return this.names;
   }
 }
 

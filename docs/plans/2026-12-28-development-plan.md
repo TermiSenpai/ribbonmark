@@ -54,8 +54,8 @@ Dos cosas que condicionan el plan:
 | **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Hecha |
 | **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Hecha |
 | **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Hecha |
-| **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Siguiente |
-| **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Pendiente |
+| **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Hecha |
+| **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Siguiente |
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Pendiente |
 | **9. Sin conexión** | App instalable, descargas y sincronización | Pendiente |
 | **10. Extensiones** | OPDS y fuentes aisladas | Pendiente |
@@ -177,7 +177,7 @@ Cómo quedó:
 - Con el mismo archivo, o con el mismo título y autor, se avisa de que ya está. Una obra que se lee de una carpeta no se reemplaza: entra como otra.
 - Se exporta a EPUB 3, a la carpeta de Markdown que lee la app y a una copia completa. Las dos últimas vuelven a entrar sin pérdidas.
 - El original de cada obra importada se guarda con sus medios y entra en las copias diarias.
-- Los EPUB con DRM se rechazan. PDF, CBZ y MOBI todavía no se leen; los dos primeros llegan con la fase 6.
+- Los EPUB con DRM se rechazan. MOBI todavía no se lee.
 
 ### Fase 6: páginas y cómic
 
@@ -185,6 +185,36 @@ Cómo quedó:
 - Novela por páginas y a doble página.
 - Manga y cómic con sentido de lectura, doble página y miniaturas; tira vertical; CBZ, carpetas de imágenes y PDF.
 - **Hecha cuando:** cambiar de modo conserva el sitio y ninguna línea ni imagen queda cortada.
+
+| N.º | Tarea | Hecha cuando |
+|---|---|---|
+| 6.1 | **Dibujar** la novela a una y dos páginas, los ajustes de cómic y de tira, y las miniaturas | Están en `UI.pen` |
+| 6.2 | **Prototipo de páginas** en Chromium, Firefox y Safari | Ninguna línea ni imagen sale cortada en los tres |
+| 6.3 | **Novela por páginas**, a una y a dos, con el fin de capítulo tras la última | Pasar de un modo a otro deja la misma línea a la vista |
+| 6.4 | **Pasar página:** flechas, espacio, `RePág`/`AvPág`, toque lateral, deslizar y barra. La rueda no pasa páginas | Se lee un capítulo entero solo con teclado y solo con el dedo |
+| 6.5 | **Modelo:** sentido de lectura de la obra, perfil propio de un capítulo y número de páginas; avance y sitio guardado sin texto | Un capítulo de solo imágenes guarda y recupera su página |
+| 6.6 | **Importar imágenes:** CBZ, ZIP y carpetas, con `ComicInfo.xml`; y exportarlas | Un CBZ entra, sale y vuelve a entrar igual |
+| 6.7 | **PDF y EPUB de maquetación fija:** cada página como imagen, con su texto para buscar | Un PDF de prueba se lee y se busca en él |
+| 6.8 | **Lector de cómic:** una o dos páginas, dobles detectadas, portada sola, sentido japonés, encaje, zoom, márgenes, luz y miniaturas | Una doble página nunca comparte pantalla con otra |
+| 6.9 | **Tira vertical** con ancho y separación; las imágenes muy altas se sirven por trozos | Una tira de 20.000 px se ve entera y guarda el sitio |
+| 6.10 | **Obras de muestra** de cómic, manga y tira en la versión de desarrollo | Se prueban todos los modos sin buscar archivos |
+
+Decisiones:
+
+- Una página de cómic es un bloque de imagen de un capítulo normal. Así valen sin cambios el álbum, los marcadores, el editor, la copia y la exportación; el perfil de lectura solo elige cómo se muestra.
+- El sitio se guarda siempre como bloque y punto dentro de él, nunca como número de página: el número cambia con la letra y con la pantalla.
+
+Cómo quedó:
+
+- La novela se lee deslizando, a una página o a dos. En los tres navegadores se mide que ninguna línea ni imagen quede partida.
+- La rueda solo desplaza, también en las páginas: nunca pasa de una a otra. Con `Ctrl` amplía. Las barras solo salen con un toque o clic en el centro, o con `Esc`.
+- Un cómic se ve a una o dos páginas. Las páginas dobles van solas, y la portada también si se quiere. El sentido japonés cambia las flechas, los toques, el gesto y la barra.
+- Encaje, recorte de márgenes, fondo, brillo, contraste, grises, ancho y separación se guardan por obra, por tipo o para todo, como los demás ajustes.
+- Las imágenes más altas de 4.096 px se sirven en trozos de 2.048, porque un móvil no puede con una sola.
+- Una imagen puede llevar escrito el texto que tiene dentro. Se busca, lo leen los lectores de pantalla y se escribe a mano en el editor.
+- Un PDF entra con cada página como imagen, su texto y los capítulos de su índice. Uno de 300 páginas tarda unos 45 segundos en leerse. El tiempo máximo cuenta desde la última página leída, no desde el principio.
+- Un EPUB cuyas páginas son solo una imagen entra como cómic. Los demás de maquetación fija se leen como texto, con un aviso.
+- CBR y CB7 no se leen: sus formatos necesitan otro programa.
 
 ### Fase 7: actividad y ajustes
 

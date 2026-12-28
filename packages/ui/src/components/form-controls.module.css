@@ -177,6 +177,7 @@ legend.label {
 
 .range {
   --fill: var(--color-accent);
+  --side: right;
 
   inline-size: 100%;
   min-inline-size: 0;
@@ -186,6 +187,10 @@ legend.label {
   background: none;
   cursor: pointer;
 
+  &[dir="rtl"] {
+    --side: left;
+  }
+
   &.progress {
     --fill: var(--color-progress);
   }
@@ -193,7 +198,7 @@ legend.label {
   &::-webkit-slider-runnable-track {
     block-size: 5px;
     border-radius: var(--radius-full);
-    background: linear-gradient(to right, var(--fill) var(--filled), var(--color-track) var(--filled));
+    background: linear-gradient(to var(--side), var(--fill) var(--filled), var(--color-track) var(--filled));
   }
 
   &::-webkit-slider-thumb {

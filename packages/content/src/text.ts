@@ -40,6 +40,12 @@ export function blockText(block: Block): string {
   }
 }
 
+/** What the pictures of a block say. Their descriptions are not part of the work. */
+export function pictureText(block: Block): string {
+  const items = block.type === "media" ? [block.media] : block.type === "gallery" ? block.items : [];
+  return items.flatMap((item) => (item.kind === "image" && item.text) || []).join("\n");
+}
+
 /** Every block in reading order, containers before their children. */
 export function allBlocks(document: ContentDocument): Block[] {
   const result: Block[] = [];
@@ -73,7 +79,7 @@ export function countWords(document: ContentDocument): number {
   let count = 0;
   for (const block of allBlocks(document)) {
     if (childBlocks(block).length > 0) continue;
-    count += blockText(block).match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+    count += (blockText(block) || pictureText(block)).match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   }
   return count;
 }

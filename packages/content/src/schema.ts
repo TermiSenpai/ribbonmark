@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readingProfiles } from "./work-fields.ts";
 
 /** Version written into every stored document. Bump it together with a migration. */
 export const CONTENT_VERSION = 1;
@@ -46,6 +47,8 @@ export const mediaSchema = z.discriminatedUnion("kind", [
     width: z.number().int().positive().optional(),
     height: z.number().int().positive().optional(),
     animated: z.boolean().optional(),
+    /** What is written in it, such as the page of a book. It can be searched, and it is read aloud. */
+    text: z.string().optional(),
   }),
   z.object({
     kind: z.literal("video"),
@@ -146,5 +149,7 @@ export const documentSchema = z.object({
   version: z.literal(CONTENT_VERSION),
   blocks: z.array(blockSchema),
   footnotes: z.array(footnoteSchema),
+  /** Only when the chapter is not read as the rest of its work. */
+  readingProfile: z.enum(readingProfiles).optional(),
 });
 export type ContentDocument = z.infer<typeof documentSchema>;

@@ -34,6 +34,9 @@
     "recent": "Añadidas hace poco"
   },
   "work": {
+    "pages_one": "{{count}} página",
+    "pages_many": "{{count}} páginas",
+    "pages_other": "{{count}} páginas",
     "chapters_one": "{{count}} capítulo",
     "chapters_many": "{{count}} capítulos",
     "chapters_other": "{{count}} capítulos",
@@ -126,6 +129,8 @@
     "next": "Capítulo siguiente",
     "position": "Posición en el capítulo",
     "percent": "{{percent}} %",
+    "page": "Página {{from}} de {{total}}",
+    "pagePair": "Páginas {{from}} y {{to}} de {{total}}",
     "minutesLeft_one": "Queda {{count}} min del capítulo",
     "minutesLeft_many": "Quedan {{count}} min del capítulo",
     "minutesLeft_other": "Quedan {{count}} min del capítulo",
@@ -140,7 +145,12 @@
     "thisWork": "Esta obra",
     "notes": "Notas",
     "bookmark": "Poner un marcador",
-    "removeBookmark": "Quitar el marcador"
+    "removeBookmark": "Quitar el marcador",
+    "pageNumber": "Página {{number}}",
+    "pages": "Páginas",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "rightToLeft": "Se lee de derecha a izquierda"
   },
   "notes": {
     "title": "Notas y marcadores",
@@ -203,7 +213,6 @@
   "settings": {
     "scope": "Aplicar a",
     "scopeWork": "Esta obra",
-    "scopeKind": "Novelas",
     "scopeAll": "Todo",
     "theme": "Tema",
     "night": "Noche",
@@ -221,9 +230,46 @@
     "paragraphs": "Párrafos",
     "spaced": "Separados",
     "indented": "Con sangría",
+    "turning": "Pasar páginas",
+    "scroll": "Desplazar",
+    "pages": "Páginas",
+    "spread": "Doble",
     "animations": "Animaciones",
     "moving": "En movimiento",
-    "still": "Quietas"
+    "still": "Quietas",
+    "scopeKind": {
+      "novel": "Novelas",
+      "light-novel": "Novelas ligeras",
+      "short-story": "Relatos",
+      "manga": "Mangas",
+      "comic": "Cómics",
+      "webtoon": "Webtoons",
+      "artbook": "Libros de arte",
+      "magazine": "Revistas",
+      "other": "Otras obras"
+    },
+    "pageView": "Páginas a la vez",
+    "pageAuto": "Automático",
+    "pageOne": "Una",
+    "pageTwo": "Dos",
+    "coverAlone": "Portada sola",
+    "direction": "Sentido de lectura",
+    "japanese": "Japonés",
+    "western": "Occidental",
+    "fit": "Encaje",
+    "fitScreen": "Pantalla",
+    "fitWidth": "Ancho",
+    "fitHeight": "Alto",
+    "fitOriginal": "Original",
+    "trim": "Recortar márgenes",
+    "backdrop": "Fondo",
+    "grey": "Gris",
+    "brightness": "Brillo",
+    "contrast": "Contraste",
+    "greyscale": "Blanco y negro",
+    "stripWidth": "Ancho de la tira",
+    "stripGap": "Separación entre imágenes",
+    "pixels": "{{count}} px"
   },
   "chapterEnd": {
     "finished": "Has terminado el capítulo {{number}}",
@@ -607,7 +653,7 @@
     "start": "Empezar a escribir",
     "needsTitle": "Escribe un título. Puedes cambiarlo después.",
     "import": "Importar archivos",
-    "importText": "EPUB, DOCX, Markdown, TXT, HTML o una carpeta con todo.",
+    "importText": "EPUB, PDF, CBZ, DOCX, Markdown, TXT, HTML o una carpeta con todo.",
     "recent": "Importaciones recientes"
   },
   "folder": {
@@ -648,6 +694,16 @@
     "more_many": "y {{count}} más",
     "more_other": "y {{count}} más"
   },
+  "profile": {
+    "flow": "Texto",
+    "paged": "Páginas ilustradas",
+    "strip": "Tira vertical",
+    "fixed": "Páginas maquetadas"
+  },
+  "direction": {
+    "ltr": "De izquierda a derecha",
+    "rtl": "De derecha a izquierda"
+  },
   "workForm": {
     "title": "Datos de la obra",
     "cover": "Portada de {{title}}",
@@ -661,6 +717,8 @@
     "commas": "Separa los nombres con comas.",
     "synopsis": "Sinopsis",
     "kind": "Tipo",
+    "reading": "Cómo se lee",
+    "direction": "Sentido de lectura",
     "status": "Estado",
     "language": "Idioma",
     "genres": "Géneros",
@@ -718,6 +776,8 @@
     "statePublished": "Publicado",
     "statePending": "Cambios sin publicar",
     "stateDraft": "Sin publicar",
+    "profile": "Cómo se lee",
+    "profileOfWork": "Como la obra",
     "hint": "Escribe / para insertar imágenes, vídeo, notas al pie y otros bloques.",
     "hintDrop": "También puedes arrastrar archivos al texto o pegarlos.",
     "screens": "Tamaño de la vista previa",
@@ -872,6 +932,8 @@
     "name": "Título",
     "caption": "Pie",
     "credit": "Autoría",
+    "written": "Texto dentro de la imagen",
+    "writtenHint": "Los diálogos de una viñeta, por ejemplo. Se puede buscar.",
     "placement": "Colocación",
     "placements": {
       "column": "Ancho de columna",
@@ -926,7 +988,7 @@
     "keep": "Seguir importando",
     "cancelNow": "Cancelar la importación",
     "filesTitle": "Importa tus archivos",
-    "filesText": "EPUB, DOCX, Markdown, TXT, HTML o una carpeta con todo",
+    "filesText": "EPUB, PDF, CBZ, DOCX, Markdown, TXT, HTML o una carpeta con todo",
     "drop": "Arrastra aquí tus archivos o una carpeta",
     "dropPhone": "Elige lo que quieras traer",
     "dropNow": "Suelta para añadirlos",
@@ -1063,6 +1125,8 @@
   "export": {
     "action": "Exportar",
     "packageFile": "{{title}} (copia completa)",
+    "cbz": "CBZ",
+    "cbzText": "Solo las imágenes, para lectores de cómic.",
     "title": "Exportar «{{title}}»",
     "text": "Sale lo que está publicado, sin tus notas.",
     "epub": "EPUB",

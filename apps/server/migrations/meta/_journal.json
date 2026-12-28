@@ -43,6 +43,13 @@
       "when": 1798473707699,
       "tag": "0005_importing",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798478389032,
+      "tag": "0006_comic",
+      "breakpoints": true
     }
   ]
 }

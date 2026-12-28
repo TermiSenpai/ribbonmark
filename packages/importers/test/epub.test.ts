@@ -1,4 +1,4 @@
-import { blockText } from "@app/content";
+import { blockText, documentMedia } from "@app/content";
 import { expect, test } from "vitest";
 import { openArchive, readEpub } from "../src/index.ts";
 import { zip } from "./zip.ts";
@@ -199,6 +199,55 @@ test("a book of drawn pages comes with a warning", async () => {
     files: { "a.xhtml": "<p>x</p>" },
   });
   expect(work.warnings).toEqual([{ code: "epub.fixedLayout" }]);
+});
+
+/** A book whose pages are only a picture each, some of them drawn as Kindle and Kobo want them. */
+const drawnBook = (changes: Partial<Book> = {}): Book => {
+  const numbers = [1, 2, 3, 4];
+  return {
+    items: [
+      ...numbers.flatMap((page) => [`p${page} ${page}.xhtml ${xhtml}`, `i${page} ${page}.jpg image/jpeg`]),
+      "cover 1.jpg image/jpeg cover-image",
+    ],
+    spine: numbers.map((page) => `p${page}`),
+    toc: 'page-progression-direction="rtl"',
+    files: Object.fromEntries(
+      numbers.flatMap((page) => [
+        [`${page}.jpg`, "x"],
+        [
+          `${page}.xhtml`,
+          page % 2
+            ? `<div><img src="${page}.jpg" alt=""/></div>`
+            : `<svg viewBox="0 0 9 9"><image width="9" height="9" xlink:href="${page}.jpg"/></svg>`,
+        ],
+      ]),
+    ),
+    ...changes,
+  };
+};
+const pictures = ({ chapters }: Awaited<ReturnType<typeof readEpub>>) =>
+  chapters.map(({ title, document }) => [title, ...documentMedia(document).map(({ src }) => src)]);
+const fixed = '<meta property="rendition:layout">pre-paginated</meta>';
+
+test("a book of drawn pages is a comic, with its cover and its direction", async () => {
+  const work = await read(drawnBook({ metadata: fixed }));
+  expect(pictures(work)).toEqual([[null, "OPS/1.jpg", "OPS/2.jpg", "OPS/3.jpg", "OPS/4.jpg"]]);
+  expect(work.work).toMatchObject({ kind: "manga", readingProfile: "paged", readingDirection: "rtl" });
+  expect(work.warnings).toEqual([]);
+  const western = await read(drawnBook({ metadata: fixed, toc: "" }));
+  expect(western.work).toMatchObject({ kind: "comic", readingDirection: "ltr" });
+});
+
+test("the contents of a book of drawn pages say its chapters", async () => {
+  const book = drawnBook({ metadata: fixed });
+  book.items.push(`nav nav.xhtml ${xhtml} nav`);
+  book.files["nav.xhtml"] =
+    '<nav epub:type="toc"><ol><li><a href="2.xhtml">Uno</a></li><li><a href="4.xhtml">Dos</a></li></ol></nav>';
+  expect(pictures(await read(book))).toEqual([
+    [null, "OPS/1.jpg"],
+    ["Uno", "OPS/2.jpg", "OPS/3.jpg"],
+    ["Dos", "OPS/4.jpg"],
+  ]);
 });
 
 test("a damaged or hostile book does not break anything", async () => {

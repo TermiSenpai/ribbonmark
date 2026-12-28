@@ -21,6 +21,7 @@ const work: WorkInput = {
   language: "es",
   kind: "novel",
   readingProfile: "flow",
+  readingDirection: "ltr",
   status: "ongoing",
   synopsis: "",
   genres: [],

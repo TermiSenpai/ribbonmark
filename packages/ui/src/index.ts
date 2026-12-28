@@ -26,6 +26,7 @@ export * from "./components/menu.tsx";
 export * from "./components/notes.tsx";
 export * from "./components/notice.tsx";
 export * from "./components/option-cards.tsx";
+export * from "./components/page-grid.tsx";
 export * from "./components/page-header.tsx";
 export * from "./components/progress-bar.tsx";
 export * from "./components/reader-bars.tsx";

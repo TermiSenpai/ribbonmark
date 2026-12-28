@@ -98,9 +98,11 @@ export class XhtmlWriter {
 
   private figure(media: Media): string {
     const { caption, credit, spoiler, placement } = media;
+    const written = media.kind === "image" ? media.text?.trim() : undefined;
     const attributes = [
       placement && placement !== "column" ? ` class="${placement}" data-placement="${placement}"` : "",
       credit?.trim() ? ` data-credit="${escapeXml(credit.trim())}"` : "",
+      written ? ` data-written="${escapeXml(written)}"` : "",
       spoiler ? ' data-spoiler=""' : "",
     ].join("");
     const text = caption?.trim() ? `<figcaption>${escapeXml(caption.trim())}</figcaption>` : "";

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@app/content": "workspace:*",
+    "@hyzyla/pdfium": "^3.0.1",
     "chardet": "^2.2.3",
     "domhandler": "^6.0.1",
     "htmlparser2": "^12.0.0",

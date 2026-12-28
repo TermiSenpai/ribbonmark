@@ -6,6 +6,7 @@ export { type HtmlChapter, type HtmlOptions, readHtml } from "./html/index.ts";
 export * from "./imported.ts";
 export * from "./markdown.ts";
 export { mediaKind, videoCompanions, workPath } from "./media-path.ts";
+export { type KeepPage, type PagePicture, readPdf } from "./pdf.ts";
 export * from "./refusal.ts";
 export { chapterOf, joinChapters, splitByPattern } from "./split.ts";
 export { readText } from "./text.ts";

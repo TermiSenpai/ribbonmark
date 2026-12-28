@@ -151,7 +151,7 @@ function OwnList({
                   {...item}
                   aside={
                     <>
-                      <span className={styles.time}>{readingTime(work.words, t)}</span>
+                      <span className={styles.time}>{readingTime(work, t)}</span>
                       <IconButton
                         label={t("lists.remove", { title: work.title })}
                         onClick={() => setWorks(list.workIds.filter((other) => other !== id))}
@@ -227,7 +227,7 @@ function Automatic({ works }: { works: WorkSummary[] }) {
           ...workItem(work, t),
           aside: (
             <>
-              <span className={styles.time}>{readingTime(work.words, t)}</span>
+              <span className={styles.time}>{readingTime(work, t)}</span>
               <WorkMenu work={work} className={iconButtonClass()} />
             </>
           ),

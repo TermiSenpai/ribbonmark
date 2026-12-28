@@ -8,6 +8,7 @@ import type {
   WorkState,
   WorkSummary,
 } from "@app/api-contract";
+import { effortOf, WORDS_PER_PAGE } from "@app/content";
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/database.ts";
 import {
@@ -40,7 +41,14 @@ function countMedia(rows: { owner: string; kind: AlbumItem["kind"]; count: numbe
   return result;
 }
 
-type Totals = { workId: string; chapterCount: number; words: number; read: number; finished: number };
+type Totals = {
+  workId: string;
+  chapterCount: number;
+  words: number;
+  pages: number;
+  read: number;
+  finished: number;
+};
 type Latest = {
   workId: string;
   id: string;
@@ -57,12 +65,15 @@ type ChapterRow = {
   title: string | null;
   narrator: string | null;
   words: number;
+  pages: number;
   initial: number;
   createdAt: number;
   progress: number | null;
   finishedAt: number | null;
 };
 
+/** Pages take their time too, or a comic would never move forward. */
+const effort = sql`(c.words + c.pages * ${sql.raw(String(WORDS_PER_PAGE))})`;
 const progressOf = sql`json_extract(p.locator, '$.chapterProgress')`;
 
 /** Every work, or only one. It is read in a few passes: a library may have thousands. */
@@ -73,8 +84,8 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
 
   const totals = byWork(
     db.all<Totals>(sql`
-      select c.work_id as workId, count(*) as chapterCount, sum(c.words) as words,
-        sum(case when p.finished_at is not null then c.words else c.words * ifnull(${progressOf}, 0) end) as read,
+      select c.work_id as workId, count(*) as chapterCount, sum(c.words) as words, sum(c.pages) as pages,
+        sum(${effort} * case when p.finished_at is not null then 1 else ifnull(${progressOf}, 0) end) as read,
         count(p.finished_at) as finished
       from chapters c ${positions}
       where c.removed_at is null and c.revision > 0 ${ofWork} group by c.work_id`),
@@ -107,7 +118,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
   const recent = Map.groupBy(
     db.all<ChapterRow>(sql`
       select * from (
-        select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.initial,
+        select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.pages, c.initial,
           c.created_at as createdAt, null as progress, null as finishedAt,
           row_number() over (partition by c.work_id order by c.sort desc) as place
         from chapters c ${positions}
@@ -141,6 +152,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
         return {
           ...work,
           words: total?.words ?? 0,
+          pages: total?.pages ?? 0,
           chapterCount: total?.chapterCount ?? 0,
           addedAt: createdAt.toISOString(),
           available: folder?.available ?? true,
@@ -161,7 +173,7 @@ export function getWork(db: Db, userId: string, workId: string): WorkDetail | nu
   const [summary] = summaries(db, userId, workId);
   if (!summary) return null;
   const rows = db.all<ChapterRow & { warnings: string }>(sql`
-    select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.initial, c.warnings,
+    select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.pages, c.initial, c.warnings,
       c.created_at as createdAt, ${progressOf} as progress, p.finished_at as finishedAt
     from chapters c left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}
     where c.work_id = ${workId} and c.removed_at is null and c.revision > 0 order by c.sort, c.source_file`);
@@ -265,6 +277,7 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
     title: chapter.title,
     revision: chapter.revision,
     words: chapter.words,
+    pages: chapter.pages,
     document: revision.document,
     position:
       position && position.readAt > NEVER_OPENED
@@ -285,6 +298,7 @@ const summarizeChapter = (row: ChapterRow, media: MediaCounts): ChapterSummary =
   title: row.title,
   narrator: row.narrator,
   words: row.words,
+  pages: row.pages,
   media,
   addedAt: new Date(row.createdAt).toISOString(),
   isNew: row.initial === 0,
@@ -298,7 +312,7 @@ const currentReading = (last: Latest, total: Totals): Reading => ({
   chapterTitle: last.title,
   chapterProgress: last.progress,
   chapterFinished: last.finishedAt !== null,
-  workProgress: total.words === 0 ? 0 : total.read / total.words,
+  workProgress: effortOf(total) === 0 ? 0 : total.read / effortOf(total),
   // A chapter marked as read without opening it only has the date of the mark.
   readAt: new Date(last.readAt || (last.finishedAt ?? 0)).toISOString(),
 });

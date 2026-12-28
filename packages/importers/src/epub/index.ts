@@ -1,4 +1,4 @@
-import { type Block, blockText } from "@app/content";
+import { type Block, blockText, type ReadingProfile, usualReading } from "@app/content";
 import { Notes } from "../html/notes.ts";
 import { folded, Page, textOf } from "../html/page.ts";
 import { HtmlReader, type ReadPage } from "../html/reader.ts";
@@ -14,7 +14,7 @@ import { readPackage } from "./package.ts";
 /** Fewer words than this on average, and what the contents list are sections and not chapters. */
 const CHAPTER_WORDS = 300;
 
-type Draft = { title: string | null; blocks: Block[] };
+type Draft = { title: string | null; blocks: Block[]; readingProfile?: ReadingProfile | undefined };
 
 export async function readEpub(files: FileTree): Promise<ImportedWork> {
   const book = await readPackage(files);
@@ -42,7 +42,7 @@ export async function readEpub(files: FileTree): Promise<ImportedWork> {
 
   const known = new Set(pages.map((page) => page.path));
   const entries = (await readContents(files, book)).filter((entry) => known.has(entry.path));
-  const parts: { page: Page; read: ReadPage }[] = [];
+  const all: { page: Page; read: ReadPage }[] = [];
   for (const page of pages) {
     if (isContentsPage(page)) continue;
     const wanted = entries.flatMap(({ path, fragment }) =>
@@ -53,17 +53,41 @@ export async function readEpub(files: FileTree): Promise<ImportedWork> {
       notes.isEmptied(page) &&
       !page.links.some((link) => notes.calledBy(link)) &&
       read.blocks.every((block) => block.type === "heading");
-    if (!isOnlyNotes && !isOnlyCover(read.blocks, book.cover)) parts.push({ page, read });
+    if (!isOnlyNotes) all.push({ page, read });
   }
 
-  const drafts = entries.length > 0 ? byContents(parts, entries) : byPage(parts);
-  const chapters = withPartTitles(drafts).map(({ title, blocks }) =>
-    chapterOf(title, blocks, reader.footnotes),
+  // In a book of drawings the cover is one more page. In any other it is already seen in the library.
+  const drawn = all.filter(({ read }) => isDrawing(read.blocks)).length;
+  const isDrawn = all.length > 1 && drawn >= all.length * DRAWN_PAGES;
+  const parts =
+    isDrawn && book.isFixed
+      ? all.filter(({ read }) => read.blocks.length > 0)
+      : all.filter(({ read }) => !isOnlyCover(read.blocks, book.cover));
+  // Some list every page, and that is not a chapter.
+  const areChapters = entries.length > 0 && !(isDrawn && entries.length > Math.max(1, parts.length / 2));
+  const drafts = areChapters
+    ? byContents(parts, entries)
+    : isDrawn
+      ? [{ title: null, blocks: parts.flatMap(({ read }) => read.blocks) }]
+      : byPage(parts);
+  const chapters = withPartTitles(drafts).map(({ title, blocks, readingProfile }) =>
+    chapterOf(title, blocks, reader.footnotes, readingProfile),
   );
   if (chapters.length === 0) throw new ImportRefusal("import.nothing");
   const warnings: ImportWarning[] = [...reader.warnings];
-  if (book.isFixed) warnings.push({ code: "epub.fixedLayout" });
-  return { format: "epub", work: book.metadata, cover: book.cover, chapters, warnings, embedded };
+  if (book.isFixed && !isDrawn) warnings.push({ code: "epub.fixedLayout" });
+  const work = isDrawn ? { ...drawnWork(book.isRightToLeft), ...book.metadata } : book.metadata;
+  return { format: "epub", work, cover: book.cover, chapters, warnings, embedded };
+}
+
+/** Part of the pages that are only a picture when the whole book is one of drawings. */
+const DRAWN_PAGES = 0.8;
+const isDrawing = (blocks: readonly Block[]) =>
+  blocks.length > 0 && blocks.every(({ type }) => type === "media" || type === "gallery");
+
+function drawnWork(isRightToLeft: boolean) {
+  const kind = isRightToLeft ? "manga" : "comic";
+  return { kind, ...usualReading(kind) } as const;
 }
 
 async function readStyles(files: FileTree, pages: readonly Page[]): Promise<StyleSheet> {
@@ -90,11 +114,12 @@ function byPage(parts: { page: Page; read: ReadPage }[]): Draft[] {
   const names = parts.map(({ page }) => page.title);
   return parts.map(({ page, read }) => {
     const [first, ...rest] = read.blocks;
-    if (first?.type === "heading") return { title: line(first), blocks: rest };
+    const { readingProfile } = page;
+    if (first?.type === "heading") return { title: line(first), blocks: rest, readingProfile };
     // The title of the page is usually the one of the book, repeated in all of them.
     const isOwn =
       page.title !== null && names.filter((name) => name === page.title).length === 1 && names.length > 1;
-    return { title: isOwn && names.every(Boolean) ? page.title : null, blocks: read.blocks };
+    return { title: isOwn && names.every(Boolean) ? page.title : null, blocks: read.blocks, readingProfile };
   });
 }
 
@@ -138,7 +163,8 @@ function byContents(parts: { page: Page; read: ReadPage }[], entries: ContentsEn
     cuts.forEach(({ entry, at }, index) => {
       isFront = false;
       const blocks = read.blocks.slice(at, cuts[index + 1]?.at);
-      drafts.push({ title: entry.title, blocks: withoutTitle(blocks, entry.title) });
+      const { readingProfile } = page;
+      drafts.push({ title: entry.title, blocks: withoutTitle(blocks, entry.title), readingProfile });
     });
   }
   return drafts;
@@ -171,14 +197,15 @@ function withoutTitle(blocks: Block[], title: string): Block[] {
 function withPartTitles(drafts: Draft[]): Draft[] {
   const result: Draft[] = [];
   let pending: Block[] = [];
-  drafts.forEach(({ title, blocks }, index) => {
+  drafts.forEach((draft, index) => {
+    const { title, blocks } = draft;
     const isPart = index < drafts.length - 1 && blocks.every((block) => block.type === "heading");
     if (isPart) {
       if (title) pending.push(partHeading(title, index));
       pending.push(...blocks);
       return;
     }
-    result.push({ title, blocks: [...pending, ...blocks] });
+    result.push({ ...draft, blocks: [...pending, ...blocks] });
     pending = [];
   });
   return result.filter(({ title, blocks }) => title !== null || blocks.length > 0);

@@ -21,9 +21,9 @@ export function ImportData({ detail, kept, isBusy, go, finish }: ReviewStep) {
   const draft = kept.draft ?? fresh;
   const [problems, setProblems] = useState<FormProblem[]>([]);
 
-  const set = <K extends keyof WorkForm>(name: K, value: WorkForm[K]) => {
-    kept.changeDraft({ ...draft, form: { ...draft.form, [name]: value } });
-    setProblems((before) => before.filter((problem) => problem !== name));
+  const set = (changes: Partial<WorkForm>) => {
+    kept.changeDraft({ ...draft, form: { ...draft.form, ...changes } });
+    setProblems((before) => before.filter((problem) => !(problem in changes)));
   };
   const submit = (element: HTMLFormElement) => {
     const read = readForm(draft.form, dataOf(kept.review, detail.units, i18n.language).work);

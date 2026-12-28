@@ -96,7 +96,7 @@
   container-type: inline-size;
   position: relative;
   overflow: hidden;
-  inline-size: min(100%, calc(80svh * var(--width) / var(--height)));
+  inline-size: min(100%, calc(var(--picture-room, 80svh) * var(--width) / var(--height)));
   aspect-ratio: var(--width) / var(--height);
   margin-inline: auto;
   border-radius: var(--radius-md);

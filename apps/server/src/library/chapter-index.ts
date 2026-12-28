@@ -5,7 +5,9 @@ import {
   blockStarts,
   blockText,
   type ContentDocument,
+  countPages,
   type Media,
+  pictureText,
   textBlocks,
 } from "@app/content";
 import { and, eq, gt, inArray } from "drizzle-orm";
@@ -26,6 +28,13 @@ export function indexChapter(tx: Transaction, { id, title, revision, document }:
     title: "",
     text: blockText(block),
   }));
+  const pages = allBlocks(document).map((block) => ({
+    ...at(block),
+    type: "picture",
+    title: "",
+    text: pictureText(block),
+  }));
+  texts.push(...pages);
   if (title) texts.unshift({ blockId: "", progress: 0, type: "title", title, text: "" });
   for (const row of texts) {
     if ((row.title + row.text).trim()) {
@@ -51,7 +60,10 @@ export function indexChapter(tx: Transaction, { id, title, revision, document }:
       .values({ chapterId: id, position, ...place, ...describe(item) })
       .run();
   });
-  tx.update(chapters).set({ indexedRevision: revision }).where(eq(chapters.id, id)).run();
+  tx.update(chapters)
+    .set({ indexedRevision: revision, pages: countPages(document) })
+    .where(eq(chapters.id, id))
+    .run();
 }
 
 const describe = (item: Media) => ({

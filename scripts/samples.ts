@@ -2,7 +2,7 @@
  * Invented works to see the app with a full library. Only the development version loads them:
  * `pnpm dev` writes them in .data/samples and links them as if they were folders of an author.
  */
-import { copyFile, mkdir, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { root } from "./processes.ts";
@@ -33,6 +33,8 @@ type Sample = {
   fields?: Record<string, string | number>;
   words: { hero: string; other: string; place: string; thing: string };
   media?: Record<number, string[]>;
+  /** Told with pictures: in pages, or in a strip that goes down. */
+  drawn?: "pages" | "strip";
 };
 
 const orsa = { hero: "Mirta", other: "Julián", place: "el faro", thing: "la llanura de sal" };
@@ -110,7 +112,7 @@ const works: Sample[] = [
     synopsis: "El tutorial se acabó hace diez años. Lucas es el único que no ha pasado de la primera puerta.",
     genres: ["Ciencia ficción", "Aventura"],
     tags: ["juego", "niveles"],
-    paragraphs: 5,
+    drawn: "strip",
     words: { hero: "Lucas", other: "la voz del sistema", place: "la primera puerta", thing: "la llave azul" },
   },
   {
@@ -156,7 +158,7 @@ const works: Sample[] = [
     late: 2,
     synopsis: "Cada luna roja, el verdugo elige a quién perdonar. Esta vez ha elegido a su maestro.",
     genres: ["Acción", "Drama"],
-    paragraphs: 5,
+    drawn: "strip",
     fields: { ageRating: 16 },
     words: { hero: "Jin", other: "el maestro", place: "la montaña", thing: "la espada sin filo" },
   },
@@ -187,9 +189,8 @@ const works: Sample[] = [
     synopsis: "Kumo no duerme desde que perdió el último tren. Una noche, el tren viene a buscarlo.",
     genres: ["Drama"],
     tags: ["trenes", "noche"],
-    paragraphs: 4,
+    drawn: "pages",
     words: { hero: "Kumo", other: "la chica del andén", place: "el andén", thing: "el billete" },
-    media: { 1: ["![Kumo en el andén](media/kumo-platform.png)"] },
   },
   {
     slug: "raiz-de-hierro",
@@ -201,7 +202,7 @@ const works: Sample[] = [
     late: 2,
     synopsis: "Un monje sin templo protege el último árbol que recuerda los nombres de los muertos.",
     genres: ["Aventura", "Acción"],
-    paragraphs: 4,
+    drawn: "pages",
     words: { hero: "Bao", other: "el leñador", place: "el templo", thing: "la raíz" },
   },
   {
@@ -327,6 +328,7 @@ function chapterText(work: Sample, number: number): string {
       const word = work.words[name.toLowerCase() as keyof Sample["words"]];
       return /^[A-Z]/.test(name) ? capital(word) : word;
     });
+  if (work.drawn) return `# ${pick(titles)}\n\n${drawnPages(work, number).join("\n\n")}\n`;
   const paragraphs = [fill(pick(openings))];
   for (let index = 0; index < (work.paragraphs ?? 12); index++) {
     paragraphs.push(fill([pick(middles), pick(middles), pick(middles)].slice(0, 1 + (seed % 3)).join(" ")));
@@ -337,6 +339,26 @@ function chapterText(work: Sample, number: number): string {
   return `# ${work.chapters === 1 ? work.title : pick(titles)}\n\n${paragraphs.join("\n\n")}\n`;
 }
 
+const PAGES = 18;
+const drawings = {
+  pages: ["cover.png", "kumo-page-1.png", "kumo-page-2.png", "orsa-storm.png"],
+  strip: ["strip-1.webp", "strip-2.webp"],
+};
+
+/** The same few drawings over and over, with a double page and a page of text among them. */
+function drawnPages({ title, drawn }: Sample, number: number): string[] {
+  if (drawn === "strip") {
+    return ["![](media/strip-1.webp)", "![](media/strip-2.webp)", "Continuará."];
+  }
+  const pages = Array.from({ length: PAGES }, (_, index) => `![](media/kumo-page-${1 + (index % 2)}.png)`);
+  pages.splice(9, 0, "![La tormenta, a doble página](media/orsa-storm.png)");
+  return [
+    `![Portada del capítulo ${number}](media/cover.png)`,
+    ...pages,
+    `**${title}** vuelve la semana que viene. Gracias por leer.`,
+  ];
+}
+
 const fileName = (number: number) => `${String(number).padStart(3, "0")}.md`;
 
 async function writeOnce(path: string, content: () => string | Buffer | Promise<Buffer>) {
@@ -344,7 +366,12 @@ async function writeOnce(path: string, content: () => string | Buffer | Promise<
   await writeFile(path, await content());
 }
 
-/** Folders of the sample works. Existing files are left alone. */
+/** Writes over what an earlier version left, but does not touch what says the same. */
+async function writeChapter(path: string, text: string) {
+  if ((await readFile(path, "utf8").catch(() => null)) !== text) await writeFile(path, text);
+}
+
+/** Folders of the sample works. Pictures and sounds are only made once. */
 export async function writeSamples(): Promise<string[]> {
   for (const work of works) {
     const folder = join(samples, work.slug);
@@ -354,6 +381,15 @@ export async function writeSamples(): Promise<string[]> {
     for (const picture of ["orsa-map.png", "orsa-storm.png", "kumo-platform.png"]) {
       if (used.includes(picture)) await copyFile(`${design}/art/${picture}`, join(folder, "media", picture));
     }
+    for (const drawing of work.drawn ? drawings[work.drawn] : []) {
+      const path = join(folder, "media", drawing);
+      if (drawing.startsWith("strip")) await writeOnce(path, () => tallStrip(work, drawing));
+      else
+        await copyFile(
+          drawing === "cover.png" ? `${design}/covers/${work.cover}` : `${design}/art/${drawing}`,
+          path,
+        );
+    }
     if (used.includes("viento.wav")) await writeOnce(join(folder, "media/viento.wav"), windSound);
     if (used.includes("luz.gif")) await writeOnce(join(folder, "media/luz.gif"), turningLight);
     const { title, author, kind, status = "ongoing", synopsis, genres, tags = [], fields = {} } = work;
@@ -361,7 +397,7 @@ export async function writeSamples(): Promise<string[]> {
     const data = { title, authors: [author], kind, status, synopsis, genres, tags, ...fields };
     await writeFile(join(folder, "work.yaml"), JSON.stringify(data, null, 2));
     for (let number = 1; number <= work.chapters - (work.late ?? 0); number++) {
-      await writeOnce(join(folder, fileName(number)), () => chapterText(work, number));
+      await writeChapter(join(folder, fileName(number)), chapterText(work, number));
     }
   }
   return works.map(({ slug }) => join(samples, slug));
@@ -379,7 +415,7 @@ export async function useSamples(api: string) {
   };
   for (const work of works) {
     for (let number = work.chapters - (work.late ?? 0) + 1; number <= work.chapters; number++) {
-      await writeOnce(join(samples, work.slug, fileName(number)), () => chapterText(work, number));
+      await writeChapter(join(samples, work.slug, fileName(number)), chapterText(work, number));
     }
   }
   await call("POST", "/library/refresh");
@@ -451,6 +487,37 @@ function windSound(): Buffer {
     sound.writeInt16LE(Math.round(level * swell * 30_000), 44 + index * 2);
   }
   return sound;
+}
+
+/** A picture some eight screens tall, as webtoons come. */
+async function tallStrip(work: Sample, name: string): Promise<Buffer> {
+  const sharp = createRequire(`${root}/apps/server/package.json`)("sharp");
+  const [width, height] = [800, 9000];
+  const lines = name === "strip-1.webp" ? openings : endings;
+  const places = lines.slice(0, 4).map((line, index) => ({ line, top: 1500 + index * 2100 }));
+  const bubbles = places.map(({ line, top }, index) => {
+    const text = line
+      .replace(/\{(\w+)\}/g, (_, key: string) => work.words[key.toLowerCase() as keyof Sample["words"]])
+      .match(/.{1,26}(?:\s|$)/g)!
+      .map((part, row) => `<tspan x="${index % 2 ? 520 : 280}" dy="${row ? 36 : 0}">${part}</tspan>`);
+    return `<ellipse cx="${index % 2 ? 520 : 280}" cy="${top}" rx="250" ry="110" fill="#fff"/>
+      <text y="${top - 18 * (text.length - 1) + 8}" font-family="sans-serif" font-size="28" text-anchor="middle">${text.join("")}</text>`;
+  });
+  const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101820"/><stop offset=".5" stop-color="#5a1a24"/>
+    <stop offset="1" stop-color="#0e3440"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#sky)"/></svg>`;
+  const over = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${bubbles.join("")}</svg>`;
+  const cover = await sharp(`${design}/covers/${work.cover}`).resize({ width }).toBuffer();
+  const storm = await sharp(`${design}/art/orsa-storm.png`).resize({ width }).toBuffer();
+  const pictures = [0, 1, 2, 3].map((index) => ({
+    input: index % 2 ? storm : cover,
+    left: 0,
+    top: 200 + index * 2200,
+  }));
+  return sharp(Buffer.from(sky))
+    .composite([...pictures, { input: Buffer.from(over), left: 0, top: 0 }])
+    .webp({ quality: 80 })
+    .toBuffer();
 }
 
 /** A light that goes round, as an animation of twelve pictures. */

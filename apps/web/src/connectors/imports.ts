@@ -1,4 +1,4 @@
-import type { ImportSummary, ImportUnit } from "@app/api-contract";
+import type { ImportSummary, ImportUnit, ReadChapter } from "@app/api-contract";
 import type { TFunction } from "i18next";
 import type { Review } from "../importing/review.ts";
 import type { SentRow } from "../importing/sender.ts";
@@ -34,12 +34,23 @@ export function sentText({ size, files, state, error, isFolder }: SentRow, langu
     : t(`import.${state}`, { detail });
 }
 
+type Counted = Pick<ReadChapter, "words" | "media">;
+
+/** What some chapters have, the words first. Pages of pictures do not say that they have no words. */
+export function countTexts(chapters: readonly Counted[], language: string, t: TFunction): string[] {
+  const words = chapters.reduce((sum, chapter) => sum + chapter.words, 0);
+  const media = (["images", "animations", "videos", "audios"] as const).flatMap((kind) => {
+    const count = chapters.reduce((sum, chapter) => sum + chapter.media[kind], 0);
+    return count > 0 ? [t(`media.${kind}`, { count })] : [];
+  });
+  return [...(words > 0 ? [wordsText(words, language, t)] : []), ...media];
+}
+
 export function unitText(unit: ImportUnit, language: string, t: TFunction): string {
   if (unit.error) return reasonText(unit.error, t);
-  const words = unit.chapters.reduce((sum, chapter) => sum + chapter.words, 0);
   return t("import.unitDetail", {
     chapters: t("work.chapters", { count: unit.chapters.length }),
-    words: wordsText(words, language, t),
+    words: countTexts(unit.chapters, language, t)[0] ?? wordsText(0, language, t),
   });
 }
 

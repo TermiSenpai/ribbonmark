@@ -2,6 +2,7 @@ import {
   anchorSchema,
   documentSchema,
   locatorSchema,
+  readingDirections,
   readingProfiles,
   workKinds,
   workStatuses,
@@ -65,7 +66,7 @@ export const readingSchema = z.object({
   chapterProgress: z.number(),
   /** The chapter was read to its end. */
   chapterFinished: z.boolean(),
-  /** 0..1 over the words of the whole work. */
+  /** 0..1 over the words and the pages of the whole work. */
   workProgress: z.number(),
   readAt: isoDate,
 });
@@ -78,6 +79,8 @@ export const chapterSummarySchema = z.object({
   /** Who tells the chapter, if the text says it. */
   narrator: z.string().nullable(),
   words: z.number().int(),
+  /** Only in a chapter told by its pictures. */
+  pages: z.number().int(),
   media: mediaCountsSchema,
   addedAt: isoDate,
   /** It appeared after the work was added. */
@@ -93,7 +96,8 @@ export const workSummarySchema = z.object({
   authors: z.array(z.string()),
   language: z.string(),
   kind: z.string(),
-  readingProfile: z.string(),
+  readingProfile: z.enum(readingProfiles).catch("flow"),
+  readingDirection: z.enum(readingDirections).catch("ltr"),
   status: z.string(),
   synopsis: z.string(),
   genres: z.array(z.string()),
@@ -107,6 +111,7 @@ export const workSummarySchema = z.object({
   ageRating: z.string().nullable(),
   coverAssetId: z.string().nullable(),
   words: z.number().int(),
+  pages: z.number().int(),
   chapterCount: z.number().int(),
   addedAt: isoDate,
   /** False while the linked folder cannot be read. What was already read from it stays. */
@@ -141,6 +146,7 @@ export const chapterSchema = z.object({
   title: z.string().nullable(),
   revision: z.number().int(),
   words: z.number().int(),
+  pages: z.number().int(),
   document: documentSchema,
   position: z.object({ locator: locatorSchema, readAt: isoDate, finished: z.boolean() }).nullable(),
   previousId: z.string().nullable(),
@@ -162,6 +168,24 @@ export const readerSettingsSchema = z.object({
   measure: z.number().min(45).max(85).optional(),
   lineHeight: z.number().min(1.3).max(2).optional(),
   paragraphs: z.enum(["spaced", "indented"]).optional(),
+  /** How a text moves: down the page, or in pages of one or two columns. */
+  turning: z.enum(["scroll", "pages", "spread"]).optional(),
+  /** Pages of pictures seen at once. By itself it depends on the screen. */
+  pageView: z.enum(["auto", "one", "two"]).optional(),
+  coverAlone: z.boolean().optional(),
+  /** Without it, the one of the work. */
+  direction: z.enum(readingDirections).optional(),
+  fit: z.enum(["screen", "width", "height", "original"]).optional(),
+  trim: z.boolean().optional(),
+  /** Behind the pictures. The themes are for reading text. */
+  backdrop: z.enum(["black", "night", "paper"]).optional(),
+  /** Percentages. */
+  brightness: z.number().min(40).max(110).optional(),
+  contrast: z.number().min(50).max(150).optional(),
+  greyscale: z.boolean().optional(),
+  /** Pixels. */
+  stripWidth: z.number().min(320).max(1200).optional(),
+  stripGap: z.number().min(0).max(80).optional(),
 });
 export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
 
@@ -304,6 +328,9 @@ export type Passage = SearchResult["passages"][number];
 /** Widths a picture can be asked in. */
 export const imageWidths = [160, 320, 640, 1280] as const;
 
+/** Pixels of each slice of a very tall picture. */
+export const sliceHeight = 2048;
+
 const shortText = z.string().trim().max(300);
 const shortTexts = z.array(shortText.min(1)).max(100);
 
@@ -315,6 +342,7 @@ export const workInputSchema = z.object({
   language: z.string().regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/),
   kind: z.enum(workKinds),
   readingProfile: z.enum(readingProfiles),
+  readingDirection: z.enum(readingDirections),
   status: z.enum(workStatuses),
   synopsis: z.string().trim().max(10_000),
   genres: shortTexts,

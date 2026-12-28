@@ -8,6 +8,7 @@ import {
   type WorkSummary,
   workStates,
 } from "@app/api-contract";
+import { effortOf } from "@app/content";
 import { WORDS_PER_MINUTE } from "@app/reader";
 
 export type LibrarySort = (typeof librarySorts)[number];
@@ -21,7 +22,9 @@ const DAY_MS = 86_400_000;
 /** Capitals and accents do not count when searching. */
 export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
-export const minutesOf = (work: Pick<WorkSummary, "words">) => work.words / WORDS_PER_MINUTE;
+/** What there is to read in a work or in a chapter. */
+export type Length = Pick<WorkSummary, "words" | "pages">;
+export const minutesOf = (length: Length) => effortOf(length) / WORDS_PER_MINUTE;
 export const progressOfWork = (work: WorkSummary) => work.reading?.workProgress ?? 0;
 
 const hasMedia: Record<MediaKind, (work: WorkSummary) => boolean> = {
@@ -138,7 +141,7 @@ export function sortWorks(works: readonly WorkSummary[], sort: LibrarySort, lang
       Number(a.authors.length === 0) - Number(b.authors.length === 0) ||
       compare(a.authors.join(), b.authors.join()),
     progress: (a, b) => progressOfWork(b) - progressOfWork(a),
-    length: (a, b) => a.words - b.words,
+    length: (a, b) => effortOf(a) - effortOf(b),
   };
   return works.toSorted((a, b) => rules[sort](a, b) || byTitle(a, b));
 }

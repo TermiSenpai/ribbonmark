@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isPictorial, picturesOf } from "./pictures.ts";
 import type { ContentDocument } from "./schema.ts";
 import { allBlocks, blockText, childBlocks, textBlocks } from "./text.ts";
 
@@ -38,19 +39,27 @@ export type ResolvedPosition = {
   precision: "exact" | "quote" | "approximate";
 };
 
-type Piece = { id: string; text: string; isText: boolean };
+/** What a picture counts for, in letters, in a chapter told by its pictures. */
+const PICTURE_LENGTH = 250;
+
+type Piece = { id: string; text: string; isText: boolean; length: number };
 
 /** Every place a position can point to, in reading order. */
 function pieces(document: ContentDocument): Piece[] {
   const withText = new Map(textBlocks(document).map((block) => [block.id, blockText(block)]));
+  const pictureLength = isPictorial(document) ? PICTURE_LENGTH : 0;
   return allBlocks(document)
     .filter((block) => withText.has(block.id) || childBlocks(block).length === 0)
-    .map((block) => ({ id: block.id, text: withText.get(block.id) ?? "", isText: withText.has(block.id) }));
+    .map((block) => {
+      const text = withText.get(block.id);
+      const length = text?.length ?? (picturesOf(block).length > 0 ? pictureLength : 0);
+      return { id: block.id, text: text ?? "", isText: text !== undefined, length };
+    });
 }
 
 /** 0..1, where each block starts. Measured like `chapterProgress`, so both can be compared. */
 export function blockStarts(document: ContentDocument): Map<string, number> {
-  const texts = new Map(pieces(document).map((piece) => [piece.id, piece.text.length]));
+  const texts = new Map(pieces(document).map((piece) => [piece.id, piece.length]));
   const total = [...texts.values()].reduce((sum, length) => sum + length, 0);
   let before = 0;
   return new Map(
@@ -62,7 +71,7 @@ export function blockStarts(document: ContentDocument): Map<string, number> {
   );
 }
 
-const textLength = (list: readonly Piece[]) => list.reduce((sum, piece) => sum + piece.text.length, 0);
+const lengthOf = (list: readonly Piece[]) => list.reduce((sum, piece) => sum + piece.length, 0);
 
 export function createLocator(input: {
   document: ContentDocument;
@@ -76,8 +85,9 @@ export function createLocator(input: {
   const index = all.findIndex((piece) => piece.id === input.blockId);
   const text = all[index]?.text ?? "";
   const charOffset = Math.max(0, Math.min(input.charOffset, text.length));
-  const total = textLength(all);
-  const before = textLength(all.slice(0, Math.max(index, 0)));
+  const total = lengthOf(all);
+  const before = lengthOf(all.slice(0, Math.max(index, 0)));
+  const inside = all[index]?.isText ? charOffset : (input.blockFraction ?? 0) * (all[index]?.length ?? 0);
   const quote = text.slice(charOffset, charOffset + QUOTE_LENGTH);
   return {
     chapterId: input.chapterId,
@@ -89,7 +99,7 @@ export function createLocator(input: {
       ...(input.blockFraction === undefined ? {} : { blockFraction: input.blockFraction }),
     },
     ...(quote ? { quote } : {}),
-    chapterProgress: total === 0 ? 0 : (before + charOffset) / total,
+    chapterProgress: total === 0 ? 0 : (before + inside) / total,
   };
 }
 
@@ -104,7 +114,7 @@ function closestIndexOf(text: string, quote: string, near: number): number {
 /** Finds a saved position in the current text: same block, then nearby text, then percentage. */
 export function resolveLocator(document: ContentDocument, locator: Locator): ResolvedPosition | null {
   const all = pieces(document);
-  const blocks = all.filter((piece) => piece.isText);
+  const blocks = all.filter((piece) => piece.isText || piece.length > 0);
   if (blocks.length === 0) return null;
   const { target, quote } = locator;
 
@@ -125,7 +135,7 @@ export function resolveLocator(document: ContentDocument, locator: Locator): Res
     }
   }
 
-  const total = textLength(blocks);
+  const total = lengthOf(blocks);
   const wanted = locator.chapterProgress * total;
 
   if (quote && quote.length >= MIN_QUOTE_LENGTH) {
@@ -137,17 +147,25 @@ export function resolveLocator(document: ContentDocument, locator: Locator): Res
       if (charOffset !== -1 && (!best || distance < best.distance)) {
         best = { blockId: block.id, charOffset, distance };
       }
-      start += block.text.length;
+      start += block.length;
     }
     if (best) return { blockId: best.blockId, charOffset: best.charOffset, precision: "quote" };
   }
 
   let start = 0;
   for (const block of blocks) {
-    if (wanted < start + block.text.length) {
-      return { blockId: block.id, charOffset: Math.floor(wanted - start), precision: "approximate" };
+    if (wanted < start + block.length) {
+      const inside = wanted - start;
+      return block.isText
+        ? { blockId: block.id, charOffset: Math.floor(inside), precision: "approximate" }
+        : {
+            blockId: block.id,
+            charOffset: 0,
+            blockFraction: inside / block.length,
+            precision: "approximate",
+          };
     }
-    start += block.text.length;
+    start += block.length;
   }
   const last = blocks.at(-1)!;
   return { blockId: last.id, charOffset: last.text.length, precision: "approximate" };

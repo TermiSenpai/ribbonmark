@@ -1,4 +1,4 @@
-import type { CalloutKind, ContentDocument, Media } from "@app/content";
+import type { CalloutKind, ContentDocument, Media, ReadingProfile } from "@app/content";
 import type { Node } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Selection, type Transaction } from "prosemirror-state";
 import { isInTable } from "prosemirror-tables";
@@ -154,7 +154,15 @@ export class ChapterEditor {
   /** Changes the whole text, for example to go back to an older version. It can be undone. */
   replace(document: ContentDocument) {
     const doc = toEditor(document);
-    this.apply(this.state.tr.replaceWith(0, this.state.doc.content.size, doc.content));
+    const { tr } = this.state;
+    tr.replaceWith(0, this.state.doc.content.size, doc.content);
+    this.apply(tr.setDocAttribute("readingProfile", doc.attrs.readingProfile));
+  }
+
+  /** How this chapter is read, or null when it is read as the rest of its work. */
+  readingProfile = (): ReadingProfile | null => this.state.doc.attrs.readingProfile;
+  setReadingProfile(profile: ReadingProfile | null) {
+    this.apply(this.state.tr.setDocAttribute("readingProfile", profile));
   }
 
   run(command: Command): boolean {

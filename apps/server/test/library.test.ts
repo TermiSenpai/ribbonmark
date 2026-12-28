@@ -1,5 +1,6 @@
 import { mkdir, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { sliceHeight } from "@app/api-contract";
 import sharp from "sharp";
 import { expect, test } from "vitest";
 import { openDatabase } from "../src/db/database.ts";
@@ -263,6 +264,22 @@ test("an animation has a still picture, and other files do not", async () => {
   expect(still.headers["content-type"]).toBe("image/webp");
   expect((await sharp(still.rawPayload).metadata()).pages ?? 1).toBe(1);
   expect((await app.inject(`/api/assets/${blocks[1].media.src}/still`)).statusCode).toBe(404);
+});
+
+test("a very tall picture can be asked for in slices", async () => {
+  const strip = await sharp({
+    create: { width: 40, height: sliceHeight * 2 + 100, channels: 3, background: "#ff0000" },
+  })
+    .png()
+    .toBuffer();
+  const { detail, get, app } = await linked({ "01-a.md": "# A\n\n![Tira](a.png)", "a.png": strip });
+  const { blocks } = (await get(`/chapters/${(await detail()).chapters[0].id}`)).document;
+  const slice = (index: number) => app.inject(`/api/assets/${blocks[0].media.src}/slice/${index}`);
+  const sizes = await Promise.all(
+    [0, 1, 2].map(async (index) => (await sharp((await slice(index)).rawPayload).metadata()).height),
+  );
+  expect(sizes).toEqual([sliceHeight, sliceHeight, 100]);
+  expect((await slice(3)).statusCode).toBe(404);
 });
 
 test("the list of chapters says who tells each one", async () => {

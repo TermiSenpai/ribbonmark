@@ -1,5 +1,12 @@
 import type { MediaCounts, ReadChapter, ReadText } from "@app/api-contract";
-import { type Block, blockText, type ContentDocument, countWords, documentMedia } from "@app/content";
+import {
+  type Block,
+  blockText,
+  type ContentDocument,
+  countWords,
+  documentMedia,
+  pictureText,
+} from "@app/content";
 import type { ImportedChapter } from "@app/importers";
 
 export const describeChapter = ({ title, document }: ImportedChapter): ReadChapter => ({
@@ -18,7 +25,7 @@ export function describeText({ title, document }: ImportedChapter): ReadText {
       const hasMedia = Object.values(media).some((count) => count > 0);
       return {
         type: block.type,
-        text: blockText(block),
+        text: blockText(block) || pictureText(block),
         words: countWords(own),
         ...(hasMedia ? { media } : {}),
       };

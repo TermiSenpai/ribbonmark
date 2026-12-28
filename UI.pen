@@ -66543,6 +66543,3474 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "fcXvM",
+          "x": 22700,
+          "y": -4160,
+          "name": "Reader Novel Pages",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "gYsnU",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "gLjH2": {
+                  "variant": {
+                    "kind": "filled"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "pJwDE",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "L7DY5",
+                  "name": "Text Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "padding": [
+                    56,
+                    0
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NVkW8",
+                      "name": "Chapter Text",
+                      "width": 640,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V1GHCM",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "No eran de bota ni de pie descalzo. Alguien había caminado de puntillas durante kilómetros, sin detenerse, sin desviarse, como quien vuelve a casa a oscuras y se sabe el pasillo de memoria.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vioEJ",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fYYm2",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Entonces la luz volvió. Barrió la llanura de izquierda a derecha, despacio, y en mitad del recorrido se detuvo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q1Yuh",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Había alguien de pie en el centro exacto del haz. No se cubría los ojos.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Dxh2K",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rrc4h",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "La sal crujía con cada paso, y el sonido llegaba tarde, como si la llanura se lo pensara antes de devolverlo.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "XRozw",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container",
+              "descendants": {
+                "KHQ1B": {
+                  "content": "Página 9 de 24"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "FjZyU",
+          "x": 25740,
+          "y": -4160,
+          "name": "Reader Comic Settings",
+          "theme": {
+            "mode": "dark",
+            "reader": "black"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "aXJQV",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "Sp5MW": {
+                  "content": "Kumo y el último tren"
+                },
+                "cOHPv": {
+                  "content": "12. El andén vacío"
+                },
+                "E3lBMS": {
+                  "enabled": false
+                },
+                "Kxc28": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "figTa",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "A83iB4",
+                  "name": "Comic Stage",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "RxOTx",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Next Page",
+                      "variant": {
+                        "kind": "filled"
+                      },
+                      "descendants": {
+                        "hTzjx": {
+                          "icon": "chevron-left"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kNG9C",
+                      "name": "Page Spread",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kb3hm",
+                          "name": "Page 7",
+                          "width": 440,
+                          "height": 650,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/kumo-page-2.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aBqjd",
+                          "name": "Page 6",
+                          "width": 440,
+                          "height": 650,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/kumo-page-1.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "h8VWks",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Previous Page",
+                      "variant": {
+                        "kind": "filled"
+                      },
+                      "descendants": {
+                        "hTzjx": {
+                          "icon": "chevron-right"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IMx3s",
+                  "name": "Ajustes de lectura",
+                  "width": 360,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "layout": "vertical",
+                  "gap": 22,
+                  "padding": 24,
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "u4lwRm",
+                      "name": "Heading",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mda0W",
+                          "name": "Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Ajustes de lectura"
+                        },
+                        {
+                          "id": "mygpK",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Close",
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D7C7KP",
+                      "name": "Scope",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZxIIf",
+                          "name": "Scope Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Aplicar a"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R1ENTV",
+                          "name": "Scope Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "pVBzX",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Esta obra",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Esta obra"
+                                }
+                              }
+                            },
+                            {
+                              "id": "tYukf",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Mangas",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Mangas"
+                                }
+                              }
+                            },
+                            {
+                              "id": "hXeh0",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Todo",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Todo"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N0gWS",
+                      "name": "Pages",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "musk4",
+                          "name": "Pages Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Páginas a la vez"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I7zLna",
+                          "name": "Pages Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "wwO5U",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Pages Automático",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Automático"
+                                }
+                              }
+                            },
+                            {
+                              "id": "FEJQb",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Pages Una",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Una"
+                                }
+                              }
+                            },
+                            {
+                              "id": "ysYh2",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Pages Dos",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Dos"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FpP6N",
+                      "name": "Portada sola",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F3LO1",
+                          "name": "Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Portada sola"
+                        },
+                        {
+                          "id": "rvZMe",
+                          "type": "ref",
+                          "ref": "M9R6yQ",
+                          "name": "Switch",
+                          "variant": {
+                            "state": "on"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LHCsD",
+                      "name": "Direction",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oEQkb",
+                          "name": "Direction Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Sentido de lectura"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ToFG1",
+                          "name": "Direction Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "RCRSd",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Direction Japonés",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Japonés"
+                                }
+                              }
+                            },
+                            {
+                              "id": "fyoTX",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Direction Occidental",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Occidental"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VDYVU",
+                      "name": "Fit",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ELUDY",
+                          "name": "Fit Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Encaje"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OvHag",
+                          "name": "Fit Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "VVR1X",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Fit Pantalla",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Pantalla"
+                                }
+                              }
+                            },
+                            {
+                              "id": "n4okTU",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Fit Ancho",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Ancho"
+                                }
+                              }
+                            },
+                            {
+                              "id": "Q37HHE",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Fit Alto",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Alto"
+                                }
+                              }
+                            },
+                            {
+                              "id": "Ac4ef",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Fit Original",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Original"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NwlTW",
+                      "name": "Recortar márgenes",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jSehp",
+                          "name": "Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Recortar márgenes"
+                        },
+                        {
+                          "id": "J4xxK",
+                          "type": "ref",
+                          "ref": "M9R6yQ",
+                          "name": "Switch",
+                          "variant": {
+                            "state": "off"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M7jTAt",
+                      "name": "Backdrop",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GCE0i",
+                          "name": "Backdrop Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Fondo"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q41PY",
+                          "name": "Backdrop Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "PYnLt",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Negro",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Negro"
+                                }
+                              }
+                            },
+                            {
+                              "id": "H12jq",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Gris",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Gris"
+                                }
+                              }
+                            },
+                            {
+                              "id": "TPFL2",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Blanco",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Blanco"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "YaEs6",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Brillo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Brillo"
+                        },
+                        "nYnSS": {
+                          "content": "100 %"
+                        },
+                        "FCynJ": {
+                          "width": 250
+                        }
+                      }
+                    },
+                    {
+                      "id": "I2vbn",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Contraste",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Contraste"
+                        },
+                        "nYnSS": {
+                          "content": "100 %"
+                        },
+                        "FCynJ": {
+                          "width": 156
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q7ZwDR",
+                      "name": "Blanco y negro",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QECZ4",
+                          "name": "Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Blanco y negro"
+                        },
+                        {
+                          "id": "D7afU1",
+                          "type": "ref",
+                          "ref": "M9R6yQ",
+                          "name": "Switch",
+                          "variant": {
+                            "state": "off"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "rqgMm",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container",
+              "descendants": {
+                "KHQ1B": {
+                  "content": "Páginas 6 y 7 de 22"
+                },
+                "vteBw": {
+                  "width": 640,
+                  "fill": "$track"
+                },
+                "I9RsJi": {
+                  "fill": "$progress"
+                },
+                "IjN5X": {
+                  "content": "Se lee de derecha a izquierda"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "f9n5c",
+          "x": 27260,
+          "y": -4160,
+          "name": "Reader Comic Pages",
+          "theme": {
+            "mode": "dark",
+            "reader": "black"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "YVZ0M",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "Sp5MW": {
+                  "content": "Kumo y el último tren"
+                },
+                "cOHPv": {
+                  "content": "12. El andén vacío"
+                },
+                "E3lBMS": {
+                  "enabled": false
+                },
+                "Kxc28": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "fEYcu",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "EFFci",
+                  "name": "Comic Stage",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "ktTtE",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Next Page",
+                      "variant": {
+                        "kind": "filled"
+                      },
+                      "descendants": {
+                        "hTzjx": {
+                          "icon": "chevron-left"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BH9lJ",
+                      "name": "Page Spread",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "QTGlT",
+                          "name": "Page 7",
+                          "width": 440,
+                          "height": 650,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/kumo-page-2.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wk1dn",
+                          "name": "Page 6",
+                          "width": 440,
+                          "height": 650,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/kumo-page-1.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "mJeCP",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Previous Page",
+                      "variant": {
+                        "kind": "filled"
+                      },
+                      "descendants": {
+                        "hTzjx": {
+                          "icon": "chevron-right"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WV9Q8",
+                  "name": "Esta obra",
+                  "width": 360,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 24,
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "B1jXWP",
+                      "name": "Heading",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bcB1x",
+                          "name": "Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Esta obra"
+                        },
+                        {
+                          "id": "AI1P6",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Close",
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W8REcL",
+                      "name": "Panel Tabs",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "children": [
+                        {
+                          "id": "U8F8W",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Contents",
+                          "descendants": {
+                            "XfbWW": {
+                              "content": "Capítulos"
+                            }
+                          }
+                        },
+                        {
+                          "id": "GS2mp",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Pages",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "MIK0u": {
+                              "content": "Páginas"
+                            }
+                          }
+                        },
+                        {
+                          "id": "ASb9K",
+                          "type": "ref",
+                          "ref": "iA1PX",
+                          "name": "Tab Notes",
+                          "descendants": {
+                            "XfbWW": {
+                              "content": "Notas"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OXfoh",
+                      "name": "Page Grid",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JQkxt",
+                          "name": "Page Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DQ7OG",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qoYtl",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "zYtFU",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "1"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NSWlm",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "oU4GR",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "cb7kt",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "2"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YFePc",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Vjy5z",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DXdna",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "csPa1",
+                          "name": "Page Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "cRYyr",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Rs2M2",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Q3sE6M",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "4"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gkFsv",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "OTHOl",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "pb7Ut",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "5"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dnFuv",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "aHjaM",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "stroke": "$accent",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hnAfh",
+                                  "name": "Number",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "600",
+                                  "content": "6"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nVGN8",
+                          "name": "Page Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jpNRa",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "o0IE7U",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "stroke": "$accent",
+                                  "strokeWidth": 2,
+                                  "strokeAlignment": "outer",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "uRLlW",
+                                  "name": "Number",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "600",
+                                  "content": "7"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "nyTQZ",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "M67ji3",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "LAoWh",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "8"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dl2M8",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qSBnK",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fnUIH",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "9"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iSvQr",
+                          "name": "Page Row",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WY9Vb",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "TVBFr",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OInrA",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "10"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sQ1Bw",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "TgF9G",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-2.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "V2rh7",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "11"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e11bII",
+                              "name": "Page Thumbnail",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "BE57n",
+                                  "name": "Picture",
+                                  "width": 96,
+                                  "height": 142,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "design/art/kumo-page-1.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 6
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b0LB1",
+                                  "name": "Number",
+                                  "fill": "$text-muted",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": "$type-label",
+                                  "fontWeight": "normal",
+                                  "content": "12"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "XZqCR",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container",
+              "descendants": {
+                "KHQ1B": {
+                  "content": "Páginas 6 y 7 de 22"
+                },
+                "vteBw": {
+                  "width": 640,
+                  "fill": "$track"
+                },
+                "I9RsJi": {
+                  "fill": "$progress"
+                },
+                "IjN5X": {
+                  "content": "Se lee de derecha a izquierda"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "l8JGz",
+          "x": 24220,
+          "y": -4160,
+          "name": "Reader Novel Spread",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "gbup4",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "gLjH2": {
+                  "variant": {
+                    "kind": "filled"
+                  }
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "R426Gp",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LuXft",
+                  "name": "Text Area",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 72,
+                  "padding": [
+                    56,
+                    0
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qmFVH",
+                      "name": "Chapter Text",
+                      "width": 560,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Klunr",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "No eran de bota ni de pie descalzo. Alguien había caminado de puntillas durante kilómetros, sin detenerse, sin desviarse, como quien vuelve a casa a oscuras y se sabe el pasillo de memoria.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Jm3o1",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "bjBHy",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Entonces la luz volvió. Barrió la llanura de izquierda a derecha, despacio, y en mitad del recorrido se detuvo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "P6Uxgu",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Había alguien de pie en el centro exacto del haz. No se cubría los ojos.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zjIih",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "u0LiCQ",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "La sal crujía con cada paso, y el sonido llegaba tarde, como si la llanura se lo pensara antes de devolverlo.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r5dIv",
+                      "name": "Chapter Text 2",
+                      "width": 560,
+                      "layout": "vertical",
+                      "gap": 26,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zQQQd",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "No eran de bota ni de pie descalzo. Alguien había caminado de puntillas durante kilómetros, sin detenerse, sin desviarse, como quien vuelve a casa a oscuras y se sabe el pasillo de memoria.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "aGkFL",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XVuGo",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Entonces la luz volvió. Barrió la llanura de izquierda a derecha, despacio, y en mitad del recorrido se detuvo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "S7Bkc",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.72,
+                          "content": "Había alguien de pie en el centro exacto del haz. No se cubría los ojos.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "qmL2s",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "Mirta bajó los ciento doce escalones sin encender la linterna. Al abrir la puerta, el viento le trajo un olor que no reconoció hasta mucho después: era el del fondo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "gpiP7",
+                          "name": "Paragraph",
+                          "width": "fill_container",
+                          "fill": "$reader-text",
+                          "fontFamily": "$font-read",
+                          "fontSize": 19,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "La sal crujía con cada paso, y el sonido llegaba tarde, como si la llanura se lo pensara antes de devolverlo.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "DJJUL",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container",
+              "descendants": {
+                "KHQ1B": {
+                  "content": "Páginas 9 y 10 de 24"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "R98D16",
+          "x": 28780,
+          "y": -4160,
+          "name": "Reader Strip Settings",
+          "theme": {
+            "mode": "dark",
+            "reader": "black"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$reader-surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "kDYwc",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": "fill_container",
+              "descendants": {
+                "Sp5MW": {
+                  "content": "Kumo, versión vertical"
+                },
+                "cOHPv": {
+                  "content": "3. Último aviso"
+                },
+                "E3lBMS": {
+                  "enabled": false
+                },
+                "Kxc28": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "ys9OL",
+              "name": "Reading Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "EFvBS",
+                  "name": "Comic Stage",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FvtZM",
+                      "name": "Page Spread",
+                      "gap": 3,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "a5aXSJ",
+                          "name": "Page 6",
+                          "width": 560,
+                          "height": 776,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/art/kumo-platform.png",
+                            "mode": "cover"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "psPyt",
+                  "name": "Ajustes de lectura",
+                  "width": 360,
+                  "height": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "strokeAlignment": "inner",
+                  "fill": "$surface-raised",
+                  "layout": "vertical",
+                  "gap": 22,
+                  "padding": 24,
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "N5UXA",
+                      "name": "Heading",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ejh5o",
+                          "name": "Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Ajustes de lectura"
+                        },
+                        {
+                          "id": "sMSgr",
+                          "type": "ref",
+                          "ref": "S1U2ng",
+                          "name": "Close",
+                          "descendants": {
+                            "LjIlL": {
+                              "icon": "x"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XRoZN",
+                      "name": "Scope",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N4Z2aG",
+                          "name": "Scope Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Aplicar a"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gTz6t",
+                          "name": "Scope Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "JgVdJ",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Esta obra",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Esta obra"
+                                }
+                              }
+                            },
+                            {
+                              "id": "K36gU",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Webtoons",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Webtoons"
+                                }
+                              }
+                            },
+                            {
+                              "id": "WDrNn",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Scope Todo",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Todo"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "nk2mr",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Ancho de la tira",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Ancho de la tira"
+                        },
+                        "nYnSS": {
+                          "content": "700 px"
+                        },
+                        "FCynJ": {
+                          "width": 150
+                        }
+                      }
+                    },
+                    {
+                      "id": "Cy0J9",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Separación entre imágenes",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Separación entre imágenes"
+                        },
+                        "nYnSS": {
+                          "content": "0 px"
+                        },
+                        "FCynJ": {
+                          "width": 0
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PirUG",
+                      "name": "Backdrop",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kwyEM",
+                          "name": "Backdrop Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Fondo"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q6PMVJ",
+                          "name": "Backdrop Options",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "xp2E6",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Negro",
+                              "variant": {
+                                "state": "active"
+                              },
+                              "descendants": {
+                                "fzIlH": {
+                                  "content": "Negro"
+                                }
+                              }
+                            },
+                            {
+                              "id": "dgGCJ",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Gris",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Gris"
+                                }
+                              }
+                            },
+                            {
+                              "id": "iXcv8",
+                              "type": "ref",
+                              "ref": "KkUwX",
+                              "name": "Backdrop Blanco",
+                              "descendants": {
+                                "t2qQEM": {
+                                  "content": "Blanco"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "S8KJm",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Brillo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Brillo"
+                        },
+                        "nYnSS": {
+                          "content": "100 %"
+                        },
+                        "FCynJ": {
+                          "width": 250
+                        }
+                      }
+                    },
+                    {
+                      "id": "FSjDV",
+                      "type": "ref",
+                      "ref": "L41aO",
+                      "name": "Contraste",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jxK51": {
+                          "content": "Contraste"
+                        },
+                        "nYnSS": {
+                          "content": "100 %"
+                        },
+                        "FCynJ": {
+                          "width": 156
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GR1qv",
+                      "name": "Blanco y negro",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZEHzu",
+                          "name": "Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Blanco y negro"
+                        },
+                        {
+                          "id": "wVsMY",
+                          "type": "ref",
+                          "ref": "M9R6yQ",
+                          "name": "Switch",
+                          "variant": {
+                            "state": "off"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "y0dgG",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": "fill_container",
+              "descendants": {
+                "KHQ1B": {
+                  "content": "34 %"
+                },
+                "vteBw": {
+                  "width": 320,
+                  "fill": "$progress"
+                },
+                "I9RsJi": {
+                  "fill": "$track"
+                },
+                "IjN5X": {
+                  "content": "Quedan 2 min del capítulo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "cdTdf",
+          "x": 30300,
+          "y": -4160,
+          "name": "Mobile Comic Settings",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$reader-surface",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "id": "V6N1q",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": 390,
+              "padding": [
+                0,
+                8
+              ],
+              "descendants": {
+                "Sp5MW": {
+                  "content": "Kumo y el último tren"
+                },
+                "cOHPv": {
+                  "content": "12. El andén vacío"
+                },
+                "E3lBMS": {
+                  "enabled": false
+                },
+                "s0KYp": {
+                  "enabled": false
+                },
+                "Kxc28": {
+                  "enabled": false
+                },
+                "RFAmh": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "Z1Sq68",
+              "x": 0,
+              "y": 64,
+              "name": "Comic Page",
+              "width": 390,
+              "height": 720,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OMmiH",
+                  "name": "Page Image",
+                  "width": 390,
+                  "height": 585,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "design/art/kumo-page-1.png",
+                    "mode": "cover",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "qx1Go",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": 390,
+              "padding": [
+                0,
+                8
+              ],
+              "x": 0,
+              "y": 784,
+              "descendants": {
+                "KHQ1B": {
+                  "content": "6 de 22"
+                },
+                "vteBw": {
+                  "width": 128,
+                  "fill": "$track"
+                },
+                "I9RsJi": {
+                  "fill": "$progress"
+                },
+                "IjN5X": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "UZeOO",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "width": 390,
+              "height": 844,
+              "fill": "$scrim"
+            },
+            {
+              "type": "frame",
+              "id": "l6YREB",
+              "x": 0,
+              "y": 200,
+              "name": "Ajustes de lectura",
+              "width": 390,
+              "height": 644,
+              "stroke": "$border",
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": [
+                20,
+                20,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 22,
+              "padding": 24,
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eIre3",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "t7TUD",
+                      "name": "Title",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Ajustes de lectura"
+                    },
+                    {
+                      "id": "VLPrO",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Close",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "x"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tNTnO",
+                  "name": "Scope",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "y1G5iA",
+                      "name": "Scope Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Aplicar a"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Lha76",
+                      "name": "Scope Options",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "JBy4i",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Scope Esta obra",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Esta obra"
+                            }
+                          }
+                        },
+                        {
+                          "id": "A5tDe",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Scope Mangas",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Mangas"
+                            }
+                          }
+                        },
+                        {
+                          "id": "O7pec",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Scope Todo",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Todo"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wkVYi",
+                  "name": "Pages",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aiv6f",
+                      "name": "Pages Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Páginas a la vez"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j37XH",
+                      "name": "Pages Options",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "Nph4E",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Pages Automático",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Automático"
+                            }
+                          }
+                        },
+                        {
+                          "id": "ud6VP",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Pages Una",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Una"
+                            }
+                          }
+                        },
+                        {
+                          "id": "G5h5ZH",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Pages Dos",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Dos"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LquOH",
+                  "name": "Portada sola",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z9FvR",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Portada sola"
+                    },
+                    {
+                      "id": "u54xf",
+                      "type": "ref",
+                      "ref": "M9R6yQ",
+                      "name": "Switch",
+                      "variant": {
+                        "state": "on"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OAsK1",
+                  "name": "Direction",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z6DWsZ",
+                      "name": "Direction Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Sentido de lectura"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IUTX0",
+                      "name": "Direction Options",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "c9r75y",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Direction Japonés",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Japonés"
+                            }
+                          }
+                        },
+                        {
+                          "id": "CQ6at",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Direction Occidental",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Occidental"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O1Vbse",
+                  "name": "Fit",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "P3m4kO",
+                      "name": "Fit Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Encaje"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ph6Jd",
+                      "name": "Fit Options",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "kPv3X",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Fit Pantalla",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Pantalla"
+                            }
+                          }
+                        },
+                        {
+                          "id": "GkMpj",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Fit Ancho",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Ancho"
+                            }
+                          }
+                        },
+                        {
+                          "id": "AKj3S",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Fit Alto",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Alto"
+                            }
+                          }
+                        },
+                        {
+                          "id": "kBkW5",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Fit Original",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Original"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qc55f",
+                  "name": "Recortar márgenes",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RrHDU",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Recortar márgenes"
+                    },
+                    {
+                      "id": "bAXaa",
+                      "type": "ref",
+                      "ref": "M9R6yQ",
+                      "name": "Switch",
+                      "variant": {
+                        "state": "off"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fxQ64",
+                  "name": "Backdrop",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pKajH",
+                      "name": "Backdrop Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Fondo"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FVt3Q",
+                      "name": "Backdrop Options",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "snXZi",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Backdrop Negro",
+                          "variant": {
+                            "state": "active"
+                          },
+                          "descendants": {
+                            "fzIlH": {
+                              "content": "Negro"
+                            }
+                          }
+                        },
+                        {
+                          "id": "zaS4F",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Backdrop Gris",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Gris"
+                            }
+                          }
+                        },
+                        {
+                          "id": "lBnRD",
+                          "type": "ref",
+                          "ref": "KkUwX",
+                          "name": "Backdrop Blanco",
+                          "descendants": {
+                            "t2qQEM": {
+                              "content": "Blanco"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "Cy8Je",
+                  "type": "ref",
+                  "ref": "L41aO",
+                  "name": "Brillo",
+                  "width": "fill_container",
+                  "descendants": {
+                    "jxK51": {
+                      "content": "Brillo"
+                    },
+                    "nYnSS": {
+                      "content": "100 %"
+                    },
+                    "FCynJ": {
+                      "width": 250
+                    }
+                  }
+                },
+                {
+                  "id": "hgySK",
+                  "type": "ref",
+                  "ref": "L41aO",
+                  "name": "Contraste",
+                  "width": "fill_container",
+                  "descendants": {
+                    "jxK51": {
+                      "content": "Contraste"
+                    },
+                    "nYnSS": {
+                      "content": "100 %"
+                    },
+                    "FCynJ": {
+                      "width": 156
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "zUq4d",
+                  "name": "Blanco y negro",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yt0ro",
+                      "name": "Label",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "600",
+                      "content": "Blanco y negro"
+                    },
+                    {
+                      "id": "S2jGg",
+                      "type": "ref",
+                      "ref": "M9R6yQ",
+                      "name": "Switch",
+                      "variant": {
+                        "state": "off"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "X5cXAI",
+          "x": 30770,
+          "y": -4160,
+          "name": "Mobile Comic Pages",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$reader-surface",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "id": "RMu7v",
+              "type": "ref",
+              "ref": "NC0TS",
+              "name": "Reader Bar",
+              "width": 390,
+              "padding": [
+                0,
+                8
+              ],
+              "descendants": {
+                "Sp5MW": {
+                  "content": "Kumo y el último tren"
+                },
+                "cOHPv": {
+                  "content": "12. El andén vacío"
+                },
+                "E3lBMS": {
+                  "enabled": false
+                },
+                "s0KYp": {
+                  "enabled": false
+                },
+                "Kxc28": {
+                  "enabled": false
+                },
+                "RFAmh": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "C8zMU",
+              "x": 0,
+              "y": 64,
+              "name": "Comic Page",
+              "width": 390,
+              "height": 720,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mtvvk",
+                  "name": "Page Image",
+                  "width": 390,
+                  "height": 585,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "design/art/kumo-page-1.png",
+                    "mode": "cover",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "yhUf7",
+              "type": "ref",
+              "ref": "ezjIE",
+              "name": "Reader Footer",
+              "width": 390,
+              "padding": [
+                0,
+                8
+              ],
+              "x": 0,
+              "y": 784,
+              "descendants": {
+                "KHQ1B": {
+                  "content": "6 de 22"
+                },
+                "vteBw": {
+                  "width": 128,
+                  "fill": "$track"
+                },
+                "I9RsJi": {
+                  "fill": "$progress"
+                },
+                "IjN5X": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "rectangle",
+              "id": "t2IUh",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "width": 390,
+              "height": 844,
+              "fill": "$scrim"
+            },
+            {
+              "type": "frame",
+              "id": "cuK5S",
+              "x": 0,
+              "y": 200,
+              "name": "Esta obra",
+              "width": 390,
+              "height": 644,
+              "stroke": "$border",
+              "strokeAlignment": "inner",
+              "fill": "$surface-raised",
+              "cornerRadius": [
+                20,
+                20,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FH7Bo",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "y9Ew04",
+                      "name": "Title",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Esta obra"
+                    },
+                    {
+                      "id": "T6BZq",
+                      "type": "ref",
+                      "ref": "S1U2ng",
+                      "name": "Close",
+                      "descendants": {
+                        "LjIlL": {
+                          "icon": "x"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PV1nJ",
+                  "name": "Panel Tabs",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "id": "iqpvB",
+                      "type": "ref",
+                      "ref": "iA1PX",
+                      "name": "Tab Contents",
+                      "descendants": {
+                        "XfbWW": {
+                          "content": "Capítulos"
+                        }
+                      }
+                    },
+                    {
+                      "id": "j2WCW",
+                      "type": "ref",
+                      "ref": "iA1PX",
+                      "name": "Tab Pages",
+                      "variant": {
+                        "state": "active"
+                      },
+                      "descendants": {
+                        "MIK0u": {
+                          "content": "Páginas"
+                        }
+                      }
+                    },
+                    {
+                      "id": "AqPKR",
+                      "type": "ref",
+                      "ref": "iA1PX",
+                      "name": "Tab Notes",
+                      "descendants": {
+                        "XfbWW": {
+                          "content": "Notas"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wlik5",
+                  "name": "Page Grid",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MKzgm",
+                      "name": "Page Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fdQ7I",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "j2fbXH",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "mlCtj",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "1"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "q4gw4c",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZP7BQ",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "w7bT0p",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xea60",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pb6Jd",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "DZJI0",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "3"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BSUWS",
+                      "name": "Page Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Hkc5c",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LVeDu",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "kmMyM",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "4"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "C8O4JE",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "l3dlws",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "t8ZHb",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "5"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t56d5",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Onlqh",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "outer",
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "v56XWH",
+                              "name": "Number",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "600",
+                              "content": "6"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i7Rwo",
+                      "name": "Page Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HJik3",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "H0yzU",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "stroke": "$accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "outer",
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "xtbfA",
+                              "name": "Number",
+                              "fill": "$text",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "600",
+                              "content": "7"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iK8TQ",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "NbXA7",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "z8aVZ",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "8"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SEKpF",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "U1a4p",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "WEiXZ",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "9"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uELLP",
+                      "name": "Page Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Qcvg6",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "T61Vc",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "qXtoF",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "10"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z66fHc",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "OPRqR",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-2.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "nB3be",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "11"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "msrSO",
+                          "name": "Page Thumbnail",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZPskA",
+                              "name": "Picture",
+                              "width": 96,
+                              "height": 142,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "design/art/kumo-page-1.png",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 6
+                            },
+                            {
+                              "type": "text",
+                              "id": "iPngv",
+                              "name": "Number",
+                              "fill": "$text-muted",
+                              "fontFamily": "$font-ui",
+                              "fontSize": "$type-label",
+                              "fontWeight": "normal",
+                              "content": "12"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

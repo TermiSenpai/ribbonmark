@@ -5,6 +5,7 @@
 }
 
 .page {
+  position: relative;
   --reader-gutter: var(--space-5);
 
   /* Wide pictures measure themselves against the page, not against the column of text. */
@@ -16,6 +17,38 @@
   }
 }
 
+/* The chapter takes the screen, between the two bars, and nothing scrolls. */
+.page[data-paged] {
+  block-size: 100dvh;
+  padding: calc(4.75rem + env(safe-area-inset-top)) 0 calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+/* Without the bars, the pages of pictures take the whole screen. */
+.page[data-whole] {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+
+.page[data-comic="strip"] {
+  padding: calc(4rem + env(safe-area-inset-top)) 0 7rem;
+}
+
+.arrow {
+  position: absolute;
+  inset-block-start: calc(50% - 1.375rem);
+}
+
+.left {
+  left: var(--space-3);
+}
+
+.right {
+  right: var(--space-3);
+}
+
+.page[data-paged] .end {
+  margin-block: 0;
+}
+
 .end {
   max-inline-size: 42.5rem;
   margin: var(--space-8) auto 0;
@@ -25,6 +58,14 @@
 @media (width >= 64rem) {
   .withPanel .page {
     padding-inline-end: calc(22.5rem + var(--space-5));
+
+    &:is([data-paged], [data-comic]) {
+      padding-inline-end: 22.5rem;
+    }
+
+    & .right {
+      right: calc(22.5rem + var(--space-3));
+    }
   }
 }
 
@@ -33,6 +74,22 @@
     --reader-gutter: 1.375rem;
 
     padding-block: 6rem;
+  }
+
+  .page[data-paged] {
+    padding-block: calc(4.5rem + env(safe-area-inset-top)) calc(4.25rem + env(safe-area-inset-bottom));
+  }
+
+  .page[data-whole] {
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+
+  .page[data-comic="strip"] {
+    padding-block-start: calc(4rem + env(safe-area-inset-top));
+  }
+
+  .arrow {
+    display: none;
   }
 
   .wideOnly {

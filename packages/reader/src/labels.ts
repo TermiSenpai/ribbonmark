@@ -16,6 +16,8 @@ export type ReaderLabels = {
   footnote: (id: string) => string;
   seeNote: string;
   bookmark: string;
+  /** What a page of pictures is called when nobody described it. */
+  page: (number: number) => string;
   callout: Record<CalloutKind, string>;
   player: {
     play: string;

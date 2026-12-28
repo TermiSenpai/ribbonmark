@@ -18,7 +18,7 @@ import {
   type WorkInput,
   workInputSchema,
 } from "@app/api-contract";
-import { type ContentDocument, mapMedia, numberChapters } from "@app/content";
+import { type ContentDocument, mapMedia, numberChapters, usualReading } from "@app/content";
 import { chapterOf, type ImportedChapter, ImportRefusal, joinChapters } from "@app/importers";
 import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import sharp from "sharp";
@@ -35,6 +35,7 @@ import { duplicateFinder } from "./duplicates.ts";
 import { ImportReader, type ReaderLimits } from "./reader.ts";
 import { mediaKeys, type PreparedWork, type SourceFile, saveWork, storeMedia } from "./save.ts";
 import { type StagedFile, type StagedUnit, Staging } from "./staging.ts";
+import type { Container } from "./worker.ts";
 
 export type ImportOptions = {
   db: Db;
@@ -379,22 +380,19 @@ export class Imports {
     const files = this.filesOf(id).filter(({ isCover }) => !isCover);
     const staging = this.staging(id);
     await rm(join(staging.folder, "units"), { recursive: true, force: true });
-    const archives = new Set<number>();
-    for (const file of files) {
-      const isArchive =
-        /\.(?:zip|epub|docx)$/i.test(file.name) || (await startsAsZip(staging.file(file.position)));
-      // Comics are ZIP files too, but nothing here reads them.
-      if (isArchive && !/\.cb[zr7t]$/i.test(file.name)) archives.add(file.position);
+    const containers = new Map<number, Container>();
+    for (const { position, name } of files) {
+      containers.set(position, await containerOf(name, staging.file(position)));
     }
-    const loose = files.filter(({ position }) => !archives.has(position));
+    const loose = files.filter(({ position }) => containers.get(position) === "loose");
     // The ones that go together, in the place of the first of them.
     const groups = files.flatMap((file) =>
-      archives.has(file.position) ? [[file]] : file === loose[0] ? [loose] : [],
+      containers.get(file.position) !== "loose" ? [[file]] : file === loose[0] ? [loose] : [],
     );
     const units: StagedUnit[] = [];
     for (const [index, group] of groups.entries()) {
       signal.throwIfAborted();
-      const isArchive = archives.has(group[0]!.position);
+      const container = containers.get(group[0]!.position)!;
       const sent = group.map(({ position, name, size }) => ({
         position,
         name,
@@ -403,8 +401,9 @@ export class Imports {
       }));
       try {
         const folder = join(staging.folder, "units");
-        const task = { type: "read", folder, first: units.length, files: sent, isArchive } as const;
-        units.push(...(await this.reader.run(task)));
+        const task = { type: "read", folder, first: units.length, files: sent, container } as const;
+        const onProgress = (part: number) => this.update(id, { progress: (index + part) / groups.length });
+        units.push(...(await this.reader.run(task, onProgress)));
       } catch (error) {
         signal.throwIfAborted();
         if (!(error instanceof ImportRefusal)) this.options.onError(error as Error, id);
@@ -584,7 +583,7 @@ function completeWork(unit: StagedUnit): WorkInput {
     authors: [],
     language: "es",
     kind: "novel",
-    readingProfile: "flow",
+    ...usualReading(unit.work.kind ?? "novel"),
     status: "completed",
     synopsis: "",
     genres: [],
@@ -686,8 +685,14 @@ async function headOf(path: string): Promise<Buffer> {
   }
 }
 const typeOf = async (path: string) => sniff(await headOf(path));
-const startsAsZip = async (path: string) =>
-  (await headOf(path)).subarray(0, 4).toString("latin1") === "PK\x03\x04";
+
+/** By what it is, whatever it is called. When it is nothing known, its name says what it wanted to be. */
+async function containerOf(name: string, path: string): Promise<Container> {
+  const head = (await headOf(path)).toString("latin1");
+  if (head.startsWith("PK\x03\x04")) return "zip";
+  if (head.startsWith("%PDF-") || /\.pdf$/i.test(name)) return "pdf";
+  return /\.(?:zip|cbz|epub|docx)$/i.test(name) ? "zip" : "loose";
+}
 
 async function* limited(file: Readable, limit: number) {
   let size = 0;

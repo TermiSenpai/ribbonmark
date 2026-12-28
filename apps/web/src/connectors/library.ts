@@ -8,11 +8,10 @@ import {
 } from "@app/api-contract";
 import { allBlocks, blockText, type ContentDocument } from "@app/content";
 import { formatReadingTime, formatTimeAgo } from "@app/i18n";
-import { WORDS_PER_MINUTE } from "@app/reader";
 import type { BadgeTone, CountItem, CoverProps } from "@app/ui";
 import type { TFunction } from "i18next";
 import { kindText, statusText } from "../i18n.ts";
-import { minutesOf, progressOfWork } from "./catalogue.ts";
+import { type Length, minutesOf, progressOfWork } from "./catalogue.ts";
 
 export const coverOf = (work: Pick<WorkSummary, "title" | "authors" | "coverAssetId">): CoverProps => ({
   title: work.title,
@@ -26,11 +25,14 @@ export const imageOf = (assetId: string) => ({
   srcSet: imageWidths.map((width) => `${sizedUrl(assetId, width)} ${width}w`).join(", "),
 });
 
-export const readingTime = (words: number, t: TFunction) => formatReadingTime(words / WORDS_PER_MINUTE, t);
+/** What it takes to read a text, or to look at some pages. */
+export const readingTime = (length: Length, t: TFunction) => formatReadingTime(minutesOf(length), t);
 
-/** Who tells it and how long it takes. */
-export const chapterMeta = ({ narrator, words }: Pick<ChapterSummary, "narrator" | "words">, t: TFunction) =>
-  [narrator, readingTime(words, t)].filter(Boolean).join(", ");
+const pagesText = ({ pages }: Length, t: TFunction) => (pages > 0 ? t("work.pages", { count: pages }) : null);
+
+/** Who tells it and how long it is. */
+export const chapterMeta = (chapter: Pick<ChapterSummary, "narrator"> & Length, t: TFunction) =>
+  [chapter.narrator, pagesText(chapter, t), readingTime(chapter, t)].filter(Boolean).join(", ");
 
 /** Headings of a chapter, with the one being read marked. */
 export function sectionsOf(
@@ -57,7 +59,7 @@ export const workMeta = (work: WorkSummary, t: TFunction) =>
     kindText(t, work.kind),
     statusText(t, work.status).toLocaleLowerCase(),
     t("work.chapters", { count: work.chapterCount }),
-    readingTime(work.words, t),
+    readingTime(work, t),
   ].join(", ");
 
 const timeLeft = (work: WorkSummary, t: TFunction) =>
@@ -67,7 +69,7 @@ const timeLeft = (work: WorkSummary, t: TFunction) =>
 export function workLine(work: WorkSummary, t: TFunction): string {
   const isSingle = work.chapterCount === 1;
   const place: Record<WorkState, () => string> = {
-    pending: () => (isSingle ? readingTime(work.words, t) : t("work.chapters", { count: work.chapterCount })),
+    pending: () => (isSingle ? readingTime(work, t) : t("work.chapters", { count: work.chapterCount })),
     reading: () =>
       isSingle || !work.next
         ? t("work.left", { time: timeLeft(work, t) })

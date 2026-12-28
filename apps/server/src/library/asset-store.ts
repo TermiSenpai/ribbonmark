@@ -4,9 +4,9 @@ import { copyFile, mkdir, rename, rm, stat, utimes } from "node:fs/promises";
 import { extname, join } from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { MAX_PICTURE_BYTES, type UploadedAsset } from "@app/api-contract";
+import { MAX_PICTURE_BYTES, sliceHeight, type UploadedAsset } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import type { Db, Transaction } from "../db/database.ts";
 import { assets, sourceFiles } from "../db/schema.ts";
 import { createId } from "../ids.ts";
@@ -68,29 +68,46 @@ export class AssetStore {
   }
 
   /** First frame of an animation, for when it is not playing. Null for anything else. */
-  still = (asset: Asset) => (asset.animated ? this.version(asset, "still") : Promise.resolve(null));
+  still = (asset: Asset) =>
+    asset.animated ? this.version(asset, "still", (picture) => picture) : Promise.resolve(null);
 
   /** The picture made smaller, for covers and lists. Null for what is not a picture. */
   sized = (asset: Asset, width: number) =>
-    asset.mime.startsWith("image/") ? this.version(asset, `w${width}`, width) : Promise.resolve(null);
+    asset.mime.startsWith("image/")
+      ? this.version(asset, `w${width}`, (picture) => picture.resize({ width, withoutEnlargement: true }))
+      : Promise.resolve(null);
+
+  /** Part of a very tall picture, which not every device can open whole. Null after the last one. */
+  slice = ({ width, height, ...asset }: Asset, index: number) => {
+    const top = index * sliceHeight;
+    if (!width || !height || top >= height || !asset.mime.startsWith("image/")) return Promise.resolve(null);
+    const part = { left: 0, top, width, height: Math.min(sliceHeight, height - top) };
+    return this.version(asset, `s${index}`, (picture) => picture.extract(part));
+  };
 
   /** A copy in another size or format, made the first time it is asked for. */
-  private async version(asset: Asset, name: string, width?: number): Promise<string | null> {
+  private async version(
+    asset: Pick<Asset, "sha256">,
+    name: string,
+    change: (picture: Sharp) => Sharp,
+  ): Promise<string | null> {
     const path = `${this.location(asset)}.${name}`;
     if (await stat(join(this.folder, path)).catch(() => null)) return path;
     const started = this.making.get(path);
     if (started) return started;
-    const made = this.make(asset, path, width).finally(() => this.making.delete(path));
+    const made = this.make(asset, path, change).finally(() => this.making.delete(path));
     this.making.set(path, made);
     return made;
   }
 
-  private async make(asset: Asset, path: string, width?: number): Promise<string | null> {
+  private async make(
+    asset: Pick<Asset, "sha256">,
+    path: string,
+    change: (picture: Sharp) => Sharp,
+  ): Promise<string | null> {
     const temporary = join(this.folder, `${createId()}.tmp`);
     try {
-      await sharp(join(this.folder, this.location(asset)))
-        .rotate()
-        .resize(width ? { width, withoutEnlargement: true } : {})
+      await change(sharp(join(this.folder, this.location(asset))).rotate())
         .webp({ quality: 85 })
         .toFile(temporary);
       await rename(temporary, join(this.folder, path));

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import type { Block, ContentDocument, Inline, Mark, Media } from "../src/index.ts";
-import { CONTENT_VERSION, calloutKinds } from "../src/index.ts";
+import { CONTENT_VERSION, calloutKinds, readingProfiles } from "../src/index.ts";
 
 const text = fc
   .string({ minLength: 1, maxLength: 12, unit: "grapheme" })
@@ -50,6 +50,9 @@ const media: fc.Arbitrary<Media> = fc
     placement: optional(fc.constantFrom("column" as const, "wide" as const, "plate" as const)),
     spoiler: optional(fc.boolean()),
   })
+  .chain((value) =>
+    value.kind === "image" ? optional(fc.string()).map((text) => ({ ...value, text })) : fc.constant(value),
+  )
   .map((value) => JSON.parse(JSON.stringify(value)) as Media);
 
 type Draft = Block extends infer B ? (B extends { id: string } ? Omit<B, "id"> : never) : never;
@@ -118,14 +121,16 @@ export const arbitraryDocument: fc.Arbitrary<ContentDocument> = fc
       blocks: fc.array(block(notes), { minLength: 1, maxLength: 6 }),
       footnotes: fc.tuple(...notes.map(() => fc.array(block([]), { minLength: 1, maxLength: 2 }))),
       notes: fc.constant(notes),
+      readingProfile: fc.option(fc.constantFrom(...readingProfiles), { nil: undefined }),
     }),
   )
-  .map(({ blocks, footnotes, notes }) => {
+  .map(({ blocks, footnotes, notes, readingProfile }) => {
     let count = 0;
     const next = () => `b${++count}`;
     return {
       version: CONTENT_VERSION,
       blocks: withIds(blocks, next),
       footnotes: footnotes.map((note, index) => ({ id: notes[index]!, blocks: withIds(note, next) })),
+      ...(readingProfile ? { readingProfile } : {}),
     };
   });

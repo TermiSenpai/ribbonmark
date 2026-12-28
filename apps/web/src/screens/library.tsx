@@ -304,7 +304,7 @@ function Shelf({
             aside:
               entry.type === "work" ? (
                 <>
-                  <span className={styles.time}>{readingTime(entry.work.words, t)}</span>
+                  <span className={styles.time}>{readingTime(entry.work, t)}</span>
                   <WorkMenu work={entry.work} className={iconButtonClass()} />
                 </>
               ) : undefined,

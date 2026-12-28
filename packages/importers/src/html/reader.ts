@@ -387,6 +387,7 @@ export class HtmlReader {
     if (media.length === 1 && !isGallery) {
       const [only] = media as [Media];
       const { "data-credit": credit, "data-spoiler": spoiler, "data-placement": placement } = element.attribs;
+      const written = folded(element.attribs["data-written"] ?? "");
       out.push({
         id: this.id(),
         type: "media",
@@ -394,6 +395,7 @@ export class HtmlReader {
           ...only,
           ...(caption ? { caption } : {}),
           ...(credit ? { credit } : {}),
+          ...(written && only.kind === "image" ? { text: written } : {}),
           ...(spoiler !== undefined ? { spoiler: true } : {}),
           ...(placement === "wide" || placement === "plate" ? { placement: placement as Placement } : {}),
         },

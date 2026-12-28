@@ -1,5 +1,6 @@
 import { mapMedia } from "@app/content";
 import { chapterFilesInOrder } from "./chapter-files.ts";
+import { readComic } from "./comic.ts";
 import { readDocx } from "./docx.ts";
 import { readEpub } from "./epub/index.ts";
 import { readHtml } from "./html/index.ts";
@@ -35,6 +36,7 @@ export async function readTree(files: FileTree, name: string): Promise<ReadUnit[
   if (manifest) await add(name, () => readWorkPackage(files, manifest));
   else if (files.has("META-INF/container.xml")) await add(name, () => readEpub(files));
   else if (files.has("word/document.xml")) await add(name, () => readDocx(files, name));
+  else if (isComic(files, name)) await add(name, () => readComic(files, name));
   else {
     for (const group of markdownGroups(files.paths)) {
       await add(group.name || name || group.files[0]!, () => readMarkdown(files, group, name));
@@ -49,9 +51,14 @@ export async function readTree(files: FileTree, name: string): Promise<ReadUnit[
       else if (unsupported.test(path)) units.push({ name: path, error: "import.unsupported" });
     }
   }
+  const hasPictures = files.paths.some((path) => mediaKind(path) === "image");
+  if (hasPictures && units.length === 0) await add(name, () => readComic(files, name));
   return units.length > 0 ? units : [{ name, error: "import.nothing" }];
 }
 
+/** Among its pages there can be a text of whoever scanned them. */
+const isComic = (files: FileTree, name: string) =>
+  /\.cbz$/i.test(name) || files.paths.some((path) => /(?:^|\/)ComicInfo\.xml$/i.test(path));
 const folderOf = (path: string) => path.split("/").slice(0, -1).join("/");
 const inFolder = (folder: string, file: string) => (folder ? `${folder}/${file}` : file);
 

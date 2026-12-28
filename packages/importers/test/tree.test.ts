@@ -132,7 +132,7 @@ test("every text by itself, and what cannot be read does not stop the rest", asy
     ["c.txt", "import.nothing"],
     ["d.epub", "import.unsupported"],
   ]);
-  expect(summary(await readTree(tree({ "e.png": "x" }), "fotos.zip"))).toEqual([
+  expect(summary(await readTree(tree({ "e.xyz": "x" }), "fotos.zip"))).toEqual([
     ["fotos.zip", "import.nothing"],
   ]);
 });

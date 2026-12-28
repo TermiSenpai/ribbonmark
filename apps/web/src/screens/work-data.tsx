@@ -70,7 +70,13 @@ export function WorkData() {
     { label: t("data.tags"), value: work.tags.length > 0 && filters("tag", work.tags) },
     {
       label: t("data.length"),
-      value: `${t("work.chapters", { count: work.chapterCount })}, ${t("data.words", { count: work.words, number: format.number.format(work.words) })}`,
+      value: [
+        t("work.chapters", { count: work.chapterCount }),
+        work.pages > 0 && t("work.pages", { count: work.pages }),
+        work.words > 0 && t("data.words", { count: work.words, number: format.number.format(work.words) }),
+      ]
+        .filter(Boolean)
+        .join(", "),
     },
     { label: t("data.added"), value: format.date.format(new Date(work.addedAt)) },
   ];

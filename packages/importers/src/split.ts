@@ -5,6 +5,7 @@ import {
   type ContentDocument,
   type Footnote,
   type Inline,
+  type ReadingProfile,
 } from "@app/content";
 import { folded } from "./html/page.ts";
 import type { ImportedChapter } from "./imported.ts";
@@ -114,7 +115,7 @@ export function splitByPattern(chapters: readonly ImportedChapter[], pattern: st
 }
 
 export function splitAt(document: ContentDocument, starts: readonly number[]): ImportedChapter[] {
-  const { blocks, footnotes } = document;
+  const { blocks, footnotes, readingProfile } = document;
   const isShort = (block: Block | undefined): block is Extract<Block, { type: "paragraph" | "heading" }> => {
     if (block?.type !== "paragraph" && block?.type !== "heading") return false;
     const text = folded(blockText(block));
@@ -141,10 +142,10 @@ export function splitAt(document: ContentDocument, starts: readonly number[]): I
   const chapters = parts
     // A list of chapters at the start of the file has all their names and none of their texts.
     .filter((part) => part.blocks.length > 0 || titles.get(plain(part.title)) === 1)
-    .map((part) => chapterOf(part.title, part.blocks, footnotes));
+    .map((part) => chapterOf(part.title, part.blocks, footnotes, readingProfile));
   const front = blocks.slice(0, starts[0] ?? blocks.length);
   return front.length > 0 || chapters.length === 0
-    ? [chapterOf(null, front, footnotes), ...chapters]
+    ? [chapterOf(null, front, footnotes, readingProfile), ...chapters]
     : chapters;
 }
 
@@ -153,6 +154,7 @@ export function chapterOf(
   title: string | null,
   blocks: readonly Block[],
   footnotes: readonly Footnote[],
+  readingProfile?: ReadingProfile,
 ): ImportedChapter {
   const own = [...blocks];
   while (own[0]?.type === "sceneBreak") own.shift();
@@ -164,6 +166,7 @@ export function chapterOf(
       version: CONTENT_VERSION,
       blocks: own,
       footnotes: footnotes.filter((note) => called.has(note.id)),
+      ...(readingProfile ? { readingProfile } : {}),
     },
   };
 }
@@ -193,9 +196,15 @@ export function joinChapters(chapters: readonly ImportedChapter[], keepsFirstTit
     blocks.push(...renamed.blocks);
     footnotes.push(...renamed.footnotes);
   });
+  const [profile, ...others] = new Set(chapters.map(({ document }) => document.readingProfile));
   return {
     title: chapters[0]?.title ?? null,
-    document: { version: CONTENT_VERSION, blocks, footnotes },
+    document: {
+      version: CONTENT_VERSION,
+      blocks,
+      footnotes,
+      ...(profile && others.length === 0 ? { readingProfile: profile } : {}),
+    },
   };
 }
 

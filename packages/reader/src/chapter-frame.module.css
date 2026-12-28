@@ -1,0 +1,33 @@
+.frame[data-paged] {
+  --columns: 1;
+
+  /* What a page has for itself, margins included. */
+  --page: calc(100cqi / var(--columns));
+
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  block-size: 100%;
+
+  /* Sideways it is the page that moves. */
+  touch-action: pan-y pinch-zoom;
+}
+
+.frame[data-paged="2"] {
+  --columns: 2;
+
+  /* On a very wide screen both pages stay together. The width is even, so that both are the same. */
+  max-inline-size: round(down, (var(--read-measure) * 0.54 * var(--read-size) + 5rem) * 2, 2px);
+  margin-inline: auto;
+}
+
+.frame[data-paged] > .end {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--screens, 1) * 100%);
+  display: grid;
+  align-content: safe center;
+  overflow-y: auto;
+  inline-size: 100%;
+  padding-inline: var(--reader-gutter, 1rem);
+}

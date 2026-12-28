@@ -8,11 +8,11 @@ import { errorCodes, mediaCountsSchema, warningSchema, workInputSchema } from ".
 export const importStates = ["receiving", "reading", "ready", "saving", "done", "failed"] as const;
 export type ImportState = (typeof importStates)[number];
 
-export const importFormats = ["epub", "docx", "markdown", "html", "text", "package"] as const;
+export const importFormats = ["epub", "docx", "markdown", "html", "text", "comic", "pdf", "package"] as const;
 export type ImportFormat = (typeof importFormats)[number];
 
-/** To read it in another program, to go on writing it as texts, or whole, to have it again in the app. */
-export const exportFormats = ["epub", "markdown", "package"] as const;
+/** To read it in another program, only its pictures for the ones that read comics, to go on writing it as texts, or whole, to have it again in the app. */
+export const exportFormats = ["epub", "cbz", "markdown", "package"] as const;
 export type ExportFormat = (typeof exportFormats)[number];
 
 export const importSummarySchema = z.object({

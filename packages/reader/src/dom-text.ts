@@ -1,3 +1,5 @@
+import { firstIndex } from "./place.ts";
+
 /** Marks what is drawn inside a block but is not part of its text, such as a note number. */
 export const NOT_TEXT = "data-not-text";
 
@@ -106,20 +108,15 @@ export class BlockText {
     return null;
   }
 
-  topOf(offset: number): number | null {
-    return (this.box(Math.min(offset, this.length - 1)) ?? this.box(0))?.top ?? null;
+  boxOf(offset: number): DOMRect | null {
+    return this.box(Math.min(offset, this.length - 1)) ?? this.box(0);
   }
 
-  /** First character of the line of text that crosses a height of the screen. */
-  offsetAt(y: number): number {
-    let low = 0;
-    let high = Math.max(0, this.length - 1);
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      const box = this.box(middle);
-      if (box && box.bottom > y) high = middle;
-      else low = middle + 1;
-    }
-    return low;
+  /** First character whose box meets a condition that the ones after it meet too. */
+  firstWhere(meets: (box: DOMRect) => boolean): number {
+    return firstIndex(this.length, (index) => {
+      const box = this.box(index);
+      return box !== null && meets(box);
+    });
   }
 }

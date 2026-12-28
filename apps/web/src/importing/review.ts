@@ -7,7 +7,7 @@ import type {
   ReadText,
   WorkInput,
 } from "@app/api-contract";
-import { numberChapters } from "@app/content";
+import { numberChapters, usualReading } from "@app/content";
 import type { TFunction } from "i18next";
 
 /** A work from each file, all of them in a new one, after the chapters of another, or in its place. */
@@ -266,7 +266,7 @@ export function dataOf(review: Review, units: readonly ImportUnit[], language: s
       authors: [],
       language,
       kind: "novel",
-      readingProfile: "flow",
+      ...usualReading(known.kind ?? "novel"),
       status: "completed",
       synopsis: "",
       genres: [],

@@ -2,6 +2,7 @@ import {
   type ContentDocument,
   type Media,
   mapMedia,
+  type ReadingDirection,
   type ReadingProfile,
   type WorkKind,
   type WorkStatus,
@@ -19,6 +20,7 @@ export type ExportedWork = {
     language: string;
     kind: WorkKind;
     readingProfile: ReadingProfile;
+    readingDirection: ReadingDirection;
     status: WorkStatus;
     synopsis: string;
     genres: string[];

@@ -2,7 +2,7 @@ import { createReadStream } from "node:fs";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import type { ExportFormat } from "@app/api-contract";
-import type { ReadingProfile, WorkKind, WorkStatus } from "@app/content";
+import type { WorkKind, WorkStatus } from "@app/content";
 import { type ExportedWork, exportWork } from "@app/exporters";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import yazl from "yazl";
@@ -37,14 +37,13 @@ export function exportedFile(db: Db, store: AssetStore, workId: string, format: 
       .all()
       .map((asset) => [asset.id, asset]),
   );
-  const { id, coverAssetId, createdAt, removedAt: _, kind, readingProfile, status, ...data } = row;
+  const { id, coverAssetId, createdAt, removedAt: _, kind, status, ...data } = row;
   const work: ExportedWork = {
     id,
     updatedAt: new Date(Math.max(+createdAt, ...texts.map(({ revision }) => +revision.createdAt))),
     data: {
       ...data,
       kind: kind as WorkKind,
-      readingProfile: readingProfile as ReadingProfile,
       status: status as WorkStatus,
     },
     cover: coverAssetId,

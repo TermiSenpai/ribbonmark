@@ -115,10 +115,10 @@ export function CreateScreen() {
               return {
                 id: creation.id,
                 title: creation.title,
-                meta: t("create.summary", {
-                  chapters: t("work.chapters", { count: creation.chapterCount }),
-                  words: wordsText(creation.words, i18n.language, t),
-                }),
+                meta: [
+                  t("work.chapters", { count: creation.chapterCount }),
+                  ...(creation.words > 0 ? [wordsText(creation.words, i18n.language, t)] : []),
+                ].join(", "),
                 cover: coverOf(creation),
                 link: <Link to="/write/$workId" params={{ workId: creation.id }} />,
                 note: {

@@ -125,7 +125,7 @@ export function WorkScreen({ workId }: { workId: string }) {
           {...header}
           language={work.language}
           excerpt={work.excerpt ? `«${work.excerpt}»` : undefined}
-          counts={[{ kind: "time", label: readingTime(work.words, t) }, ...countsOf(work.media, t)]}
+          counts={[{ kind: "time", label: readingTime(work, t) }, ...countsOf(work.media, t)]}
         />
       ) : (
         <WorkHeader {...header} meta={workMeta(work, t)} counts={countsOf(work.media, t)} />

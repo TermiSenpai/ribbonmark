@@ -1,5 +1,5 @@
 import type { Creation, HistoryEntry, TrashItem, WorkInput } from "@app/api-contract";
-import type { WorkKind, WorkStatus } from "@app/content";
+import type { ReadingDirection, ReadingProfile, WorkKind, WorkStatus } from "@app/content";
 import type { BadgeTone } from "@app/ui";
 import type { TFunction } from "i18next";
 import type { Finding } from "../writing/checks.ts";
@@ -74,6 +74,8 @@ export type WorkForm = {
   authors: string;
   synopsis: string;
   kind: WorkKind;
+  readingProfile: ReadingProfile;
+  readingDirection: ReadingDirection;
   status: WorkStatus;
   language: string;
   genres: string;
@@ -91,6 +93,8 @@ export const formOf = (work: WorkInput, language: string): WorkForm => ({
   authors: work.authors.join(", "),
   synopsis: work.synopsis,
   kind: work.kind,
+  readingProfile: work.readingProfile,
+  readingDirection: work.readingDirection,
   status: work.status,
   language: work.language,
   genres: work.genres.join(", "),
@@ -129,6 +133,8 @@ export function readForm(
       authors: namesIn(form.authors),
       synopsis: form.synopsis.trim(),
       kind: form.kind,
+      readingProfile: form.readingProfile,
+      readingDirection: form.readingDirection,
       status: form.status,
       language: form.language,
       genres: namesIn(form.genres),

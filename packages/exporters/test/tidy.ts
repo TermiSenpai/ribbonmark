@@ -2,8 +2,10 @@ import type { Block, ContentDocument, Inline, Mark, Media } from "@app/content";
 
 const line = (text: string) => text.replace(/\s+/g, " ").trim();
 
-function tidyMedia({ src, alt, caption, credit, spoiler, placement, kind }: Media) {
+function tidyMedia(media: Media) {
+  const { src, alt, caption, credit, spoiler, placement, kind } = media;
   return {
+    text: (media.kind === "image" && line(media.text ?? "")) || undefined,
     kind,
     src: src.replace(/^media\/|\.[a-z0-9]+$/g, ""),
     alt: line(alt),
@@ -98,6 +100,7 @@ export function tidy(document: ContentDocument) {
     }
   };
   return {
+    readingProfile: document.readingProfile,
     blocks: blocks(document.blocks),
     footnotes: document.footnotes.map((note) => ({ id: note.id, blocks: blocks(note.blocks) })),
   };

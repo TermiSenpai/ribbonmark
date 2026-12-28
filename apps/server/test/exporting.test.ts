@@ -1,4 +1,4 @@
-import type { ImportDetail, WorkDetail } from "@app/api-contract";
+import type { ImportDetail, ImportPlan, WorkDetail } from "@app/api-contract";
 import { type ContentDocument, documentMedia } from "@app/content";
 import { openArchive } from "@app/importers";
 import { expect, test, vi } from "vitest";
@@ -104,4 +104,45 @@ test("only what can be read goes out, and a work that is not there does not", as
   archive.close();
   expect((await download(server, "otra", "epub")).statusCode).toBe(404);
   expect((await download(server, id, "pdf")).statusCode).toBe(400);
+});
+
+test("a CBZ comes in, goes out and comes in again the same", async () => {
+  const server = await startServer();
+  const about = `<ComicInfo><Series>Kumo</Series><Writer>H. Sato</Writer><Manga>YesAndRightToLeft</Manga>
+    <Pages><Page Image="0" Bookmark="1. Uno"/><Page Image="2" Bookmark="2. Dos"/></Pages></ComicInfo>`;
+  const comic = {
+    "ComicInfo.xml": about,
+    "01.png": await picture(20, 30, "#110000"),
+    "02.png": await picture(20, 30, "#220000"),
+    "03.png": await picture(40, 30, "#330000"),
+  };
+  const add = async (name: string, data: Buffer) => {
+    const detail = await read(server, { [name]: data });
+    const plan = { type: "each", units: [{ unit: 0 }] } satisfies ImportPlan;
+    return (await finish(server, detail.id, plan)).works[0]!.id as string;
+  };
+  const id = await add("kumo.cbz", await zip(comic));
+  const work: WorkDetail = await server.get(`/works/${id}`);
+  expect(work).toMatchObject({ title: "Kumo", kind: "manga", readingDirection: "rtl", pages: 3 });
+  expect(work.chapters).toMatchObject([
+    { number: "1", title: "Uno", pages: 2 },
+    { number: "2", title: "Dos", pages: 1 },
+  ]);
+  const out = await download(server, id, "cbz");
+  expect(out.headers["content-type"]).toBe("application/vnd.comicbook+zip");
+  const again = await add("otra vez.cbz", out.rawPayload);
+  expect(await content(server, again)).toEqual(await content(server, id));
+});
+
+test("what is written in the pages can be found", async () => {
+  const server = await startServer();
+  const source = '# Uno\n\n:::media{text="El último tren salió anoche."}\n![](a.png)\n:::\n';
+  const detail = await read(server, {
+    "a.zip": await zip({ "01.md": source, "a.png": await picture(9, 9) }),
+  });
+  await finish(server, detail.id, everything(detail));
+  const { passages } = await server.get("/search?q=anoche");
+  expect(passages).toMatchObject([{ chapterTitle: "Uno", match: "anoche" }]);
+  const chapter = await server.get(`/chapters/${passages[0].chapterId}`);
+  expect(chapter.document.blocks[0].id).toBe(passages[0].blockId);
 });

@@ -42,6 +42,7 @@ export function ReaderFooter({
   progressText,
   remaining,
   labels,
+  direction,
   onSeek,
   onPrevious,
   onNext,
@@ -52,6 +53,8 @@ export function ReaderFooter({
   progressText: string;
   remaining: string;
   labels: { position: string; previous: string; next: string };
+  /** Side where the chapter starts. */
+  direction?: "ltr" | "rtl" | undefined;
   onSeek: (progress: number) => void;
   onPrevious: (() => void) | undefined;
   onNext: (() => void) | undefined;
@@ -66,6 +69,7 @@ export function ReaderFooter({
       </span>
       <Range
         tone="progress"
+        direction={direction}
         aria-label={labels.position}
         valueText={progressText}
         value={progress}

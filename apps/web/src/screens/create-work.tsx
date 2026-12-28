@@ -48,9 +48,9 @@ function WorkFields({ manuscript }: { manuscript: Manuscript }) {
     setBusy(false);
     if (isDone) void navigate({ to: "/write/$workId", params: { workId } });
   };
-  const set = <K extends keyof WorkForm>(name: K, value: WorkForm[K]) => {
-    setForm((before) => ({ ...before, [name]: value }));
-    setProblems((before) => before.filter((problem) => problem !== name));
+  const set = (changes: Partial<WorkForm>) => {
+    setForm((before) => ({ ...before, ...changes }));
+    setProblems((before) => before.filter((problem) => !(problem in changes)));
   };
 
   return (

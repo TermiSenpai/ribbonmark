@@ -45,7 +45,7 @@ const readMedia = (value: unknown): Media | null => mediaSchema.safeParse(value)
 const tables = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 
 const nodes = {
-  doc: { content: "block+ footnote*" },
+  doc: { content: "block+ footnote*", attrs: { readingProfile: { default: null } } },
   paragraph: {
     group: "block",
     content: "inline*",

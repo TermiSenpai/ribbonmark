@@ -1,6 +1,23 @@
 import type { Chapter, PositionInput } from "@app/api-contract";
-import { type ContentDocument, createLocator, type Locator, resolveLocator, textBlocks } from "@app/content";
-import { type Point, PositionTracker, ReadingCredit } from "@app/reader";
+import {
+  allBlocks,
+  type ContentDocument,
+  childBlocks,
+  createLocator,
+  effortOf,
+  type Locator,
+  resolveLocator,
+} from "@app/content";
+import {
+  isPaged,
+  type PagesInView,
+  PageTracker,
+  type Place,
+  type Point,
+  PositionTracker,
+  ReadingCredit,
+  ScreenTracker,
+} from "@app/reader";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { positions, queryClient } from "../api.ts";
 
@@ -16,14 +33,29 @@ const pointOf = (document: ContentDocument, locator: Locator) => {
   return { point, isApproximate: precision === "approximate" };
 };
 
+/** How the chapter is laid out: in columns that are pages, in screens of pictures, or down the page. */
+export type Layout = {
+  frame: RefObject<HTMLElement | null>;
+  columns: 0 | 1 | 2 | "screens";
+  /** Changes with whatever moves the text, such as the size of the letters. */
+  look: string;
+};
+
 /** Takes the reader to where they were, follows them and saves the place. */
-export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElement | null>) {
+export function useChapterPosition(
+  chapter: Chapter,
+  article: RefObject<HTMLElement | null>,
+  { frame, columns, look }: Layout,
+) {
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(chapter.position?.finished ?? false);
   const [isReady, setReady] = useState(false);
   const [isApproximate, setApproximate] = useState(false);
   const [origin, setOrigin] = useState<Point | null>(null);
-  const tracker = useRef<PositionTracker | null>(null);
+  const [pages, setPages] = useState<PagesInView | null>(null);
+  const tracker = useRef<Place | null>(null);
+  /** What was being read when the layout changed. */
+  const kept = useRef<{ point: Point | null } | null>(null);
   const credit = useRef<ReadingCredit | null>(null);
   const timer = useRef(0);
   const lastSaved = useRef<PositionInput | null>(null);
@@ -64,12 +96,31 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     const element = article.current;
     if (!element) return;
     let cancelled = false;
-    const follow = new PositionTracker(element, () => {
+    const show = () => {
       setProgress(follow.progress());
+      setPages(isPaged(follow) ? follow.pages() : null);
+    };
+    const move = () => {
+      show();
       saveSoon();
-    });
+    };
+    const box = frame.current;
+    let follow: Place;
+    if (!box || columns === 0) follow = new PositionTracker(element, move);
+    else if (columns === "screens") follow = new ScreenTracker(element, box, move);
+    else follow = new PageTracker(element, box, columns, move);
     tracker.current = follow;
-    credit.current = new ReadingCredit(latest.current.chapter.words);
+    const close = () => {
+      if (kept.current) kept.current = { point: follow.current() };
+      follow.destroy();
+      tracker.current = null;
+    };
+    if (kept.current) {
+      follow.goTo(kept.current.point);
+      show();
+      return close;
+    }
+    credit.current = new ReadingCredit(effortOf(latest.current.chapter));
 
     const start = async () => {
       await loadFonts(element);
@@ -82,17 +133,26 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
       credit.current?.startAt(follow.progress());
       if (saved?.finished) setFinished(true);
       setApproximate(found?.isApproximate ?? false);
-      setProgress(follow.progress());
+      kept.current = { point: null };
+      show();
       setReady(true);
       saveSoon(OPENED_DELAY_MS);
     };
     void start();
     return () => {
       cancelled = true;
-      follow.destroy();
-      tracker.current = null;
+      close();
     };
-  }, [article, saveSoon]);
+  }, [article, frame, columns, saveSoon]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: with another look the same line has another place.
+  useLayoutEffect(() => {
+    const follow = tracker.current;
+    if (!follow || !kept.current) return;
+    follow.goTo(follow.current());
+    setProgress(follow.progress());
+    setPages(isPaged(follow) ? follow.pages() : null);
+  }, [look]);
 
   // The author changed the text while it was open: find the same place in the new one.
   const shownRevision = useRef(chapter.revision);
@@ -111,6 +171,7 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     tracker.current?.goTo(found.point);
     setApproximate(found.isApproximate);
     setProgress(tracker.current?.progress() ?? 0);
+    setPages(tracker.current && isPaged(tracker.current) ? tracker.current.pages() : null);
   }, [chapter, article]);
 
   useEffect(() => {
@@ -142,17 +203,18 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     };
   }, [save]);
 
-  const jump = (move: (follow: PositionTracker) => void) => {
+  const jump = (move: (follow: Place) => void) => {
     const follow = tracker.current;
     if (!follow) return;
     move(follow);
     setProgress(follow.progress());
+    setPages(isPaged(follow) ? follow.pages() : null);
     credit.current?.startAt(follow.progress());
     saveSoon();
   };
 
   /** A jump that offers to come back. */
-  const jumpAway = (move: (follow: PositionTracker) => void) => {
+  const jumpAway = (move: (follow: Place) => void) => {
     const here = tracker.current?.current() ?? firstPoint(chapter.document);
     setOrigin((before) => before ?? here);
     jump(move);
@@ -160,6 +222,10 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
 
   return {
     progress,
+    /** Only when the chapter is laid out in pages. */
+    pages,
+    /** For turning pages: its name says whether there is anything to turn. */
+    paged: () => (tracker.current && isPaged(tracker.current) ? tracker.current : null),
     finished,
     isReady,
     isApproximate,
@@ -173,6 +239,18 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
     goToPoint: (point: Point) => jumpAway((follow) => follow.goTo(point)),
     currentPoint: () => tracker.current?.current() ?? firstPoint(chapter.document),
     isInView: (point: Point) => tracker.current?.isInView(point) ?? false,
+    /** Turns a page. False when there are no more. */
+    turn: (by: 1 | -1, animate: boolean) => {
+      const follow = tracker.current;
+      if (!follow || !isPaged(follow)) return false;
+      return follow.turn(by, { animate });
+    },
+    /** Enlarges the page of pictures on screen. Zero leaves it whole. */
+    zoom: (factor: number) => {
+      if (tracker.current instanceof ScreenTracker) tracker.current.zoom(factor);
+    },
+    /** Moves inside a page that does not fit. False when there is nothing more in that direction. */
+    scroll: (share: number) => tracker.current instanceof ScreenTracker && tracker.current.scroll(share),
     seek: (value: number) => jumpAway((follow) => follow.seek(value)),
     returnToOrigin: () => {
       if (origin) jump((follow) => follow.goTo(origin));
@@ -187,7 +265,7 @@ export function useChapterPosition(chapter: Chapter, article: RefObject<HTMLElem
 }
 
 function firstPoint(document: ContentDocument): Point | null {
-  const [first] = textBlocks(document);
+  const first = allBlocks(document).find((block) => childBlocks(block).length === 0);
   return first ? { blockId: first.id, charOffset: 0 } : null;
 }
 

@@ -59,6 +59,9 @@ importers:
       '@fastify/swagger':
         specifier: ^9.10.0
         version: 9.10.0
+      '@hyzyla/pdfium':
+        specifier: ^3.0.1
+        version: 3.0.1
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
@@ -276,6 +279,9 @@ importers:
       '@app/content':
         specifier: workspace:*
         version: link:../content
+      '@hyzyla/pdfium':
+        specifier: ^3.0.1
+        version: 3.0.1
       chardet:
         specifier: ^2.2.3
         version: 2.2.3
@@ -993,6 +999,10 @@ packages:
 
   '@fontsource-variable/literata@6.0.1':
     resolution: {integrity: sha512-o0hn2H+rGdjZA6ynW99fGfvxlP3BxlXoQUy0xIVgCkSHPNSuU/jN+h67er5eYgQTI9Vxc6mB6UCvKt4C4/8+fA==}
+
+  '@hyzyla/pdfium@3.0.1':
+    resolution: {integrity: sha512-/SyNGvZh/XVIKRrKtLpAzowo8nLKWXRz3bQ2yJxoHrYsvhkIuW1q2MlmvMqekMtfy7+eAHp5gOHlp2xwGj9niQ==}
+    engines: {node: '>=22'}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3263,6 +3273,8 @@ snapshots:
   '@fontsource-variable/archivo@6.0.1': {}
 
   '@fontsource-variable/literata@6.0.1': {}
+
+  '@hyzyla/pdfium@3.0.1': {}
 
   '@img/colour@1.1.0': {}
 

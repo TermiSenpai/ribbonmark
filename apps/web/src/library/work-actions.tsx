@@ -19,6 +19,7 @@ import {
   Download,
   Ellipsis,
   FolderDown,
+  Images,
   LibraryBig,
   Package,
   Pause,
@@ -323,15 +324,17 @@ function CopyDialog({ work, run, onClose }: { work: WorkSummary; run: Actions["r
   );
 }
 
-const exportIcons = { epub: BookOpen, markdown: FolderDown, package: Package };
+const exportIcons = { epub: BookOpen, cbz: Images, markdown: FolderDown, package: Package };
 
 /** Each one is a file that the browser downloads. */
 function ExportDialog({ work, onClose }: { work: WorkSummary; onClose: () => void }) {
   const { t } = useTranslation();
   const { title } = work;
+  // The others have texts, which would stay out.
+  const formats = exportFormats.filter((format) => format !== "cbz" || work.pages > 0);
   const fileOf = (format: ExportFormat) =>
-    format === "epub"
-      ? `${title}.epub`
+    format === "epub" || format === "cbz"
+      ? `${title}.${format}`
       : `${format === "package" ? t("export.packageFile", { title }) : title}.zip`;
   return (
     <Dialog
@@ -345,7 +348,7 @@ function ExportDialog({ work, onClose }: { work: WorkSummary; onClose: () => voi
       }
     >
       <ListRows
-        rows={exportFormats.map((format) => {
+        rows={formats.map((format) => {
           const Icon = exportIcons[format];
           return {
             id: format,

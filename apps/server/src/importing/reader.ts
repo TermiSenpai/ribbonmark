@@ -1,9 +1,9 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { type ImportErrorCode, ImportRefusal } from "@app/importers";
-import type { Reply, Results, Task } from "./worker.ts";
+import type { Notice, Reply, Results, Task } from "./worker.ts";
 
 export type ReaderLimits = {
-  /** Longest time for one file. */
+  /** Longest time for one file, or without knowing anything of the ones that tell how they go. */
   readMs: number;
   memoryMb: number;
 };
@@ -33,8 +33,8 @@ export class ImportReader {
     this.options = options;
   }
 
-  run<T extends Task>(task: T): Promise<Results[T["type"]]> {
-    const result = this.last.then(() => this.start(task));
+  run<T extends Task>(task: T, onProgress?: (part: number) => void): Promise<Results[T["type"]]> {
+    const result = this.last.then(() => this.start(task, onProgress));
     this.last = result.catch(() => {});
     return result as Promise<Results[T["type"]]>;
   }
@@ -67,7 +67,7 @@ export class ImportReader {
     return worker;
   }
 
-  private start(task: Task): Promise<Results[Task["type"]]> {
+  private start(task: Task, onProgress?: (part: number) => void): Promise<Results[Task["type"]]> {
     clearTimeout(this.idle);
     this.worker ??= this.launch();
     const { worker } = this;
@@ -86,15 +86,21 @@ export class ImportReader {
         finish(() => reject(new ImportRefusal(code)));
         worker.kill("SIGKILL");
       };
-      const onMessage = (reply: unknown) =>
+      const onMessage = (message: unknown) => {
+        const answer = message as Reply | Notice;
+        if ("progress" in answer) {
+          timer.refresh();
+          onProgress?.(answer.progress);
+          return;
+        }
         finish(() => {
           this.idle = setTimeout(() => void this.stop(), IDLE_MS);
           this.idle.unref();
-          const answer = reply as Reply;
           if ("result" in answer) resolve(answer.result);
           else if ("refused" in answer) reject(new ImportRefusal(answer.refused));
           else reject(new Error(answer.failed));
         });
+      };
       const onError = (error: Error) => {
         forget();
         finish(() => reject(error));

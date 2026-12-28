@@ -1,4 +1,5 @@
 import type { Creation, Manuscript, NewWork, WorkInput } from "@app/api-contract";
+import { usualReading } from "@app/content";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db, Transaction } from "../db/database.ts";
 import { assets, chapters, linkedFolders, works } from "../db/schema.ts";
@@ -96,7 +97,7 @@ export function createWork(db: Db, input: NewWork): { id: string; chapterId: str
       .values({
         id,
         ...input,
-        readingProfile: "flow",
+        ...usualReading(input.kind),
         status: "ongoing",
         synopsis: "",
         genres: [],

@@ -12,7 +12,7 @@ import type {
   Warning,
   WorkFilter,
 } from "@app/api-contract";
-import type { Anchor, ContentDocument, Locator } from "@app/content";
+import type { Anchor, ContentDocument, Locator, ReadingDirection, ReadingProfile } from "@app/content";
 import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 const id = () => text("id").primaryKey();
@@ -31,7 +31,8 @@ export const works = sqliteTable("works", {
   authors: strings("authors"),
   language: text("language").notNull(),
   kind: text("kind").notNull(),
-  readingProfile: text("reading_profile").notNull(),
+  readingProfile: text("reading_profile").$type<ReadingProfile>().notNull(),
+  readingDirection: text("reading_direction").$type<ReadingDirection>().notNull().default("ltr"),
   status: text("status").notNull(),
   synopsis: text("synopsis").notNull(),
   genres: strings("genres"),
@@ -130,6 +131,8 @@ export const chapters = sqliteTable(
     /** Grows with every change of its draft, also after publishing it. */
     draftVersion: integer("draft_version").notNull().default(0),
     words: integer("words").notNull(),
+    /** Only in a chapter told by its pictures. */
+    pages: integer("pages").notNull().default(0),
     /** Revision whose text and media can be searched. */
     indexedRevision: integer("indexed_revision").notNull().default(0),
     /** The chapter was already there when the work was added. */

@@ -56,7 +56,7 @@ export function EditorDetails({ target, ...props }: Props & { target: Target }) 
 }
 
 /** Leaves a field out when it says nothing, so that the document stays as small as it can be. */
-function withField<K extends "caption" | "credit" | "placement" | "spoiler" | "poster" | "captions">(
+function withField<K extends "caption" | "credit" | "text" | "placement" | "spoiler" | "poster" | "captions">(
   media: Media,
   name: K,
   value: string | boolean | undefined,
@@ -111,6 +111,14 @@ function MediaDetails({
         value={media.credit ?? ""}
         onChange={(credit) => change(withField(media, "credit", credit))}
       />
+      {media.kind === "image" && (
+        <TextAreaField
+          label={text.written}
+          hint={text.writtenHint}
+          value={media.text ?? ""}
+          onChange={(written) => change(withField(media, "text", written))}
+        />
+      )}
       {!isSound && (
         <SelectField
           label={text.placement}

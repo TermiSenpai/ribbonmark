@@ -441,3 +441,76 @@ h4.heading {
     vertical-align: middle;
   }
 }
+
+/* In pages. The columns are the pages, and whatever does not fit in one goes on in the next. */
+[data-paged] > .chapter {
+  --column-width: min(var(--read-measure) * 0.54em, var(--page) - 2 * var(--reader-gutter, 1rem));
+  --space-between: calc(var(--page) - var(--column-width));
+
+  /* Leaves room for a caption under the picture. */
+  --picture-room: max(8rem, 100cqb - 6rem);
+  --plate-room: max(8rem, 100cqb - 5rem);
+
+  display: block;
+  max-inline-size: none;
+  block-size: 100cqb;
+  padding-inline: calc(var(--space-between) / 2);
+  columns: var(--columns);
+  column-fill: auto;
+  column-gap: var(--space-between);
+  orphans: 2;
+  widows: 2;
+
+  & .heading,
+  & .header,
+  & .calloutTitle,
+  & summary {
+    break-after: avoid;
+  }
+
+  & :is(.media, figure, summary, tr, .sceneBreak, .message, .header) {
+    break-inside: avoid;
+  }
+
+  /* Whatever has its own scroll cannot be divided between pages, so nothing does. */
+  & .code {
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  & .table {
+    overflow: visible;
+
+    & table {
+      table-layout: fixed;
+    }
+  }
+
+  & :is(.code, .callout, .cover, .quote) {
+    box-decoration-break: clone;
+  }
+
+  /* The margin of each page, not only that of the first. */
+  & :has(> .ribbon) {
+    position: relative;
+  }
+}
+
+[data-paged] > .chapter > .media:is([data-placement="wide"], [data-placement="plate"]) {
+  --room: calc(var(--page) - 2 * var(--reader-gutter, 1rem));
+}
+
+[data-paged] > .chapter > .media[data-placement="plate"] {
+  --room: var(--page);
+
+  display: grid;
+  align-content: center;
+  block-size: 100cqb;
+  margin-block: 0;
+  break-before: column;
+  break-after: column;
+
+  & + * {
+    margin-block-start: 0;
+  }
+}

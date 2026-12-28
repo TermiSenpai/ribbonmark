@@ -1,6 +1,13 @@
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
-import { type Block, createLocator, reconcileIds, resolveLocator, textBlocks } from "../src/index.ts";
+import {
+  type Block,
+  blockStarts,
+  createLocator,
+  reconcileIds,
+  resolveLocator,
+  textBlocks,
+} from "../src/index.ts";
 import { counter, doc, p } from "./helpers.ts";
 
 const A = "El tranvía de las siete salió vacío con todas las luces encendidas.";
@@ -92,6 +99,36 @@ test("a position on a picture points to the picture, with how far down it was", 
   expect(resolveLocator(base, locator)).toMatchObject({
     blockId: rest[0]!.id,
     charOffset: 0,
+    precision: "approximate",
+  });
+});
+
+const page = (id: string): Block => ({ id, type: "media", media: { kind: "image", src: id, alt: "" } });
+const comic = doc(page("p1"), page("p2"), page("p3"), page("p4"));
+const onPage = (blockId: string, blockFraction = 0) =>
+  createLocator({
+    document: comic,
+    chapterId: "ch",
+    contentRevision: 1,
+    blockId,
+    charOffset: 0,
+    blockFraction,
+  });
+
+test("in a chapter of pictures each one counts the same", () => {
+  expect(onPage("p1").chapterProgress).toBe(0);
+  expect(onPage("p3").chapterProgress).toBe(0.5);
+  expect(onPage("p3", 0.5).chapterProgress).toBe(0.625);
+  expect([...blockStarts(comic).values()]).toEqual([0, 0.25, 0.5, 0.75]);
+});
+
+test("a page that is gone leads to the one that took its place", () => {
+  expect(resolveLocator(comic, onPage("p3"))).toMatchObject({ blockId: "p3", precision: "exact" });
+  const without = doc(page("p1"), page("p2"), page("n3"), page("p4"));
+  expect(resolveLocator(without, onPage("p3"))).toEqual({
+    blockId: "n3",
+    charOffset: 0,
+    blockFraction: 0,
     precision: "approximate",
   });
 });

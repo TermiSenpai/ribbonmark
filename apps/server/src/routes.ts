@@ -9,6 +9,7 @@ import {
   draftSavedSchema,
   draftSchema,
   type ErrorCode,
+  type ExportFormat,
   errorSchema,
   exportFormats,
   folderInputSchema,
@@ -108,6 +109,12 @@ const MAX_DOCUMENT = 20 * 1024 ** 2;
 const storedDocument = { document: z.custom<ContentDocument>() };
 const chapterResponseSchema = chapterSchema.extend(storedDocument);
 const byId = z.object({ id: z.string() });
+const exportTypes: Record<ExportFormat, string> = {
+  epub: "application/epub+zip",
+  cbz: "application/vnd.comicbook+zip",
+  markdown: "application/zip",
+  package: "application/zip",
+};
 const failure = (error: ErrorCode) => ({ error });
 
 export async function apiRoutes(instance: FastifyInstance, services: Services) {
@@ -498,7 +505,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     { schema: { params: byId, querystring: z.object({ format: z.enum(exportFormats) }) } },
     async ({ params, query }, reply) =>
       reply
-        .type(query.format === "epub" ? "application/epub+zip" : "application/zip")
+        .type(exportTypes[query.format])
         // The page gives it its name.
         .header("content-disposition", "attachment")
         .header("x-content-type-options", "nosniff")
@@ -624,6 +631,18 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     async ({ params }, reply) => {
       const asset = store.find(params.id);
       const path = asset && (await store.sized(asset, params.width));
+      if (!path) return reply.code(404).send(failure("notFound"));
+      return sendMedia(reply, "image/webp", path);
+    },
+  );
+
+  const index = z.coerce.number().int().min(0);
+  app.get(
+    "/assets/:id/slice/:index",
+    { schema: { params: byId.extend({ index }) } },
+    async ({ params }, reply) => {
+      const asset = store.find(params.id);
+      const path = asset && (await store.slice(asset, params.index));
       if (!path) return reply.code(404).send(failure("notFound"));
       return sendMedia(reply, "image/webp", path);
     },

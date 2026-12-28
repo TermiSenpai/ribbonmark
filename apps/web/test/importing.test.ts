@@ -2,7 +2,7 @@ import type { ImportSummary, ImportUnit, ReadChapter, ReadText } from "@app/api-
 import { ApiError } from "@app/api-contract";
 import { createI18n } from "@app/i18n";
 import { describe, expect, test, vi } from "vitest";
-import { importName, importText } from "../src/connectors/imports.ts";
+import { countTexts, importName, importText } from "../src/connectors/imports.ts";
 import {
   dataOf,
   destinationsOf,
@@ -418,4 +418,20 @@ describe("sending the files", () => {
     sending.add([file("a.epub", 20)]);
     expect(sending.rows()).toMatchObject([{ name: "a.epub", size: 20, state: "sending" }]);
   });
+});
+
+test("pages of pictures do not say that they have no words", () => {
+  const none = { images: 0, animations: 0, videos: 0, audios: 0 };
+  const texts = (words: number, images: number) =>
+    countTexts(
+      [
+        { words, media: { ...none, images } },
+        { words, media: none },
+      ],
+      "es",
+      t,
+    );
+  expect(texts(0, 4)).toEqual(["4 imágenes"]);
+  expect(texts(600, 1)).toEqual(["1200 palabras", "1 imagen"]);
+  expect(texts(0, 0)).toEqual([]);
 });

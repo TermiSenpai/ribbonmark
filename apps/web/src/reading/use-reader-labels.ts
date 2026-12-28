@@ -21,6 +21,7 @@ export function useReaderLabels(): ReaderLabels {
       footnote: (number) => t("content.footnote", { number }),
       seeNote: t("notes.see"),
       bookmark: t("notes.bookmark"),
+      page: (number) => t("reader.pageNumber", { number }),
       callout: {
         letter: t("content.letter"),
         chat: t("content.chat"),

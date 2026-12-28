@@ -1,0 +1,45 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+.page {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: 100%;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+
+  & img,
+  & .text {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-pressed);
+    object-fit: cover;
+  }
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &[aria-current] {
+    color: var(--color-text);
+    font-weight: 600;
+
+    & img,
+    & .text {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.number {
+  text-align: center;
+}

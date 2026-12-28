@@ -10,6 +10,8 @@ import {
   type Mark,
   type Media,
   type Placement,
+  type ReadingProfile,
+  readingProfiles,
 } from "@app/content";
 import type { Code, Nodes, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import { type ContainerDirective, directiveFromMarkdown } from "mdast-util-directive";
@@ -53,7 +55,7 @@ function messages(content: Line[]): Inline[][] {
  * Raise it when the same file would give a different result than before,
  * so that works already in the library are read again.
  */
-export const IMPORT_VERSION = 2;
+export const IMPORT_VERSION = 3;
 
 /** Who tells the chapter, when its text opens with a heading such as "POV: Name". */
 export function narratorOf({ blocks }: ContentDocument): string | null {
@@ -81,15 +83,15 @@ function containerDirectives(this: Processor) {
 const processor = unified().use(remarkParse).use(remarkGfm).use(containerDirectives);
 
 export function parseChapter(source: string): ParsedChapter {
-  const { text, tree } = parseTree(source);
-  return new ChapterBuilder(text).build(tree);
+  const { text, tree, own } = parseTree(source);
+  return withOwn(new ChapterBuilder(text).build(tree), own);
 }
 
 /** A whole work in one file: every heading of the first level opens a chapter. */
 export function parseChapters(source: string): ParsedChapter[] {
-  const { text, tree } = parseTree(source);
+  const { text, tree, own } = parseTree(source);
   const isTitle = (node: RootContent) => node.type === "heading" && node.depth === 1;
-  if (tree.children.filter(isTitle).length < 2) return [new ChapterBuilder(text).build(tree)];
+  if (tree.children.filter(isTitle).length < 2) return [withOwn(new ChapterBuilder(text).build(tree), own)];
   // The notes are usually at the end of the file, far from the chapter that calls them.
   const notes = tree.children.filter((node) => node.type === "footnoteDefinition");
   const parts: RootContent[][] = [];
@@ -106,9 +108,18 @@ export function parseChapters(source: string): ParsedChapter[] {
 }
 
 function parseTree(source: string) {
-  const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  return { text, tree: processor.parse(text) as Root };
+  const all = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const [head = "", profile] = OWN_DATA.exec(all) ?? [];
+  const own = readingProfiles.find((name) => name === profile);
+  const text = own ? all.slice(head.length) : all;
+  return { text, tree: processor.parse(text) as Root, own };
 }
+
+/** The only thing that a chapter says of itself. Any other text between two lines belongs to the author. */
+const OWN_DATA = /^---\nreadingProfile:[ \t]*["']?([a-z]+)["']?[ \t]*\n---(?:\n|$)/;
+
+const withOwn = (chapter: ParsedChapter, readingProfile: ReadingProfile | undefined): ParsedChapter =>
+  readingProfile ? { ...chapter, document: { ...chapter.document, readingProfile } } : chapter;
 
 class ChapterBuilder {
   private readonly warnings: ImportWarning[] = [];
@@ -207,7 +218,7 @@ class ChapterBuilder {
       return items.length > 0 ? [{ id: this.id(), type: "gallery", items }] : [];
     }
     if (node.name === "media" || node.name === "wide" || node.name === "plate") {
-      const { credit, spoiler } = node.attributes ?? {};
+      const { credit, spoiler, text } = node.attributes ?? {};
       const own = {
         ...(node.name === "media" ? {} : { placement: node.name as Placement }),
         ...(credit?.trim() ? { credit: credit.trim() } : {}),
@@ -215,7 +226,7 @@ class ChapterBuilder {
       };
       return children.flatMap((child) =>
         this.block(child).map((block) =>
-          block.type === "media" ? { ...block, media: { ...block.media, ...own } } : block,
+          block.type === "media" ? { ...block, media: withText({ ...block.media, ...own }, text) } : block,
         ),
       );
     }
@@ -438,3 +449,7 @@ function trim(content: Inline[]): Inline[] {
   if (last?.type === "text") last.text = last.text.trimEnd();
   return result.filter((inline) => inline.type !== "text" || inline.text !== "");
 }
+
+/** Only a picture has something written in it. */
+const withText = (media: Media, text: string | null | undefined): Media =>
+  media.kind === "image" && text?.trim() ? { ...media, text: text.trim() } : media;

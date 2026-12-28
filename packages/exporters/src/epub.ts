@@ -36,11 +36,11 @@ export function workToEpub(work: ExportedWork): ExportedFile[] {
   }));
   const cover = work.cover ? `media/cover.${extensionOf(work.assets.get(work.cover))}` : null;
 
-  const page = (title: string, body: string, folder = "") => `${XML}
+  const page = (title: string, body: string, folder = "", profile?: string) => `${XML}
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${language}" xml:lang="${language}">
 <head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="${folder}style.css"/></head>
-<body>
+<body${profile ? ` data-reading-profile="${profile}"` : ""}>
 ${body}
 </body>
 </html>
@@ -53,7 +53,10 @@ ${body}
       writer.blocks(document.blocks),
       writer.notes(labels.notes),
     ].filter(Boolean);
-    return { path: `OEBPS/text/${name}.xhtml`, text: page(label, body.join("\n"), "../") };
+    return {
+      path: `OEBPS/text/${name}.xhtml`,
+      text: page(label, body.join("\n"), "../", document.readingProfile),
+    };
   });
 
   const links = chapters.map(

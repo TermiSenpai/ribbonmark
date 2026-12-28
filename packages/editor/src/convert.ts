@@ -9,7 +9,7 @@ export type NewBlock = Block extends infer B ? (B extends Block ? Omit<B, "id"> 
 
 /** A chapter as the editor works with it. Every block takes its id along. */
 export function toEditor(document: ContentDocument): Node {
-  return schema.nodes.doc.create(null, [
+  return schema.nodes.doc.create({ readingProfile: document.readingProfile ?? null }, [
     ...blockNodes(document.blocks),
     ...document.footnotes.map((note) =>
       schema.nodes.footnote.create({ noteId: note.id }, blockNodes(note.blocks)),
@@ -106,6 +106,7 @@ export function fromEditor(doc: Node, createId: () => string = uuid): ContentDoc
     version: CONTENT_VERSION,
     blocks,
     footnotes: [...new Set([...called, ...notes.values()])],
+    ...(doc.attrs.readingProfile ? { readingProfile: doc.attrs.readingProfile } : {}),
   };
 }
 

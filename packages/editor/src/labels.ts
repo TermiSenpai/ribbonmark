@@ -76,6 +76,9 @@ export type EditorLabels = {
     name: string;
     caption: string;
     credit: string;
+    /** What can be read inside a picture. */
+    written: string;
+    writtenHint: string;
     placement: string;
     placements: Record<Placement, string>;
     spoiler: string;

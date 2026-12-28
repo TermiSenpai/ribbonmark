@@ -226,13 +226,20 @@ export function Range({
   step,
   onChange,
   tone = "accent",
+  direction,
   ...rest
-}: Omit<SliderProps, "label"> & { id?: string; "aria-label"?: string; tone?: "accent" | "progress" }) {
+}: Omit<SliderProps, "label"> & {
+  id?: string;
+  "aria-label"?: string;
+  tone?: "accent" | "progress";
+  direction?: "ltr" | "rtl" | undefined;
+}) {
   const filled = max === min ? 0 : ((value - min) / (max - min)) * 100;
   return (
     <input
       {...rest}
       type="range"
+      dir={direction}
       className={cx(styles.range, tone === "progress" && styles.progress)}
       style={{ "--filled": `${filled}%` } as React.CSSProperties}
       min={min}

@@ -1,5 +1,5 @@
 import { ApiError, assetUrl, type Manuscript, stillUrl, TRASH_DAYS } from "@app/api-contract";
-import { countWords } from "@app/content";
+import { countWords, readingProfiles } from "@app/content";
 import {
   detailsTitle,
   EditorDetails,
@@ -23,6 +23,7 @@ import {
   Menu,
   type MenuItem,
   ReorderList,
+  SelectField,
   SIDE_PANEL_QUERY,
   SidePanel,
   Toast,
@@ -47,7 +48,15 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { api, queries, queryClient, refreshCreations } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -845,6 +854,7 @@ function Details({
 
 function ChapterFacts({ session }: { session: WritingSession }) {
   const { t, i18n } = useTranslation();
+  const profile = useSyncExternalStore(session.editor.subscribe, session.editor.readingProfile);
   const words = useWords(session);
   const status = useDraftStatus(session);
   const hasChanges = status.state !== "saved" || status.savedAt !== null;
@@ -854,7 +864,7 @@ function ChapterFacts({ session }: { session: WritingSession }) {
       <DataList
         items={[
           { label: t("write.words"), value: new Intl.NumberFormat(i18n.language).format(words) },
-          ...(words > 0 ? [{ label: t("write.reading"), value: readingTime(words, t) }] : []),
+          ...(words > 0 ? [{ label: t("write.reading"), value: readingTime({ words, pages: 0 }, t) }] : []),
           {
             label: t("write.state"),
             value: t(
@@ -866,6 +876,15 @@ function ChapterFacts({ session }: { session: WritingSession }) {
             ),
           },
         ]}
+      />
+      <SelectField
+        label={t("write.profile")}
+        value={profile ?? "work"}
+        options={[
+          { value: "work", label: t("write.profileOfWork") },
+          ...readingProfiles.map((value) => ({ value, label: t(`profile.${value}`) })),
+        ]}
+        onChange={(value) => session.editor.setReadingProfile(value === "work" ? null : value)}
       />
       <p className={styles.hint}>{t("write.hint")}</p>
       <p className={styles.hint}>{t("write.hintDrop")}</p>

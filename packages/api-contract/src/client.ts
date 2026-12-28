@@ -79,6 +79,9 @@ export const stillUrl = (assetId: string) => `${assetUrl(assetId)}/still`;
 export const sizedUrl = (assetId: string, width: (typeof imageWidths)[number]) =>
   `${assetUrl(assetId)}/size/${width}`;
 
+/** Part of a very tall picture, counted from the top. Each one is `sliceHeight` tall. */
+export const sliceUrl = (assetId: string, index: number) => `${assetUrl(assetId)}/slice/${index}`;
+
 export type ApiClient = {
   listWorks(): Promise<WorkSummary[]>;
   getWork(id: string): Promise<WorkDetail>;

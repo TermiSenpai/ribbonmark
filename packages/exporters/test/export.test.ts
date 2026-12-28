@@ -3,7 +3,7 @@ import { type FileTree, readTree } from "@app/importers";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { arbitraryDocument } from "../../content/test/arbitrary.ts";
-import { type ExportedFile, type ExportedWork, exportWork } from "../src/index.ts";
+import { type ExportedFile, type ExportedWork, type ExportFormat, exportWork } from "../src/index.ts";
 import { tidy } from "./tidy.ts";
 
 const mimes = { image: "image/png", video: "video/mp4", audio: "audio/mpeg" };
@@ -18,6 +18,7 @@ const work = (...documents: ContentDocument[]): ExportedWork => ({
     language: "es",
     kind: "light-novel",
     readingProfile: "flow",
+    readingDirection: "rtl",
     status: "completed",
     synopsis: 'Una luz.\n\nOtra "luz".',
     genres: ["Misterio"],
@@ -56,7 +57,7 @@ const asTree = (files: ExportedFile[]): FileTree => {
     },
   };
 };
-const roundTrip = async (source: ExportedWork, format: "markdown" | "epub" | "package") => {
+const roundTrip = async (source: ExportedWork, format: ExportFormat) => {
   const files = exportWork(source, format);
   const [unit, ...others] = await readTree(asTree(files), "x.zip");
   expect(others).toEqual([]);
@@ -201,8 +202,9 @@ const comparable = (document: ContentDocument) => {
     const entries = Object.entries(value).filter(([key]) => key !== "src");
     return Object.fromEntries(entries.map(([key, own]) => [key, key === "raw" ? own : fold(own)]));
   };
-  const { blocks, footnotes } = tidy(document);
+  const { blocks, footnotes, readingProfile } = tidy(document);
   return {
+    readingProfile,
     blocks: fold(blocks),
     // They come in the order in which they are called.
     footnotes: fold([...footnotes].sort((a, b) => a.id.localeCompare(b.id))),
@@ -242,4 +244,29 @@ test("an EPUB has what readers of books ask for", () => {
   for (const file of files) {
     if ("text" in file && /\.(?:xhtml|opf|ncx|xml)$/.test(file.path)) expect(file.text).toMatch(/^<\?xml/);
   }
+});
+
+test("a comic comes back from its CBZ with its pages, its chapters and its cover", async () => {
+  const page = (src: string): Block => ({ id: src, type: "media", media: { kind: "image", src, alt: "" } });
+  const source = work(doc(page("i1"), page("i2")), doc({ id: "g", type: "gallery", items: [] }, page("i3")));
+  source.chapters[1]!.title = "Dos";
+  source.data = { ...source.data, kind: "manga", readingProfile: "paged", readingDirection: "rtl" };
+  const { work: data, cover, chapters, idOf } = await roundTrip(source, "cbz");
+  const { title, authors, genres, tags, language, kind, readingDirection, synopsis, year, ageRating } =
+    source.data;
+  expect(data).toEqual({
+    ...{ title, authors, genres, tags, language, kind, readingDirection, year, ageRating },
+    readingProfile: "paged",
+    synopsis: synopsis.replace(/\s+/g, " "),
+  });
+  expect(idOf(cover!)).toBe("c0");
+  expect(
+    chapters.map((chapter) => [
+      chapter.title,
+      ...documentMedia(chapter.document).map(({ src }) => idOf(src)),
+    ]),
+  ).toEqual([
+    ["1. Uno: «la» <luz>", "i1", "i2"],
+    ["2. Dos", "i3"],
+  ]);
 });

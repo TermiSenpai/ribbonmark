@@ -1,6 +1,9 @@
 import {
+  type ReadingDirection,
   type ReadingProfile,
+  readingDirections,
   readingProfiles,
+  usualReading,
   type WorkKind,
   type WorkStatus,
   workKinds,
@@ -16,6 +19,7 @@ export type WorkMetadata = {
   language: string;
   kind: WorkKind;
   readingProfile: ReadingProfile;
+  readingDirection: ReadingDirection;
   status: WorkStatus;
   synopsis: string;
   genres: string[];
@@ -35,6 +39,7 @@ const defaults = (): WorkMetadata => ({
   language: "es",
   kind: "novel",
   readingProfile: "flow",
+  readingDirection: "ltr",
   status: "ongoing",
   synopsis: "",
   genres: [],
@@ -56,7 +61,7 @@ export function parseWork(source: string): { work: WorkMetadata; warnings: Impor
   }
   if (raw !== null && raw !== undefined && (typeof raw !== "object" || Array.isArray(raw))) return unreadable;
   const { work, warnings } = readFields(raw ?? {});
-  return { work: { ...defaults(), ...work }, warnings };
+  return { work: { ...defaults(), ...usualReading(work.kind ?? "novel"), ...work }, warnings };
 }
 
 /** The data that are there and can be understood. */
@@ -94,6 +99,7 @@ export function readFields(raw: unknown): { work: Partial<WorkMetadata>; warning
   read("language", text, (value) => (work.language = value));
   read("kind", oneOf(workKinds), (value) => (work.kind = value));
   read("readingProfile", oneOf(readingProfiles), (value) => (work.readingProfile = value));
+  read("readingDirection", oneOf(readingDirections), (value) => (work.readingDirection = value));
   read("status", oneOf(workStatuses), (value) => (work.status = value));
   read("synopsis", text, (value) => (work.synopsis = value));
   read("genres", list, (value) => (work.genres = value));

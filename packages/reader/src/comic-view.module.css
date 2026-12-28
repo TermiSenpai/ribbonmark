@@ -1,0 +1,134 @@
+.comic {
+  block-size: 100cqb;
+  color: var(--reader-text);
+}
+
+.tape {
+  color: var(--reader-text);
+  overflow-anchor: none;
+}
+
+.name {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
+.screens {
+  display: flex;
+  block-size: 100%;
+}
+
+.screen {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
+  container-type: size;
+  block-size: 100%;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+
+  /* An enlarged page moves with the finger instead of being turned. */
+  &[data-pans] {
+    touch-action: pan-x pan-y;
+  }
+}
+
+.pages {
+  --height: min(100cqb, 100cqi / var(--sum));
+
+  display: flex;
+  flex: none;
+}
+
+[data-fit="width"] .pages {
+  --height: calc(100cqi / var(--sum));
+}
+
+[data-fit="width"] > .screen {
+  scrollbar-gutter: stable;
+}
+
+[data-fit="height"] .pages {
+  --height: 100cqb;
+}
+
+[data-fit="original"] .pages {
+  --height: var(--natural, 100cqb);
+}
+
+.page {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: calc(var(--height) * var(--ratio) * var(--zoom, 1));
+  block-size: calc(var(--height) * var(--zoom, 1));
+
+  & > img {
+    position: absolute;
+    display: block;
+    max-inline-size: none;
+    filter: var(--picture-filter, none);
+    user-select: none;
+  }
+}
+
+.failed {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  block-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--reader-border);
+  color: var(--reader-muted);
+  text-align: center;
+
+  & button {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--reader-border);
+    border-radius: var(--radius-sm);
+    color: var(--reader-text);
+  }
+}
+
+.words {
+  inline-size: min(100cqi, 60rem);
+  padding: var(--space-5) var(--reader-gutter, 1rem);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, min(var(--strip-width), 100%));
+  gap: var(--strip-gap);
+  justify-content: center;
+}
+
+.piece {
+  position: relative;
+  display: grid;
+  gap: var(--strip-gap);
+
+  & img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    filter: var(--picture-filter, none);
+  }
+
+  /* The slices of one picture never have a gap between them. */
+  & img[alt=""] {
+    margin-block-start: calc(-1 * var(--strip-gap));
+  }
+}
+
+.between {
+  inline-size: 100%;
+  padding: var(--space-6) var(--reader-gutter, 1rem);
+}

@@ -40,7 +40,8 @@ export function chapterToMarkdown({ title, document }: ExportedChapter, pathOf: 
       ),
     ],
   };
-  return toMarkdown(tree, {
+  const own = document.readingProfile ? `---\nreadingProfile: ${document.readingProfile}\n---\n\n` : "";
+  const text = toMarkdown(tree, {
     bullet: "-",
     bulletOther: "+",
     emphasis: "*",
@@ -48,6 +49,7 @@ export function chapterToMarkdown({ title, document }: ExportedChapter, pathOf: 
     fences: true,
     extensions,
   });
+  return own + text;
 }
 
 const literal = (value: string): PhrasingContent => ({ type: "text", value });
@@ -145,6 +147,7 @@ class Writer {
 
   private media(media: Media): BlockContent {
     const { alt, caption, credit, spoiler, placement = "column" } = media;
+    const text = media.kind === "image" ? oneLine(media.text) : "";
     const image: Paragraph = {
       type: "paragraph",
       children: [
@@ -158,6 +161,7 @@ class Writer {
     };
     const attributes = {
       ...(oneLine(credit) ? { credit: oneLine(credit) } : {}),
+      ...(text ? { text } : {}),
       ...(spoiler ? { spoiler: "" } : {}),
     };
     const isPlain = placement === "column" && Object.keys(attributes).length === 0;

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { ImportDetail, ImportSummary, WorkDetail } from "@app/api-contract";
 import { blockText, type ContentDocument, createAnchor, createLocator, documentMedia } from "@app/content";
 import { describe, expect, test, vi } from "vitest";
+import { pdf, protectedPdf } from "../../../packages/importers/test/pdf-file.ts";
 import { collectGarbage } from "../src/maintenance.ts";
 import { picture, sampleWork, startServer } from "./helpers.ts";
 import { begin, everything, finish, read, type Server, send, settled, workData } from "./import-files.ts";
@@ -69,12 +70,12 @@ describe("reading files", () => {
     const detail = await read(server, {
       "roto.epub": "esto no es un zip",
       "faro.epub": await epub(book),
-      "comic.pdf": "%PDF-1.7",
+      "comic.cbr": "Rar!",
       "nota.txt": "Una nota corta.",
     });
     expect(detail.state).toBe("ready");
     expect(detail.units.map(({ name, error }) => [name, error])).toEqual([
-      ["comic.pdf", "import.unsupported"],
+      ["comic.cbr", "import.unsupported"],
       ["faro.epub", null],
       ["nota.txt", null],
       ["roto.epub", "import.damaged"],
@@ -106,13 +107,53 @@ describe("reading files", () => {
     expect(works[0]).toMatchObject({ title: "El faro", chapters: 3 });
   });
 
+  test("the pages of a PDF are pictures whose text can be found", async () => {
+    const server = await startServer();
+    const outline = [
+      { title: "1. La sal", page: 0 },
+      { title: "2. La luz", page: 2 },
+    ];
+    const pages = [["La primera noche"], ["no durmió nadie."], ["Se apagó la luz del faro."]];
+    const detail = await read(server, {
+      "faro.pdf": pdf({ title: "El faro", author: "Nora Vidal", pages, outline }),
+      "roto.pdf": "%PDF-1.7",
+      "secreto.pdf": protectedPdf,
+      "nota.txt": "Una nota corta.",
+    });
+    expect(detail.units.map(({ name, error }) => [name, error])).toEqual([
+      ["faro.pdf", null],
+      ["nota.txt", null],
+      ["roto.pdf", "import.damaged"],
+      ["secreto.pdf", "import.protected"],
+    ]);
+    expect(detail.units[0]).toMatchObject({ format: "pdf", hasCover: true, work: { title: "El faro" } });
+    const cover = await server.app.inject(`/api/imports/${detail.id}/units/0/cover`);
+    expect(cover.headers["content-type"]).toBe("image/webp");
+
+    const { works } = await finish(server, detail.id, { type: "each", units: [{ unit: 0 }] });
+    const work: WorkDetail = await server.get(`/works/${works[0]!.id}`);
+    expect(work).toMatchObject({ title: "El faro", authors: ["Nora Vidal"], pages: 3 });
+    expect(work.chapters).toMatchObject([
+      { number: "1", title: "La sal", pages: 2 },
+      { number: "2", title: "La luz", pages: 1 },
+    ]);
+    const [page] = documentMedia(await documentOf(server, work.chapters[1]!.id));
+    expect(page).toMatchObject({
+      kind: "image",
+      width: 1600,
+      height: 2133,
+      text: "Se apagó la luz del faro.",
+    });
+    expect((await server.get("/search?q=durmio")).passages).toMatchObject([{ chapterTitle: "La sal" }]);
+  });
+
   test("when nothing can be read, the import has failed and says why", async () => {
     const server = await startServer();
     expect(await read(server, { "roto.epub": "nada" })).toMatchObject({
       state: "failed",
       error: "import.damaged",
     });
-    expect(await read(server, { "foto.png": await picture(4, 4) })).toMatchObject({
+    expect(await read(server, { "foto.raw": await picture(4, 4) })).toMatchObject({
       state: "failed",
       error: "import.nothing",
     });

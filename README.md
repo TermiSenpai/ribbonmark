@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It only answers to the computer it runs on.
+It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It only answers to the computer it runs on.
 
 ## Run it
 
@@ -18,9 +18,11 @@ Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.e
 
 ## Import and export
 
-"Crear" → "Importar archivos" takes EPUB, DOCX, Markdown, TXT and HTML files, ZIP files with them, or a whole folder. Before anything enters the library you can join, divide, rename or leave out chapters and correct the data. If the work is already there, you can replace it and keep your progress and notes.
+"Crear" → "Importar archivos" takes EPUB, PDF, CBZ, DOCX, Markdown, TXT and HTML files, pictures, ZIP files with them, or a whole folder. Before anything enters the library you can join, divide, rename or leave out chapters and correct the data. If the work is already there, you can replace it and keep your progress and notes.
 
-The menu of a work exports it as EPUB 3, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
+The pages of a PDF are kept as pictures, with their text to search in it. Pictures on their own are the pages of a comic, with a chapter for each folder; `ComicInfo.xml` is read if there is one.
+
+The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
 
 ## Backups
 
@@ -49,7 +51,7 @@ my-novel/
 
 Chapters are Markdown, ordered by the number at the start of the file name. The first line, `# Title`, is the chapter title. Ribbonmark never writes to these folders.
 
-`work.yaml` only needs a `title`. A work that belongs to a series takes `series` and `seriesNumber`; `year`, `ageRating` and `originalTitle` are also shown when present.
+`work.yaml` only needs a `title`. For comics, `kind` is `comic`, `manga` or `webtoon`; `readingProfile` is `paged` for pages or `strip` for a vertical strip, and `readingDirection: rtl` is the Japanese one. A chapter that is read in another way says it at the top of its file, before the title, between two `---` lines: `readingProfile: paged`. A work that belongs to a series takes `series` and `seriesNumber`; `year`, `ageRating` and `originalTitle` are also shown when present.
 
 Beyond ordinary Markdown:
 
@@ -63,6 +65,8 @@ Beyond ordinary Markdown:
 | A special block | `:::letter`, closed with `:::`. Also `system`, `chat`, `verse`, `spoiler`, `details`, `author-note` and `gallery` |
 | A title for a block | `:::letter[Unsent letter]` |
 | A larger picture | Put it inside `:::wide`, or `:::plate` for the full width of the page |
+
+A picture can carry the text written inside of it, to be searched and read aloud: put it inside `:::media{text="What it says"}`.
 
 In a `chat`, each line starts with the name in bold: `**Ana:** Are you there?`. With two speakers, each one gets a side.
 

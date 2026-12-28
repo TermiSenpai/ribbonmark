@@ -75,7 +75,7 @@ export function copyWork(db: Db, userId: string, workId: string, title: string):
     for (const { chapter, document: before } of rows) {
       const chapterId = createId();
       chapterIds.set(chapter.id, chapterId);
-      const { number, sort, title: chapterTitle, narrator, revision, words } = chapter;
+      const { number, sort, title: chapterTitle, narrator, revision, words, pages } = chapter;
       const document = withCopies(before);
       tx.insert(chapters)
         .values({
@@ -87,6 +87,7 @@ export function copyWork(db: Db, userId: string, workId: string, title: string):
           narrator,
           revision,
           words,
+          pages,
           sourceMedia: {},
           warnings: [],
           initial: true,

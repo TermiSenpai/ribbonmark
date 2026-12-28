@@ -5,7 +5,7 @@ import { CheckCheck, CircleOff, Combine, PenLine, Scissors } from "lucide-react"
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, queries, queryClient } from "../api.ts";
-import { wordsText } from "../connectors/creations.ts";
+import { countTexts } from "../connectors/imports.ts";
 import { warningText } from "../i18n.ts";
 import {
   includedUnits,
@@ -55,7 +55,8 @@ export function ImportChapters({ detail, kept, isBusy, go, finish }: ReviewStep)
       onRename={(title) => change(renameChapter(review, only.id, title))}
     />
   );
-  const pattern = units.some(({ format }) => format !== "package") && (
+  // It looks in the text, and the pages of these are pictures.
+  const pattern = units.some(({ format }) => !["package", "comic", "pdf"].includes(format ?? "")) && (
     <Pattern
       importId={detail.id}
       units={detail.units}
@@ -190,15 +191,12 @@ export function ImportChapters({ detail, kept, isBusy, go, finish }: ReviewStep)
     </ImportStep>
   );
 
-  function detailOf({ words, media }: ReviewChapter) {
-    const counts = (["images", "animations", "videos", "audios"] as const)
-      .filter((kind) => media[kind] > 0)
-      .map((kind) => t(`media.${kind}`, { count: media[kind] }));
-    if (words === 0 && counts.length === 0) return { detail: t("import.empty"), warning: true };
-    const length = isPhone
-      ? new Intl.NumberFormat(i18n.language).format(words)
-      : wordsText(words, i18n.language, t);
-    return { detail: isPhone ? length : [length, ...counts].join(", ") };
+  function detailOf(chapter: ReviewChapter) {
+    const counts = countTexts([chapter], i18n.language, t);
+    if (counts.length === 0) return { detail: t("import.empty"), warning: true };
+    if (!isPhone) return { detail: counts.join(", ") };
+    const { words } = chapter;
+    return { detail: words > 0 ? new Intl.NumberFormat(i18n.language).format(words) : counts[0]! };
   }
 }
 

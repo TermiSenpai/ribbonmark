@@ -12,6 +12,8 @@ import {
 } from "react";
 import styles from "./chapter-view.module.css";
 import { ChatMessage, chatSides } from "./chat.tsx";
+import comicStyles from "./comic-view.module.css";
+import { type ComicLook, ComicView, type StripLook, StripView } from "./comic-view.tsx";
 import { Gallery } from "./gallery.tsx";
 import { InlineView, type NoteLink, PlainInline } from "./inline-view.tsx";
 import type { ReaderLabels } from "./labels.ts";
@@ -21,7 +23,7 @@ import { MediaView } from "./media-view.tsx";
 import { type ViewerHandle, ViewerHost } from "./media-viewer.tsx";
 import { type NoteHandle, NotePopover } from "./note-popover.tsx";
 import { pictureKey } from "./pictures.ts";
-import { ReaderContext, type ReaderTools, type Sound } from "./reader-context.ts";
+import { ReaderContext, type ReaderTools, type Slices, type Sound } from "./reader-context.ts";
 
 export type Typography = {
   /** Pixels at the normal text size of the browser. */
@@ -48,6 +50,9 @@ export type ChapterViewProps = {
   /** Once a chapter is read, the viewer has no reason to hide its last pictures. */
   finished?: boolean;
   animationsPaused?: boolean;
+  /** For chapters of pictures: in pages or in a strip, instead of as a text. */
+  comic?: ComicLook | StripLook | undefined;
+  slices?: Slices;
   /** The sound that is playing, so that it can be stopped from anywhere. */
   onSound?: (sound: Sound | null) => void;
   /** Highlights and bookmarks of the reader. */
@@ -72,7 +77,7 @@ export function typographyStyle({ size, measure, lineHeight, font }: Typography)
 export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
   const { document, title, eyebrow, language, labels, assetUrl, stillUrl, onSound, ref } = props;
   const { viewerTitle, finished = false, animationsPaused = false } = props;
-  const { marks = NO_MARKS, onMark } = props;
+  const { marks = NO_MARKS, onMark, comic, slices } = props;
   const marksByBlock = useMarksByBlock(document, marks);
   const base = useId();
   const viewer = useRef<ViewerHandle>(null);
@@ -93,6 +98,7 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
       labels,
       assetUrl,
       stillUrl,
+      slices,
       animationsPaused,
       openPicture: (key, from) => viewer.current?.open(key, from),
       reportSound: (source, sound) => {
@@ -101,15 +107,20 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
         if (soundSource.current === source) onSound?.(sound);
       },
     }),
-    [labels, assetUrl, stillUrl, animationsPaused, onSound],
+    [labels, assetUrl, stillUrl, slices, animationsPaused, onSound],
   );
   const context = { labels, note };
   // Marking a sentence must not draw a chapter of 3,000 paragraphs again.
-  const blocks = useMemo(
-    () =>
-      document.blocks.map((block) => <BlockView key={block.id} block={block} labels={labels} note={note} />),
-    [document, labels, note],
-  );
+  const body = useMemo(() => {
+    const drawBlock = (block: Block) => (
+      <BlockView key={block.id} block={block} labels={labels} note={note} />
+    );
+    if (comic?.kind === "pages") return <ComicView document={document} look={comic} drawBlock={drawBlock} />;
+    if (comic) return <StripView document={document} look={comic} drawBlock={drawBlock} />;
+    return document.blocks.map(drawBlock);
+  }, [document, labels, note, comic]);
+  const outside = comic ? comicStyles.name : styles.header;
+  const shape = comic?.kind === "pages" ? comicStyles.comic : comicStyles.tape;
   const handleClick = ({ target }: MouseEvent) => {
     if (!(target instanceof Element) || !onMark) return;
     const element = target.closest<HTMLElement>("[data-mark-id]");
@@ -124,17 +135,19 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: every note has its own button, and the list of notes has them all. */}
         <article
           ref={ref}
-          className={styles.chapter}
+          className={comic ? shape : styles.chapter}
           lang={language}
           onPlayCapture={silenceOthers}
           onClick={handleClick}
         >
-          <header className={styles.header}>
+          <header className={outside}>
             {eyebrow && <p>{eyebrow}</p>}
             <h1>{title}</h1>
           </header>
-          {blocks}
-          {document.footnotes.length > 0 && <Footnotes base={base} notes={document.footnotes} {...context} />}
+          {body}
+          {!comic && document.footnotes.length > 0 && (
+            <Footnotes base={base} notes={document.footnotes} {...context} />
+          )}
         </article>
       </MarksContext>
       <NotePopover ref={popover} language={language}>

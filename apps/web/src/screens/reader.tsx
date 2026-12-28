@@ -1,5 +1,23 @@
-import { assetUrl, type Chapter, markColors, stillUrl, type WorkDetail } from "@app/api-contract";
-import { ChapterView, hasAnimations, minutesToRead, type Sound, typographyStyle } from "@app/reader";
+import {
+  assetUrl,
+  type Chapter,
+  markColors,
+  sizedUrl,
+  sliceHeight,
+  sliceUrl,
+  stillUrl,
+  type WorkDetail,
+} from "@app/api-contract";
+import { effortOf, type WorkKind } from "@app/content";
+import {
+  ChapterFrame,
+  ChapterView,
+  comicPages,
+  hasAnimations,
+  minutesToRead,
+  type Sound,
+  typographyStyle,
+} from "@app/reader";
 import {
   Button,
   ButtonLink,
@@ -7,6 +25,7 @@ import {
   ChapterList,
   cx,
   IconButton,
+  PageGrid,
   ReaderBar,
   ReaderFooter,
   SidePanel,
@@ -15,8 +34,27 @@ import {
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ALargeSmall, Bookmark, List, Maximize, Minimize, Pause, Play } from "lucide-react";
-import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  ALargeSmall,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+} from "lucide-react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { queries, queryClient, usePreferences } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -29,6 +67,8 @@ import {
   readingTime,
   sectionsOf,
 } from "../connectors/library.ts";
+import { useMedia } from "../library/use-media.ts";
+import { type ComicLayout, comicLayout } from "../reading/comic.ts";
 import type { ReadTarget } from "../reading/target.ts";
 import { useAnimationsPaused } from "../reading/use-animations.ts";
 import { useBars } from "../reading/use-bars.ts";
@@ -36,6 +76,7 @@ import { useChapterPosition } from "../reading/use-chapter-position.ts";
 import { useReaderLabels } from "../reading/use-reader-labels.ts";
 import { useReaderSettings } from "../reading/use-reader-settings.ts";
 import { useFullscreen, useWakeLock } from "../reading/use-screen.ts";
+import { useSwipe } from "../reading/use-swipe.ts";
 import { useChapterNotes } from "./chapter-notes.tsx";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./reader.module.css";
@@ -57,23 +98,56 @@ export function ReaderScreen({ chapterId, target }: { chapterId: string; target:
 }
 
 const RETURN_OFFER_MS = 20_000;
+/** Part of the screen at each side that turns the page. The rest is for the bars. */
+const SIDE = 0.3;
+/** Part of a tall page that each key goes down or up. */
+const SCROLLING_KEYS: Record<string, number> = { arrowdown: 0.15, arrowup: -0.15 };
+const ZOOM_KEYS: Record<string, number> = { "+": 1.25, "-": 0.8, "0": 0 };
+const slices = { height: sliceHeight, url: sliceUrl };
+const TURNING_KEYS: Record<string, 1 | -1> = {
+  pagedown: 1,
+  pageup: -1,
+  " ": 1,
+};
 
 function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDetail; target: ReadTarget }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const labels = useReaderLabels();
   const { settings, change, ready } = useReaderSettings(work);
   const { mode } = useColorMode();
-  const position = useChapterPosition(chapter, article);
+  const [panel, setPanel] = useState<"contents" | "pages" | "notes" | "settings" | null>(null);
+  // Beside the panel, or on a phone, two pages would be two strips.
+  const fitsTwo = useMedia(panel ? "(width >= 84rem)" : "(width >= 60rem)");
+  const fitsTwoPictures = useMedia(
+    panel
+      ? "(width < 64rem) and (aspect-ratio >= 5/4), (width >= 75rem) and (aspect-ratio >= 4/3)"
+      : "(aspect-ratio >= 5/4)",
+  );
+  const comicKey = JSON.stringify(comicLayout(chapter.document, work, settings, fitsTwoPictures));
+  // The same object while it says the same, so that the pages are not drawn again.
+  const comic = useMemo((): ComicLayout | null => JSON.parse(comicKey), [comicKey]);
+  const inScreens = comic?.look.kind === "pages";
+  const direction = comic?.direction ?? "ltr";
+  const flowColumns = settings.turning === "scroll" ? 0 : settings.turning === "spread" && fitsTwo ? 2 : 1;
+  const comicColumns = inScreens ? "screens" : 0;
+  const columns = comic ? comicColumns : flowColumns;
+  const look = JSON.stringify(settings) + comicKey;
+  const position = useChapterPosition(chapter, article, { frame, columns, look });
+  const thumbs = useMemo(
+    () => (inScreens ? comicPages(chapter.document) : []),
+    [inScreens, chapter.document],
+  );
   const bars = useBars();
   const fullscreen = useFullscreen();
-  const [panel, setPanel] = useState<"contents" | "notes" | "settings" | null>(null);
   const [animationsPaused, setAnimationsPaused] = useAnimationsPaused();
   const [sound, setSound] = useState<Sound | null>(null);
   const isAnimated = useMemo(() => hasAnimations(chapter.document), [chapter.document]);
   const noteWasOpen = useRef(false);
-  const theme = settings.theme === "auto" ? (mode === "dark" ? "night" : "paper") : settings.theme;
+  const textTheme = settings.theme === "auto" ? (mode === "dark" ? "night" : "paper") : settings.theme;
+  const theme = comic ? settings.backdrop : textTheme;
   const title = chapter.title ?? t("work.chapter", { number: chapter.number });
   const barsHidden = !bars.visible && panel === null;
   const showNotes = useCallback(() => setPanel("notes"), []);
@@ -121,8 +195,17 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     position.saveNow();
     void navigate({ to: "/read/$chapterId", params: { chapterId: id } });
   };
-  const toggle = (name: "contents" | "notes" | "settings") =>
+  const toggle = (name: "contents" | "settings" | "notes") =>
     setPanel((current) => (current === name ? null : name));
+
+  const turn = (by: 1 | -1, animate = false) => {
+    notes.dismiss();
+    const isLast = position.pages?.isEnd && by === 1;
+    if (!position.turn(by, animate) && isLast) open(chapter.nextId);
+  };
+  /** Which side comes next depends on how the work is read. */
+  const turnTo = (side: "left" | "right") => turn((side === "right") === (direction === "ltr") ? 1 : -1);
+  const swipe = useSwipe(position.paged, direction, (by) => turn(by, true));
 
   const goToSection = (blockId: string) => {
     uncover();
@@ -149,6 +232,23 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
   };
   const latestKeys = useRef(keys);
   latestKeys.current = keys;
+  /** Tells whether the key was for the pages. What has the focus goes first. */
+  const turnWithKey = useRef((_: KeyboardEvent, __: string): boolean => false);
+  turnWithKey.current = (event, key) => {
+    if (columns === 0 || !(event.target instanceof Element)) return false;
+    const isArrow = key.startsWith("arrow");
+    if (event.target.closest("input, dialog, [data-player], [role=tablist]")) return false;
+    if (!isArrow && event.target.closest("a, button, summary")) return false;
+    if (key === "home" || key === "end") position.seek(key === "home" ? 0 : 1);
+    else if (key === "arrowright" || key === "arrowleft") turnTo(key === "arrowright" ? "right" : "left");
+    else if (key in TURNING_KEYS) {
+      const by = key === " " && event.shiftKey ? -1 : TURNING_KEYS[key]!;
+      if (!position.scroll(by * 0.9)) turn(by);
+    } else if (inScreens && key in SCROLLING_KEYS) position.scroll(SCROLLING_KEYS[key]!);
+    else if (inScreens && key in ZOOM_KEYS) position.zoom(ZOOM_KEYS[key]!);
+    else return false;
+    return true;
+  };
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
       const typing =
@@ -156,17 +256,11 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
         event.target.closest("select, textarea, input:not([type=range], [type=radio])");
       // The image viewer and the sheet on phones close by themselves.
       const covered = document.querySelector("dialog:modal") !== null;
-      if (
-        event.defaultPrevented ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.repeat ||
-        typing ||
-        covered
-      )
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || typing || covered)
         return;
-      latestKeys.current[event.key.toLowerCase()]?.();
+      const key = event.key.toLowerCase();
+      if (turnWithKey.current(event, key)) event.preventDefault();
+      else if (!event.repeat) latestKeys.current[key]?.();
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
@@ -176,17 +270,52 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
     const onControl =
       event.target instanceof Element &&
       event.target.closest("a, button, summary, input, dialog, mark, [role=toolbar], [data-player]");
-    if (onControl || noteWasOpen.current || window.getSelection()?.toString()) return;
-    if (!notes.dismiss()) bars.toggle();
+    if (onControl || noteWasOpen.current || swipe.wasSwipe.current || window.getSelection()?.toString())
+      return;
+    if (notes.dismiss()) return;
+    const box = frame.current?.getBoundingClientRect();
+    const place = columns !== 0 && box ? (event.clientX - box.left) / box.width : 0.5;
+    if (place < SIDE) turnTo("left");
+    else if (place > 1 - SIDE) turnTo("right");
+    else bars.toggle();
   };
 
   const percent = Math.round(position.progress * 100);
-  const minutesLeft = minutesToRead(chapter.words * (1 - position.progress));
+  const { pages } = position;
+  const placeText =
+    !pages || pages.isEnd
+      ? t("reader.percent", { percent })
+      : t(pages.from === pages.to ? "reader.page" : "reader.pagePair", pages);
+  const minutesLeft = minutesToRead(effortOf(chapter) * (1 - position.progress));
+  const timeLeft =
+    minutesLeft === 0 ? t("reader.endReached") : t("reader.minutesLeft", { count: minutesLeft });
+  const { brightness, contrast, greyscale } = settings;
+  const isRetouched = brightness !== 100 || contrast !== 100 || greyscale;
+  const filter = `brightness(${brightness}%) contrast(${contrast}%) grayscale(${greyscale ? 1 : 0})`;
+  const arrow = (side: "left" | "right") => {
+    const isNext = (side === "right") === (direction === "ltr");
+    const Icon = side === "right" ? ChevronRight : ChevronLeft;
+    return (
+      <IconButton
+        className={cx(styles.arrow, styles[side])}
+        tone="filled"
+        label={t(isNext ? "reader.nextPage" : "reader.previousPage")}
+        onClick={() => turnTo(side)}
+      >
+        <Icon size={20} aria-hidden />
+      </IconButton>
+    );
+  };
 
   return (
     <div
       className={cx(styles.reader, panel && styles.withPanel)}
-      style={typographyStyle(settings)}
+      style={
+        {
+          ...typographyStyle(settings),
+          ...(isRetouched && { "--picture-filter": filter }),
+        } as CSSProperties
+      }
       data-paragraphs={settings.paragraphs}
     >
       <ReaderBar
@@ -209,7 +338,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             <IconButton
               label={t("reader.contents")}
               shortcut="t"
-              aria-expanded={panel === "contents" || panel === "notes"}
+              aria-expanded={panel !== null && panel !== "settings"}
               onClick={() => toggle("contents")}
             >
               <List size={20} aria-hidden />
@@ -246,37 +375,54 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
       <main
         className={styles.page}
         data-ready={position.isReady && ready}
+        data-paged={columns !== 0 || undefined}
+        data-comic={comic?.look.kind}
+        data-whole={(inScreens && barsHidden) || undefined}
+        {...swipe.handlers}
         onPointerDownCapture={() => {
           // A tap that closes a footnote does nothing else.
           noteWasOpen.current = document.querySelector("[popover]:popover-open") !== null;
         }}
         onClick={handleTap}
       >
-        <ChapterView
-          ref={article}
-          document={chapter.document}
-          title={title}
-          eyebrow={chapter.title ? t("work.chapter", { number: chapter.number }) : undefined}
-          language={work.language}
-          labels={labels}
-          assetUrl={assetUrl}
-          stillUrl={stillUrl}
-          viewerTitle={`${work.title}, ${t("work.chapterShort", { number: chapter.number }).toLocaleLowerCase()}`}
-          finished={position.finished}
-          animationsPaused={animationsPaused}
-          onSound={setSound}
-          marks={notes.marks}
-          onMark={notes.onMark}
-        />
-        <End chapter={chapter} work={work} finished={position.finished} onAgain={position.toStart} />
+        <ChapterFrame
+          ref={frame}
+          columns={columns}
+          direction={inScreens ? direction : undefined}
+          end={<End chapter={chapter} work={work} finished={position.finished} onAgain={position.toStart} />}
+        >
+          <ChapterView
+            ref={article}
+            document={chapter.document}
+            title={title}
+            eyebrow={chapter.title ? t("work.chapter", { number: chapter.number }) : undefined}
+            language={work.language}
+            labels={labels}
+            assetUrl={assetUrl}
+            stillUrl={stillUrl}
+            viewerTitle={`${work.title}, ${t("work.chapterShort", { number: chapter.number }).toLocaleLowerCase()}`}
+            finished={position.finished}
+            animationsPaused={animationsPaused}
+            onSound={setSound}
+            comic={comic?.look}
+            slices={slices}
+            marks={notes.marks}
+            onMark={notes.onMark}
+          />
+        </ChapterFrame>
+        {inScreens && !barsHidden && (
+          <>
+            {arrow("left")}
+            {arrow("right")}
+          </>
+        )}
       </main>
       <ReaderFooter
         hidden={barsHidden}
         progress={position.progress}
-        progressText={t("reader.percent", { percent })}
-        remaining={
-          minutesLeft === 0 ? t("reader.endReached") : t("reader.minutesLeft", { count: minutesLeft })
-        }
+        progressText={placeText}
+        remaining={direction === "rtl" ? t("reader.rightToLeft") : timeLeft}
+        direction={direction}
         labels={{ position: t("reader.position"), previous: t("reader.previous"), next: t("reader.next") }}
         onSeek={position.seek}
         onPrevious={chapter.previousId ? () => open(chapter.previousId) : undefined}
@@ -285,27 +431,44 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
       {panel === "settings" && (
         <SidePanel title={t("reader.settings")} closeLabel={t("reader.close")} onClose={() => setPanel(null)}>
           <ReaderSettingsForm
-            settings={{ ...settings, theme }}
+            settings={{ ...settings, theme: textTheme }}
+            kind={work.kind as WorkKind}
+            comic={comic}
             animations={isAnimated ? { paused: animationsPaused, onChange: setAnimationsPaused } : undefined}
             onChange={change}
           />
         </SidePanel>
       )}
       {notes.bar}
-      {(panel === "contents" || panel === "notes") && (
+      {panel !== null && panel !== "settings" && (
         <SidePanel title={t("reader.thisWork")} closeLabel={t("reader.close")} onClose={() => setPanel(null)}>
           <Tabs
             label={t("reader.thisWork")}
             tabs={[
               { id: "contents", label: t("work.contents") },
+              ...(inScreens ? [{ id: "pages" as const, label: t("reader.pages") }] : []),
               { id: "notes", label: t("reader.notes") },
             ]}
             value={panel}
             onChange={setPanel}
           >
-            {panel === "notes" ? (
-              notes.list(uncover)
-            ) : (
+            {panel === "notes" && notes.list(uncover)}
+            {panel === "pages" && (
+              <PageGrid
+                pages={thumbs.map(({ blockId, fraction, picture }, index) => ({
+                  id: `${blockId}/${fraction}`,
+                  number: index + 1,
+                  label: t("reader.pageNumber", { number: index + 1 }),
+                  src: picture && sizedUrl(picture.src, 320),
+                  current: pages !== null && !pages.isEnd && index + 1 >= pages.from && index + 1 <= pages.to,
+                  onOpen: () => {
+                    uncover();
+                    position.goToPoint({ blockId, charOffset: 0, blockFraction: fraction });
+                  },
+                }))}
+              />
+            )}
+            {panel === "contents" && (
               <ChapterList
                 labels={{ finished: t("work.finished"), isNew: t("work.new"), progress: t("work.progress") }}
                 items={work.chapters.map((item) => ({
@@ -353,7 +516,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
               </Button>
             }
           >
-            {t("reader.percent", { percent })}
+            {placeText}
           </Toast>
         ) : (
           position.isApproximate && (
@@ -392,10 +555,10 @@ function End({
   const book = offersBook ? nextInSeries(work, works ?? []) : undefined;
   const read = work.chapters.reduce(
     (sum, item) =>
-      sum + item.words * (item.finished || (item.id === chapter.id && finished) ? 1 : item.progress),
+      sum + effortOf(item) * (item.finished || (item.id === chapter.id && finished) ? 1 : item.progress),
     0,
   );
-  const percent = work.words === 0 ? 0 : Math.round((read / work.words) * 100);
+  const percent = effortOf(work) === 0 ? 0 : Math.round((read / effortOf(work)) * 100);
   const last =
     work.status === "ongoing"
       ? { title: t("chapterEnd.upToDate"), text: t("chapterEnd.upToDateText") }
@@ -415,7 +578,7 @@ function End({
         onAgain={onAgain}
         next={
           (next && {
-            meta: t("chapterEnd.next", { time: readingTime(next.words, t) }),
+            meta: t("chapterEnd.next", { time: readingTime(next, t) }),
             title: chapterName(next, t),
             cover: coverOf(work),
             action: (
@@ -429,7 +592,7 @@ function End({
             ),
           }) ??
           (book && {
-            meta: t("chapterEnd.nextBook", { time: readingTime(book.words, t) }),
+            meta: t("chapterEnd.nextBook", { time: readingTime(book, t) }),
             title: book.title,
             cover: coverOf(book),
             action: (

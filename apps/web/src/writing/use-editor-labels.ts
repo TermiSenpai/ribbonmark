@@ -61,6 +61,8 @@ export function useEditorLabels(): EditorLabels {
         name: t("editor.name"),
         caption: t("editor.caption"),
         credit: t("editor.credit"),
+        written: t("editor.written"),
+        writtenHint: t("editor.writtenHint"),
         placement: t("editor.placement"),
         placements: every(["column", "wide", "plate"], (name) => t(`editor.placements.${name}`)),
         spoiler: t("editor.spoiler"),

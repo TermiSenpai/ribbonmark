@@ -1,11 +1,14 @@
-import { workKinds, workStatuses } from "@app/content";
+import { readingDirections, readingProfiles, usualReading, workKinds, workStatuses } from "@app/content";
 import { SelectField, TextAreaField, TextField } from "@app/ui";
 import { useTranslation } from "react-i18next";
 import { type FormProblem, languageOptions, type WorkForm } from "../connectors/creations.ts";
 import { kindText, statusText } from "../i18n.ts";
 import styles from "./create-work.module.css";
 
-type OneLine = Exclude<keyof WorkForm, "kind" | "status" | "synopsis" | "contentWarnings">;
+type OneLine = Exclude<
+  keyof WorkForm,
+  "kind" | "readingProfile" | "readingDirection" | "status" | "synopsis" | "contentWarnings"
+>;
 
 /** Every field of a work, for the forms where it is written. */
 export function WorkFieldset({
@@ -15,7 +18,7 @@ export function WorkFieldset({
 }: {
   form: WorkForm;
   problems: readonly FormProblem[];
-  onChange: <K extends keyof WorkForm>(name: K, value: WorkForm[K]) => void;
+  onChange: (changes: Partial<WorkForm>) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
@@ -23,7 +26,7 @@ export function WorkFieldset({
     label: t(`workForm.${name === "title" ? "workTitle" : name}`),
     value: form[name],
     autoComplete: "off",
-    onChange: (value: string) => onChange(name, value),
+    onChange: (value: string) => onChange({ [name]: value }),
   });
   return (
     <>
@@ -42,27 +45,43 @@ export function WorkFieldset({
         maxLength={10_000}
         lang={form.language}
         value={form.synopsis}
-        onChange={(value) => onChange("synopsis", value)}
+        onChange={(synopsis) => onChange({ synopsis })}
       />
       <div className={styles.three}>
         <SelectField
           label={t("workForm.kind")}
           value={form.kind}
           options={workKinds.map((value) => ({ value, label: kindText(t, value) }))}
-          onChange={(value) => onChange("kind", value)}
+          onChange={(kind) => onChange({ kind, ...usualReading(kind) })}
         />
         <SelectField
           label={t("workForm.status")}
           value={form.status}
           options={workStatuses.map((value) => ({ value, label: statusText(t, value) }))}
-          onChange={(value) => onChange("status", value)}
+          onChange={(status) => onChange({ status })}
         />
         <SelectField
           label={t("workForm.language")}
           value={form.language}
           options={languageOptions(language, form.language)}
-          onChange={(value) => onChange("language", value)}
+          onChange={(language) => onChange({ language })}
         />
+      </div>
+      <div className={styles.pair}>
+        <SelectField
+          label={t("workForm.reading")}
+          value={form.readingProfile}
+          options={readingProfiles.map((value) => ({ value, label: t(`profile.${value}`) }))}
+          onChange={(readingProfile) => onChange({ readingProfile })}
+        />
+        {(form.readingProfile === "paged" || form.readingProfile === "fixed") && (
+          <SelectField
+            label={t("workForm.direction")}
+            value={form.readingDirection}
+            options={readingDirections.map((value) => ({ value, label: t(`direction.${value}`) }))}
+            onChange={(readingDirection) => onChange({ readingDirection })}
+          />
+        )}
       </div>
       <div className={styles.pair}>
         <TextField {...field("genres")} hint={t("workForm.commas")} />
@@ -87,7 +106,7 @@ export function WorkFieldset({
         hint={t("workForm.warningsHint")}
         rows={1}
         value={form.contentWarnings}
-        onChange={(value) => onChange("contentWarnings", value)}
+        onChange={(contentWarnings) => onChange({ contentWarnings })}
       />
     </>
   );

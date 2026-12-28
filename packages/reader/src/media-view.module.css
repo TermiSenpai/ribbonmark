@@ -18,7 +18,7 @@
 
   display: block;
   overflow: hidden;
-  inline-size: min(100%, calc(80svh * var(--width) / var(--height)));
+  inline-size: min(100%, calc(var(--picture-room, 80svh) * var(--width) / var(--height)));
   aspect-ratio: var(--width) / var(--height);
   margin-inline: auto;
   border-radius: var(--radius-md);
@@ -39,7 +39,7 @@
   & img {
     inline-size: 100%;
     block-size: auto;
-    max-block-size: 80svh;
+    max-block-size: var(--picture-room, 80svh);
     object-fit: contain;
   }
 }
@@ -50,7 +50,7 @@
 
 [data-placement="plate"] > .figure {
   & .picture {
-    inline-size: min(100%, calc(100svh * var(--width) / var(--height)));
+    inline-size: min(100%, calc(var(--plate-room, 100svh) * var(--width) / var(--height)));
     max-inline-size: none;
     border-radius: 0;
 
@@ -89,15 +89,20 @@
 }
 
 .mosaic {
+  --ratio: 2.1;
+
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
-  aspect-ratio: 2.1;
+  inline-size: min(100%, calc(var(--picture-room, 100%) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin-inline: auto;
+  break-inside: avoid;
 
   &[data-count="3"] {
     grid-template-columns: 2fr 1fr;
     grid-template-rows: 1fr 1fr;
-    aspect-ratio: 1.6;
+    --ratio: 1.6;
 
     & > :first-child {
       grid-row: span 2;

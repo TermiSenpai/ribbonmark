@@ -145,7 +145,7 @@ function Chapters({ work }: { work: WorkDetail }) {
             media: countsOf(chapter.media, t)
               .map(({ label }) => label)
               .join(", "),
-            time: readingTime(chapter.words, t),
+            time: readingTime(chapter, t),
             status: status === "current" && !work.reading ? "unread" : status,
             statusLabel: t(
               status === "read"

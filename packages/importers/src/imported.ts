@@ -2,7 +2,7 @@ import type { ContentDocument } from "@app/content";
 import type { ImportWarning } from "./warnings.ts";
 import type { WorkMetadata } from "./work.ts";
 
-export type ImportFormat = "epub" | "docx" | "markdown" | "html" | "text" | "package";
+export type ImportFormat = "epub" | "docx" | "markdown" | "html" | "text" | "comic" | "pdf" | "package";
 
 export type ImportedChapter = {
   title: string | null;

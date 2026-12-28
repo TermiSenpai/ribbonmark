@@ -4,12 +4,16 @@ import type { ReaderLabels } from "./labels.ts";
 /** A sound of the chapter that keeps playing while the reader goes on. */
 export type Sound = { title: string; playing: boolean; toggle: () => void };
 
+export type Slices = { height: number; url: (src: string, index: number) => string };
+
 export type ReaderTools = {
   labels: ReaderLabels;
   /** Address of a media source. The reader itself knows nothing about the server. */
   assetUrl: (src: string) => string;
   /** Address of the first frame of an animation. */
   stillUrl: (src: string) => string;
+  /** How to ask for a very tall picture in parts, that not every device can open whole. */
+  slices?: Slices | undefined;
   animationsPaused: boolean;
   openPicture: (key: string, from: HTMLElement) => void;
   reportSound: (source: HTMLMediaElement, sound: Sound | null) => void;
