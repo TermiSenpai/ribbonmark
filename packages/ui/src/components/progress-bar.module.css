@@ -1,0 +1,12 @@
+.track {
+  overflow: hidden;
+  block-size: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+}
+
+.fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-progress);
+}

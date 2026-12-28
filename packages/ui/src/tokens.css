@@ -1,0 +1,129 @@
+/* Generated from design/tokens.json by "pnpm tokens". Do not edit. */
+:root {
+  --color-surface: light-dark(#F1F3F6, #121417);
+  --color-surface-raised: light-dark(#FFFFFF, #1B1E23);
+  --color-surface-hover: light-dark(#EAEDF2, #23272D);
+  --color-surface-pressed: light-dark(#E3E7ED, #2A2E35);
+  --color-surface-veil: light-dark(#F1F3F680, #12141780);
+  --color-surface-veil-strong: light-dark(#F1F3F6E0, #121417E0);
+  --color-border: light-dark(#D3D9E1, #30353E);
+  --color-border-strong: light-dark(#737D8C, #7A8494);
+  --color-text: light-dark(#14181F, #F1F3F5);
+  --color-text-muted: light-dark(#535C6A, #A5ACB8);
+  --color-text-disabled: light-dark(#7F8794, #767E8B);
+  --color-accent: light-dark(#CC1C29, #DB2B36);
+  --color-accent-hover: light-dark(#B51722, #C9252F);
+  --color-accent-pressed: light-dark(#9C111B, #B81F2A);
+  --color-on-accent: #FFFFFF;
+  --color-accent-text: light-dark(#B5121E, #FF7078);
+  --color-progress: light-dark(#2B5C94, #8DB4E6);
+  --color-track: light-dark(#D5DBE4, #363C46);
+  --color-success: light-dark(#1F7046, #6FC79A);
+  --color-warning: light-dark(#855600, #E8B45A);
+  --color-danger: light-dark(#A8400A, #FF9A6B);
+  --color-focus: light-dark(#14181F, #FFFFFF);
+  --color-knob: #FFFFFF;
+  --color-switch-off: light-dark(#7A8494, #363C46);
+  --color-shadow-raised: light-dark(#14181F24, #00000066);
+  --color-shadow-overlay: light-dark(#14181F33, #00000080);
+  --color-scrim: #07090CB8;
+  --color-on-image: #FFFFFF;
+  --color-on-image-muted: #D5DAE1;
+  --color-image-shade: #0D1014;
+  --color-image-control: #0D1014D9;
+  --color-image-fill: #FFFFFF24;
+  --color-image-track: #FFFFFF40;
+  --color-viewer: #000000;
+  --color-mark-yellow: light-dark(#FBE9A6, #5A4A17);
+  --color-mark-green: light-dark(#C9EBD6, #1F4D38);
+  --color-mark-blue: light-dark(#CDE0F7, #244468);
+  --color-mark-pink: light-dark(#F8D3E0, #5B2B40);
+  --color-note-yellow: light-dark(#A37B00, #E8C65A);
+  --color-note-green: light-dark(#3A9666, #6FC79A);
+  --color-note-blue: light-dark(#4B83C4, #8DB4E6);
+  --color-note-pink: light-dark(#CC5C87, #E88BAF);
+  --font-ui: "Archivo Variable", system-ui, sans-serif;
+  --font-read: "Literata Variable", Georgia, serif;
+  --type-caption: 0.8125rem;
+  --type-label: 0.875rem;
+  --type-body: 0.9375rem;
+  --type-lead: 1.0625rem;
+  --type-title: 1.125rem;
+  --type-heading: 1.5rem;
+  --type-page: 2rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3.5rem;
+  --control-sm: 2.375rem;
+  --control-md: 2.875rem;
+  --control-lg: 3.125rem;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+}
+
+[data-reader-theme="auto"] {
+  --reader-surface: light-dark(#FFFFFF, #16181B);
+  --reader-raised: light-dark(#F3F5F7, #202327);
+  --reader-border: light-dark(#D3D9E1, #31363D);
+  --reader-text: light-dark(#16181B, #D8DBDF);
+  --reader-muted: light-dark(#555C66, #9AA1AB);
+  --reader-link: light-dark(#2B5C94, #8DB4E6);
+}
+
+[data-reader-theme="night"] {
+  color-scheme: dark;
+  --reader-surface: #16181B;
+  --reader-raised: #202327;
+  --reader-border: #31363D;
+  --reader-text: #D8DBDF;
+  --reader-muted: #9AA1AB;
+  --reader-link: #8DB4E6;
+}
+
+[data-reader-theme="black"] {
+  color-scheme: dark;
+  --reader-surface: #000000;
+  --reader-raised: #121417;
+  --reader-border: #2A2E35;
+  --reader-text: #C9CCD0;
+  --reader-muted: #8E949D;
+  --reader-link: #8DB4E6;
+}
+
+[data-reader-theme="mist"] {
+  color-scheme: light;
+  --reader-surface: #DDE3E8;
+  --reader-raised: #EBEFF2;
+  --reader-border: #BDC7D0;
+  --reader-text: #1D252D;
+  --reader-muted: #4F5B66;
+  --reader-link: #1F5087;
+}
+
+[data-reader-theme="sepia"] {
+  color-scheme: light;
+  --reader-surface: #F1E4CB;
+  --reader-raised: #F8EFDD;
+  --reader-border: #D9C6A3;
+  --reader-text: #3A2C1B;
+  --reader-muted: #6E5A41;
+  --reader-link: #7A3E0E;
+}
+
+[data-reader-theme="paper"] {
+  color-scheme: light;
+  --reader-surface: #FFFFFF;
+  --reader-raised: #F3F5F7;
+  --reader-border: #D3D9E1;
+  --reader-text: #16181B;
+  --reader-muted: #555C66;
+  --reader-link: #2B5C94;
+}

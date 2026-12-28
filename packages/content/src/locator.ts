@@ -1,0 +1,140 @@
+import { z } from "zod";
+import type { ContentDocument } from "./schema.ts";
+import { allBlocks, blockText, childBlocks, textBlocks } from "./text.ts";
+
+const QUOTE_LENGTH = 60;
+/** A shorter quote would match in the wrong place. */
+const MIN_QUOTE_LENGTH = 12;
+
+export const locatorSchema = z.object({
+  chapterId: z.string(),
+  contentRevision: z.number().int().nonnegative(),
+  target: z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("block"),
+      blockId: z.string(),
+      charOffset: z.number().int().nonnegative(),
+      /** 0..1, how far down a block without running text, such as a picture. */
+      blockFraction: z.number().min(0).max(1).optional(),
+    }),
+    z.object({
+      type: z.literal("page"),
+      pageId: z.string(),
+      index: z.number().int().nonnegative(),
+    }),
+  ]),
+  /** Text right after the position, used when the block changed. */
+  quote: z.string().optional(),
+  /** 0..1, last resort. */
+  chapterProgress: z.number().min(0).max(1),
+});
+export type Locator = z.infer<typeof locatorSchema>;
+
+export type ResolvedPosition = {
+  blockId: string;
+  charOffset: number;
+  blockFraction?: number;
+  /** `approximate` must be told to the reader. */
+  precision: "exact" | "quote" | "approximate";
+};
+
+type Piece = { id: string; text: string; isText: boolean };
+
+/** Every place a position can point to, in reading order. */
+function pieces(document: ContentDocument): Piece[] {
+  const withText = new Map(textBlocks(document).map((block) => [block.id, blockText(block)]));
+  return allBlocks(document)
+    .filter((block) => withText.has(block.id) || childBlocks(block).length === 0)
+    .map((block) => ({ id: block.id, text: withText.get(block.id) ?? "", isText: withText.has(block.id) }));
+}
+
+const textLength = (list: readonly Piece[]) => list.reduce((sum, piece) => sum + piece.text.length, 0);
+
+export function createLocator(input: {
+  document: ContentDocument;
+  chapterId: string;
+  contentRevision: number;
+  blockId: string;
+  charOffset: number;
+  blockFraction?: number;
+}): Locator {
+  const all = pieces(input.document);
+  const index = all.findIndex((piece) => piece.id === input.blockId);
+  const text = all[index]?.text ?? "";
+  const charOffset = Math.max(0, Math.min(input.charOffset, text.length));
+  const total = textLength(all);
+  const before = textLength(all.slice(0, Math.max(index, 0)));
+  const quote = text.slice(charOffset, charOffset + QUOTE_LENGTH);
+  return {
+    chapterId: input.chapterId,
+    contentRevision: input.contentRevision,
+    target: {
+      type: "block",
+      blockId: input.blockId,
+      charOffset,
+      ...(input.blockFraction === undefined ? {} : { blockFraction: input.blockFraction }),
+    },
+    ...(quote ? { quote } : {}),
+    chapterProgress: total === 0 ? 0 : (before + charOffset) / total,
+  };
+}
+
+function closestIndexOf(text: string, quote: string, near: number): number {
+  let best = -1;
+  for (let i = text.indexOf(quote); i !== -1; i = text.indexOf(quote, i + 1)) {
+    if (best === -1 || Math.abs(i - near) < Math.abs(best - near)) best = i;
+  }
+  return best;
+}
+
+/** Finds a saved position in the current text: same block, then nearby text, then percentage. */
+export function resolveLocator(document: ContentDocument, locator: Locator): ResolvedPosition | null {
+  const all = pieces(document);
+  const blocks = all.filter((piece) => piece.isText);
+  if (blocks.length === 0) return null;
+  const { target, quote } = locator;
+
+  if (target.type === "block") {
+    const block = all.find((candidate) => candidate.id === target.blockId);
+    if (block && !block.isText) {
+      return {
+        blockId: block.id,
+        charOffset: 0,
+        blockFraction: target.blockFraction ?? 0,
+        precision: "exact",
+      };
+    }
+    if (block) {
+      const found = quote ? closestIndexOf(block.text, quote, target.charOffset) : -1;
+      const charOffset = found === -1 ? Math.min(target.charOffset, block.text.length) : found;
+      return { blockId: block.id, charOffset, precision: "exact" };
+    }
+  }
+
+  const total = textLength(blocks);
+  const wanted = locator.chapterProgress * total;
+
+  if (quote && quote.length >= MIN_QUOTE_LENGTH) {
+    let start = 0;
+    let best: { blockId: string; charOffset: number; distance: number } | null = null;
+    for (const block of blocks) {
+      const charOffset = closestIndexOf(block.text, quote, wanted - start);
+      const distance = Math.abs(start + charOffset - wanted);
+      if (charOffset !== -1 && (!best || distance < best.distance)) {
+        best = { blockId: block.id, charOffset, distance };
+      }
+      start += block.text.length;
+    }
+    if (best) return { blockId: best.blockId, charOffset: best.charOffset, precision: "quote" };
+  }
+
+  let start = 0;
+  for (const block of blocks) {
+    if (wanted < start + block.text.length) {
+      return { blockId: block.id, charOffset: Math.floor(wanted - start), precision: "approximate" };
+    }
+    start += block.text.length;
+  }
+  const last = blocks.at(-1)!;
+  return { blockId: last.id, charOffset: last.text.length, precision: "approximate" };
+}

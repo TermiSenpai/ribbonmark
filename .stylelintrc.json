@@ -1,0 +1,13 @@
+{
+  "ignoreFiles": ["packages/ui/src/tokens.css"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "oklch"],
+    "block-no-empty": true,
+    "declaration-block-no-duplicate-properties": [true, { "ignore": ["consecutive-duplicates"] }],
+    "property-no-unknown": true,
+    "unit-no-unknown": true,
+    "no-duplicate-selectors": true
+  }
+}

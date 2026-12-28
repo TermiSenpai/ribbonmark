@@ -1,0 +1,107 @@
+.figure {
+  margin: 0;
+
+  & figcaption {
+    margin-block-start: 0.625rem;
+    color: var(--reader-muted);
+    font-family: var(--font-ui);
+    font-size: max(var(--type-label), 0.74em);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+}
+
+.picture,
+.video,
+.failed {
+  --width: 16;
+  --height: 9;
+
+  display: block;
+  overflow: hidden;
+  inline-size: min(100%, calc(80svh * var(--width) / var(--height)));
+  aspect-ratio: var(--width) / var(--height);
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  background: var(--reader-raised);
+}
+
+.picture {
+  max-inline-size: calc(var(--width) * 1px);
+  cursor: zoom-in;
+
+  /* Without measures there is nothing to reserve: the picture sets its own size. */
+  &:not([style]) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    aspect-ratio: auto;
+  }
+
+  & img {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 80svh;
+    object-fit: contain;
+  }
+}
+
+.audio {
+  display: block;
+  inline-size: 100%;
+}
+
+.failed {
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  max-inline-size: none;
+  min-block-size: 10rem;
+  padding: var(--space-4);
+  border: 1px dashed var(--reader-border);
+  color: var(--reader-muted);
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  line-height: 1.4;
+  text-align: center;
+
+  & button {
+    justify-self: center;
+    min-block-size: var(--control-sm);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--reader-border);
+    border-radius: var(--radius-md);
+    color: var(--reader-text);
+    font-weight: 600;
+  }
+}
+
+.viewer {
+  inline-size: 100vw;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-viewer);
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+}
+
+.close {
+  position: absolute;
+  inset-block-start: max(var(--space-3), env(safe-area-inset-top));
+  inset-inline-end: var(--space-3);
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-image-control);
+  color: var(--color-on-image);
+}

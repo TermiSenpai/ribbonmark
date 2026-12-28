@@ -1,0 +1,143 @@
+import type { ReaderSettings, Warning } from "@app/api-contract";
+import type { ContentDocument, Locator } from "@app/content";
+import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+
+const id = () => text("id").primaryKey();
+const time = (name: string) => integer(name, { mode: "timestamp_ms" });
+const strings = (name: string) => text(name, { mode: "json" }).$type<string[]>().notNull();
+
+export const users = sqliteTable("users", {
+  id: id(),
+  name: text("name").notNull(),
+  createdAt: time("created_at").notNull(),
+});
+
+export const works = sqliteTable("works", {
+  id: id(),
+  title: text("title").notNull(),
+  authors: strings("authors"),
+  language: text("language").notNull(),
+  kind: text("kind").notNull(),
+  readingProfile: text("reading_profile").notNull(),
+  status: text("status").notNull(),
+  synopsis: text("synopsis").notNull(),
+  genres: strings("genres"),
+  tags: strings("tags"),
+  contentWarnings: strings("content_warnings"),
+  coverAssetId: text("cover_asset_id"),
+  createdAt: time("created_at").notNull(),
+});
+
+/** Folders written with other programs. The app reads them and never changes them. */
+export const linkedFolders = sqliteTable("linked_folders", {
+  workId: text("work_id")
+    .primaryKey()
+    .references(() => works.id, { onDelete: "cascade" }),
+  path: text("path").notNull().unique(),
+  available: integer("available", { mode: "boolean" }).notNull(),
+  warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
+});
+
+/** Media already copied from a folder, so that unchanged files are not read again. */
+export const sourceFiles = sqliteTable(
+  "source_files",
+  {
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    size: integer("size").notNull(),
+    modifiedMs: real("modified_ms").notNull(),
+    assetId: text("asset_id")
+      .notNull()
+      .references(() => assets.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.workId, table.path] })],
+);
+
+export const assets = sqliteTable(
+  "assets",
+  {
+    id: id(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    sha256: text("sha256").notNull(),
+    mime: text("mime").notNull(),
+    size: integer("size").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    animated: integer("animated", { mode: "boolean" }).notNull(),
+    createdAt: time("created_at").notNull(),
+  },
+  (table) => [unique("assets_work_content").on(table.workId, table.sha256)],
+);
+
+export const chapters = sqliteTable(
+  "chapters",
+  {
+    id: id(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    number: text("number").notNull(),
+    sort: real("sort").notNull(),
+    title: text("title"),
+    sourceFile: text("source_file"),
+    sourceSize: integer("source_size"),
+    sourceModifiedMs: real("source_modified_ms"),
+    /** Media the file asks for, by path, and the asset found for each one. */
+    sourceMedia: text("source_media", { mode: "json" }).$type<Record<string, string | null>>().notNull(),
+    warnings: text("warnings", { mode: "json" }).$type<Warning[]>().notNull(),
+    revision: integer("revision").notNull(),
+    words: integer("words").notNull(),
+    /** The chapter was already there when the work was added. */
+    initial: integer("initial", { mode: "boolean" }).notNull(),
+    createdAt: time("created_at").notNull(),
+    /** Its file is gone. Hidden, but its text and reading position stay in case it returns. */
+    removedAt: time("removed_at"),
+  },
+  (table) => [index("chapters_by_work").on(table.workId, table.sort)],
+);
+
+/** Never updated: a change in the text adds a row. */
+export const chapterRevisions = sqliteTable(
+  "chapter_revisions",
+  {
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    document: text("document", { mode: "json" }).$type<ContentDocument>().notNull(),
+    createdAt: time("created_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.chapterId, table.revision] })],
+);
+
+export const readingPositions = sqliteTable(
+  "reading_positions",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chapterId: text("chapter_id")
+      .notNull()
+      .references(() => chapters.id, { onDelete: "cascade" }),
+    locator: text("locator", { mode: "json" }).$type<Locator>().notNull(),
+    readAt: time("read_at").notNull(),
+    finishedAt: time("finished_at"),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.chapterId] })],
+);
+
+export const readerSettings = sqliteTable(
+  "reader_settings",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    scope: text("scope").notNull(),
+    values: text("values", { mode: "json" }).$type<ReaderSettings>().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.scope] })],
+);

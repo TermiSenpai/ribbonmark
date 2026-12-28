@@ -1,0 +1,37 @@
+.cover {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.generated {
+  container-type: inline-size;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8cqi;
+  padding: 10%;
+  background: var(--color-mark-blue);
+  color: var(--color-text);
+  font-family: var(--font-read);
+
+  &[data-tone="1"] {
+    background: var(--color-mark-green);
+  }
+
+  &[data-tone="2"] {
+    background: var(--color-mark-yellow);
+  }
+}
+
+.title {
+  font-size: 13cqi;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.authors {
+  font-size: 7cqi;
+}

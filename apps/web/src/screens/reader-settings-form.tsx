@@ -1,0 +1,87 @@
+import { ChipGroup, SelectField, SliderField, StepperField, ThemePicker } from "@app/ui";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { AllSettings, EffectiveSettings, ScopeName } from "../reading/settings.ts";
+import { SIZE } from "../reading/use-reader-settings.ts";
+
+export function ReaderSettingsForm({
+  settings,
+  onChange,
+}: {
+  settings: EffectiveSettings;
+  onChange: (scope: ScopeName, change: AllSettings) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [scope, setScope] = useState<ScopeName>("work");
+  const change = (value: AllSettings) => onChange(scope, value);
+  return (
+    <>
+      <ChipGroup
+        label={t("settings.scope")}
+        value={scope}
+        onChange={setScope}
+        options={[
+          { value: "work", label: t("settings.scopeWork") },
+          { value: "kind", label: t("settings.scopeKind") },
+          { value: "all", label: t("settings.scopeAll") },
+        ]}
+      />
+      <ThemePicker
+        label={t("settings.theme")}
+        value={settings.theme}
+        onChange={(theme) => change({ theme })}
+        options={(["night", "black", "mist", "sepia", "paper"] as const).map((value) => ({
+          value: value as EffectiveSettings["theme"],
+          label: t(`settings.${value}`),
+        }))}
+      />
+      <SelectField
+        label={t("settings.font")}
+        value={settings.font}
+        onChange={(font) => change({ font })}
+        options={[
+          { value: "read", label: "Literata" },
+          { value: "ui", label: "Archivo" },
+        ]}
+      />
+      <SliderField
+        label={t("settings.size")}
+        value={settings.size}
+        valueText={String(settings.size)}
+        min={SIZE.min}
+        max={SIZE.max}
+        step={1}
+        onChange={(size) => change({ size })}
+      />
+      <SliderField
+        label={t("settings.measure")}
+        value={settings.measure}
+        valueText={t("settings.letters", { count: settings.measure })}
+        min={45}
+        max={85}
+        step={1}
+        onChange={(measure) => change({ measure })}
+      />
+      <StepperField
+        label={t("settings.lineHeight")}
+        value={settings.lineHeight}
+        valueText={settings.lineHeight.toLocaleString(i18n.language, { minimumFractionDigits: 1 })}
+        min={1.3}
+        max={2}
+        step={0.1}
+        increaseLabel={t("settings.increase")}
+        decreaseLabel={t("settings.decrease")}
+        onChange={(lineHeight) => change({ lineHeight })}
+      />
+      <ChipGroup
+        label={t("settings.paragraphs")}
+        value={settings.paragraphs}
+        onChange={(paragraphs) => change({ paragraphs })}
+        options={[
+          { value: "spaced", label: t("settings.spaced") },
+          { value: "indented", label: t("settings.indented") },
+        ]}
+      />
+    </>
+  );
+}

@@ -1,0 +1,39 @@
+import { expect, test } from "vitest";
+import { blockText, countWords, documentSchema, textBlocks } from "../src/index.ts";
+import { doc, p } from "./helpers.ts";
+
+test("text of a block joins its inline pieces and turns breaks into newlines", () => {
+  expect(
+    blockText({
+      id: "a",
+      type: "paragraph",
+      content: [
+        { type: "text", text: "Hola, " },
+        { type: "text", text: "Eva", marks: [{ type: "bold" }] },
+        { type: "break" },
+        { type: "footnoteRef", footnoteId: "1" },
+        { type: "text", text: "Fin." },
+      ],
+    }),
+  ).toBe("Hola, Eva\nFin.");
+});
+
+test("text blocks are listed in reading order, inside containers too", () => {
+  const d = doc(
+    p("a", "Uno"),
+    { id: "q", type: "quote", blocks: [p("b", "Dos")] },
+    { id: "l", type: "list", ordered: false, items: [[p("c", "Tres")], [p("d", "Cuatro")]] },
+    { id: "s", type: "sceneBreak" },
+  );
+  expect(textBlocks(d).map((b) => b.id)).toEqual(["a", "b", "c", "d"]);
+});
+
+test("words are counted with Spanish letters and dialogue dashes", () => {
+  expect(countWords(doc(p("a", "—¿Está dentro? —dijo él—. Sí, a las 10:30.")))).toBe(9);
+});
+
+test("a block from a newer version is kept instead of rejected", () => {
+  const raw = { id: "x", type: "hologram", depth: 3 };
+  const parsed = documentSchema.parse({ version: 1, blocks: [raw], footnotes: [] });
+  expect(parsed.blocks[0]).toEqual({ id: "x", type: "unknown", originalType: "hologram", raw });
+});

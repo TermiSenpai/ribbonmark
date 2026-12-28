@@ -1,0 +1,71 @@
+import { cp, readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { startServer, temporaryFolder, writeWork } from "./helpers.ts";
+
+test("health", async () => {
+  const { get } = await startServer();
+  expect(await get("/health")).toEqual({ status: "ok" });
+});
+
+test("errors are codes", async () => {
+  const { request } = await startServer();
+  expect(await request("GET", "/works/nope")).toEqual({ status: 404, body: { error: "notFound" } });
+  expect(await request("GET", "/nope")).toEqual({ status: 404, body: { error: "notFound" } });
+  expect((await request("GET", "/assets/..%2F..%2Fapp.db")).status).toBe(404);
+});
+
+test("another site cannot use the server from the browser", async () => {
+  const { app } = await startServer();
+  const post = (headers: Record<string, string>) =>
+    app.inject({ method: "POST", url: "/api/library/refresh", headers }).then((r) => r.statusCode);
+  expect(await post({ host: "localhost:4300", origin: "http://localhost:4300" })).toBe(200);
+  expect(await post({ host: "localhost:4300", origin: "https://evil.example" })).toBe(403);
+  expect(await post({ host: "evil.example" })).toBe(403);
+  const read = await app.inject({ url: "/api/works", headers: { host: "evil.example" } });
+  expect(read.statusCode).toBe(403);
+});
+
+test("serves the web app, and its routes when the page is reloaded", async () => {
+  const webDir = await temporaryFolder();
+  await writeWork(webDir, { "index.html": "<title>app</title>", "assets/a-1234.js": "1", "mode.js": "2" });
+  const { app } = await startServer({ webDir });
+  for (const url of ["/", "/works/abc/read/def"]) {
+    const page = await app.inject(url);
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain("app");
+    expect(page.headers["cache-control"]).toBe("no-cache");
+    expect(page.headers["content-security-policy"]).toContain("default-src 'self'");
+  }
+  expect((await app.inject("/assets/a-1234.js")).headers["cache-control"]).toContain("immutable");
+  expect((await app.inject("/assets/missing.js")).statusCode).toBe(404);
+  const script = await app.inject("/mode.js");
+  expect(script.body).toBe("2");
+  expect(script.headers["content-type"]).toContain("javascript");
+  expect((await app.inject("/missing.js")).statusCode).toBe(404);
+});
+
+test("nothing is copied when there is nothing to migrate", async () => {
+  const { dataDir, close } = await startServer();
+  await close();
+  await (await startServer({ dataDir })).close();
+  expect(await readdir(join(dataDir, "backups")).catch(() => [])).toEqual([]);
+});
+
+test("the data is copied before it is migrated", async () => {
+  const migrationsFolder = await temporaryFolder();
+  await cp(new URL("../migrations", import.meta.url), migrationsFolder, { recursive: true });
+  const { dataDir, close } = await startServer({ migrationsFolder });
+  await close();
+
+  const journalFile = join(migrationsFolder, "meta/_journal.json");
+  const journal = JSON.parse(await readFile(journalFile, "utf8"));
+  const last = journal.entries.at(-1);
+  journal.entries.push({ ...last, idx: last.idx + 1, when: last.when + 1000, tag: "9999_next" });
+  await writeWork(migrationsFolder, {
+    "9999_next.sql": "ALTER TABLE works ADD extra text;",
+    "meta/_journal.json": JSON.stringify(journal),
+  });
+  await (await startServer({ dataDir, migrationsFolder })).close();
+  expect(await readdir(join(dataDir, "backups"))).toHaveLength(1);
+});

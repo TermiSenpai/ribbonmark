@@ -1,0 +1,229 @@
+.group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-size: var(--type-label);
+  font-weight: 600;
+}
+
+legend.label {
+  margin-block-end: var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.value {
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+}
+
+.hidden,
+.chip input,
+.theme input {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-sm);
+  padding-inline: 0.9375rem;
+  border-radius: 10px;
+  color: var(--color-text-muted);
+  font-size: var(--type-body);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  &:has(:checked) {
+    background: var(--color-surface-pressed);
+    color: var(--color-text);
+  }
+}
+
+.themes {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.theme {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 0.375rem;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  cursor: pointer;
+
+  &:has(:checked) {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  &:has(:checked) .sample {
+    border: 2px solid var(--color-accent);
+  }
+}
+
+.chip:has(:focus-visible),
+.theme:has(:focus-visible) {
+  border-radius: 10px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sample {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  max-inline-size: 3.5rem;
+  block-size: 3rem;
+  border: 1px solid var(--reader-border);
+  border-radius: var(--radius-md);
+  background: var(--reader-surface);
+  color: var(--reader-text);
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.select {
+  position: relative;
+
+  & select {
+    inline-size: 100%;
+    min-block-size: var(--control-md);
+    padding-inline: 0.875rem 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    appearance: none;
+    background: var(--color-surface-raised);
+    font-size: var(--type-body);
+    cursor: pointer;
+  }
+
+  & svg {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.875rem;
+    margin-block: auto;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+}
+
+.range {
+  --fill: var(--color-accent);
+
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 1.5rem;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+
+  &.progress {
+    --fill: var(--color-progress);
+  }
+
+  &::-webkit-slider-runnable-track {
+    block-size: 5px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, var(--fill) var(--filled), var(--color-track) var(--filled));
+  }
+
+  &::-webkit-slider-thumb {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-start: calc((5px - 1.25rem) / 2);
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+    background: var(--color-knob);
+    box-shadow: 0 0 0 1px var(--color-border-strong);
+  }
+
+  &::-moz-range-track {
+    block-size: 5px;
+    border-radius: var(--radius-full);
+    background: var(--color-track);
+  }
+
+  &::-moz-range-progress {
+    block-size: 5px;
+    border-radius: var(--radius-full);
+    background: var(--fill);
+  }
+
+  &::-moz-range-thumb {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-knob);
+    box-shadow: 0 0 0 1px var(--color-border-strong);
+  }
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-pressed);
+
+  & button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: var(--control-md);
+    border-radius: var(--radius-md);
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:disabled {
+      background: none;
+      color: var(--color-text-disabled);
+      cursor: default;
+    }
+  }
+
+  & output {
+    min-inline-size: 2.75rem;
+    font-size: var(--type-body);
+    font-weight: 600;
+    text-align: center;
+  }
+}

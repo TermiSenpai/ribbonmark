@@ -1,0 +1,35 @@
+.home,
+.work {
+  display: grid;
+  gap: 2.75rem;
+  max-inline-size: 84rem;
+}
+
+.lead {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.warnings {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.chapters {
+  max-inline-size: 48rem;
+}
+
+@media (width >= 80rem) {
+  .withSide {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+@media (width < 45rem) {
+  .home,
+  .work {
+    gap: var(--space-6);
+  }
+}

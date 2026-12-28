@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Current state
+
+MVP in development. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position. The status table in the MVP plan says what is missing.
+
+The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
+
+The first milestone is an MVP: home, reader and creating a work, with the reader as the most important and detailed part. Its scope, reader behavior and 20 tasks are in [docs/plans/2026-12-28-mvp-plan.md](docs/plans/2026-12-28-mvp-plan.md) (in Spanish).
+
+The owner's own novel, outside of this repository, is the real test content. Treat it as read-only, never read its `notas/` folder, and never copy its text into this repository.
+
+[docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) covers what comes after the MVP and sets the order of work: phases, phase 0 tasks with their "done when", which screens belong to each phase, and the tool versions already checked together. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
+
+`UI.pen` holds the design: home in light and dark, every other screen in dark only, plus the `Component Library`, `Design Tokens` and `Brand` frames. It is encrypted, so open it only with the Pencil MCP tools. Build new screens from the library components instead of drawing loose shapes. The canvas links to the images in `design/covers/` and `design/art/`, so do not move or rename them.
+
+`design/tokens.json` is the source for colors, type and measures. Each color has a dark value, a light value and its use; `contrast` lists the pairs that must stay readable. The owner chose to define light mode through tokens only, so do not draw light versions of the screens. The variables in `UI.pen` mirror it: change both together.
+
+## Commands
+
+```sh
+pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev
+pnpm read           # reading version on 4300, data in .data/reading (read.cmd does the same)
+pnpm read:update    # run the checks, build, and replace the reading version
+pnpm check          # types, Biome, Stylelint, package boundaries and tests; run it before finishing
+pnpm vitest run packages/content/test/locator.test.ts   # one test file; add -t "name" for one test
+pnpm lint:fix       # format
+pnpm tokens         # regenerate packages/ui/src/tokens.css after editing design/tokens.json
+pnpm db:generate    # new migration after editing apps/server/src/db/schema.ts
+```
+
+- **The reading version belongs to the owner**, who reads their novel in it while the app is developed. Never test in it: opening a chapter there changes their progress. Test in the development version, or in a throwaway server with its own `PORT`, `DATA_DIR` and `LINKED_FOLDERS`.
+- `.env` holds `LINKED_FOLDERS` (absolute paths separated by `;`); see `.env.example`.
+- Packages export TypeScript source with `.ts` import extensions, and Node runs it by stripping types: no enums, parameter properties or namespaces.
+- Look at visual changes in a production build too. It has already broken colors that were right in development.
+
+## What this is
+
+A self-hosted, multi-user web app (PWA) for reading novels with images, GIFs, video and audio. It must work equally well for a 900-chapter series and a single-chapter story, and later cover manga, comics and webtoons. Works enter through file import, a built-in editor, read-only watched folders, and sandboxed source extensions.
+
+## Decided by the owner
+
+- All code is in English: identifiers, comments, commits, translation keys.
+- The UI ships in Spanish (Castilian) first. No user-facing string is hardcoded; English and other languages come from community translations.
+- The repository will be public, under the MIT license for now.
+- The UI has its own design. The owner rejected a close copy of olympuszyz.com, so do not drift back toward it. They like the mobile home layout: keep its organization.
+- Red is the main color, not the whole palette: use it for primary actions, the newest chapter and the active section. Backgrounds stay neutral in light and dark modes, and reading progress is blue. Errors are orange (`danger`) so they do not read as the brand red.
+- The UI is modular and stays untouched when other code changes. Edit it only for new functionality, a visual or accessibility bug, or a design change the owner asks for.
+- The app is called Ribbonmark. Keep the name in a single config file. The logo files are in `design/logo/`, and the `Brand` frame of `UI.pen` holds the same logo as components: change both together.
+
+## Architecture
+
+pnpm monorepo in strict TypeScript: React + Vite in `apps/web`, Fastify + SQLite (Drizzle, FTS5) in `apps/server`, shared code in `packages/`. It ships as one Docker container.
+
+Boundaries that span several packages:
+
+- `packages/content` holds the versioned block schema, sanitizer and locators. It must not depend on React, Node or the database.
+- `packages/reader` renders content and emits position events. It makes no network requests, because both the reader and the editor preview use it.
+- `packages/importers` turns a file into a normalized document plus warnings. Importers never write to the database.
+- The web app reaches the server only through `packages/api-contract`.
+- `packages/ui` is presentational: data and callbacks arrive as props. No requests, routes, business rules or literal user-facing strings.
+- In `apps/web`, connectors fetch data and map it to what a screen expects; screens only arrange `packages/ui` components. An API change is absorbed in the connector, so component props must not mirror API shapes.
+- Colors and measures come only from tokens. Extend a component with a new variant, optional prop or slot rather than changing an existing one.
+
+Model rules that are easy to break:
+
+- **A single-chapter work is a normal work with one chapter**, not a separate type. The UI adapts to the chapter count.
+- **`kind` and `readingProfile` are independent.** `kind` (novel, manga…) is metadata; `readingProfile` (`flow`, `paged`, `strip`, `fixed`) picks the renderer and can be overridden per chapter.
+- **Reading position is a `Locator`**, not a percentage: block id, then nearby quote, then percentage. Block ids must survive edits and re-imports.
+- **Chapter revisions are immutable.** Publishing creates a new revision.
+- **Files in watched folders are never modified.** Editing such a work creates a managed copy.
+- **The server returns error codes, not sentences**, so that the client can translate them.
+- **Library permissions also apply to media files, covers and search results.**
+
+## Extensions policy
+
+The repository must not include, link to, or recommend extensions for unauthorized sources, nor code that bypasses DRM, paywalls or anti-bot systems. Section 4.4 of the spec explains the legal precedent.

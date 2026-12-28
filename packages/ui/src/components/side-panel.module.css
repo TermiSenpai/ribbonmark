@@ -1,0 +1,59 @@
+.panel {
+  position: fixed;
+  z-index: 20;
+  inset: 4rem 0 0 auto;
+  overflow-y: auto;
+  inline-size: 22.5rem;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  overscroll-behavior: contain;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:modal {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-block-size: 75dvh;
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  &::backdrop {
+    overflow: hidden;
+    background: var(--color-scrim);
+    opacity: 0.6;
+  }
+}
+
+.content {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline-end: -0.75rem;
+
+  & h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+}

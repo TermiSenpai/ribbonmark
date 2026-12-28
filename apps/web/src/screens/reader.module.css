@@ -1,0 +1,35 @@
+.reader {
+  min-block-size: 100dvh;
+  background: var(--reader-surface);
+  color: var(--reader-text);
+}
+
+.page {
+  padding: 8rem var(--space-5) 7rem;
+
+  &[data-ready="false"] {
+    visibility: hidden;
+  }
+}
+
+.end {
+  max-inline-size: 42.5rem;
+  margin: var(--space-8) auto 0;
+}
+
+/* Beside the text there is room for the panel, so the text moves over instead of being covered. */
+@media (width >= 64rem) {
+  .withPanel .page {
+    padding-inline-end: calc(22.5rem + var(--space-5));
+  }
+}
+
+@media (width < 45rem) {
+  .page {
+    padding: 6rem 1.375rem 6rem;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+}
