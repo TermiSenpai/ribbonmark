@@ -156,7 +156,9 @@ function checkDatabase(path: string): string[] {
     database.pragma("journal_mode = DELETE");
     const result = database.pragma("quick_check", { simple: true });
     if (result !== "ok") throw new Error(`The copy is damaged: ${String(result)}`);
-    return database.prepare<[], string>("select distinct sha256 from assets").pluck().all();
+    const hasSources = database.prepare("select 1 from sqlite_master where name = 'work_sources'").get();
+    const sources = hasSources ? " union select sha256 from work_sources" : "";
+    return database.prepare<[], string>(`select sha256 from assets${sources}`).pluck().all();
   } finally {
     database.close();
   }

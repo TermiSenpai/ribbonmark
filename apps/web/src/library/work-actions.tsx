@@ -1,15 +1,26 @@
-import { type List, TRASH_DAYS, type WorkSummary } from "@app/api-contract";
-import { Button, Checkbox, Dialog, Menu, type MenuItem, TextField, Toast } from "@app/ui";
+import {
+  type ExportFormat,
+  exportFormats,
+  exportUrl,
+  type List,
+  TRASH_DAYS,
+  type WorkSummary,
+} from "@app/api-contract";
+import { Button, Checkbox, Dialog, ListRows, Menu, type MenuItem, TextField, Toast } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BookmarkPlus,
+  BookOpen,
   CheckCheck,
   CirclePlay,
   CircleX,
   Copy,
+  Download,
   Ellipsis,
+  FolderDown,
   LibraryBig,
+  Package,
   Pause,
   PenLine,
   RotateCcw,
@@ -52,6 +63,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
   const [forgetting, setForgetting] = useState<WorkSummary | null>(null);
   const [removing, setRemoving] = useState<Removable | null>(null);
   const [copying, setCopying] = useState<WorkSummary | null>(null);
+  const [exporting, setExporting] = useState<WorkSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
 
@@ -173,6 +185,12 @@ export function WorkActions({ children }: { children: ReactNode }) {
               },
             ]),
         {
+          id: "export",
+          label: t("export.action"),
+          icon: <Download size={18} aria-hidden />,
+          onSelect: () => setExporting(work),
+        },
+        {
           id: "trash",
           label: t("actions.trash"),
           icon: <Trash2 size={18} aria-hidden />,
@@ -243,6 +261,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
           }
         />
       )}
+      {exporting && <ExportDialog work={exporting} onClose={() => setExporting(null)} />}
       {copying && <CopyDialog work={copying} run={actions.run} onClose={() => setCopying(null)} />}
       {failed && (
         <Toast
@@ -300,6 +319,44 @@ function CopyDialog({ work, run, onClose }: { work: WorkSummary; run: Actions["r
       <form id={form} onSubmit={copy}>
         <TextField label={t("actions.copyName")} maxLength={300} value={title} onChange={setTitle} />
       </form>
+    </Dialog>
+  );
+}
+
+const exportIcons = { epub: BookOpen, markdown: FolderDown, package: Package };
+
+/** Each one is a file that the browser downloads. */
+function ExportDialog({ work, onClose }: { work: WorkSummary; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { title } = work;
+  const fileOf = (format: ExportFormat) =>
+    format === "epub"
+      ? `${title}.epub`
+      : `${format === "package" ? t("export.packageFile", { title }) : title}.zip`;
+  return (
+    <Dialog
+      title={t("export.title", { title: work.title })}
+      text={t("export.text")}
+      onClose={onClose}
+      actions={
+        <Button variant="ghost" onClick={onClose}>
+          {t("actions.close")}
+        </Button>
+      }
+    >
+      <ListRows
+        rows={exportFormats.map((format) => {
+          const Icon = exportIcons[format];
+          return {
+            id: format,
+            icon: <Icon size={20} aria-hidden />,
+            title: t(`export.${format}`),
+            detail: t(`export.${format}Text`),
+            // biome-ignore lint/a11y/useAnchorContent: the row puts its title inside.
+            link: <a href={exportUrl(work.id, format)} download={fileOf(format)} onClick={onClose} />,
+          };
+        })}
+      />
     </Dialog>
   );
 }

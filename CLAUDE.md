@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, scrolling reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -61,7 +61,8 @@ Boundaries that span several packages:
 - `packages/content` holds the versioned block schema, sanitizer and locators. It must not depend on React, Node or the database.
 - `packages/reader` renders content and emits position events. It makes no network requests, because both the reader and the editor preview use it.
 - `packages/editor` edits the same blocks with ProseMirror and shows media with `packages/reader`. It receives how to upload and never talks to the server. The reader does not know the editor exists, and only the writing screens load it.
-- `packages/importers` turns a file into a normalized document plus warnings. Importers never write to the database.
+- `packages/importers` turns a file into a normalized document plus warnings. Importers never write to the database. The server runs them in a child process with a memory limit (`apps/server/src/importing/reader.ts`), because a hostile file can exhaust it.
+- `packages/exporters` writes a work as EPUB, as the Markdown folder that is read back, or as a complete package. What goes out has to come back the same: a new kind of block needs both ways and a test.
 - The web app reaches the server only through `packages/api-contract`.
 - `packages/ui` is presentational: data and callbacks arrive as props. No requests, routes, business rules or literal user-facing strings.
 - In `apps/web`, connectors fetch data and map it to what a screen expects; screens only arrange `packages/ui` components. An API change is absorbed in the connector, so component props must not mirror API shapes.

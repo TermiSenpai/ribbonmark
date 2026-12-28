@@ -20,6 +20,12 @@ export const errorCodes = [
   "draft.conflict",
   "file.unsupported",
   "file.tooLarge",
+  "import.damaged",
+  "import.protected",
+  "import.tooLarge",
+  "import.unsupported",
+  "import.nothing",
+  "import.notReady",
   "server.unexpected",
 ] as const;
 export const errorSchema = z.object({ error: z.enum(errorCodes) });

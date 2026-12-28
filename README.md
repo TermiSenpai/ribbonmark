@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, and has an editor to write your own works with pictures, video and sound. It only answers to the computer it runs on.
+It is in early development. Today it reads works from folders on your computer, remembers the exact line where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It only answers to the computer it runs on.
 
 ## Run it
 
@@ -15,6 +15,12 @@ You need Node 24.11 or later and pnpm 11.
 Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.env.example) explains it.
 
 `pnpm read:update` builds the current code and replaces the version you read in. If it is open, the new one starts the next time you open it. Your progress is kept in `.data/reading`.
+
+## Import and export
+
+"Crear" → "Importar archivos" takes EPUB, DOCX, Markdown, TXT and HTML files, ZIP files with them, or a whole folder. Before anything enters the library you can join, divide, rename or leave out chapters and correct the data. If the work is already there, you can replace it and keep your progress and notes.
+
+The menu of a work exports it as EPUB 3, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
 
 ## Backups
 

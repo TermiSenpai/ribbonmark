@@ -12,6 +12,7 @@ const { app, close } = await createServer({
   backups: true,
   ...(env.BACKUP_DIR ? { backupDir: resolve(env.BACKUP_DIR) } : {}),
   ...(env.WEB_DIR ? { webDir: resolve(env.WEB_DIR) } : {}),
+  ...(env.IMPORT_WORKER ? { importWorker: resolve(env.IMPORT_WORKER) } : {}),
   ...(env.MIGRATIONS_DIR ? { migrationsFolder: resolve(env.MIGRATIONS_DIR) } : {}),
 });
 

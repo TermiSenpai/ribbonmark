@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { ApiError } from "./error.ts";
 import {
+  type ExportFormat,
+  type ImportDetail,
+  type ImportPlan,
+  type ImportSummary,
+  importDetailSchema,
+  importSummarySchema,
+  type ReadText,
+  readTextSchema,
+} from "./imports.ts";
+import {
   type AlbumItem,
   type Annotation,
   type AnnotationInput,
@@ -53,6 +63,14 @@ import {
 } from "./schemas.ts";
 
 export const assetUrl = (assetId: string) => `/api/assets/${encodeURIComponent(assetId)}`;
+
+/** The work as a file to take somewhere else. */
+export const exportUrl = (workId: string, format: ExportFormat) =>
+  `/api/works/${encodeURIComponent(workId)}/export?format=${format}`;
+
+/** Cover that a file brings, before it is in the library. */
+export const importCoverUrl = (importId: string, unit: number) =>
+  `/api/imports/${encodeURIComponent(importId)}/units/${unit}/cover`;
 
 /** First frame of an animation. */
 export const stillUrl = (assetId: string) => `${assetUrl(assetId)}/still`;
@@ -121,6 +139,20 @@ export type ApiClient = {
   restore(type: TrashItem["type"], id: string): Promise<void>;
   deleteForever(type: TrashItem["type"], id: string): Promise<void>;
   emptyTrash(): Promise<void>;
+  /** The last one first. */
+  listImports(): Promise<ImportSummary[]>;
+  getImport(importId: string): Promise<ImportDetail>;
+  createImport(): Promise<{ id: string }>;
+  /** Once all its files have been sent. */
+  readImport(importId: string): Promise<void>;
+  /** Takes out a file that was sent, or a whole folder. */
+  removeImportFile(importId: string, name: string): Promise<void>;
+  getImportText(importId: string, unit: number, chapter: number): Promise<ReadText>;
+  /** Looks for the chapters again, with the text that opens each one. */
+  splitImport(importId: string, unit: number, pattern: string | null): Promise<void>;
+  finishImport(importId: string, plan: ImportPlan): Promise<void>;
+  /** Also stops what is being done. */
+  deleteImport(importId: string): Promise<void>;
   /** Folders of the server, to choose one. Without a path, where to begin. */
   browseFolders(path?: string): Promise<FolderList>;
   previewFolder(path: string): Promise<FolderPreview>;
@@ -248,6 +280,26 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
       z.array(historyEntrySchema).parse(await send("GET", `/chapters/${id(chapterId)}/history`)),
     getHistoryText: async (chapterId, entryId) =>
       historyTextSchema.parse(await send("GET", `/chapters/${id(chapterId)}/history/${id(entryId)}`)),
+    listImports: async () => z.array(importSummarySchema).parse(await send("GET", "/imports")),
+    getImport: async (importId) => importDetailSchema.parse(await send("GET", `/imports/${id(importId)}`)),
+    createImport: async () => created.parse(await send("POST", "/imports")),
+    readImport: async (importId) => {
+      await send("POST", `/imports/${id(importId)}/read`);
+    },
+    removeImportFile: async (importId, name) => {
+      await send("DELETE", `/imports/${id(importId)}/files?name=${encodeURIComponent(name)}`);
+    },
+    getImportText: async (importId, unit, chapter) =>
+      readTextSchema.parse(await send("GET", `/imports/${id(importId)}/units/${unit}/chapters/${chapter}`)),
+    splitImport: async (importId, unit, pattern) => {
+      await send("POST", `/imports/${id(importId)}/units/${unit}/split`, { pattern });
+    },
+    finishImport: async (importId, plan) => {
+      await send("POST", `/imports/${id(importId)}/finish`, plan);
+    },
+    deleteImport: async (importId) => {
+      await send("DELETE", `/imports/${id(importId)}`);
+    },
     listTrash: async () => z.array(trashItemSchema).parse(await send("GET", "/trash")),
     restore: async (type, itemId) => {
       await send("POST", `/trash/${type}/${id(itemId)}/restore`);

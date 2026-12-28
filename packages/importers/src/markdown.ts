@@ -9,14 +9,16 @@ import {
   type Inline,
   type Mark,
   type Media,
+  type Placement,
 } from "@app/content";
-import type { Nodes, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
+import type { Code, Nodes, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import { type ContainerDirective, directiveFromMarkdown } from "mdast-util-directive";
 import { directive } from "micromark-extension-directive";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { type Processor, unified } from "unified";
 import { isGif, isRemote, mediaKind, workPath } from "./media-path.ts";
+import { chapterOf } from "./split.ts";
 import type { ImportWarning } from "./warnings.ts";
 
 export type ParsedChapter = {
@@ -28,27 +30,30 @@ export type ParsedChapter = {
 
 const COLON = 58;
 
-/** Splits a conversation where a line starts with a name in bold. Other line breaks are only spaces. */
-function messages(content: Inline[]): Inline[][] {
+/** The end of a line that the author did not mark as a break. */
+type Line = Inline | { type: "lineEnd" };
+
+/** Splits a conversation where a line starts with a name in bold. Other line ends are only spaces. */
+function messages(content: Line[]): Inline[][] {
   const result: Inline[][] = [[]];
   content.forEach((inline, index) => {
-    if (inline.type !== "break") {
+    if (inline.type !== "break" && inline.type !== "lineEnd") {
       result.at(-1)!.push(inline);
       return;
     }
     const next = content[index + 1];
     const startsMessage = next?.type === "text" && next.marks?.some((mark) => mark.type === "bold");
     if (startsMessage) result.push([]);
-    else result.at(-1)!.push({ type: "text", text: " " });
+    else result.at(-1)!.push(inline.type === "break" ? inline : { type: "text", text: " " });
   });
-  return result.filter((message) => message.length > 0);
+  return result.map(trim).filter((message) => message.length > 0);
 }
 
 /**
  * Raise it when the same file would give a different result than before,
  * so that works already in the library are read again.
  */
-export const IMPORT_VERSION = 1;
+export const IMPORT_VERSION = 2;
 
 /** Who tells the chapter, when its text opens with a heading such as "POV: Name". */
 export function narratorOf({ blocks }: ContentDocument): string | null {
@@ -68,15 +73,41 @@ function containerDirectives(this: Processor) {
   if (!container) throw new Error("The directive extension no longer exposes container blocks");
   const data = this.data();
   data.micromarkExtensions = [...(data.micromarkExtensions ?? []), { flow: { [COLON]: container } }];
-  data.fromMarkdownExtensions = [...(data.fromMarkdownExtensions ?? []), directiveFromMarkdown()];
+  // The transforms turn into links the addresses that were escaped so as not to be one.
+  const others = (data.fromMarkdownExtensions ?? []).flat().map(({ transforms: _, ...rest }) => rest);
+  data.fromMarkdownExtensions = [...others, directiveFromMarkdown()];
 }
 
 const processor = unified().use(remarkParse).use(remarkGfm).use(containerDirectives);
 
 export function parseChapter(source: string): ParsedChapter {
-  const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  const tree = processor.parse(text) as Root;
+  const { text, tree } = parseTree(source);
   return new ChapterBuilder(text).build(tree);
+}
+
+/** A whole work in one file: every heading of the first level opens a chapter. */
+export function parseChapters(source: string): ParsedChapter[] {
+  const { text, tree } = parseTree(source);
+  const isTitle = (node: RootContent) => node.type === "heading" && node.depth === 1;
+  if (tree.children.filter(isTitle).length < 2) return [new ChapterBuilder(text).build(tree)];
+  // The notes are usually at the end of the file, far from the chapter that calls them.
+  const notes = tree.children.filter((node) => node.type === "footnoteDefinition");
+  const parts: RootContent[][] = [];
+  for (const node of tree.children) {
+    if (node.type === "footnoteDefinition") continue;
+    if (isTitle(node) || parts.length === 0) parts.push([]);
+    parts.at(-1)!.push(node);
+  }
+  return parts.map((children) => {
+    const parsed = new ChapterBuilder(text).build({ ...tree, children: [...children, ...notes] });
+    const { blocks, footnotes } = parsed.document;
+    return { ...parsed, document: chapterOf(null, blocks, footnotes).document };
+  });
+}
+
+function parseTree(source: string) {
+  const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  return { text, tree: processor.parse(text) as Root };
 }
 
 class ChapterBuilder {
@@ -121,7 +152,7 @@ class ChapterBuilder {
         return this.paragraph(node);
       case "heading": {
         const level = Math.min(Math.max(node.depth, 2), 4) as 2 | 3 | 4;
-        return [{ id: this.id(), type: "heading", level, content: this.inlines(node.children) }];
+        return [{ id: this.id(), type: "heading", level, content: trim(this.inlines(node.children)) }];
       }
       case "thematicBreak":
         return [{ id: this.id(), type: "sceneBreak" }];
@@ -139,11 +170,16 @@ class ChapterBuilder {
         ];
       case "code":
         return [
-          { id: this.id(), type: "code", text: node.value, ...(node.lang ? { language: node.lang } : {}) },
+          unknownBlock(this.id(), node) ?? {
+            id: this.id(),
+            type: "code",
+            text: node.value,
+            ...(node.lang ? { language: node.lang } : {}),
+          },
         ];
       case "table": {
         const [header = [], ...rows] = node.children.map((row) =>
-          row.children.map((cell) => this.inlines(cell.children)),
+          row.children.map((cell) => trim(this.inlines(cell.children))),
         );
         return [{ id: this.id(), type: "table", header, rows }];
       }
@@ -170,27 +206,30 @@ class ChapterBuilder {
       );
       return items.length > 0 ? [{ id: this.id(), type: "gallery", items }] : [];
     }
-    if (node.name === "wide" || node.name === "plate") {
-      const placement = node.name;
+    if (node.name === "media" || node.name === "wide" || node.name === "plate") {
+      const { credit, spoiler } = node.attributes ?? {};
+      const own = {
+        ...(node.name === "media" ? {} : { placement: node.name as Placement }),
+        ...(credit?.trim() ? { credit: credit.trim() } : {}),
+        ...(spoiler != null && spoiler !== "false" ? { spoiler: true } : {}),
+      };
       return children.flatMap((child) =>
         this.block(child).map((block) =>
-          block.type === "media" ? { ...block, media: { ...block.media, placement } } : block,
+          block.type === "media" ? { ...block, media: { ...block.media, ...own } } : block,
         ),
       );
     }
     if (node.name === "verse") {
       return children.flatMap((child) =>
         child.type === "paragraph"
-          ? [{ id: this.id(), type: "verse", content: this.inlines(child.children, true) } as const]
+          ? [{ id: this.id(), type: "verse", content: this.inlines(child.children, "break") } as const]
           : this.block(child),
       );
     }
     if (node.name === "chat") {
       const blocks = children.flatMap((child) =>
         child.type === "paragraph"
-          ? messages(this.inlines(child.children, true)).map(
-              (content) => ({ id: this.id(), type: "paragraph", content }) as const,
-            )
+          ? this.paragraph(child, (nodes) => messages(this.lines(nodes, "lineEnd")))
           : this.block(child),
       );
       const title = isLabel ? { title: plainText(first.children) } : {};
@@ -213,12 +252,16 @@ class ChapterBuilder {
   }
 
   /** Images are blocks of their own, so one inside a paragraph splits it. */
-  private paragraph(node: Paragraph): Block[] {
+  private paragraph(
+    node: Paragraph,
+    read = (nodes: PhrasingContent[]): Inline[][] => [trim(this.inlines(nodes))],
+  ): Block[] {
     const result: Block[] = [];
     let run: PhrasingContent[] = [];
     const flush = () => {
-      const content = trim(this.inlines(run));
-      if (content.length > 0) result.push({ id: this.id(), type: "paragraph", content });
+      for (const content of read(run)) {
+        if (content.length > 0) result.push({ id: this.id(), type: "paragraph", content });
+      }
       run = [];
     };
     for (const child of node.children) {
@@ -259,8 +302,16 @@ class ChapterBuilder {
     };
   }
 
-  private inlines(nodes: readonly PhrasingContent[], keepLines = false, marks: Mark[] = []): Inline[] {
-    const result: Inline[] = [];
+  private inlines(nodes: readonly PhrasingContent[], lineEnd: "space" | "break" = "space"): Inline[] {
+    return this.lines(nodes, lineEnd) as Inline[];
+  }
+
+  private lines(
+    nodes: readonly PhrasingContent[],
+    lineEnd: "space" | "break" | "lineEnd",
+    marks: Mark[] = [],
+  ): Line[] {
+    const result: Line[] = [];
     const push = (text: string, own: Mark[] = marks) => {
       const previous = result.at(-1);
       if (previous?.type === "text" && JSON.stringify(previous.marks ?? []) === JSON.stringify(own)) {
@@ -270,20 +321,21 @@ class ChapterBuilder {
       }
     };
     const nested = (children: readonly PhrasingContent[], mark?: Mark) => {
-      for (const inline of this.inlines(children, keepLines, mark ? [...marks, mark] : marks)) {
+      for (const inline of this.lines(children, lineEnd, mark ? [...marks, mark] : marks)) {
         if (inline.type === "text") push(inline.text, inline.marks ?? []);
         else result.push(inline);
       }
     };
 
-    for (const node of nodes) {
+    for (let index = 0; index < nodes.length; index++) {
+      const node = nodes[index]!;
       switch (node.type) {
         case "text": {
           const lines = node.value.split("\n");
-          if (!keepLines) push(lines.join(" "));
+          if (lineEnd === "space") push(lines.join(" "));
           else {
-            lines.forEach((line, index) => {
-              if (index > 0) result.push({ type: "break" });
+            lines.forEach((line, position) => {
+              if (position > 0) result.push({ type: lineEnd });
               push(line);
             });
           }
@@ -310,9 +362,19 @@ class ChapterBuilder {
         case "footnoteReference":
           result.push({ type: "footnoteRef", footnoteId: node.identifier });
           break;
-        case "html":
-          push(node.value);
+        case "html": {
+          if (/^<br\s*\/?>$/i.test(node.value)) {
+            result.push({ type: "break" });
+            break;
+          }
+          const tag = markTag(node.value);
+          const end = tag ? closingTag(nodes, index, tag.name) : -1;
+          if (tag && end !== -1) {
+            nested(nodes.slice(index + 1, end), tag.mark);
+            index = end;
+          } else push(node.value);
           break;
+        }
         case "image":
           push(node.alt ?? "");
           break;
@@ -322,6 +384,37 @@ class ChapterBuilder {
       }
     }
     return result;
+  }
+}
+
+/** What Markdown has no sign for is written with the tag that HTML gives it. */
+function markTag(source: string): { name: string; mark: Mark } | null {
+  const [, name = "", lang] = /^<(u|sup|span)(?:\s+lang="([a-z\d-]+)")?\s*>$/i.exec(source) ?? [];
+  if (name === "u") return { name, mark: { type: "underline" } };
+  if (name === "sup") return { name, mark: { type: "superscript" } };
+  return name === "span" && lang ? { name, mark: { type: "language", lang } } : null;
+}
+
+function closingTag(nodes: readonly PhrasingContent[], start: number, name: string): number {
+  let depth = 0;
+  for (let index = start; index < nodes.length; index++) {
+    const node = nodes[index]!;
+    if (node.type !== "html") continue;
+    if (node.value === `</${name}>`) depth--;
+    else if (new RegExp(`^<${name}[\\s>]`).test(node.value)) depth++;
+    if (depth === 0) return index;
+  }
+  return -1;
+}
+
+/** A block of a newer version, exported by an app that did not know it either. */
+function unknownBlock(id: string, { lang, value }: Code): Block | null {
+  if (lang !== "unknown-block") return null;
+  try {
+    const { originalType, raw } = JSON.parse(value) as { originalType?: unknown; raw?: unknown };
+    return typeof originalType === "string" ? { id, type: "unknown", originalType, raw } : null;
+  } catch {
+    return null;
   }
 }
 

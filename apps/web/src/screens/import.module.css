@@ -1,0 +1,259 @@
+.step h1:focus {
+  outline: none;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  & > :only-child {
+    margin-inline-start: auto;
+  }
+}
+
+.field {
+  max-inline-size: 26rem;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rowProgress {
+  inline-size: 8rem;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: 35rem;
+  margin: 12vh auto 0;
+  padding: var(--space-8) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  & h1 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  & p,
+  & ul {
+    color: var(--color-text-muted);
+  }
+
+  & li a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.progress {
+  justify-self: stretch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.tools {
+  position: sticky;
+  z-index: 4;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 3.25rem;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--type-body);
+
+  & > span {
+    display: flex;
+  }
+}
+
+.side,
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.side {
+  position: sticky;
+  inset-block-start: var(--space-5);
+}
+
+.pattern {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.625rem;
+
+  /* Beside the field, whatever is written under it. */
+  & > button {
+    align-self: start;
+    margin-block-start: calc(var(--type-label) * 1.5 + var(--space-2));
+  }
+}
+
+.start {
+  display: grid;
+  gap: var(--space-3);
+  padding: 1.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+
+  & h2 {
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+    font-weight: 600;
+  }
+}
+
+.text {
+  display: grid;
+  overflow-y: auto;
+  gap: var(--space-3);
+  max-block-size: 22rem;
+  font-family: var(--font-read);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  & [data-media] {
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--type-body);
+  }
+}
+
+.warnings {
+  & summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  & ul {
+    display: grid;
+    overflow-y: auto;
+    gap: var(--space-1);
+    max-block-size: 14rem;
+    margin-block-start: var(--space-2);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+}
+
+.paragraphs {
+  display: grid;
+
+  /* Whole, although all of them together do not fit. */
+  grid-auto-rows: max-content;
+  overflow-y: auto;
+  max-block-size: min(60dvh, 32rem);
+  overscroll-behavior: contain;
+
+  & > p,
+  & > label {
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+    min-block-size: 2.75rem;
+    padding: 0.625rem var(--space-3);
+    border-radius: var(--radius-md);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3rem;
+  }
+
+  & > p {
+    color: var(--color-text-muted);
+
+    /* In line with the ones that can be chosen. */
+    &::before {
+      content: "";
+    }
+  }
+
+  & > label {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &:has(:checked) {
+      background: var(--color-surface-pressed);
+    }
+
+    &[data-heading] {
+      font-weight: 700;
+    }
+  }
+
+  & input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--color-accent);
+  }
+
+  & span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (width >= 70rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+@media (width < 45rem) {
+  .footer > :last-child {
+    flex: 1;
+  }
+
+  .rowProgress {
+    inline-size: 4rem;
+  }
+}

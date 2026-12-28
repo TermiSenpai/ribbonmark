@@ -1,8 +1,8 @@
 import { allBlocks, type Block, type ContentDocument, documentSchema, type Inline } from "@app/content";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
+import { arbitraryDocument } from "../../content/test/arbitrary.ts";
 import { fromEditor, toEditor } from "../src/convert.ts";
-import { arbitraryDocument } from "./arbitrary.ts";
 
 const ORDER = ["link", "language", "bold", "italic", "underline", "strike", "superscript", "code"];
 
@@ -53,8 +53,8 @@ const normal = (document: ContentDocument) => ({
     .sort((a, b) => a.id.localeCompare(b.id)),
 });
 
-test("a chapter goes into the editor and comes back the same, with its ids", () => {
-  fc.assert(
+test("a chapter goes into the editor and comes back the same, with its ids", async () => {
+  await fc.assert(
     fc.property(arbitraryDocument, (document) => {
       const node = toEditor(document);
       node.check();

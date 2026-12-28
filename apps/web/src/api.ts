@@ -1,4 +1,4 @@
-import { ApiError, createApiClient, type Preferences } from "@app/api-contract";
+import { ApiError, createApiClient, type ImportSummary, type Preferences } from "@app/api-contract";
 import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { NoteStore } from "./reading/notes.ts";
@@ -16,6 +16,11 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+/** How often something that the server is doing is looked at. */
+export const WORKING_MS = 600;
+export const isWorking = (item: Pick<ImportSummary, "state"> | undefined) =>
+  item?.state === "reading" || item?.state === "saving";
 
 export const queries = {
   works: queryOptions({ queryKey: ["works"], queryFn: api.listWorks }),
@@ -56,6 +61,25 @@ export const queries = {
   folderPreview: (path: string) =>
     queryOptions({ queryKey: ["folder-preview", path], queryFn: () => api.previewFolder(path), gcTime: 0 }),
   watchedFolders: queryOptions({ queryKey: ["watched-folders"], queryFn: api.listWatchedFolders }),
+  imports: queryOptions({
+    queryKey: ["imports"],
+    queryFn: api.listImports,
+    refetchInterval: ({ state }) => (state.data?.some(isWorking) ? WORKING_MS : false),
+  }),
+  import: (id: string) =>
+    queryOptions({
+      queryKey: ["imports", id],
+      queryFn: () => api.getImport(id),
+      refetchInterval: ({ state }) => (isWorking(state.data) ? WORKING_MS : false),
+    }),
+  /** Text of a chapter that is being reviewed. It is another one if its file is divided again. */
+  importText: (id: string, unit: number, chapter: number, source: string) =>
+    queryOptions({
+      queryKey: ["import-text", id, unit, chapter, source],
+      queryFn: () => api.getImportText(id, unit, chapter),
+      staleTime: Infinity,
+      gcTime: 60_000,
+    }),
   readerSettings: queryOptions({
     queryKey: ["reader-settings"],
     queryFn: api.getReaderSettings,
@@ -82,6 +106,7 @@ async function changePreferences(changes: Preferences) {
 
 /** Everything that says what has been read. */
 export const refreshWorks = () => queryClient.invalidateQueries({ queryKey: queries.works.queryKey });
+export const refreshImports = () => queryClient.invalidateQueries({ queryKey: queries.imports.queryKey });
 export const refreshLists = () => queryClient.invalidateQueries({ queryKey: queries.lists.queryKey });
 
 /** Everything that changes when a work is written, published, thrown away or brought back. */
@@ -108,7 +133,7 @@ export function useLibraryRefresh() {
         if (changed && !stopped)
           await queryClient.invalidateQueries({
             predicate: ({ queryKey }) =>
-              !["reader-settings", "preferences", "lists", "history", "folders"].includes(
+              !["reader-settings", "preferences", "lists", "history", "folders", "imports"].includes(
                 String(queryKey[0]),
               ),
           });

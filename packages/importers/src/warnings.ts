@@ -9,6 +9,9 @@ export type ImportWarning = {
     | "media.outsideWork"
     | "media.unknownType"
     | "media.notFound"
+    | "media.unreadable"
+    | "html.embedded"
+    | "epub.fixedLayout"
     | "work.unreadable"
     | "work.invalidField";
   detail?: string;

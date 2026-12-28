@@ -1,0 +1,46 @@
+import { expect, test } from "vitest";
+import { numberChapters } from "../src/index.ts";
+
+test("a title that repeats the number of its chapter loses it", () => {
+  expect(numberChapters(["Capítulo 1: La sal", "Capítulo 2. El faro", "CAPÍTULO III", "4 - Fin"])).toEqual({
+    first: 1,
+    titles: ["La sal", "El faro", null, "Fin"],
+  });
+  expect(numberChapters(["Chapter 1", "Chapter 2"])).toEqual({ first: 1, titles: [null, null] });
+});
+
+test("a prologue before the first chapter is the 0", () => {
+  expect(numberChapters(["Prólogo", "Capítulo 1: La sal", "Capítulo 2: El faro", "Epílogo"])).toEqual({
+    first: 0,
+    titles: ["Prólogo", "La sal", "El faro", "Epílogo"],
+  });
+});
+
+test("when the numbers do not follow the order, the titles stay as they are", () => {
+  const interlude = ["Capítulo 1: La sal", "Interludio", "Capítulo 2: El faro"];
+  expect(numberChapters(interlude)).toEqual({ first: 1, titles: interlude });
+  const front = ["Dedicatoria", "Prólogo", "Capítulo 1: La sal", "Capítulo 2: El faro"];
+  expect(numberChapters(front)).toEqual({ first: 1, titles: front });
+});
+
+test("numbers that are part of a title are not touched", () => {
+  for (const titles of [
+    ["1984"],
+    ["1. La sal"],
+    ["2 hermanas", "3 amigos"],
+    ["Mil", null],
+    ["Vi el mar"],
+    [],
+  ]) {
+    expect(numberChapters(titles)).toEqual({ first: 1, titles });
+  }
+  expect(numberChapters(["Capítulo 1: La sal"])).toEqual({ first: 1, titles: ["La sal"] });
+});
+
+test("in a work that already has chapters, the numbers go on from the last one", () => {
+  expect(numberChapters(["Capítulo 13: La sal", "Capítulo 14"], 13)).toEqual({
+    first: 13,
+    titles: ["La sal", null],
+  });
+  expect(numberChapters(["Capítulo 1: La sal"], 13)).toEqual({ first: 13, titles: ["Capítulo 1: La sal"] });
+});

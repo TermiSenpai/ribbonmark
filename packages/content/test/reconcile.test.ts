@@ -75,9 +75,9 @@ test("blocks inside containers keep their ids", () => {
   expect(ids(reconcileIds(before, after, counter()))).toEqual(["q", "in1", "in2"]);
 });
 
-test("ids are always unique, whatever the edit", () => {
+test("ids are always unique, whatever the edit", async () => {
   const line = fc.constantFrom(A, B, C, "—Sí.", "—No.", "Y subió.", `${A} ${B}`);
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(line, { maxLength: 14 }), fc.array(line, { maxLength: 14 }), (before, after) => {
       const result = run(before, after);
       expect(result).toHaveLength(after.length);

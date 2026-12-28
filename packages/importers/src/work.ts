@@ -47,18 +47,22 @@ const defaults = (): WorkMetadata => ({
 });
 
 export function parseWork(source: string): { work: WorkMetadata; warnings: ImportWarning[] } {
-  const work = defaults();
+  const unreadable = { work: defaults(), warnings: [{ code: "work.unreadable" } as const] };
   let raw: unknown;
   try {
     raw = parse(source);
   } catch {
-    return { work, warnings: [{ code: "work.unreadable" }] };
+    return unreadable;
   }
-  if (raw === null || raw === undefined) return { work, warnings: [] };
-  if (typeof raw !== "object" || Array.isArray(raw)) {
-    return { work, warnings: [{ code: "work.unreadable" }] };
-  }
+  if (raw !== null && raw !== undefined && (typeof raw !== "object" || Array.isArray(raw))) return unreadable;
+  const { work, warnings } = readFields(raw ?? {});
+  return { work: { ...defaults(), ...work }, warnings };
+}
 
+/** The data that are there and can be understood. */
+export function readFields(raw: unknown): { work: Partial<WorkMetadata>; warnings: ImportWarning[] } {
+  const work: Partial<WorkMetadata> = {};
+  if (typeof raw !== "object" || raw === null) return { work, warnings: [] };
   const fields = raw as Record<string, unknown>;
   const warnings: ImportWarning[] = [];
   const read = <T>(name: string, convert: (value: unknown) => T | undefined, apply: (value: T) => void) => {

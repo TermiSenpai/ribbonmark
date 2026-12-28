@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { useLibraryRefresh } from "./api.ts";
 import { readSearch } from "./connectors/catalogue.ts";
+import { type StepId, stepIds } from "./importing/steps.ts";
 import { type ReadTarget, readTarget } from "./reading/target.ts";
 import { CreateScreen } from "./screens/create.tsx";
 import { CreateFolderScreen } from "./screens/create-folder.tsx";
@@ -88,6 +89,24 @@ const createFolder = createRoute({
   },
 });
 // What is only for those who write is not sent to those who read.
+const Import = lazyRouteComponent(() => import("./screens/import.tsx"), "ImportScreen");
+const importNew = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/import",
+  component: () => <Import />,
+});
+const importOpen = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/import/$importId",
+  validateSearch: ({ step }: Record<string, unknown>): { step?: StepId } => {
+    const known = stepIds.find((id) => id === step);
+    return known ? { step: known } : {};
+  },
+  component: function ImportOpen() {
+    const { importId } = importOpen.useParams();
+    return <Import key={importId} importId={importId} step={importOpen.useSearch().step} />;
+  },
+});
 const WorkForm = lazyRouteComponent(() => import("./screens/create-work.tsx"), "CreateWorkScreen");
 const Write = lazyRouteComponent(() => import("./screens/write.tsx"), "WriteScreen");
 const KeepWriting = lazyRouteComponent(() => import("./screens/write.tsx"), "KeepWriting");
@@ -159,6 +178,8 @@ export const router = createRouter({
       notes,
       create,
       createFolder,
+      importNew,
+      importOpen,
       createWork,
       trash,
       work.addChildren([...workTabs]),

@@ -62,7 +62,8 @@ export function textBlocks(document: ContentDocument): TextBlock[] {
 }
 
 export function documentMedia(document: ContentDocument): Media[] {
-  const blocks = [...allBlocks(document), ...document.footnotes.flatMap((note) => note.blocks)];
+  const notes = document.footnotes.flatMap(({ blocks }) => allBlocks({ ...document, blocks }));
+  const blocks = [...allBlocks(document), ...notes];
   return blocks.flatMap((block) =>
     block.type === "media" ? [block.media] : block.type === "gallery" ? block.items : [],
   );

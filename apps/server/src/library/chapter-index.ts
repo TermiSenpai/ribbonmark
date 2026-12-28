@@ -8,7 +8,7 @@ import {
   type Media,
   textBlocks,
 } from "@app/content";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import type { Db, Transaction } from "../db/database.ts";
 import { assets, chapterMedia, chapterRevisions, chapters, searchBlocks } from "../db/schema.ts";
 
@@ -67,30 +67,56 @@ const describe = (item: Media) => ({
 const kindOf = (item: Media): AlbumItem["kind"] =>
   item.kind === "image" && item.animated ? "animation" : item.kind;
 
-/** Chapters read by a version of the app that did not index them. */
+/** Writing to disk takes longer than indexing: a few chapters go at once. */
+const TOGETHER = 10;
+
+/** Chapters read by a version of the app that did not index them, or saved right before stopping. */
 export function indexPending(db: Db) {
-  const pending = db
+  const pending = pendingChapters(db);
+  for (let start = 0; start < pending.length; start += TOGETHER) {
+    indexAgain(db, pending.slice(start, start + TOGETHER));
+  }
+}
+
+/** The ones of a work that was just saved, letting the server attend others between them. */
+export async function indexWork(db: Db, workId: string, signal: AbortSignal) {
+  const pending = pendingChapters(db, workId);
+  for (let start = 0; start < pending.length; start += TOGETHER) {
+    signal.throwIfAborted();
+    indexAgain(db, pending.slice(start, start + TOGETHER));
+    await new Promise(setImmediate);
+  }
+}
+
+const pendingChapters = (db: Db, workId?: string): string[] =>
+  db
     .select({ id: chapters.id })
     .from(chapters)
-    .where(gt(chapters.revision, chapters.indexedRevision))
-    .all();
-  for (const { id } of pending) {
-    db.transaction((tx) => {
-      const row = tx
-        .select({
-          id: chapters.id,
-          title: chapters.title,
-          revision: chapters.revision,
-          document: chapterRevisions.document,
-        })
-        .from(chapters)
-        .innerJoin(
-          chapterRevisions,
-          and(eq(chapterRevisions.chapterId, chapters.id), eq(chapterRevisions.revision, chapters.revision)),
-        )
-        .where(eq(chapters.id, id))
-        .get();
-      if (row) indexChapter(tx, row);
-    });
-  }
+    .where(
+      and(
+        gt(chapters.revision, chapters.indexedRevision),
+        workId === undefined ? undefined : eq(chapters.workId, workId),
+      ),
+    )
+    .all()
+    .map(({ id }) => id);
+
+function indexAgain(db: Db, chapterIds: readonly string[]) {
+  db.transaction((tx) => {
+    const rows = tx
+      .select({
+        id: chapters.id,
+        title: chapters.title,
+        revision: chapters.revision,
+        document: chapterRevisions.document,
+      })
+      .from(chapters)
+      .innerJoin(
+        chapterRevisions,
+        and(eq(chapterRevisions.chapterId, chapters.id), eq(chapterRevisions.revision, chapters.revision)),
+      )
+      .where(inArray(chapters.id, [...chapterIds]))
+      .all();
+    for (const row of rows) indexChapter(tx, row);
+  });
 }

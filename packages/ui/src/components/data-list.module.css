@@ -132,3 +132,14 @@
     flex: 1;
   }
 }
+
+@media (width < 45rem) {
+  /* What is chosen in a row does not fit beside its text. */
+  .rows > li:has(.aside select) {
+    flex-wrap: wrap;
+  }
+
+  .aside:has(select) {
+    flex: 1 0 100%;
+  }
+}

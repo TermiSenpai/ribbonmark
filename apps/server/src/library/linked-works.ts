@@ -1,11 +1,11 @@
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { FolderPreview, Warning, WatchedFolder } from "@app/api-contract";
 import {
-  allBlocks,
   type ContentDocument,
   countWords,
   documentMedia,
   type Media,
+  mapMedia,
   reconcileIds,
 } from "@app/content";
 import {
@@ -441,39 +441,31 @@ function pairWithRows(files: ChapterFile[], rows: ChapterRow[]) {
 }
 
 function withAssets(document: ContentDocument, media: MediaByPath): ContentDocument {
-  const copy = structuredClone(document);
-  const replace = (item: Media) => {
-    if (item.kind === "video") addCompanions(item, media);
+  return mapMedia(document, (item) => {
     const asset = media.get(item.src);
-    if (!asset) return;
-    item.src = asset.id;
-    if (item.kind === "image" && asset.width && asset.height) {
-      item.width = asset.width;
-      item.height = asset.height;
-      if (asset.animated) item.animated = true;
-      else delete item.animated;
+    if (item.kind === "video") {
+      const video = withCompanions(item, media);
+      return asset ? { ...video, src: asset.id } : video;
     }
-  };
-  const blocks = [...allBlocks(copy), ...copy.footnotes.flatMap((note) => note.blocks)];
-  for (const block of blocks) {
-    if (block.type === "media") replace(block.media);
-    else if (block.type === "gallery") block.items.forEach(replace);
-  }
-  return copy;
+    if (!asset) return item;
+    if (item.kind === "audio" || !asset.width || !asset.height) return { ...item, src: asset.id };
+    const { animated: _, ...rest } = item;
+    const size = { width: asset.width, height: asset.height };
+    return { ...rest, src: asset.id, ...size, ...(asset.animated ? { animated: true } : {}) };
+  });
 }
 
-function addCompanions(video: Extract<Media, { kind: "video" }>, media: MediaByPath) {
+function withCompanions(video: Extract<Media, { kind: "video" }>, media: MediaByPath) {
   const companions = videoCompanions(video.src);
   const poster = companions.posters.map((path) => media.get(path)).find((asset) => asset != null);
   const captions = media.get(companions.captions);
-  if (captions) video.captions = captions.id;
-  if (!poster) return;
-  video.poster = poster.id;
-  // Without tools to open videos, its still is what tells how much space to keep.
-  if (poster.width && poster.height) {
-    video.width = poster.width;
-    video.height = poster.height;
-  }
+  return {
+    ...video,
+    ...(captions ? { captions: captions.id } : {}),
+    ...(poster ? { poster: poster.id } : {}),
+    // Without tools to open videos, its still is what tells how much space to keep.
+    ...(poster?.width && poster.height ? { width: poster.width, height: poster.height } : {}),
+  };
 }
 
 const sameValues = (next: object, current: object) =>

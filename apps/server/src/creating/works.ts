@@ -31,6 +31,12 @@ export function ownChapter(db: Reader, chapterId: string) {
   return chapter;
 }
 
+/** What came from a file is only read, until someone writes in it. */
+const writtenHere = sql`exists (
+  select 1 from chapters o where o.work_id = w.id and (
+    exists (select 1 from drafts where chapter_id = o.id)
+    or exists (select 1 from chapter_snapshots where chapter_id = o.id)))`;
+
 /** The works written here, the last one written first. */
 export function listCreations(db: Db): Creation[] {
   const rows = db.all<Omit<Creation, "authors" | "updatedAt"> & { authors: string; updatedAt: number }>(sql`
@@ -47,6 +53,7 @@ export function listCreations(db: Db): Creation[] {
     left join chapters c on c.work_id = w.id and c.removed_at is null
     left join drafts d on d.chapter_id = c.id
     where w.removed_at is null and not exists (select 1 from linked_folders f where f.work_id = w.id)
+      and (not exists (select 1 from work_sources s where s.work_id = w.id) or ${writtenHere})
     group by w.id order by updatedAt desc, w.id desc`);
   return rows.map((row) => ({
     ...row,
@@ -198,7 +205,7 @@ export function restoreChapter(tx: Transaction, chapterId: string) {
 
 type Place = { id: string; sort: number };
 
-const chaptersInOrder = (tx: Transaction, workId: string): Place[] =>
+export const chaptersInOrder = (tx: Transaction, workId: string): Place[] =>
   tx
     .select({ id: chapters.id, sort: chapters.sort })
     .from(chapters)
@@ -209,7 +216,7 @@ const chaptersInOrder = (tx: Transaction, workId: string): Place[] =>
 /** A work whose first chapter is the 0 has a prologue, and goes on having it. */
 const firstNumber = (current: Place[]) => (current[0]?.sort === 0 ? 0 : 1);
 
-function renumber(tx: Transaction, chapterIds: string[], first: number) {
+export function renumber(tx: Transaction, chapterIds: string[], first: number) {
   chapterIds.forEach((id, index) => {
     const sort = Math.floor(first) + index;
     tx.update(chapters)

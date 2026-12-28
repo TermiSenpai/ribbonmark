@@ -1,29 +1,22 @@
 import type { Manuscript } from "@app/api-contract";
 import { ApiError } from "@app/api-contract";
 import { uploadAsset } from "@app/api-contract/upload";
-import { workKinds, workStatuses } from "@app/content";
 import { accepts, pickFiles } from "@app/editor";
-import { Button, ButtonLink, Cover, PageHeader, SelectField, TextAreaField, TextField, Toast } from "@app/ui";
+import { Button, ButtonLink, Cover, PageHeader, Toast } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ImageUp } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, queries, refreshCreations } from "../api.ts";
-import {
-  type FormProblem,
-  formOf,
-  languageOptions,
-  readForm,
-  type WorkForm,
-} from "../connectors/creations.ts";
+import { type FormProblem, formOf, readForm, type WorkForm } from "../connectors/creations.ts";
 import { coverOf } from "../connectors/library.ts";
-import { kindText, statusText } from "../i18n.ts";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { checkSize } from "../writing/file-limits.ts";
 import styles from "./create-work.module.css";
 import { Problem, problemCode } from "./problem.tsx";
 import screens from "./screens.module.css";
+import { WorkFieldset } from "./work-fieldset.tsx";
 
 export function CreateWorkScreen({ workId }: { workId: string }) {
   const { data, error, refetch } = useQuery(queries.manuscript(workId));
@@ -40,7 +33,6 @@ function WorkFields({ manuscript }: { manuscript: Manuscript }) {
   const [form, setForm] = useState<WorkForm>(() => formOf(work, i18n.language));
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [isBusy, setBusy] = useState(false);
-  const { language } = i18n;
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -60,12 +52,6 @@ function WorkFields({ manuscript }: { manuscript: Manuscript }) {
     setForm((before) => ({ ...before, [name]: value }));
     setProblems((before) => before.filter((problem) => problem !== name));
   };
-  const field = (name: Exclude<keyof WorkForm, "kind" | "status" | "synopsis" | "contentWarnings">) => ({
-    label: t(`workForm.${name === "title" ? "workTitle" : name}`),
-    value: form[name],
-    autoComplete: "off",
-    onChange: (value: string) => set(name, value),
-  });
 
   return (
     <div className={screens.page}>
@@ -77,68 +63,7 @@ function WorkFields({ manuscript }: { manuscript: Manuscript }) {
       <div className={styles.columns}>
         <CoverField manuscript={manuscript} />
         <form className={styles.form} onSubmit={save} noValidate>
-          <div className={styles.pair}>
-            <TextField
-              {...field("title")}
-              required
-              maxLength={300}
-              error={problems.includes("title") ? t("workForm.needsTitle") : undefined}
-            />
-            <TextField {...field("originalTitle")} maxLength={300} />
-          </div>
-          <TextField {...field("authors")} hint={t("workForm.commas")} />
-          <TextAreaField
-            label={t("workForm.synopsis")}
-            maxLength={10_000}
-            lang={form.language}
-            value={form.synopsis}
-            onChange={(value) => set("synopsis", value)}
-          />
-          <div className={styles.three}>
-            <SelectField
-              label={t("workForm.kind")}
-              value={form.kind}
-              options={workKinds.map((value) => ({ value, label: kindText(t, value) }))}
-              onChange={(value) => set("kind", value)}
-            />
-            <SelectField
-              label={t("workForm.status")}
-              value={form.status}
-              options={workStatuses.map((value) => ({ value, label: statusText(t, value) }))}
-              onChange={(value) => set("status", value)}
-            />
-            <SelectField
-              label={t("workForm.language")}
-              value={form.language}
-              options={languageOptions(language, form.language)}
-              onChange={(value) => set("language", value)}
-            />
-          </div>
-          <div className={styles.pair}>
-            <TextField {...field("genres")} hint={t("workForm.commas")} />
-            <TextField {...field("tags")} hint={t("workForm.commas")} />
-          </div>
-          <div className={styles.four}>
-            <TextField {...field("series")} maxLength={300} />
-            <TextField
-              {...field("seriesNumber")}
-              inputMode="decimal"
-              error={problems.includes("seriesNumber") ? t("workForm.needsNumber") : undefined}
-            />
-            <TextField
-              {...field("year")}
-              inputMode="numeric"
-              error={problems.includes("year") ? t("workForm.needsNumber") : undefined}
-            />
-            <TextField {...field("ageRating")} maxLength={300} />
-          </div>
-          <TextAreaField
-            label={t("workForm.warnings")}
-            hint={t("workForm.warningsHint")}
-            rows={1}
-            value={form.contentWarnings}
-            onChange={(value) => set("contentWarnings", value)}
-          />
+          <WorkFieldset form={form} problems={problems} onChange={set} />
           <div className={styles.actions}>
             <Button type="submit" variant="primary" disabled={isBusy}>
               {t("workForm.save")}

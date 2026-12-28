@@ -43,10 +43,16 @@ async function build(step: (args: string[], cwd?: string) => Promise<void>) {
     `${root}/apps/web`,
   );
   // Dependencies stay in node_modules; everything written here goes into one file.
-  await step(
-    [vite, "build", "--logLevel", "warn", "--ssr", "src/main.ts", "--outDir", `${next}/server`],
-    `${root}/apps/server`,
-  );
+  // The reading of imported files runs in another process, so it is a program of its own.
+  for (const [entry, folder] of [
+    ["src/main.ts", "server"],
+    ["src/importing/worker.ts", "import"],
+  ]) {
+    await step(
+      [vite, "build", "--logLevel", "warn", "--ssr", entry!, "--outDir", `${next}/${folder}`],
+      `${root}/apps/server`,
+    );
+  }
   await cp(`${root}/apps/server/migrations`, `${next}/migrations`, { recursive: true });
   await rm(prepared, { recursive: true, force: true });
   await rename(next, prepared);
@@ -79,6 +85,7 @@ async function open() {
       DATA_DIR: `${root}/.data/reading`,
       WEB_DIR: `${release}/web`,
       MIGRATIONS_DIR: `${release}/migrations`,
+      IMPORT_WORKER: `${release}/import/worker.js`,
     },
   });
   process.on("SIGINT", () => child.kill());

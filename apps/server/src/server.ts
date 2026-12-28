@@ -11,6 +11,8 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import { openDatabase } from "./db/database.ts";
+import { Imports } from "./importing/imports.ts";
+import type { ReaderLimits } from "./importing/reader.ts";
 import { AssetStore } from "./library/asset-store.ts";
 import { indexPending } from "./library/chapter-index.ts";
 import { LinkedWorks } from "./library/linked-works.ts";
@@ -32,6 +34,9 @@ export type ServerOptions = {
   backupDir?: string;
   /** Bytes of the largest file that can be sent. */
   maxUpload?: number;
+  /** Program that reads what is imported. A finished build has it in a file of its own. */
+  importWorker?: string;
+  importLimits?: Partial<ReaderLimits>;
   log?: boolean;
 };
 
@@ -60,9 +65,20 @@ export async function createServer(options: ServerOptions) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   app.removeContentTypeParser("text/plain");
+  const maxUpload = options.maxUpload ?? MAX_FILE_BYTES;
+  const imports = new Imports({
+    db,
+    store,
+    dataDir: options.dataDir,
+    maxUpload,
+    workerFile: options.importWorker,
+    limits: options.importLimits,
+    onError: (error, id) => app.log.error(error, `import ${id}`),
+  });
   let maintenance: Maintenance | undefined;
   app.addHook("onClose", async () => {
     await maintenance?.stop();
+    await imports.close();
     sqlite.close();
   });
 
@@ -93,8 +109,9 @@ export async function createServer(options: ServerOptions) {
     db,
     store,
     linkedWorks,
+    imports,
     userId: localUserId(db),
-    maxUpload: options.maxUpload ?? MAX_FILE_BYTES,
+    maxUpload,
   });
 
   const { webDir } = options;
@@ -127,12 +144,14 @@ export async function createServer(options: ServerOptions) {
     await linkedWorks.link(folder).catch((error: Error) => app.log.warn({ folder }, error.message));
   }
   await linkedWorks.refresh();
+  await imports.resume();
   await app.ready();
   if (options.backups) {
     maintenance = new Maintenance({
       db,
       sqlite,
       store,
+      imports,
       backups: options.backupDir ?? join(options.dataDir, "backups"),
       onError: (error, task) => app.log.error(error, task),
     });

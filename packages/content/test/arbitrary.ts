@@ -1,6 +1,6 @@
-import type { Block, ContentDocument, Inline, Mark, Media } from "@app/content";
-import { CONTENT_VERSION, calloutKinds } from "@app/content";
 import * as fc from "fast-check";
+import type { Block, ContentDocument, Inline, Mark, Media } from "../src/index.ts";
+import { CONTENT_VERSION, calloutKinds } from "../src/index.ts";
 
 const text = fc
   .string({ minLength: 1, maxLength: 12, unit: "grapheme" })

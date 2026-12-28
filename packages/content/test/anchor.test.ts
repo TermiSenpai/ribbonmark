@@ -189,7 +189,7 @@ describe("after the author changes the text", () => {
   });
 });
 
-test("any split, join or move of paragraphs keeps the text of the note", () => {
+test("any split, join or move of paragraphs keeps the text of the note", async () => {
   const word = fc.stringMatching(/^[a-zñáé]{3,9}$/);
   const sentence = fc
     .uniqueArray(word, { minLength: 8, maxLength: 20 })
@@ -199,7 +199,7 @@ test("any split, join or move of paragraphs keeps the text of the note", () => {
     at: fc.nat(),
     to: fc.nat(),
   });
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.uniqueArray(sentence, { minLength: 2, maxLength: 8 }),
       fc.nat(),

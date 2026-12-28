@@ -1,6 +1,11 @@
 import type {
   AlbumItem,
   AnnotationInput,
+  ErrorCode,
+  ImportFormat,
+  ImportPlan,
+  ImportState,
+  ImportSummary,
   ManualState,
   Preferences,
   ReaderSettings,
@@ -328,3 +333,55 @@ export const preferences = sqliteTable("preferences", {
     .references(() => users.id, { onDelete: "cascade" }),
   values: text("values", { mode: "json" }).$type<Preferences>().notNull(),
 });
+
+/** Files on their way to the library. What was read of them waits in a folder of its own until it is saved. */
+export const imports = sqliteTable("imports", {
+  id: id(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  state: text("state").$type<ImportState>().notNull(),
+  progress: real("progress").notNull().default(0),
+  error: text("error").$type<ErrorCode>(),
+  chapters: integer("chapters").notNull().default(0),
+  /** What was decided, to go on with it if the server stops. */
+  plan: text("plan", { mode: "json" }).$type<ImportPlan>(),
+  works: text("works", { mode: "json" }).$type<ImportSummary["works"]>().notNull(),
+  createdAt: time("created_at").notNull(),
+  updatedAt: time("updated_at").notNull(),
+});
+
+export const importFiles = sqliteTable(
+  "import_files",
+  {
+    importId: text("import_id")
+      .notNull()
+      .references(() => imports.id, { onDelete: "cascade" }),
+    /** Also the name that it has in the folder of the import. */
+    position: integer("position").notNull(),
+    /** With its folders, when a whole folder was sent. */
+    name: text("name").notNull(),
+    size: integer("size").notNull(),
+    sha256: text("sha256").notNull(),
+    /** A picture chosen as cover, not something to read. */
+    isCover: integer("is_cover", { mode: "boolean" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.importId, table.position] })],
+);
+
+/** Files that a work came from, as they were. They are kept with the media. */
+export const workSources = sqliteTable(
+  "work_sources",
+  {
+    id: id(),
+    workId: text("work_id")
+      .notNull()
+      .references(() => works.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    format: text("format").$type<ImportFormat>().notNull(),
+    sha256: text("sha256").notNull(),
+    size: integer("size").notNull(),
+    createdAt: time("created_at").notNull(),
+  },
+  (table) => [index("work_sources_by_work").on(table.workId), index("work_sources_by_file").on(table.sha256)],
+);

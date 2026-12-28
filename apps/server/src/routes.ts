@@ -1,4 +1,4 @@
-import type { Readable } from "node:stream";
+import { Readable } from "node:stream";
 import {
   albumItemSchema,
   annotationInputSchema,
@@ -10,15 +10,20 @@ import {
   draftSchema,
   type ErrorCode,
   errorSchema,
+  exportFormats,
   folderInputSchema,
   folderListSchema,
   folderPreviewSchema,
   historyEntrySchema,
   historyTextSchema,
   imageWidths,
+  importDetailSchema,
+  importPlanSchema,
+  importSummarySchema,
   listInputSchema,
   listSchema,
   listWorksInputSchema,
+  MAX_FILE_NAME,
   manuscriptSchema,
   newWorkSchema,
   positionInputSchema,
@@ -26,9 +31,11 @@ import {
   readChaptersInputSchema,
   readerSettingsByScopeSchema,
   readerSettingsSchema,
+  readTextSchema,
   refreshResultSchema,
   searchResultSchema,
   settingsScopeSchema,
+  splitInputSchema,
   trashItemSchema,
   uploadedFileSchema,
   watchedFolderSchema,
@@ -65,6 +72,8 @@ import {
   saveWorkData,
 } from "./creating/works.ts";
 import type { Db } from "./db/database.ts";
+import { exportedFile } from "./exporting.ts";
+import type { Imports } from "./importing/imports.ts";
 import type { AssetStore } from "./library/asset-store.ts";
 import { browseFolders } from "./library/browse.ts";
 import type { LinkedWorks } from "./library/linked-works.ts";
@@ -87,6 +96,7 @@ export type Services = {
   db: Db;
   store: AssetStore;
   linkedWorks: LinkedWorks;
+  imports: Imports;
   userId: string;
   maxUpload: number;
 };
@@ -101,7 +111,7 @@ const byId = z.object({ id: z.string() });
 const failure = (error: ErrorCode) => ({ error });
 
 export async function apiRoutes(instance: FastifyInstance, services: Services) {
-  const { db, store, linkedWorks, userId, maxUpload } = services;
+  const { db, store, linkedWorks, imports, userId, maxUpload } = services;
   const app = instance.withTypeProvider<ZodTypeProvider>();
   const errors = { 400: errorSchema, 404: errorSchema };
 
@@ -481,6 +491,110 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       if (!body) throw new Refusal("file.unsupported");
       return store.receive(params.id, body as Readable, maxUpload);
     },
+  );
+
+  app.get(
+    "/works/:id/export",
+    { schema: { params: byId, querystring: z.object({ format: z.enum(exportFormats) }) } },
+    async ({ params, query }, reply) =>
+      reply
+        .type(query.format === "epub" ? "application/epub+zip" : "application/zip")
+        // The page gives it its name.
+        .header("content-disposition", "attachment")
+        .header("x-content-type-options", "nosniff")
+        .send(exportedFile(db, store, params.id, query.format)),
+  );
+
+  app.get("/imports", { schema: { response: { 200: z.array(importSummarySchema) } } }, async () =>
+    imports.list(userId),
+  );
+  app.post("/imports", { schema: { response: { 200: z.object({ id: z.string() }) } } }, async () =>
+    imports.create(userId),
+  );
+  app.get(
+    "/imports/:id",
+    { schema: { params: byId, response: { 200: importDetailSchema, ...errors } } },
+    async ({ params }) => imports.detail(userId, params.id),
+  );
+  app.delete("/imports/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
+    await imports.remove(userId, params.id);
+    return reply.code(204).send();
+  });
+  app.post(
+    "/imports/:id/files",
+    {
+      schema: {
+        params: byId,
+        querystring: z.object({
+          name: z.string().min(1).max(MAX_FILE_NAME),
+          cover: z.literal("true").optional(),
+        }),
+        response: changed,
+      },
+    },
+    async ({ params, query, body, headers }, reply) => {
+      if (Number(headers["content-length"] ?? 0) > maxUpload) throw new Refusal("file.tooLarge");
+      // An empty file has no body at all.
+      const file = (body as Readable | undefined) ?? Readable.from([]);
+      await imports.receive(userId, params.id, query.name, file, query.cover === "true");
+      return reply.code(204).send();
+    },
+  );
+  app.delete(
+    "/imports/:id/files",
+    {
+      schema: {
+        params: byId,
+        querystring: z.object({ name: z.string().min(1).max(MAX_FILE_NAME) }),
+        response: changed,
+      },
+    },
+    async ({ params, query }, reply) => {
+      await imports.takeOut(userId, params.id, query.name);
+      return reply.code(204).send();
+    },
+  );
+  app.post(
+    "/imports/:id/read",
+    { schema: { params: byId, response: changed } },
+    async ({ params }, reply) => {
+      imports.startReading(userId, params.id);
+      return reply.code(204).send();
+    },
+  );
+  app.post(
+    "/imports/:id/finish",
+    { schema: { params: byId, body: importPlanSchema, response: changed }, bodyLimit: MAX_DOCUMENT },
+    async ({ params, body }, reply) => {
+      await imports.finish(userId, params.id, body);
+      return reply.code(204).send();
+    },
+  );
+  const byUnit = byId.extend({ unit: z.coerce.number().int().min(0) });
+  app.post(
+    "/imports/:id/units/:unit/split",
+    { schema: { params: byUnit, body: splitInputSchema, response: changed } },
+    async ({ params, body }, reply) => {
+      await imports.divide(userId, params.id, params.unit, body.pattern);
+      return reply.code(204).send();
+    },
+  );
+  app.get(
+    "/imports/:id/units/:unit/chapters/:chapter",
+    {
+      schema: {
+        params: byUnit.extend({ chapter: z.coerce.number().int().min(0) }),
+        response: { 200: readTextSchema, ...errors },
+      },
+    },
+    async ({ params }) => imports.text(userId, params.id, params.unit, params.chapter),
+  );
+  app.get("/imports/:id/units/:unit/cover", { schema: { params: byUnit } }, async ({ params }, reply) =>
+    reply
+      .type("image/webp")
+      .header("cache-control", "private, max-age=3600")
+      .header("x-content-type-options", "nosniff")
+      .send(await imports.cover(userId, params.id, params.unit)),
   );
 
   const sendMedia = (reply: FastifyReply, mime: string, path: string) =>

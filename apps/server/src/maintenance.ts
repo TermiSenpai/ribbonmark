@@ -4,7 +4,8 @@ import { eq, inArray, lt, sql } from "drizzle-orm";
 import { makeBackup } from "./backup.ts";
 import { purgeTrash } from "./creating/trash.ts";
 import type { Db, Sqlite } from "./db/database.ts";
-import { assets, works } from "./db/schema.ts";
+import { assets, workSources, works } from "./db/schema.ts";
+import type { Imports } from "./importing/imports.ts";
 import type { AssetStore } from "./library/asset-store.ts";
 
 const HOUR_MS = 3_600_000;
@@ -15,6 +16,7 @@ type Options = {
   db: Db;
   sqlite: Sqlite;
   store: AssetStore;
+  imports: Imports;
   backups: string;
   onError: (error: Error, task: string) => void;
 };
@@ -49,7 +51,7 @@ export class Maintenance {
   }
 
   private async run(now: Date) {
-    const { db, sqlite, store, backups, onError } = this.options;
+    const { db, sqlite, store, imports, backups, onError } = this.options;
     const attempt = async (task: string, action: () => unknown) => {
       try {
         await action();
@@ -60,6 +62,7 @@ export class Maintenance {
     // The copy goes first: what is thrown away today is still in it.
     await attempt("backup", () => makeBackup({ sqlite, media: store.root, folder: backups, now }));
     await attempt("trash", () => purgeTrash(db, now));
+    await attempt("imports", () => imports.forgetOld(now));
     await attempt("media", () => collectGarbage(db, store, now));
   }
 }
@@ -88,6 +91,7 @@ export async function collectGarbage(db: Db, store: AssetStore, now: Date) {
       .selectDistinct({ sha256: assets.sha256 })
       .from(assets)
       .all()
+      .concat(db.selectDistinct({ sha256: workSources.sha256 }).from(workSources).all())
       .map(({ sha256 }) => sha256),
   );
   const entries = await readdir(store.root, { recursive: true, withFileTypes: true }).catch(() => []);

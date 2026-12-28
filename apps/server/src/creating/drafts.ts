@@ -1,4 +1,4 @@
-import type { Draft, DraftInput, DraftSaved, HistoryEntry, HistoryText } from "@app/api-contract";
+import type { Draft, DraftInput, DraftSaved, HistoryEntry, HistoryText, Warning } from "@app/api-contract";
 import { type ContentDocument, countWords, withoutEmptyLines } from "@app/content";
 import { narratorOf } from "@app/importers";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
@@ -56,12 +56,7 @@ export function saveDraft(db: Db, chapterId: string, input: DraftInput): DraftSa
 /** Goes back to what is published. What is thrown away can still be found in the history. */
 export function discardDraft(db: Db, chapterId: string) {
   db.transaction((tx) => {
-    const chapter = ownChapter(tx, chapterId);
-    const draft = tx.select().from(drafts).where(eq(drafts.chapterId, chapterId)).get();
-    if (!draft) return;
-    keepSnapshot(tx, draft, true);
-    tx.delete(drafts).where(eq(drafts.chapterId, chapterId)).run();
-    nextVersion(tx, chapter);
+    setDraftAside(tx, ownChapter(tx, chapterId));
   });
 }
 
@@ -98,8 +93,29 @@ function publish(tx: Transaction, chapter: ChapterRow, isFirstOfWork: boolean): 
 
   const title = draft?.title ?? null;
   const document = withoutEmptyLines(draft?.document ?? emptyDocument);
-  const revision = chapter.revision + 1;
   const now = after(draft?.updatedAt);
+  addRevision(tx, chapter, { title, document, now, isFirstOfWork });
+  indexChapter(tx, { id: chapter.id, title, revision: chapter.revision + 1, document });
+  tx.delete(drafts).where(eq(drafts.chapterId, chapter.id)).run();
+  return nextVersion(tx, chapter);
+}
+
+type NewText = {
+  title: string | null;
+  document: ContentDocument;
+  now: Date;
+  /** Nothing of the work could be read until now. */
+  isFirstOfWork: boolean;
+  warnings?: Warning[];
+};
+
+/** The text that will be read from now on. It still has to be indexed. */
+export function addRevision(
+  tx: Transaction,
+  chapter: Pick<ChapterRow, "id" | "workId" | "revision">,
+  { title, document, now, isFirstOfWork, warnings = [] }: NewText,
+) {
+  const revision = chapter.revision + 1;
   tx.insert(chapterRevisions)
     .values({ chapterId: chapter.id, revision, title, document, createdAt: now })
     .run();
@@ -109,6 +125,7 @@ function publish(tx: Transaction, chapter: ChapterRow, isFirstOfWork: boolean): 
       revision,
       narrator: narratorOf(document),
       words: countWords(document),
+      warnings,
       ...(chapter.revision === 0 ? { createdAt: now, initial: isFirstOfWork } : {}),
     })
     .where(eq(chapters.id, chapter.id))
@@ -116,9 +133,15 @@ function publish(tx: Transaction, chapter: ChapterRow, isFirstOfWork: boolean): 
   // For its readers, the work begins when there is something to read.
   if (isFirstOfWork) tx.update(works).set({ createdAt: now }).where(eq(works.id, chapter.workId)).run();
   relocateAnnotations(tx, chapter.id, revision, document);
-  indexChapter(tx, { id: chapter.id, title, revision, document });
+}
+
+/** Takes away what was being written, which can still be found in the history. */
+export function setDraftAside(tx: Transaction, chapter: ChapterRow) {
+  const draft = tx.select().from(drafts).where(eq(drafts.chapterId, chapter.id)).get();
+  if (!draft) return;
+  keepSnapshot(tx, draft, true);
   tx.delete(drafts).where(eq(drafts.chapterId, chapter.id)).run();
-  return nextVersion(tx, chapter);
+  nextVersion(tx, chapter);
 }
 
 /** What was published and what was being written, the last one first. */
@@ -200,7 +223,7 @@ function nextVersion(tx: Transaction, { id, draftVersion }: ChapterRow): number 
   return version;
 }
 
-const hasPublished = (tx: Transaction, workId: string) =>
+export const hasPublished = (tx: Transaction, workId: string) =>
   tx
     .select({ revision: chapters.revision })
     .from(chapters)

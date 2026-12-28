@@ -1,5 +1,15 @@
+export { type Archive, type ArchiveLimits, openArchive } from "./archive.ts";
 export * from "./chapter-files.ts";
+export { readDocx } from "./docx.ts";
+export { readEpub } from "./epub/index.ts";
+export { type HtmlChapter, type HtmlOptions, readHtml } from "./html/index.ts";
+export * from "./imported.ts";
 export * from "./markdown.ts";
 export { mediaKind, videoCompanions, workPath } from "./media-path.ts";
+export * from "./refusal.ts";
+export { chapterOf, joinChapters, splitByPattern } from "./split.ts";
+export { readText } from "./text.ts";
+export { type ReadUnit, readTree } from "./tree.ts";
 export * from "./warnings.ts";
-export * from "./work.ts";
+export { parseWork, readFields, type WorkMetadata } from "./work.ts";
+export { PACKAGE_TYPE, withKnownMedia } from "./work-package.ts";

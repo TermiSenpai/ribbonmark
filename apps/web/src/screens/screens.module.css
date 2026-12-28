@@ -60,3 +60,20 @@
 .soon {
   color: var(--color-warning);
 }
+
+.importing {
+  display: block;
+  inline-size: clamp(4rem, 14vw, 9rem);
+}
+
+.done {
+  color: var(--color-success);
+}
+
+.failed {
+  color: var(--color-danger);
+}
+
+.ready {
+  color: var(--color-progress);
+}

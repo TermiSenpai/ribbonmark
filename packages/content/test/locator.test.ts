@@ -39,9 +39,9 @@ test("progress goes from 0 to 1", () => {
   expect(at("c", C.length).chapterProgress).toBe(1);
 });
 
-test("after any edit a position is always found and always says how reliable it is", () => {
+test("after any edit a position is always found and always says how reliable it is", async () => {
   const sentence = fc.constantFrom(A, B, C, "—Sí.", "Y subió.", "Quedaban tres paradas hasta el puerto.");
-  fc.assert(
+  await fc.assert(
     fc.property(
       fc.array(sentence, { minLength: 1, maxLength: 10 }),
       fc.array(sentence, { minLength: 1, maxLength: 10 }),

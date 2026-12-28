@@ -161,16 +161,19 @@ export function SelectField<T extends string>({
   options,
   value,
   onChange,
+  hideLabel = false,
 }: {
   label: string;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Where what is beside it already says what it is. */
+  hideLabel?: boolean;
 }) {
   const id = useId();
   return (
     <div className={styles.group}>
-      <label className={styles.label} htmlFor={id}>
+      <label className={hideLabel ? styles.hidden : styles.label} htmlFor={id}>
         {label}
       </label>
       <div className={styles.select}>

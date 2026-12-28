@@ -53,8 +53,8 @@ Dos cosas que condicionan el plan:
 | **2. Marcadores y notas** | Se subraya, se anota y se vuelve a cada punto, aunque el texto cambie | Hecha |
 | **3. Biblioteca** | Inicio con carrusel, biblioteca, ficha completa, listas y búsqueda con muchas obras | Hecha |
 | **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Hecha |
-| **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Siguiente |
-| **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Pendiente |
+| **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Hecha |
+| **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Siguiente |
 | **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Pendiente |
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Pendiente |
 | **9. Sin conexión** | App instalable, descargas y sincronización | Pendiente |
@@ -152,6 +152,32 @@ Cómo quedó:
 - TXT, Markdown, HTML, EPUB y DOCX, en ese orden.
 - Exportar a la misma carpeta de Markdown que se importa, a EPUB 3 y a un paquete propio.
 - **Hecha cuando:** una obra multimedia sale y vuelve a entrar sin pérdidas, y los archivos dañados o maliciosos no rompen nada.
+
+| N.º | Tarea | Hecha cuando |
+|---|---|---|
+| 5.1 | **Dibujar** los pasos de archivos, destino y datos, la división de un capítulo y el diálogo de exportar | Están en `UI.pen` |
+| 5.2 | **Markdown de ida y vuelta:** `packages/exporters` escribe la carpeta que ya se lee, con subrayado, idioma, autoría de las imágenes y saltos de línea | Un documento al azar sale y vuelve igual |
+| 5.3 | **HTML:** lector común para HTML y EPUB, con estilos de clase, notas al pie y medios | Quita guiones, marcos y medios remotos, y lo avisa |
+| 5.4 | **EPUB 2 y 3:** datos, portada, índice y notas. Con DRM se rechaza | Los libros de prueba dan los capítulos de su índice |
+| 5.5 | **TXT y DOCX:** codificación, párrafos y títulos | Un texto en Windows-1252 con líneas cortadas se lee bien |
+| 5.6 | **División en capítulos** automática y con un patrón como «Capítulo {número}» | Cambiar el patrón rehace la lista |
+| 5.7 | **Proceso en el servidor:** subida, lectura en un proceso aparte con límites, revisión y guardado de una vez; se reanuda al reiniciar | Matar el servidor a mitad no deja obras a medias |
+| 5.8 | **Duplicados:** por archivo y por título y autor; omitir, reemplazar conservando avance y notas, o guardar otra edición | Reemplazar una obra leída conserva la línea y las notas |
+| 5.9 | **Asistente** en Crear, con las importaciones recientes | Se completa con teclado y en el móvil |
+| 5.10 | **Exportar** a carpeta de Markdown, EPUB 3 y paquete propio | Una obra con todos los medios sale y vuelve a entrar |
+| 5.11 | **Archivos dañados y maliciosos:** bombas ZIP, rutas fuera de la carpeta, anidamiento extremo y XML hostil | Cada uno acaba en un aviso claro y el servidor sigue en pie |
+
+Cómo quedó:
+
+- Los archivos se leen en un proceso aparte, con un límite de memoria y de tiempo. Con un hilo, un archivo que llenaba la memoria llegó a cerrar el servidor entero.
+- El asistente tiene cuatro pasos: archivos, destino, capítulos, y portada y datos. Se puede salir y volver: el servidor guarda lo enviado, y el navegador, lo que se estaba revisando.
+- Varios archivos son una obra cada uno, partes de la misma o capítulos nuevos de otra. Salen en el orden de sus nombres.
+- En la lista de capítulos se une, se divide por un párrafo, se excluye, se mueve y se cambia el título. También se pueden buscar los capítulos con un patrón como «Jornada {número}».
+- Reemplazar empareja cada capítulo con el que más se le parece, así que el avance y las notas siguen en su sitio aunque cambie el número. Lo que ya no está va a la papelera.
+- Con el mismo archivo, o con el mismo título y autor, se avisa de que ya está. Una obra que se lee de una carpeta no se reemplaza: entra como otra.
+- Se exporta a EPUB 3, a la carpeta de Markdown que lee la app y a una copia completa. Las dos últimas vuelven a entrar sin pérdidas.
+- El original de cada obra importada se guarda con sus medios y entra en las copias diarias.
+- Los EPUB con DRM se rechazan. PDF, CBZ y MOBI todavía no se leen; los dos primeros llegan con la fase 6.
 
 ### Fase 6: páginas y cómic
 

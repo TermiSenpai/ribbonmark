@@ -1,0 +1,93 @@
+.review {
+  min-inline-size: 0;
+
+  /* Hundreds of chapters: the ones out of sight cost nothing. */
+  & li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3rem;
+  }
+
+  /* Each row cuts what is out of it. */
+  & li button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  & li[data-current] {
+    background: var(--color-surface-pressed);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  & > label {
+    flex: none;
+    justify-content: center;
+    inline-size: 2.75rem;
+  }
+
+  & > button {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding-inline-end: var(--space-3);
+    border-radius: var(--radius-md);
+    align-content: center;
+    text-align: start;
+  }
+
+  &[data-excluded] .title {
+    color: var(--color-text-muted);
+  }
+}
+
+.number,
+.detail {
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  text-align: end;
+}
+
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+
+  &[data-untitled] {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+}
+
+.detail[data-warning] {
+  color: var(--color-warning);
+}
+
+@media (width < 45rem) {
+  .row {
+    gap: 0;
+
+    & > label {
+      margin-inline-start: -0.6875rem;
+    }
+
+    & > button {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-2);
+      padding-inline-end: var(--space-1);
+    }
+  }
+
+  .number:empty {
+    display: none;
+  }
+}

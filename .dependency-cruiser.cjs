@@ -14,6 +14,11 @@ module.exports = {
       "^(packages/(?!content/|importers/)|apps/)",
     ),
     forbid(
+      "exporters-know-only-content",
+      "^packages/exporters/src",
+      "^(packages/(?!content/|exporters/)|apps/)",
+    ),
+    forbid(
       "ui-is-presentational",
       "^packages/ui/src",
       "^(packages/(?!ui/)|apps/)|node_modules/.*(@tanstack|i18next)",
@@ -21,12 +26,12 @@ module.exports = {
     forbid(
       "reader-knows-no-server",
       "^packages/reader/src",
-      "^(packages/(api-contract|importers|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
+      "^(packages/(api-contract|importers|exporters|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
     ),
     forbid(
       "editor-knows-no-server",
       "^packages/editor/src",
-      "^(packages/(api-contract|importers|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
+      "^(packages/(api-contract|importers|exporters|i18n)/|apps/)|node_modules/.*(@tanstack|i18next)",
     ),
     forbid("reader-knows-no-editor", "^packages/(reader|ui)/", "^packages/editor/"),
     forbid(
@@ -34,7 +39,11 @@ module.exports = {
       "^packages/api-contract/src",
       "^(packages/(?!content/|api-contract/)|apps/)",
     ),
-    forbid("web-reaches-server-through-contract", "^apps/web/", "^(apps/server/|packages/importers/)"),
+    forbid(
+      "web-reaches-server-through-contract",
+      "^apps/web/",
+      "^(apps/server/|packages/(importers|exporters)/)",
+    ),
     forbid(
       "server-has-no-interface",
       "^apps/server/src",

@@ -13,6 +13,7 @@ const KINDS: Record<string, Media["kind"]> = {
   mov: "video",
   mp3: "audio",
   m4a: "audio",
+  aac: "audio",
   ogg: "audio",
   oga: "audio",
   opus: "audio",
@@ -34,12 +35,7 @@ export function videoCompanions(path: string): { posters: string[]; captions: st
 
 /** Path inside the work folder, or null when it points outside. */
 export function workPath(url: string): string | null {
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(url);
-  } catch {
-    decoded = url;
-  }
+  const decoded = withoutEscapes(url);
   const parts: string[] = [];
   for (const part of decoded.replaceAll("\\", "/").split("/")) {
     if (part === "" || part === ".") continue;
@@ -47,4 +43,25 @@ export function workPath(url: string): string | null {
     parts.push(part);
   }
   return decoded.startsWith("/") || parts.length === 0 ? null : parts.join("/");
+}
+
+/** Path of what a file links to, from the root of what is imported. Null when it points outside. */
+export function linkedPath(from: string, url: string): string | null {
+  const [target = ""] = url.split(/[?#]/);
+  const decoded = withoutEscapes(target).replaceAll("\\", "/");
+  const parts = decoded.startsWith("/") ? [] : from.split("/").slice(0, -1);
+  for (const part of decoded.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part !== "..") parts.push(part);
+    else if (parts.pop() === undefined) return null;
+  }
+  return parts.join("/") || null;
+}
+
+function withoutEscapes(url: string): string {
+  try {
+    return decodeURIComponent(url);
+  } catch {
+    return url;
+  }
 }

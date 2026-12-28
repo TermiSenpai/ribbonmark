@@ -1,25 +1,48 @@
-import type { Creation } from "@app/api-contract";
+import type { Creation, ImportState } from "@app/api-contract";
+import { formatTimeAgo } from "@app/i18n";
 import {
   Badge,
   Button,
   ButtonLink,
   EmptyState,
+  IconButton,
   iconButtonClass,
+  ListRows,
   Menu,
   type MenuItem,
   OptionCards,
   PageHeader,
   Panel,
+  ProgressBar,
   WorkRows,
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Ellipsis, FolderSync, PenLine, Send, SquarePen, Trash2 } from "lucide-react";
-import { useState } from "react";
+import {
+  BookOpen,
+  CircleAlert,
+  CircleCheck,
+  Ellipsis,
+  FileDown,
+  FileUp,
+  FolderSync,
+  ListChecks,
+  LoaderCircle,
+  type LucideIcon,
+  PenLine,
+  Send,
+  SquarePen,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, queries, refreshCreations } from "../api.ts";
+import { api, isWorking, queries, refreshCreations, refreshImports } from "../api.ts";
 import { creationState, wordsText } from "../connectors/creations.ts";
+import { importName, importText } from "../connectors/imports.ts";
 import { coverOf } from "../connectors/library.ts";
+import { forgetSender } from "../importing/senders.ts";
+import { forgetReview } from "../importing/use-review.ts";
 import { NewWork } from "../library/new-work.tsx";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { workLink } from "../library/work-items.tsx";
@@ -27,6 +50,7 @@ import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
 
 const DRAFTS = 5;
+const IMPORTS = 5;
 
 /** Where works come in: written here or from what there already is. */
 export function CreateScreen() {
@@ -61,6 +85,13 @@ export function CreateScreen() {
             onSelect: () => setWriting(true),
           },
           {
+            id: "import",
+            icon: <FileDown aria-hidden />,
+            title: t("create.import"),
+            text: t("create.importText"),
+            link: <Link to="/create/import" />,
+          },
+          {
             id: "folder",
             icon: <FolderSync aria-hidden />,
             title: t("create.folder"),
@@ -69,6 +100,7 @@ export function CreateScreen() {
           },
         ]}
       />
+      <RecentImports />
       {creations.length === 0 ? (
         <EmptyState
           icon={<PenLine size={32} aria-hidden />}
@@ -112,6 +144,65 @@ export function CreateScreen() {
       {isWriting && <NewWork onClose={() => setWriting(false)} />}
     </div>
   );
+}
+
+/** The ones that are not finished, and what came of the last ones. */
+function RecentImports() {
+  const { t, i18n } = useTranslation();
+  const { run } = useWorkActions();
+  const { data: imports = [] } = useQuery(queries.imports);
+  const working = imports.filter(isWorking).length;
+  // Something that was being saved is in the library now.
+  const before = useRef(working);
+  useEffect(() => {
+    if (working < before.current) void refreshCreations();
+    before.current = working;
+  }, [working]);
+  if (imports.length === 0) return null;
+  return (
+    <Panel title={t("create.recent")}>
+      <ListRows
+        rows={imports.slice(0, IMPORTS).map((item) => {
+          const Icon = icons[item.state];
+          const name = importName(item, t);
+          return {
+            id: item.id,
+            icon: <Icon size={20} className={styles[item.state]} aria-hidden />,
+            title: name,
+            detail: importText(item, formatTimeAgo(new Date(item.updatedAt), i18n.language, t), t),
+            link: <Link to="/create/import/$importId" params={{ importId: item.id }} />,
+            aside: isWorking(item) ? (
+              <span className={styles.importing}>
+                <ProgressBar value={item.progress} label={name} />
+              </span>
+            ) : (
+              <IconButton
+                label={t("import.forget", { name })}
+                onClick={() => void run(() => forgetImport(item.id), refreshImports)}
+              >
+                <X size={20} aria-hidden />
+              </IconButton>
+            ),
+          };
+        })}
+      />
+    </Panel>
+  );
+}
+
+const icons: Record<ImportState, LucideIcon> = {
+  receiving: FileUp,
+  reading: LoaderCircle,
+  ready: ListChecks,
+  saving: LoaderCircle,
+  done: CircleCheck,
+  failed: CircleAlert,
+};
+
+async function forgetImport(id: string) {
+  await api.deleteImport(id);
+  forgetReview(id);
+  forgetSender(id);
 }
 
 function CreationMenu({ creation }: { creation: Creation }) {

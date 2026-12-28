@@ -22,6 +22,15 @@
     background: var(--color-surface-hover);
   }
 
+  &[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+
+    & svg {
+      color: var(--color-accent-text);
+    }
+  }
+
   & svg {
     inline-size: 1.75rem;
     block-size: 1.75rem;

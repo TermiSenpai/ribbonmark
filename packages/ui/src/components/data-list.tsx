@@ -23,6 +23,8 @@ export type ListRow = {
   title: string;
   detail?: string | undefined;
   aside?: ReactNode;
+  /** A control before everything else, such as a tick. */
+  lead?: ReactNode;
   link?: LinkElement;
   onSelect?: () => void;
   /** One of several to look at, with the one in view marked. */
@@ -33,12 +35,13 @@ export type ListRow = {
 export function ListRows({ rows }: { rows: ListRow[] }) {
   return (
     <ul className={styles.rows}>
-      {rows.map(({ id, icon, title, detail, aside, link, onSelect, current }) => (
+      {rows.map(({ id, icon, title, detail, aside, lead, link, onSelect, current }) => (
         <li
           key={id}
           className={link || onSelect ? styles.linked : undefined}
           data-choice={current !== undefined || undefined}
         >
+          {lead}
           <span className={styles.icon}>{icon}</span>
           <span className={styles.text}>
             {link ? (

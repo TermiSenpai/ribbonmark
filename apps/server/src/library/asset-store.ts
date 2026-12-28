@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { MAX_PICTURE_BYTES, type UploadedAsset } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
 import sharp from "sharp";
-import type { Db } from "../db/database.ts";
+import type { Db, Transaction } from "../db/database.ts";
 import { assets, sourceFiles } from "../db/schema.ts";
 import { createId } from "../ids.ts";
 import { Refusal } from "../refusal.ts";
@@ -18,6 +18,11 @@ import type { FileInfo } from "./work-folder.ts";
 sharp.cache(false);
 
 export type Asset = typeof assets.$inferSelect;
+
+/** A file that is kept, before it belongs to any work. */
+export type StoredFile = Pick<Asset, "sha256" | "mime" | "size" | "width" | "height" | "animated"> & {
+  kind: UploadedAsset["kind"];
+};
 
 const MIME: Record<string, string> = {
   ".png": "image/png",
@@ -145,6 +150,18 @@ export class AssetStore {
 
   /** Keeps a file sent to a work, if it is something that a chapter can show. */
   async receive(workId: string, file: Readable, limit: number): Promise<UploadedAsset> {
+    const stored = await this.put(file, limit);
+    const { kind, width, height, animated } = stored;
+    return {
+      kind,
+      src: addAsset(this.db, workId, createId(), stored),
+      ...(width && height ? { width, height } : {}),
+      ...(animated ? { animated: true } : {}),
+    };
+  }
+
+  /** Keeps a file that a chapter can show. Until a work has it, the cleaning can take it away. */
+  async put(file: Readable, limit: number): Promise<StoredFile> {
     await mkdir(this.folder, { recursive: true });
     const temporary = join(this.folder, `${createId()}.tmp`);
     try {
@@ -171,36 +188,21 @@ export class AssetStore {
 
       const sha256 = hash.digest("hex");
       await this.keep(temporary, sha256);
-      const createdAt = new Date();
-      const [asset] = this.db
-        .insert(assets)
-        .values({
-          id: createId(),
-          workId,
-          sha256,
-          mime: type.mime,
-          size,
-          width: image?.width ?? null,
-          height: image?.height ?? null,
-          animated: image?.animated ?? false,
-          createdAt,
-        })
-        // It is new again: nobody had time to use it in the text yet.
-        .onConflictDoUpdate({ target: [assets.workId, assets.sha256], set: { createdAt } })
-        .returning({ id: assets.id })
-        .all();
       return {
-        kind: type.kind,
-        src: asset!.id,
-        ...(image ? { width: image.width, height: image.height } : {}),
-        ...(image?.animated ? { animated: true } : {}),
+        ...type,
+        sha256,
+        size,
+        width: image?.width ?? null,
+        height: image?.height ?? null,
+        animated: image?.animated ?? false,
       };
     } finally {
       await rm(temporary, { force: true });
     }
   }
 
-  private async copy(from: string): Promise<string> {
+  /** Keeps a copy of any file, and says the name that it has by its content. */
+  async copy(from: string): Promise<string> {
     await mkdir(this.folder, { recursive: true });
     const temporary = join(this.folder, `${createId()}.tmp`);
     try {
@@ -226,6 +228,20 @@ export class AssetStore {
     const now = new Date();
     await utimes(target, now, now);
   }
+}
+
+/** Gives a kept file to a work. When the work already had it, says which one it is. */
+export function addAsset(db: Db | Transaction, workId: string, id: string, file: StoredFile): string {
+  const { kind: _, ...values } = file;
+  const createdAt = new Date();
+  const [asset] = db
+    .insert(assets)
+    .values({ id, workId, ...values, createdAt })
+    // It is new again: nobody had time to use it in the text yet.
+    .onConflictDoUpdate({ target: [assets.workId, assets.sha256], set: { createdAt } })
+    .returning({ id: assets.id })
+    .all();
+  return asset!.id;
 }
 
 async function measure(path: string) {

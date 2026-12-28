@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { blockText, countWords, documentSchema, textBlocks } from "../src/index.ts";
+import {
+  type Block,
+  blockText,
+  type ContentDocument,
+  countWords,
+  documentMedia,
+  documentSchema,
+  textBlocks,
+} from "../src/index.ts";
 import { doc, p } from "./helpers.ts";
 
 test("text of a block joins its inline pieces and turns breaks into newlines", () => {
@@ -36,4 +44,14 @@ test("a block from a newer version is kept instead of rejected", () => {
   const raw = { id: "x", type: "hologram", depth: 3 };
   const parsed = documentSchema.parse({ version: 1, blocks: [raw], footnotes: [] });
   expect(parsed.blocks[0]).toEqual({ id: "x", type: "unknown", originalType: "hologram", raw });
+});
+
+test("the media of a chapter are all found, also deep inside a note", () => {
+  const image = (src: string): Block => ({ id: src, type: "media", media: { kind: "image", src, alt: "" } });
+  const document: ContentDocument = {
+    version: 1,
+    blocks: [{ id: "q", type: "quote", blocks: [image("a")] }],
+    footnotes: [{ id: "n", blocks: [{ id: "l", type: "list", ordered: false, items: [[image("b")]] }] }],
+  };
+  expect(documentMedia(document).map(({ src }) => src)).toEqual(["a", "b"]);
 });
