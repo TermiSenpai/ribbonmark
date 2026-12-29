@@ -59,7 +59,7 @@ Dos cosas que condicionan el plan:
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Hecha, salvo probar la imagen Docker |
 | **9. Sin conexión** | App instalable, descargas, sincronización y avisos | Hecha, salvo probarla en un móvil real |
 | **10. Extensiones** | OPDS y fuentes aisladas | Hecha, salvo probarla con servidores ajenos |
-| **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Hecha, salvo publicarla |
+| **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Hecha, salvo publicar la versión 1.0; el repositorio ya es público |
 
 **Por qué este orden**
 
@@ -396,7 +396,7 @@ Cómo quedó:
 - **El JavaScript inicial del lector no cumple el límite:** ocupa 218 KB comprimido, sin contar los textos, y el diseño pide menos de 200. Lo que queda es React, las rutas, los idiomas y la validación de datos. Cambiar esta última ahorraría unos 13 KB y obligaría a rehacer unas 500 llamadas, así que se deja.
 - Con 4G corriente y un procesador cuatro veces más lento, la app instalada muestra lo principal en 1,0 a 1,4 s. La primera visita tarda de 2,0 a 3,1 s según la pantalla, así que algunas pasan del límite de 2,5. Con 5.000 obras, la búsqueda responde en 58 a 107 ms: el límite de 100 se pasa por poco en el peor caso.
 - Después se amplió el primer inicio, a petición del autor: un asistente con bienvenida, usuario y contraseña, obras, dispositivos, copias y resumen. La primera vez, `read.cmd` instala lo que falta y lo abre.
-- Weblate no está conectado, porque necesita el repositorio publicado. `docs/es/translating.md` dice cómo configurarlo.
+- Weblate no está conectado todavía. `docs/es/translating.md` dice cómo configurarlo.
 
 ## 7. Pantallas por fase
 
@@ -431,5 +431,5 @@ Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secc
 | Decisión | Propuesta | Cuándo |
 |---|---|---|
 | Docker no está instalado en este PC | Construir y probar la imagen en integración continua | Fase 11, con el repositorio publicado |
-| Reservar Ribbonmark en GitHub, npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: estaba libre en los tres el 28 de diciembre de 2026 | Antes de publicar |
+| Reservar Ribbonmark en npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: estaba libre en los dos el 28 de diciembre de 2026. El repositorio de GitHub es `TermiSenpai/ribbonmark` | Antes de la versión 1.0 |
 | Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a los dos: las portadas y los dibujos se hicieron para este proyecto | Resuelto al publicar, el 29 de diciembre de 2026 |
