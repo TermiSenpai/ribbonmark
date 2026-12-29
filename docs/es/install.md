@@ -1,6 +1,6 @@
 # Instalar Ribbonmark
 
-*[In English](install.md)*
+*[In English](../en/install.md)*
 
 Necesitas un ordenador que esté encendido mientras lees: el tuyo, un NAS o un servidor pequeño. Con la primera parte ya puedes leer en él. Lo demás puede esperar.
 
@@ -18,7 +18,7 @@ Necesitas un ordenador que esté encendido mientras lees: el tuyo, un NAS o un s
 Para x86-64 y ARM64, con [Docker](https://docs.docker.com/get-started/get-docker/) y Git. Cambia `/ruta/de/tus/obras` por una carpeta con obras, o quita la línea de `LIBRARY=…` si todavía no tienes ninguna.
 
 ```sh
-git clone <dirección de este repositorio> ribbonmark
+git clone https://github.com/TermiSenpai/ribbonmark.git ribbonmark
 cd ribbonmark
 echo "LIBRARY=/ruta/de/tus/obras" > .env
 docker compose up --detach --build
@@ -31,7 +31,7 @@ Para la app, tu carpeta es `/library`, y solo la lee. La base de datos, los medi
 Para Windows, macOS y Linux, con [Node 24.11 o posterior](https://nodejs.org) y Git.
 
 ```sh
-git clone <dirección de este repositorio> ribbonmark
+git clone https://github.com/TermiSenpai/ribbonmark.git ribbonmark
 cd ribbonmark
 node scripts/read.ts
 ```
@@ -54,7 +54,7 @@ La primera vez, la propia app te acompaña paso a paso. Si el navegador no se ha
 
 Al final te enseña cómo ha quedado todo. Tu nombre y tu contraseña se pueden cambiar después en "Ajustes", y lo demás, en "Administración".
 
-"Crear" importa archivos (EPUB, PDF, CBZ, DOCX, Markdown y otros) o escribe una obra nueva. [Usar Ribbonmark](using.md) explica el resto, en inglés.
+"Crear" importa archivos (EPUB, PDF, CBZ, DOCX, Markdown y otros) o escribe una obra nueva. [Usar Ribbonmark](using.md) explica el resto.
 
 Si puedes, haz que otra persona también administre. Quien olvida su contraseña necesita un enlace de "Administración" → "Usuarios", y nadie más puede dárselo a la única persona que administra.
 
@@ -96,7 +96,7 @@ Abre la dirección segura. En Android, elige instalar la aplicación en el menú
 
 ## 4. Actualizar
 
-Lee antes `CHANGELOG.md`: dice si hay que hacer algo a mano. La app copia sola la base de datos antes de cambiarla.
+Lee antes [los cambios](../../CHANGELOG.es.md): dicen si hay que hacer algo a mano. La app copia sola la base de datos antes de cambiarla.
 
 Con Docker:
 
@@ -168,4 +168,4 @@ Las carpetas que vigilabas también tienen que estar en el ordenador nuevo. Si s
 - **Otro dispositivo no puede entrar.** Los dos tienen que estar en la misma red. En Windows, permite Node en las redes privadas cuando pregunte el cortafuegos.
 - **Con Docker no aparece una carpeta.** La app solo ve lo que está en `volumes`.
 - **Una obra no ha cambiado.** "Administración" → "Carpetas vigiladas" → "Revisar ahora" las lee otra vez.
-- **Cualquier otra cosa.** "Administración" → "Registro" dice qué ha pasado. Después abre una incidencia en este repositorio.
+- **Cualquier otra cosa.** "Administración" → "Registro" dice qué ha pasado. Después [abre una incidencia](https://github.com/TermiSenpai/ribbonmark/issues/new/choose).

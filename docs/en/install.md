@@ -1,6 +1,6 @@
 # Install Ribbonmark
 
-*[En castellano](install.es.md)*
+*[En castellano](../es/install.md)*
 
 You need a computer that stays on while you read: your own, a NAS or a small server. The first part is enough to read on it. The rest can wait.
 
@@ -18,7 +18,7 @@ You need a computer that stays on while you read: your own, a NAS or a small ser
 For x86-64 and ARM64, with [Docker](https://docs.docker.com/get-started/get-docker/) and Git. Change `/path/to/your/works` for a folder with works, or leave out `LIBRARY=…` if you have none yet.
 
 ```sh
-git clone <address of this repository> ribbonmark
+git clone https://github.com/TermiSenpai/ribbonmark.git ribbonmark
 cd ribbonmark
 echo "LIBRARY=/path/to/your/works" > .env
 docker compose up --detach --build
@@ -31,7 +31,7 @@ Your folder is `/library` for the app, which only reads it. The database, the me
 For Windows, macOS and Linux, with [Node 24.11 or later](https://nodejs.org) and Git.
 
 ```sh
-git clone <address of this repository> ribbonmark
+git clone https://github.com/TermiSenpai/ribbonmark.git ribbonmark
 cd ribbonmark
 node scripts/read.ts
 ```
@@ -96,7 +96,7 @@ Open the secure address. On Android, "Install app" in the menu of the browser. O
 
 ## 4. Update
 
-Read `CHANGELOG.md` first: it says if something has to be done by hand. The app copies the database by itself before changing it.
+Read [the changes](../../CHANGELOG.md) first: it says if something has to be done by hand. The app copies the database by itself before changing it.
 
 With Docker:
 
@@ -168,4 +168,4 @@ The folders that you watched have to be on the new computer too. If their path i
 - **Another device cannot come in.** Both have to be in the same network. On Windows, allow Node in private networks when the firewall asks.
 - **A folder is not there with Docker.** The app only sees what is in `volumes`.
 - **A work has not changed.** "Administration" → "Watched folders" → "Check now" reads them again.
-- **Anything else.** "Administration" → "Log" says what happened. Then open an issue in this repository.
+- **Anything else.** "Administration" → "Log" says what happened. Then [open an issue](https://github.com/TermiSenpai/ribbonmark/issues/new/choose).

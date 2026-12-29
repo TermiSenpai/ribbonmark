@@ -1,8 +1,10 @@
 # Security
 
+*[En castellano](../es/security.md)*
+
 ## Tell us about a problem
 
-Do not open a public issue. In this repository, open **Security → Report a vulnerability**. Only the maintainers see it. Say how to repeat it and what somebody could do with it. You can write in English or in Spanish.
+Do not open a public issue. [Report it in private](https://github.com/TermiSenpai/ribbonmark/security/advisories/new), or open **Security → Report a vulnerability** in the repository. Only the maintainers see it. Say how to repeat it and what somebody could do with it. You can write in English or in Spanish.
 
 We try to answer within a week. Once it is corrected, a new version comes out with a notice that thanks you, unless you prefer not to appear.
 
@@ -18,6 +20,6 @@ Only the last version receives corrections.
 
 ## What depends on you
 
-- Without HTTPS, what is sent over your network can be read by others in it. [The installation guide](docs/install.md#a-secure-address) says how to have it.
+- Without HTTPS, what is sent over your network can be read by others in it. [The installation guide](install.md#a-secure-address) says how to have it.
 - Whoever administers the server can read its database and its copies. They are not encrypted, and they hold the passwords of the catalogs that you add.
 - Install only extensions from people you trust.

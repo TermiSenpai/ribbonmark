@@ -1,15 +1,17 @@
 # Writing an extension
 
+*[En castellano](../es/extensions.md)*
+
 An extension teaches Ribbonmark to find works in another place: a server of yours, a public library, a site that offers its own works. It finds them and says where they are. The app does the rest: it downloads them, shows them to whoever is adding them, and keeps them as any other import.
 
 Write one only for works that you have the right to read there. This project does not include, link to or recommend extensions for unauthorized sources, nor code that gets around DRM, paywalls or systems against bots.
 
 ## The first one
 
-1. Copy [extensions/template.js](../extensions/template.js) and [extensions/extension.d.ts](../extensions/extension.d.ts) to a folder of yours. The second one is only for your editor: with it, it knows what there is and warns about mistakes.
+1. Copy [extensions/template.js](../../extensions/template.js) and [extensions/extension.d.ts](../../extensions/extension.d.ts) to a folder of yours. The second one is only for your editor: with it, it knows what there is and warns about mistakes.
 2. Change the `id`, the `name` and the poems.
-3. In the app, "Administración" → "Extensiones" → the menu beside "Añadir repositorio" → "Instalar desde un archivo". Turn it on.
-4. "Crear" → "Buscar en un catálogo" shows it.
+3. In the app, "Administration" → "Extensions" → the menu beside "Add a repository" → "Install from a file". Turn it on.
+4. "Create" → "Search a catalog" shows it.
 
 To try a change, install the file again. Nothing has to be restarted.
 
@@ -57,7 +59,7 @@ They can be `async`. Each one receives what it is asked and the values of the se
 
 **The `id`s are yours**: anything of up to 2000 characters, like an address. The app only gives them back. The one of a chapter has to stay the same, because new chapters are the ones with an `id` that has not been seen.
 
-**A work comes in one of two ways.** With `files: [{ url, name, size }]`, one of them is imported; the ending of `name` says what it is. Without files, its chapters are. Only those can be followed, so that new chapters arrive by themselves. `getWork` can also give `synopsis`, `language`, `kind`, `status` and `tags`; [extension.d.ts](../extensions/extension.d.ts) has their values.
+**A work comes in one of two ways.** With `files: [{ url, name, size }]`, one of them is imported; the ending of `name` says what it is. Without files, its chapters are. Only those can be followed, so that new chapters arrive by themselves. `getWork` can also give `synopsis`, `language`, `kind`, `status` and `tags`; [extension.d.ts](../../extensions/extension.d.ts) has their values.
 
 **A chapter** gives its `html` as it is. The app cleans it, takes the title from its heading and downloads its pictures, videos and sounds. `baseUrl` is what their addresses start from.
 

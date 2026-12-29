@@ -1,17 +1,21 @@
 # Contribute to Ribbonmark
 
-Thank you for your help. Corrections, translations, ideas and reports are all welcome, in English or in Spanish. By taking part you accept the [code of conduct](CODE_OF_CONDUCT.md).
+*[En castellano](../es/contributing.md)*
 
-- **Something fails**: open an issue with the steps to repeat it. If it is about security, follow [SECURITY.md](SECURITY.md) instead.
+Thank you for your help. Corrections, translations, ideas and reports are all welcome, in English or in Spanish. By taking part you accept the [code of conduct](code-of-conduct.md).
+
+- **Something fails**: open an issue with the steps to repeat it. If it is about security, follow [these steps](security.md) instead.
 - **You want something new**: open an issue before you write it. That way nobody works on something that does not fit.
-- **You want it in your language**: [TRANSLATING.md](TRANSLATING.md). You do not need to program.
-- **You want works from another place**: [write an extension](docs/extensions.md), in a repository of yours.
+- **You want it in your language**: [translate it](translating.md). You do not need to program.
+- **You want works from another place**: [write an extension](extensions.md), in a repository of yours.
 
 ## Prepare the project
 
 You need [Node 24.11 or later](https://nodejs.org), pnpm 11 and Git.
 
 ```sh
+git clone https://github.com/TermiSenpai/ribbonmark.git
+cd ribbonmark
 pnpm install
 pnpm dev
 ```
@@ -30,7 +34,7 @@ What depends on the service worker, like reading without connection, does not wo
 
 ## How it is made
 
-[CLAUDE.md](CLAUDE.md) describes the architecture and the rules that are easy to break. It is written for an assistant, but it is the best summary for a person too. These matter most:
+[CLAUDE.md](../../CLAUDE.md) describes the architecture and the rules that are easy to break. It is written for an assistant, but it is the best summary for a person too. These matter most:
 
 - **Each package has one job.** `packages/ui` only draws, `packages/reader` asks nothing of the network, and importers do not write in the database. `pnpm check` fails if a package reaches where it should not.
 - **The interface is not touched in passing.** Change it for something new, for a visual or accessibility fault, or for a design agreed in an issue.
@@ -44,7 +48,8 @@ What depends on the service worker, like reading without connection, does not wo
 2. Keep to one thing for each pull request.
 3. If something is seen, look at it on a phone and on a big screen, in light and in dark, and with only the keyboard. Attach a picture.
 4. Write code, comments and commits in English. A commit starts with its kind: `feat:`, `fix:`, `docs:`, `refactor:` or `test:`.
-5. If it matters to those who use the app, add a line in "Unreleased" of [CHANGELOG.md](CHANGELOG.md).
+5. If you change what a guide says, change it in both languages: [docs/en](.) and [docs/es](../es) have the same files, with the names of the buttons in each language.
+6. If it matters to those who use the app, add a line in "Unreleased" of [CHANGELOG.md](../../CHANGELOG.md), and the same one in [CHANGELOG.es.md](../../CHANGELOG.es.md).
 
 Test files use invented works or works of the public domain, never those of somebody else.
 
@@ -54,8 +59,8 @@ Extensions for unauthorized sources, links to them, or code that gets around DRM
 
 ## Publish a version
 
-For maintainers: change the name of "Unreleased" in `CHANGELOG.md` to the number and the date, like `## 1.2.0 (2027-01-15)`, and push a tag `v1.2.0`. The checks run, and then the image and the notes are published.
+For maintainers: change the name of "Unreleased" in both files of changes to the number and the date, like `## 1.2.0 (2027-01-15)`, and push a tag `v1.2.0`. The checks run, and then the image and the notes are published.
 
 ## License
 
-Your contribution is published under the [MIT license](LICENSE) of the project.
+Your contribution is published under the [MIT license](../../LICENSE) of the project.

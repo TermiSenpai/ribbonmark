@@ -7,7 +7,9 @@ body:
       value: |
         You can write in English or in Spanish. / Puedes escribir en inglés o en castellano.
 
-        Do not add works that you cannot share, passwords, or the address of your server. For a security problem, read SECURITY.md first.
+        Do not add works that you cannot share, passwords, or the address of your server. A security problem goes in private: https://github.com/TermiSenpai/ribbonmark/security/advisories/new
+
+        No añadas obras que no puedas compartir, contraseñas ni la dirección de tu servidor. Un problema de seguridad va en privado, en esa misma dirección.
   - type: textarea
     id: what
     attributes:

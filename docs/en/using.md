@@ -1,5 +1,7 @@
 # Using Ribbonmark
 
+*[En castellano](../es/using.md)*
+
 What the app does that is not seen at first sight. To put it on a computer, read [Install Ribbonmark](install.md).
 
 - [People](#people)
@@ -8,7 +10,6 @@ What the app does that is not seen at first sight. To put it on a computer, read
 - [Catalogs and extensions](#catalogs-and-extensions)
 - [From other reading apps](#from-other-reading-apps)
 - [Your data](#your-data)
-- [Folder format](#folder-format)
 
 ## People
 
@@ -30,7 +31,7 @@ On iPhone and iPad, install the app first: in Safari, Share and then "Add to Hom
 
 The pages of a PDF are kept as pictures, with their text to search in it. Pictures on their own are the pages of a comic, with a chapter for each folder; `ComicInfo.xml` is read if there is one.
 
-The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
+The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a [folder of Markdown](folder-format.md), or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
 
 ## Catalogs and extensions
 
@@ -47,34 +48,3 @@ Catalogs come from extensions, that are off until somebody turns them on in "Adm
 ## Your data
 
 "Settings" → "Privacy and data" downloads your progress, notes, lists and settings in one file, and brings them into another Ribbonmark. Works are matched by title and authors, so add them there first. The history of what you read can be turned off or deleted there; your place in every work stays.
-
-## Folder format
-
-```text
-my-novel/
-  work.yaml          title, author, synopsis, language, content warnings, series
-  cover.jpg
-  01-first-chapter.md
-  media/
-```
-
-Chapters are Markdown, ordered by the number at the start of the file name. The first line, `# Title`, is the chapter title. Ribbonmark never writes to these folders.
-
-`work.yaml` only needs a `title`. For comics, `kind` is `comic`, `manga` or `webtoon`; `readingProfile` is `paged` for pages or `strip` for a vertical strip, and `readingDirection: rtl` is the Japanese one. A chapter that is read in another way says it at the top of its file, before the title, between two `---` lines: `readingProfile: paged`. A work that belongs to a series takes `series` and `seriesNumber`; `year`, `ageRating` and `originalTitle` are also shown when present.
-
-Beyond ordinary Markdown:
-
-| To write | Use |
-| --- | --- |
-| A scene break | `***` |
-| An image, GIF, video or sound | `![Description](media/file.ext "Caption")`; the extension decides which |
-| The still and captions of a video | Files with its name: `storm.mp4`, `storm.jpg`, `storm.vtt` |
-| A footnote | `text[^1]`, and `[^1]: The note` at the end |
-| Who tells the chapter | `## POV: Name` as the first heading; it shows in the contents |
-| A special block | `:::letter`, closed with `:::`. Also `system`, `chat`, `verse`, `spoiler`, `details`, `author-note` and `gallery` |
-| A title for a block | `:::letter[Unsent letter]` |
-| A larger picture | Put it inside `:::wide`, or `:::plate` for the full width of the page |
-
-A picture can carry the text written inside of it, to be searched and read aloud: put it inside `:::media{text="What it says"}`.
-
-In a `chat`, each line starts with the name in bold: `**Ana:** Are you there?`. With two speakers, each one gets a side.

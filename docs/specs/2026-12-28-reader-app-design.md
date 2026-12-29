@@ -568,7 +568,7 @@ packages/i18n/locales/
 ### Colaboración
 
 1. **Weblate** para traducir desde el navegador, sin Git. Su plan Libre es gratuito para proyectos públicos con licencia libre. También se aceptan _pull requests_.
-2. Contexto para traductores en `TRANSLATING.md`, con un glosario: obra, capítulo, volumen, tira, borrador. El formato JSON de i18next no admite comentarios por clave en Weblate, así que el nombre de cada clave debe explicar dónde se usa.
+2. Contexto para traductores en `docs/es/translating.md`, con un glosario: obra, capítulo, volumen, tira, borrador. El formato JSON de i18next no admite comentarios por clave en Weblate, así que el nombre de cada clave debe explicar dónde se usa.
 3. En cada cambio, `i18next-cli` comprueba claves ausentes, textos sin traducir en el código y variables que no coinciden. Una traducción incompleta avisa, pero solo el idioma fuente bloquea.
 4. Un **pseudoidioma** con textos más largos detecta recortes antes de que lleguen los traductores.
 5. El selector muestra el porcentaje traducido y agradece a los colaboradores.

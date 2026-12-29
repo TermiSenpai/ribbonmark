@@ -1,6 +1,8 @@
 # Translating Ribbonmark
 
-You do not need to know how to program. The texts of the app are in one file for each language, in [packages/i18n/src/locales](packages/i18n/src/locales). Spanish (`es.json`) is written first, and English (`en.json`) is always complete, so translate from the one that you know better.
+*[En castellano](../es/translating.md)*
+
+You do not need to know how to program. The texts of the app are in one file for each language, in [packages/i18n/src/locales](../../packages/i18n/src/locales). Spanish (`es.json`) is written first, and English (`en.json`) is always complete, so translate from the one that you know better.
 
 A translation can enter before it is finished. What it does not say yet is shown in English, and the app says how much is translated beside its name.
 
@@ -47,19 +49,23 @@ If your language has two good words for something, choose one and say it in the 
 
 ## See it in the app
 
-This part needs [Node and pnpm](CONTRIBUTING.md#prepare-the-project).
+This part needs [Node and pnpm](contributing.md#prepare-the-project).
 
-- `pnpm dev` opens the app with invented works. Choose your language in "Ajustes" → "Apariencia" ("Settings" → "Appearance").
+- `pnpm dev` opens the app with invented works. Choose your language in "Settings" → "Appearance".
 - `pnpm vitest run packages/i18n` says if a value is lost, if a name is wrong or if a plural is missing. It also runs on each pull request.
 - In that version there are also two invented languages. `en-XA` has long texts, and shows what is cut or cannot be translated. `ar-XB` goes from right to left. If your language does not fit somewhere, tell us instead of cutting the sentence.
 
 ## The texts of extensions
 
-Each extension has its own texts inside its file. [Writing an extension](docs/extensions.md) explains it.
+Each extension has its own texts inside its file. [Writing an extension](extensions.md) explains it.
+
+## The guides
+
+They are in [docs/en](.) and [docs/es](../es), with the same files. Another language is another folder with those names. They cost more to keep up to date than the app, so start with the app.
 
 ## For maintainers: Weblate
 
-[Weblate](https://weblate.org) lets people translate in the browser. It is not connected yet. When the repository is public, make a component with these values:
+[Weblate](https://weblate.org) lets people translate in the browser. It is not connected yet. To connect it, make a component with these values:
 
 | Field | Value |
 | --- | --- |

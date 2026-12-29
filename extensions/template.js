@@ -3,7 +3,7 @@
  * A complete extension to start another one from. It brings some poems by Gustavo Adolfo Bécquer (1836-1870),
  * which belong to everybody, and carries them inside so that it works without connection.
  *
- * Copy it, change its `id`, and follow docs/extensions.md. A real one would ask for its pages with `fetch`.
+ * Copy it, change its `id`, and follow docs/en/extensions.md. A real one would ask for its pages with `fetch`.
  */
 
 /** @type {Manifest} */

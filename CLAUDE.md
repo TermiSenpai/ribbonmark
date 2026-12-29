@@ -10,7 +10,7 @@ The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2
 
 The behavior of the reader, the home and creating a work is described in detail in [docs/plans/2026-12-28-mvp-plan.md](docs/plans/2026-12-28-mvp-plan.md) (in Spanish).
 
-The owner's own novel, outside of this repository, is the real test content. Treat it as read-only, never read its `notas/` folder, and never copy its text into this repository.
+The owner's own novel is the real test content. It lives outside of this repository, in the folder that `LINKED_FOLDERS` gives in `.env`. Treat it as read-only, never read the `notas/` folder beside it, never name it in what is published, and never copy its text into this repository.
 
 [docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) sets the order of work: phases with their "done when", the tasks of the current phase, which screens belong to each one, and the tool versions already checked together. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
 
@@ -38,7 +38,7 @@ node scripts/smoke.ts http://localhost:<port> [code]   # goes through a new, emp
 - `scripts/build.ts` makes the production build for `read.ts` and for the `Dockerfile`. The image could not be built on the owner's computer, which has no Docker.
 - `.env` holds `LINKED_FOLDERS` (absolute paths separated by `;`); see `.env.example`.
 - Packages export TypeScript source with `.ts` import extensions, and Node runs it by stripping types: no enums, parameter properties or namespaces.
-- Guides for people are `README.md`, `docs/install.md`, `docs/using.md` and `CONTRIBUTING.md`; `README.es.md` and `docs/install.es.md` say the same in Spanish. Change them with what they describe, button names included.
+- Guides for people are complete in each language: `README.md`, `CHANGELOG.md` and `docs/en` in English; `README.es.md`, `CHANGELOG.es.md` and `docs/es`, with the same file names, in Spanish. Each one links only to its own language. Change both with what they describe, with the button names of that language; `scripts/test/docs.test.ts` checks the pairs and every link. The files in `.github` are only doors to them.
 - `.github/workflows` runs the checks and tries the Docker image with `scripts/smoke.ts`. A tag `v1.2.3` publishes, with the notes of `CHANGELOG.md`.
 - Raise `IMPORT_VERSION` in `packages/importers` when the same file would now give a different document; otherwise chapters already in the library are not read again.
 - Look at visual changes in a production build too. It has already broken colors that were right in development.
@@ -50,7 +50,7 @@ A self-hosted, multi-user web app (PWA) for reading novels with images, GIFs, vi
 ## Decided by the owner
 
 - All code is in English: identifiers, comments, commits, translation keys.
-- The UI ships in Spanish (Castilian) first. No user-facing string is hardcoded. A new text goes in `es.json` and `en.json` at once: a test asks for both complete. The other languages come from the community, and each one is only a file in `packages/i18n/src/locales`; [TRANSLATING.md](TRANSLATING.md) has the glossary.
+- The UI ships in Spanish (Castilian) first. No user-facing string is hardcoded. A new text goes in `es.json` and `en.json` at once: a test asks for both complete. The other languages come from the community, and each one is only a file in `packages/i18n/src/locales`; [docs/en/translating.md](docs/en/translating.md) has the glossary.
 - The repository will be public, under the MIT license for now.
 - The UI has its own design. The owner rejected a close copy of olympuszyz.com, so do not drift back toward it. They like the mobile home layout: keep its organization.
 - Red is the main color, not the whole palette: use it for primary actions, the newest chapter and the active section. Backgrounds stay neutral in light and dark modes, and reading progress is blue. Errors are orange (`danger`) so they do not read as the brand red.
@@ -71,7 +71,7 @@ Boundaries that span several packages:
 - The pages of a PDF are drawn there with `@hyzyla/pdfium`. It is also a dependency of `apps/server` so that the build leaves it outside and it finds its `.wasm`.
 - `packages/exporters` writes a work as EPUB, as CBZ, as the Markdown folder that is read back, or as a complete package. What goes out has to come back the same: a new kind of block needs both ways and a test.
 - `packages/extension-sdk` is what an extension is: its manifest, what it can give and the interpreter that runs it, QuickJS. It knows nobody else. The server runs each extension in a process without disk or network (`apps/server/src/extensions/runner.ts`), and does the requests itself.
-- `extensions/` has the ones that come with the app: plain JavaScript with its types in comments, checked like the rest. `extension.d.ts` and [docs/extensions.md](docs/extensions.md) are what others write theirs with: change them together with the contract.
+- `extensions/` has the ones that come with the app: plain JavaScript with its types in comments, checked like the rest. `extension.d.ts` and [docs/en/extensions.md](docs/en/extensions.md) are what others write theirs with: change them together with the contract.
 - `packages/offline` is the service worker: it opens the app and answers with downloaded media when the server does not. It knows nothing of the data, which `apps/web/src/offline` keeps for each person. It does not run in `pnpm dev`, so try it in a build.
 - The web app reaches the server only through `packages/api-contract`.
 - Each screen is loaded when it is opened (`lazyRouteComponent` in `apps/web/src/router.tsx`). Do not import one from the code that every page needs.

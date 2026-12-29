@@ -1,5 +1,7 @@
 # Changes
 
+*[En castellano](CHANGELOG.es.md)*
+
 What matters to those who use the app. Versions follow [semantic versioning](https://semver.org): the first number changes when something has to be done by hand to update.
 
 ## Unreleased

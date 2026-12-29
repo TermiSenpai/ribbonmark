@@ -334,7 +334,7 @@ Cómo quedó:
 - Una nota cambiada en dos dispositivos se conserva dos veces, y lo borrado no vuelve.
 - Si se ha leído más adelante en otro dispositivo, el lector lo pregunta una vez, sin mover nada por su cuenta.
 - Los avisos se activan en cada dispositivo y terminan con su sesión. El de Mozilla ha aceptado los envíos; mostrar el aviso y abrirlo se ha probado en Chromium. Faltan Apple y un móvil real.
-- El `README.md` explica dos formas de tener HTTPS: Tailscale, solo para dispositivos propios, y Caddy con un dominio.
+- La guía de instalación explica dos formas de tener HTTPS: Tailscale, solo para dispositivos propios, y Caddy con un dominio.
 - Queda por probar el modo avión en un Android y un iPhone de verdad.
 
 ### Fase 10: extensiones
@@ -372,7 +372,7 @@ Cómo quedó:
 - «Extensiones» es un apartado de Administración, así que lleva al lado el menú de los demás apartados.
 - Una obra traída como archivo no se puede seguir: solo las que llegan por capítulos.
 - Las contraseñas de los ajustes se guardan en la base de datos y en sus copias. La app no las devuelve a la pantalla.
-- La guía está en `docs/extensions.md`.
+- La guía está en `docs/es/extensions.md` y `docs/en/extensions.md`.
 
 ### Fase 11: versión 1.0
 
@@ -396,7 +396,7 @@ Cómo quedó:
 - **El JavaScript inicial del lector no cumple el límite:** ocupa 218 KB comprimido, sin contar los textos, y el diseño pide menos de 200. Lo que queda es React, las rutas, los idiomas y la validación de datos. Cambiar esta última ahorraría unos 13 KB y obligaría a rehacer unas 500 llamadas, así que se deja.
 - Con 4G corriente y un procesador cuatro veces más lento, la app instalada muestra lo principal en 1,0 a 1,4 s. La primera visita tarda de 2,0 a 3,1 s según la pantalla, así que algunas pasan del límite de 2,5. Con 5.000 obras, la búsqueda responde en 58 a 107 ms: el límite de 100 se pasa por poco en el peor caso.
 - Después se amplió el primer inicio, a petición del autor: un asistente con bienvenida, usuario y contraseña, obras, dispositivos, copias y resumen. La primera vez, `read.cmd` instala lo que falta y lo abre.
-- Weblate no está conectado, porque necesita el repositorio publicado. `TRANSLATING.md` dice cómo configurarlo.
+- Weblate no está conectado, porque necesita el repositorio publicado. `docs/es/translating.md` dice cómo configurarlo.
 
 ## 7. Pantallas por fase
 
@@ -432,4 +432,4 @@ Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secc
 |---|---|---|
 | Docker no está instalado en este PC | Construir y probar la imagen en integración continua | Fase 11, con el repositorio publicado |
 | Reservar Ribbonmark en GitHub, npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: estaba libre en los tres el 28 de diciembre de 2026 | Antes de publicar |
-| Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a `UI.pen`; las portadas, solo si su licencia permite publicarlas | Antes de publicar |
+| Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a los dos: las portadas y los dibujos se hicieron para este proyecto | Resuelto al publicar, el 29 de diciembre de 2026 |
