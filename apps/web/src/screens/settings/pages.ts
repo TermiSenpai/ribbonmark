@@ -3,6 +3,7 @@ export const settingsPages = [
   "appearance",
   "reading",
   "media",
+  "notices",
   "accessibility",
   "shortcuts",
   "privacy",
@@ -11,7 +12,7 @@ export type SettingsPage = (typeof settingsPages)[number];
 
 /** As they go in the menu of a phone. */
 export const settingsGroups: SettingsPage[][] = [
-  ["appearance", "reading", "media"],
+  ["appearance", "reading", "media", "notices"],
   ["accessibility", "shortcuts"],
   ["account", "privacy"],
 ];

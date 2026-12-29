@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cx } from "../cx.ts";
 import styles from "./cover.module.css";
 
@@ -18,9 +19,11 @@ export type CoverProps = {
   reveal?: { label: string; onReveal: () => void } | undefined;
 };
 
-/** A work's cover or, if it has none, one made from its title with a colour of its own. */
+/** A work's cover or, if it has none or it does not arrive, one made from its title with a colour of its own. */
 export function Cover(props: CoverProps) {
-  const { title, authors, src, srcSet, sizes, alt = "", className, eager, sensitive, reveal } = props;
+  const { title, authors, srcSet, sizes, alt = "", className, eager, sensitive, reveal } = props;
+  const [missing, setMissing] = useState<string>();
+  const src = props.src === missing ? undefined : props.src;
   if (src && sensitive && reveal) {
     return (
       <span className={styles.veiled}>
@@ -41,6 +44,7 @@ export function Cover(props: CoverProps) {
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
+        onError={() => setMissing(src)}
       />
     );
   }

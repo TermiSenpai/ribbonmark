@@ -44988,6 +44988,34 @@
                       "gap": 4,
                       "children": [
                         {
+                          "id": "F7Jwn",
+                          "type": "ref",
+                          "ref": "gWV6e",
+                          "name": "Setting Este dispositivo",
+                          "width": "fill_container",
+                          "descendants": {
+                            "QlD0Q": {
+                              "content": "Avisos en este dispositivo"
+                            },
+                            "cXurN": {
+                              "content": "Llegan aunque la app esté cerrada. Actívalos en cada dispositivo donde los quieras."
+                            },
+                            "u7LTM": {
+                              "children": [
+                                {
+                                  "id": "W1ArS3",
+                                  "type": "ref",
+                                  "ref": "M9R6yQ",
+                                  "name": "Switch",
+                                  "variant": {
+                                    "state": "on"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
                           "id": "s7Y7u",
                           "type": "ref",
                           "ref": "gWV6e",
@@ -71750,6 +71778,313 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DpqXO",
+          "x": 7680,
+          "y": 21400,
+          "name": "Dialog Download",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "VwcNA",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rGbXK",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Descargar «Las mareas de Orsa»",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "hSHT8",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Se podrá leer sin conexión en este dispositivo.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "TA8XG",
+              "type": "ref",
+              "ref": "AdfEq",
+              "name": "Select Capítulos",
+              "width": "fill_container",
+              "descendants": {
+                "GV6D4": {
+                  "enabled": true,
+                  "content": "Qué capítulos"
+                },
+                "yAz5n": {
+                  "content": "Toda la obra y los que se publiquen"
+                }
+              }
+            },
+            {
+              "id": "iQnLL",
+              "type": "ref",
+              "ref": "AdfEq",
+              "name": "Select Calidad",
+              "width": "fill_container",
+              "descendants": {
+                "GV6D4": {
+                  "enabled": true,
+                  "content": "Imágenes"
+                },
+                "yAz5n": {
+                  "content": "Originales"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "Ttu7p",
+              "name": "Libraries",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "nM3Su",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-label",
+                  "fontWeight": "600",
+                  "content": "Vídeo y audio"
+                },
+                {
+                  "type": "frame",
+                  "id": "bC468",
+                  "name": "Check Novelas",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "UcaYu",
+                      "type": "ref",
+                      "ref": "nA3VB",
+                      "variant": {
+                        "state": "on"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "t3VbNA",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "normal",
+                      "content": "Incluirlos (1,1 GB)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "jtHTB",
+              "name": "Download Room",
+              "width": "fill_container",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-body",
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "Ocupa unos 1,2 GB. Quedan 5,9 GB libres.",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "frame",
+              "id": "dKOOH",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "b9Z86",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Cancel",
+                  "variant": {
+                    "kind": "ghost"
+                  }
+                },
+                {
+                  "id": "k5CsM",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Create Link",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Descargar"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Z30PSY",
+          "x": 8240,
+          "y": 21400,
+          "name": "Download Pieces",
+          "width": 840,
+          "fill": "$surface",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 40,
+          "children": [
+            {
+              "id": "g3YJX",
+              "type": "ref",
+              "ref": "wEpoZ",
+              "name": "Chapter 13",
+              "width": "fill_container",
+              "descendants": {
+                "RhpC4": {
+                  "content": "13"
+                },
+                "zbkyu": {
+                  "content": "Las pisadas"
+                },
+                "HXJ4I": {
+                  "content": "2 imágenes"
+                },
+                "gwhUs": {
+                  "content": "16 min"
+                },
+                "clGU7/LjIlL": {
+                  "icon": "arrow-down-to-line",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$success"
+                }
+              }
+            },
+            {
+              "id": "c24rHd",
+              "type": "ref",
+              "ref": "wEpoZ",
+              "name": "Chapter 14",
+              "width": "fill_container",
+              "descendants": {
+                "RhpC4": {
+                  "content": "14"
+                },
+                "zbkyu": {
+                  "content": "Una voz en la radio"
+                },
+                "HXJ4I": {
+                  "content": "2 audios"
+                },
+                "gwhUs": {
+                  "content": "12 min"
+                },
+                "clGU7/LjIlL": {
+                  "icon": "loader-circle",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$progress"
+                }
+              }
+            },
+            {
+              "id": "wOvtF",
+              "type": "ref",
+              "ref": "wEpoZ",
+              "name": "Chapter 15",
+              "width": "fill_container",
+              "descendants": {
+                "RhpC4": {
+                  "content": "15"
+                },
+                "zbkyu": {
+                  "content": "El segundo faro"
+                },
+                "HXJ4I": {
+                  "content": "3 imágenes"
+                },
+                "gwhUs": {
+                  "content": "24 min"
+                },
+                "clGU7/LjIlL": {
+                  "icon": "download",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$text-muted"
+                }
+              }
+            },
+            {
+              "id": "hJ4Ar",
+              "type": "ref",
+              "ref": "a4UB1a",
+              "name": "Banner monitor-smartphone",
+              "width": "fill_container",
+              "descendants": {
+                "ee5bf": {
+                  "icon": "monitor-smartphone",
+                  "fill": "$text-muted"
+                },
+                "A77vu": {
+                  "content": "Instala la app para abrirla sin navegador y para que el sistema no borre lo descargado."
+                }
+              }
+            },
+            {
+              "id": "hBvpz",
+              "type": "ref",
+              "ref": "a4UB1a",
+              "name": "Banner lock",
+              "width": "fill_container",
+              "descendants": {
+                "ee5bf": {
+                  "icon": "lock",
+                  "fill": "$text-muted"
+                },
+                "A77vu": {
+                  "content": "Para descargar aquí hace falta una dirección segura (https). Leer con conexión funciona igual."
+                }
+              }
             }
           ]
         }

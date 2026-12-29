@@ -1,8 +1,19 @@
-import { type Annotation, type ApiClient, annotationSchema } from "@app/api-contract";
+import { type Annotation, type ApiClient, annotationInputSchema, annotationSchema } from "@app/api-contract";
 
 const PREFIX = "note:";
-/** What the server does not have yet: the note as it is now, or null if it was deleted. */
-type Pending = Annotation | null;
+/** The note as it is now, and the versions of it that were seen here. */
+const changedSchema = annotationSchema.extend({ knows: annotationInputSchema.shape.knows });
+type Changed = ReturnType<typeof changedSchema.parse>;
+type Deleted = { deletedAt?: string | undefined };
+/** What the server does not have yet. */
+type Pending = Changed | Deleted;
+const isDeleted = (pending: Pending): pending is Deleted => !("id" in pending);
+const MAX_KNOWN = 100;
+type SaveOptions = {
+  keepalive?: boolean | undefined;
+  /** Date of the version that was changed. */
+  over?: string | undefined;
+};
 type Api = Pick<ApiClient, "saveAnnotation" | "deleteAnnotation">;
 
 /** Changes wait on the device until the server has them, so a note is never lost with the connection. */
@@ -11,10 +22,14 @@ export class NoteStore {
   private readonly api: Api;
   /** For when the storage of the browser is full or blocked. */
   private readonly memory = new Map<string, string>();
+  private readonly now: () => Date;
+  /** Two versions of a note at once would look like the work of two devices. */
+  private readonly sending = new Map<string, Promise<boolean>>();
 
-  constructor(storage: Storage, api: Api) {
+  constructor(storage: Storage, api: Api, now: () => Date = () => new Date()) {
     this.storage = storage;
     this.api = api;
+    this.now = now;
   }
 
   /** What the server knows, with the changes it does not have yet. */
@@ -25,17 +40,24 @@ export class NoteStore {
       pending.delete(annotation.id);
       return change === undefined ? annotation : change;
     });
-    return [...known, ...pending.values()].filter((annotation) => annotation != null);
+    return [...known, ...pending.values()].flatMap((change) => {
+      if (change === undefined || isDeleted(change)) return [];
+      const { knows: _, ...annotation }: Changed = change;
+      return [annotation];
+    });
   }
 
   /** Tells whether the server has it. */
-  save(annotation: Annotation, options?: { keepalive?: boolean }): Promise<boolean> {
-    this.write(annotation.id, annotation);
-    return this.send(annotation.id, options);
+  save(annotation: Annotation, { keepalive, over }: SaveOptions = {}): Promise<boolean> {
+    const before = this.read(annotation.id);
+    const seen = before && !isDeleted(before) ? [...(before.knows ?? []), before.updatedAt] : [];
+    const knows = [...new Set([...seen, ...(over ? [over] : [])])].slice(-MAX_KNOWN);
+    this.write(annotation.id, { ...annotation, knows });
+    return this.send(annotation.id, keepalive);
   }
 
   remove(id: string): Promise<boolean> {
-    this.write(id, null);
+    this.write(id, { deletedAt: this.now().toISOString() });
     return this.send(id);
   }
 
@@ -43,16 +65,27 @@ export class NoteStore {
     await Promise.all(this.pendingIds().map((id) => this.send(id)));
   }
 
-  private async send(id: string, options?: { keepalive?: boolean }): Promise<boolean> {
+  private send(id: string, keepalive?: boolean): Promise<boolean> {
+    const before = this.sending.get(id);
+    const sending = before ? before.then(() => this.sendNow(id, keepalive)) : this.sendNow(id, keepalive);
+    this.sending.set(id, sending);
+    void sending.then(() => {
+      if (this.sending.get(id) === sending) this.sending.delete(id);
+    });
+    return sending;
+  }
+
+  /** It never fails: it says false. */
+  private async sendNow(id: string, keepalive = false): Promise<boolean> {
     const pending = this.read(id);
     if (pending === undefined) return true;
     const sent = this.raw(id);
     try {
-      if (pending === null) await this.api.deleteAnnotation(id);
+      if (isDeleted(pending)) await this.api.deleteAnnotation(id, { at: pending.deletedAt });
       else {
-        const { chapterId, kind, color, note, anchor, createdAt, updatedAt } = pending;
-        const input = { chapterId, kind, color, note, anchor, createdAt, updatedAt };
-        await this.api.saveAnnotation(id, input, options);
+        const { chapterId, kind, color, note, anchor, createdAt, updatedAt, knows } = pending;
+        const input = { chapterId, kind, color, note, anchor, createdAt, updatedAt, knows };
+        await this.api.saveAnnotation(id, input, { keepalive });
       }
     } catch {
       return false;
@@ -77,7 +110,11 @@ export class NoteStore {
 
   private read(id: string): Pending | undefined {
     try {
-      return annotationSchema.nullable().safeParse(JSON.parse(this.raw(id) ?? "")).data;
+      const stored: unknown = JSON.parse(this.raw(id) ?? "");
+      // Before there were dates for what was deleted.
+      if (stored === null) return {};
+      if (typeof stored === "object" && "deletedAt" in stored) return stored as Deleted;
+      return changedSchema.safeParse(stored).data;
     } catch {
       return undefined;
     }

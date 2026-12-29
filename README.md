@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. Each person has an account of their own, and whoever administers it decides who sees each library. Until you allow it, it only answers to the computer it runs on.
+It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. It can be installed, and works that you download are read without connection. Each person has an account of their own, and whoever administers it decides who sees each library. Until you allow it, it only answers to the computer it runs on.
 
 ## Run it
 
@@ -19,7 +19,7 @@ Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.e
 
 ## Other devices and people
 
-"Administración" → "Otros dispositivos" lets the devices of your home network in, and says the address to open in them. It only uses the private addresses of the computer. What is sent over that network is not encrypted, so use it only where you trust the network.
+"Administración" → "Otros dispositivos" lets the devices of your home network in, and says the address to open in them. It only uses the private addresses of the computer. What is sent over that network is not encrypted, so use it only where you trust the network. To install the app on a phone and download works, it needs [a secure address](#a-secure-address).
 
 "Administración" → "Usuarios" makes a link for each person that you invite. They choose their name and password with it. A role says what they can do: administer, edit, read, or read only what suits their age. What each person reads, notes and chooses is theirs, and nobody else sees it in the app.
 
@@ -36,7 +36,39 @@ docker compose logs app      # the code that the first account asks for
 
 Then open <http://localhost:4300>. Your works are in `/library`, which the app only reads. The database, the media and the copies are in the `data` volume, that has to be on a disk of that same computer.
 
-To read from outside your home, put it behind a proxy that gives HTTPS and set `TRUST_PROXY=true`, so that the app knows who is asking.
+To read from outside your home, see [A secure address](#a-secure-address).
+
+## A secure address
+
+Browsers only let an app be installed, keep works to read without connection and receive notices if its address is secure (`https://`). In the computer that runs Ribbonmark, `http://localhost:4300` already counts as secure. Any other device needs one of these two ways. With both, write `TRUST_PROXY=true` in `.env` and open the app again, so that it knows who is asking and over what. Set it only while a proxy of yours is in front: without one, anybody could pretend to be someone else.
+
+"Otros dispositivos" can stay closed: the proxy is on the same computer. Make the first account before you begin.
+
+**Only your devices, with [Tailscale](https://tailscale.com/docs/features/tailscale-serve).** It needs no domain and opens nothing in your router. Install it on the computer and on each device, with the same account. On the computer:
+
+```sh
+tailscale serve --bg 4300
+```
+
+The first time, it asks you to allow HTTPS certificates for your network. Then it says the address, like `https://computer.your-network.ts.net`. The name of the computer is written in a public register of certificates, so choose one that says nothing about you.
+
+**Anybody with an account, with your own domain and [Caddy](https://caddyserver.com/docs/automatic-https).** The domain has to point to your home, and your router has to send ports 80 and 443 to the computer. With this `Caddyfile`, Caddy gets the certificate and renews it by itself:
+
+```text
+read.example.com
+
+reverse_proxy 127.0.0.1:4300
+```
+
+Everybody on the internet can reach the page where you sign in, so use long passwords and keep the app up to date. With another proxy, make it send `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host`.
+
+## Without connection
+
+"Descargar", in the page of a work, keeps it on that device, whole or by chapters. "Descargas" says what there is and frees space. What you read, note and choose without connection waits on the device and reaches the server when it is back. If you read further on another device, the reader asks before it takes you there.
+
+On iPhone and iPad, install the app first: in Safari, Share and then "Añadir a pantalla de inicio". Otherwise the system can delete what was downloaded.
+
+"Ajustes" → "Avisos" turns on notices in each device: new chapters, finished downloads, imports with problems and a reading reminder. They go encrypted through the notice service of your browser (Google, Mozilla, Apple or Microsoft). Until somebody turns them on, nothing is sent.
 
 ## Import and export
 

@@ -2,6 +2,7 @@ import { NavGroup, type NavGroupItem, Notice, PageHeader } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
+  Download,
   ListVideo,
   LogOut,
   Moon,
@@ -18,11 +19,15 @@ import { signOut, useAccount } from "../account/session.ts";
 import { useAttempt } from "../account/use-attempt.ts";
 import { queries } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
+import { shareOfSpace } from "../connectors/downloads.ts";
+import { sizeText } from "../connectors/files.ts";
+import { useDownloads } from "../offline/use-offline.ts";
 import styles from "./screens.module.css";
 
 /** What does not fit in the bar of a phone. */
 export function MoreScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { used } = shareOfSpace(useDownloads(), null);
   const { mode, toggle } = useColorMode();
   const { data: lists } = useQuery(queries.lists);
   const account = useAccount();
@@ -58,6 +63,13 @@ export function MoreScreen() {
             icon: <ListVideo aria-hidden />,
             aside: lists && lists.length > 0 ? String(lists.length) : undefined,
             link: <Link to="/lists" />,
+          },
+          {
+            id: "downloads",
+            label: t("downloads.title"),
+            icon: <Download aria-hidden />,
+            aside: used > 0 ? sizeText(used, i18n.language) : undefined,
+            link: <Link to="/downloads" />,
           },
           ...(account.canEdit ? writing : []),
         ]}

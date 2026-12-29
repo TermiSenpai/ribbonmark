@@ -12,11 +12,14 @@ type Settings = {
   /** Other devices of the house can come in. */
   networkOpen: boolean;
   server: ServerSettings;
+  /** What the notices are signed with. Made the first time that somebody wants them. */
+  noticeKeys: { publicKey: string; privateKey: string } | null;
 };
 const defaults: Settings = {
   ignoredFolders: [],
   instanceId: "",
   networkOpen: false,
+  noticeKeys: null,
   server: { backupHour: 4, dailyBackups: 7, weeklyBackups: 4, checkFoldersEvery: 60 },
 };
 

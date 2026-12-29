@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, CircleDot } from "lucide-react";
+import { ArrowDownToLine, Circle, CircleCheck, CircleDot, LoaderCircle } from "lucide-react";
 import { cloneElement, type ReactNode } from "react";
 import { cx } from "../cx.ts";
 import type { LinkElement } from "../link.ts";
@@ -17,6 +17,10 @@ export type ChapterRow = {
   statusLabel: string;
   newLabel?: string | undefined;
   link: LinkElement;
+  /** It can be read without connection, or it will be in a moment. */
+  kept?: { isReady: boolean; label: string } | undefined;
+  /** What is done with it most, where there is room. */
+  action?: ReactNode;
   /** What can be done with it. */
   menu?: ReactNode;
 };
@@ -40,10 +44,24 @@ export function ChapterRows({ rows }: { rows: ChapterRow[] }) {
             {row.newLabel && <Badge tone="accent">{row.newLabel}</Badge>}
             <span className={cx(styles.meta, styles.media)}>{row.media}</span>
             <span className={cx(styles.meta, styles.time)}>{row.time}</span>
+            {row.kept ? (
+              <Kept {...row.kept} />
+            ) : (
+              row.action && <span className={cx(styles.menu, styles.action)}>{row.action}</span>
+            )}
             {row.menu && <span className={styles.menu}>{row.menu}</span>}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+function Kept({ isReady, label }: { isReady: boolean; label: string }) {
+  const Icon = isReady ? ArrowDownToLine : LoaderCircle;
+  return (
+    <span className={cx(styles.kept, isReady && styles.ready)} title={label}>
+      <Icon size="1.125rem" role="img" aria-label={label} />
+    </span>
   );
 }

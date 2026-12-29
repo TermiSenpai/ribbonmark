@@ -1,6 +1,7 @@
 import type {
   AlbumItem,
   Chapter,
+  ChapterSize,
   ChapterSummary,
   MediaCounts,
   Reading,
@@ -270,6 +271,19 @@ export function getAlbum(db: Db, userId: string, workId: string): AlbumItem[] {
     }));
 }
 
+/** Every chapter that can be read, in order, with the bytes of its text and of its media. */
+export const getSizes = (db: Db, workId: string): ChapterSize[] =>
+  db.all<ChapterSize>(sql`
+    select c.id, c.revision, length(cast(r.document as blob)) as text,
+      ifnull(sum(case when a.mime like 'image/%' then a.size end), 0) as pictures,
+      ifnull(sum(case when a.mime not like 'image/%' then a.size end), 0) as sounds
+    from chapters c
+    join chapter_revisions r on r.chapter_id = c.id and r.revision = c.revision
+    left join chapter_media m on m.chapter_id = c.id
+    left join assets a on a.id in (m.asset_id, m.poster_id)
+    where c.work_id = ${workId} and c.removed_at is null
+    group by c.id order by c.sort, c.source_file`);
+
 export function getChapter(db: Db, userId: string, chapterId: string): Chapter | null {
   const found = db
     .select({ chapter: chapters, folder: linkedFolders.path })
@@ -322,9 +336,36 @@ export function getChapter(db: Db, userId: string, chapterId: string): Chapter |
           }
         : null,
     resetAt: reset?.resetAt.toISOString() ?? null,
+    ahead: readAhead(db, userId, chapter),
     previousId: siblings[index - 1]?.id ?? null,
     nextId: index === -1 ? null : (siblings[index + 1]?.id ?? null),
   };
+}
+
+/** The last one that was opened, of the chapters that come after. */
+function readAhead(db: Db, userId: string, { workId, sort }: typeof chapters.$inferSelect): Chapter["ahead"] {
+  const found = db
+    .select({
+      chapterId: chapters.id,
+      number: chapters.number,
+      readAt: readingPositions.readAt,
+      device: readingPositions.device,
+    })
+    .from(readingPositions)
+    .innerJoin(chapters, eq(chapters.id, readingPositions.chapterId))
+    .where(
+      and(
+        eq(readingPositions.userId, userId),
+        gt(readingPositions.readAt, NEVER_OPENED),
+        eq(chapters.workId, workId),
+        gt(chapters.sort, sort),
+        gt(chapters.revision, 0),
+        isNull(chapters.removedAt),
+      ),
+    )
+    .orderBy(desc(readingPositions.readAt))
+    .get();
+  return found ? { ...found, readAt: found.readAt.toISOString() } : null;
 }
 
 const summarizeChapter = (row: ChapterRow, media: MediaCounts): ChapterSummary => ({

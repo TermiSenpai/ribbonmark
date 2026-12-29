@@ -48,6 +48,8 @@ export const matches = (work: WorkSummary, filter: WorkFilter): boolean =>
 /** The library as its address says it. */
 export type LibrarySearch = {
   state?: WorkState;
+  /** Only the ones on this device. */
+  kept?: true;
   kind?: string[];
   genre?: string[];
   tag?: string[];
@@ -71,6 +73,7 @@ export function readSearch(search: Record<string, unknown>): LibrarySearch {
   const rating = Number(search.rating);
   const result = {
     state: oneOf(workStates, search.state),
+    kept: search.kept === true || search.kept === "true" ? (true as const) : undefined,
     kind: texts(search.kind),
     genre: texts(search.genre),
     tag: texts(search.tag),

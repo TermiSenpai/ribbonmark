@@ -1,5 +1,6 @@
 import {
   AppShell,
+  Banner,
   Button,
   ButtonLink,
   type MenuItem,
@@ -12,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
   ChartNoAxesColumn,
+  Download,
   Ellipsis,
   House,
   LibraryBig,
@@ -23,6 +25,7 @@ import {
   ShieldUser,
   Sparkles,
   UserRound,
+  WifiOff,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +36,7 @@ import { APP_NAME } from "../app-config.ts";
 import { useColorMode } from "../color-mode.ts";
 import { worksOfList } from "../connectors/catalogue.ts";
 import { WorkActions } from "../library/work-actions.tsx";
+import { useIsAway, useNewVersion } from "../offline/use-offline.ts";
 import { SearchBox } from "./search.tsx";
 
 /** Lists in the side menu. The rest are in their page. */
@@ -43,6 +47,8 @@ export function Shell() {
   const { mode, toggle } = useColorMode();
   const account = useAccount();
   const { attempt, problem, forget } = useAttempt();
+  const isAway = useIsAway();
+  const hasNewVersion = useNewVersion();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const [isSearching, setSearching] = useState(false);
   const { data: works } = useQuery(queries.works);
@@ -69,7 +75,7 @@ export function Shell() {
   const isIn = (...places: string[]) => places.some((place) => path.startsWith(place));
   const sideLists = (lists ?? []).slice(0, SIDE_LISTS);
   const hasActiveList = sideLists.some(({ id }) => path === `/lists/${id}`);
-  const inLibrary = isIn("/library", "/works/", "/series/", "/lists");
+  const inLibrary = isIn("/library", "/works/", "/series/", "/lists", "/downloads");
   const sections = {
     home: {
       id: "home",
@@ -118,7 +124,7 @@ export function Shell() {
       label: t("nav.more"),
       icon: <Ellipsis size="1.25rem" aria-hidden />,
       link: <Link to="/more" />,
-      active: isIn("/more", "/updates", "/create", "/trash", "/settings", "/admin"),
+      active: isIn("/more", "/updates", "/downloads", "/create", "/trash", "/settings", "/admin"),
     },
   } satisfies Record<string, Section>;
   const accountItems: MenuItem[] = [
@@ -133,6 +139,12 @@ export function Shell() {
       label: t("options.title"),
       icon: <Settings size="1.125rem" aria-hidden />,
       link: <Link to="/settings" />,
+    },
+    {
+      id: "downloads",
+      label: t("downloads.title"),
+      icon: <Download size="1.125rem" aria-hidden />,
+      link: <Link to="/downloads" />,
     },
     ...(account.canAdminister
       ? [
@@ -173,7 +185,13 @@ export function Shell() {
           items: accountItems,
           active: isIn("/settings", "/admin"),
         }}
-        compactSections={[sections.home, sections.library, sections.search, sections.activity, sections.more]}
+        compactSections={[
+          sections.home,
+          { ...sections.library, active: inLibrary && !isIn("/downloads") },
+          sections.search,
+          sections.activity,
+          sections.more,
+        ]}
         lists={{
           title: t("nav.lists"),
           link: <Link to="/lists" />,
@@ -185,6 +203,9 @@ export function Shell() {
             active: path === `/lists/${list.id}`,
           })),
         }}
+        banner={
+          isAway && <Banner icon={<WifiOff size="1.25rem" aria-hidden />}>{t("offline.banner")}</Banner>
+        }
         toolbar={
           <>
             {path === "/search" ? (
@@ -212,6 +233,17 @@ export function Shell() {
       >
         <Outlet />
       </AppShell>
+      {hasNewVersion && !problem && (
+        <Toast
+          action={
+            <Button variant="ghost" onClick={() => window.location.reload()}>
+              {t("offline.reload")}
+            </Button>
+          }
+        >
+          {t("offline.newVersion")}
+        </Toast>
+      )}
       {problem && (
         <Toast
           action={

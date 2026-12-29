@@ -26,3 +26,16 @@
   align-items: end;
   gap: 0.625rem;
 }
+
+.choice {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & legend {
+    margin-block-end: var(--space-2);
+    font-size: var(--type-label);
+    font-weight: 600;
+  }
+}

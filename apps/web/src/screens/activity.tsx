@@ -47,9 +47,10 @@ export function ActivityScreen() {
   const [offset, setOffset] = useState(0);
   const period = useMemo(() => periodOf(kind, today, offset), [kind, today, offset]);
   const { data: activity, error, refetch } = useQuery(queries.activity);
-  const { data: sessions } = useQuery(queries.sessions(period));
+  const { data: sessions, error: sessionsError } = useQuery(queries.sessions(period));
   const { preferences, isLoaded } = usePreferences();
-  if (error && !activity) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
+  const problem = (!activity && error) || (!sessions && sessionsError);
+  if (problem) return <Problem code={problemCode(problem)} onRetry={() => void refetch()} />;
   if (!activity || !sessions || !isLoaded) return null;
 
   const { days, finished } = activity;

@@ -80,12 +80,12 @@ test("a position for another chapter is refused", async () => {
 
 test("reader settings are kept by scope", async () => {
   const { request, get, work } = await reading();
-  await request("PUT", "/me/reader-settings/all", { theme: "sepia", measure: 60 });
-  await request("PUT", `/me/reader-settings/work:${work.id}`, { theme: "black" });
+  await request("PATCH", "/me/reader-settings/all", { theme: "sepia", measure: 60 });
+  await request("PATCH", `/me/reader-settings/work:${work.id}`, { theme: "black" });
   expect(await get("/me/reader-settings")).toEqual({
     all: { theme: "sepia", measure: 60 },
     [`work:${work.id}`]: { theme: "black" },
   });
-  expect((await request("PUT", "/me/reader-settings/all", { theme: "pink" })).status).toBe(400);
-  expect((await request("PUT", "/me/reader-settings/other", {})).status).toBe(400);
+  expect((await request("PATCH", "/me/reader-settings/all", { theme: "pink" })).status).toBe(400);
+  expect((await request("PATCH", "/me/reader-settings/other", {})).status).toBe(400);
 });

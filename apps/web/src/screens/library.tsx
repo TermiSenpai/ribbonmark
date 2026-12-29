@@ -59,6 +59,7 @@ import { useGrowing } from "../library/use-growing.ts";
 import { useMedia } from "../library/use-media.ts";
 import { useWorkActions, WorkMenu } from "../library/work-actions.tsx";
 import { shelfItem, workItem, workLink } from "../library/work-items.tsx";
+import { useDownloads } from "../offline/use-offline.ts";
 import styles from "./library.module.css";
 import { Problem, problemCode } from "./problem.tsx";
 
@@ -74,13 +75,21 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
   const [isFiltering, setFiltering] = useState(false);
   const [newList, setNewList] = useState(false);
   const hasTable = useMedia(TABLE_QUERY);
+  const downloads = useDownloads();
 
   const sort = search.sort ?? preferences.library?.sort ?? "recent";
   const chosenView = search.view ?? preferences.library?.view ?? "grid";
   const view = chosenView === "table" && !hasTable ? "list" : chosenView;
   const filter = useMemo(() => filterOf(search), [search]);
   const wanted = useDeferredValue(filter);
-  const filtered = useMemo(() => (works ?? []).filter((work) => matches(work, wanted)), [works, wanted]);
+  const isKept = search.kept ?? false;
+  const filtered = useMemo(
+    () =>
+      (works ?? []).filter(
+        (work) => matches(work, wanted) && (!isKept || downloads.some(({ workId }) => workId === work.id)),
+      ),
+    [works, wanted, isKept, downloads],
+  );
   const shown = useMemo(
     () =>
       sortWorks(
@@ -97,6 +106,11 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
     savePreferences({ library: { view: chosenView, sort, ...next } });
     const { view: _, sort: __, ...rest } = search;
     go(rest);
+  };
+  /** The section, without the filters. */
+  const section: LibrarySearch = {
+    ...(search.state && { state: search.state }),
+    ...(search.kept && { kept: search.kept }),
   };
   const filters = Object.keys(filter).length;
   const isEmpty = works?.length === 0;
@@ -195,22 +209,24 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
           <TabLinks
             variant="pills"
             label={t("library.states")}
-            links={[undefined, ...states].map((state: WorkState | undefined) => {
-              const { state: _, ...rest } = search;
-              return {
-                id: state ?? "all",
-                label: t(`library.${state ?? "all"}`),
-                active: search.state === state,
-                link: (
-                  <Link
-                    to="/library"
-                    search={state ? { ...rest, state } : rest}
-                    replace
-                    resetScroll={false}
-                  />
-                ),
-              };
-            })}
+            links={[undefined, ...states, ...(downloads.length > 0 || isKept ? ["kept" as const] : [])].map(
+              (state: WorkState | "kept" | undefined) => {
+                const { state: _, kept: __, ...rest } = search;
+                return {
+                  id: state ?? "all",
+                  label: t(`library.${state ?? "all"}`),
+                  active: state === (isKept ? "kept" : search.state),
+                  link: (
+                    <Link
+                      to="/library"
+                      search={state === "kept" ? { ...rest, kept: true } : state ? { ...rest, state } : rest}
+                      replace
+                      resetScroll={false}
+                    />
+                  ),
+                };
+              },
+            )}
           />
           <span className={styles.filters}>
             <Button variant="outline" aria-expanded={isFiltering} onClick={() => setFiltering(!isFiltering)}>
@@ -233,13 +249,7 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
           icon={<LibraryBig size="2rem" aria-hidden />}
           title={t(filters > 0 ? "library.noMatch" : "library.noState")}
           text={t(filters > 0 ? "library.noMatchText" : "library.noStateText")}
-          action={
-            filters > 0 && (
-              <Button onClick={() => go(search.state ? { state: search.state } : {})}>
-                {t("library.clear")}
-              </Button>
-            )
-          }
+          action={filters > 0 && <Button onClick={() => go(section)}>{t("library.clear")}</Button>}
         />
       ) : view === "table" ? (
         <Table works={shown} />
@@ -256,18 +266,13 @@ export function LibraryScreen({ search }: { search: LibrarySearch }) {
           <FilterForm
             works={works}
             filter={filter}
-            onChange={(next) => go({ ...(search.state && { state: search.state }), ...searchOf(next) })}
+            onChange={(next) => go({ ...section, ...searchOf(next) })}
           />
           <div className={styles.panelActions}>
             <Button block disabled={filters === 0} onClick={() => setNewList(true)}>
               {t("library.saveAsList")}
             </Button>
-            <Button
-              block
-              variant="ghost"
-              disabled={filters === 0}
-              onClick={() => go(search.state ? { state: search.state } : {})}
-            >
+            <Button block variant="ghost" disabled={filters === 0} onClick={() => go(section)}>
               {t("library.clear")}
             </Button>
           </div>

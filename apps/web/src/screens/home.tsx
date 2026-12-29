@@ -17,12 +17,13 @@ import {
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookmarkPlus, LibraryBig } from "lucide-react";
+import { BookmarkPlus, CloudOff, LibraryBig } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "../account/session.ts";
 import { queries, usePreferences } from "../api.ts";
 import { featuredOf, mediaKinds, sortWorks, updatesByDay } from "../connectors/catalogue.ts";
+import { downloadLine } from "../connectors/downloads.ts";
 import {
   countsOf,
   coverOf,
@@ -36,6 +37,7 @@ import {
 import { kindText } from "../i18n.ts";
 import { ReadButton, useWorkActions } from "../library/work-actions.tsx";
 import { chapterLink, updateItem, workItem, workLink } from "../library/work-items.tsx";
+import { useDownloads, useIsAway, useOnline } from "../offline/use-offline.ts";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./screens.module.css";
 
@@ -50,6 +52,7 @@ export function HomeScreen() {
   const account = useAccount();
   const { data: works, error, refetch } = useQuery(queries.works);
   const { preferences, isLoaded } = usePreferences();
+  const isAway = useIsAway();
   const featured = useMemo(() => featuredOf(works ?? []), [works]);
   if (error && !works) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
   if (!works || !isLoaded) return null;
@@ -69,6 +72,7 @@ export function HomeScreen() {
       />
     );
   }
+  if (isAway) return <Kept works={works} />;
   const started = sortWorks(works, "recent", i18n.language)
     .filter((work) => work.state === "reading" && work.next)
     .slice(0, CONTINUE);
@@ -132,6 +136,35 @@ export function HomeScreen() {
           <WorkGrid items={recent.map((work) => workItem(work, t))} oneRow />
         </Panel>
       )}
+    </div>
+  );
+}
+
+/** Without connection, only what can be opened. */
+function Kept({ works }: { works: WorkSummary[] }) {
+  const { t, i18n } = useTranslation();
+  const list = useDownloads();
+  const isOnline = useOnline();
+  const kept = sortWorks(works, "recent", i18n.language).flatMap((work) => {
+    const download = list.find(({ workId, done }) => workId === work.id && done > 0);
+    return download ? [{ ...workItem(work, t), meta: downloadLine(download, undefined, isOnline, t) }] : [];
+  });
+  if (kept.length === 0)
+    return (
+      <EmptyState
+        icon={<CloudOff size="2.5rem" aria-hidden />}
+        title={t("offline.nothing")}
+        text={t("offline.nothingText")}
+      />
+    );
+  return (
+    <div className={styles.home}>
+      <Panel
+        title={t("offline.available")}
+        action={<MoreLink link={<Link to="/downloads" />}>{t("offline.seeDownloads")}</MoreLink>}
+      >
+        <WorkGrid size="lg" items={kept} />
+      </Panel>
     </div>
   );
 }

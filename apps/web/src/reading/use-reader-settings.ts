@@ -1,7 +1,7 @@
-import { type Preferences, type ReaderSettings, readerSettingsSchema } from "@app/api-contract";
+import type { Preferences, ReaderSettings, ReaderSettingsChanges } from "@app/api-contract";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, changePreferences, queries, queryClient, usePreferences } from "../api.ts";
+import { changePreferences, changes, queries, queryClient, usePreferences } from "../api.ts";
 import {
   type AllSettings,
   applyChange,
@@ -10,6 +10,7 @@ import {
   type ScopeName,
   type SettingsByScope,
   scopesOf,
+  settingsChanges,
 } from "./settings.ts";
 
 const DEVICE_KEY = "reader-size";
@@ -49,15 +50,19 @@ function writeSizes(saved: SettingsByScope) {
   }
 }
 
+/** If the server does not take it, the change still holds until the page is closed. */
+const saveSettings = (scope: string, values: ReaderSettingsChanges) =>
+  void changes.saveReaderSettings(scope, values).catch(() => undefined);
+
 /** Settings of one scope, for the screen where they are chosen for many works at once. */
 export function useScopeSettings(scope: string) {
   const { data } = useQuery(queries.readerSettings);
   const change = (values: AllSettings) => {
     const { queryKey } = queries.readerSettings;
-    const next = changeScope(queryClient.getQueryData(queryKey) ?? {}, scope, values);
+    const before = queryClient.getQueryData(queryKey) ?? {};
+    const next = changeScope(before, scope, values);
     queryClient.setQueryData(queryKey, next as Record<string, ReaderSettings>);
-    // If it cannot be saved, the change still holds until the page is closed.
-    void api.saveReaderSettings(scope, readerSettingsSchema.parse(next[scope])).catch(() => undefined);
+    saveSettings(scope, settingsChanges(before[scope], next[scope]));
   };
   return { settings: data?.[scope] ?? {}, change };
 }
@@ -73,17 +78,14 @@ export function useReaderSettings(work: { id: string; kind: string }) {
   const [own, setOwn] = useState(readSizes);
   const [common, setCommon] = useState<SettingsByScope | null>(null);
   const sizes = isSizeShared ? (common ?? sharedSizes(preferences)) : own;
-  const pending = useRef(new Map<string, ReaderSettings>());
+  const pending = useRef(new Map<string, ReaderSettingsChanges>());
   const pendingSizes = useRef<SettingsByScope | null>(null);
   const timer = useRef(0);
   const scopes = scopesOf(work);
 
   const flush = useCallback(() => {
     window.clearTimeout(timer.current);
-    for (const [scope, values] of pending.current) {
-      // If it cannot be saved, the change still holds until the page is closed.
-      void api.saveReaderSettings(scope, values).catch(() => undefined);
-    }
+    for (const [scope, values] of pending.current) saveSettings(scope, values);
     pending.current.clear();
     if (pendingSizes.current) void changePreferences({ readerSizes: onlySizes(pendingSizes.current) });
     pendingSizes.current = null;
@@ -111,9 +113,9 @@ export function useReaderSettings(work: { id: string; kind: string }) {
     const next = applyChange(before, scopes, scope, rest);
     queryClient.setQueryData(queries.readerSettings.queryKey, next as Record<string, ReaderSettings>);
     for (const name of Object.values(scopes)) {
-      if (JSON.stringify(next[name]) !== JSON.stringify(before[name])) {
-        pending.current.set(name, readerSettingsSchema.parse(next[name] ?? {}));
-      }
+      const changed = settingsChanges(before[name], next[name]);
+      if (Object.keys(changed).length > 0)
+        pending.current.set(name, { ...pending.current.get(name), ...changed });
     }
     flushSoon();
   };

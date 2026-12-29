@@ -54,12 +54,10 @@ test("without connection, notes are kept, shown and sent later", async () => {
   api.saveAnnotation.mockResolvedValue();
   api.deleteAnnotation.mockResolvedValue();
   await reopened.sendPending();
-  expect(api.saveAnnotation).toHaveBeenLastCalledWith(
-    "b",
-    expect.objectContaining({ color: "yellow" }),
-    undefined,
-  );
-  expect(api.deleteAnnotation).toHaveBeenLastCalledWith("c");
+  expect(api.saveAnnotation).toHaveBeenLastCalledWith("b", expect.objectContaining({ color: "yellow" }), {
+    keepalive: false,
+  });
+  expect(api.deleteAnnotation).toHaveBeenLastCalledWith("c", { at: expect.any(String) });
   expect(reopened.merge([])).toEqual([]);
 });
 
@@ -76,6 +74,46 @@ test("a change made while another is being sent is not forgotten", async () => {
   finishFirst();
   await first;
   expect(store.merge([note("a", { note: "1" })])[0]?.note).toBe("2");
+});
+
+test("the server is told which versions of the note were seen here", async () => {
+  const saveAnnotation = vi.fn(offline as () => Promise<void>);
+  const store = new NoteStore(memoryStorage(), { saveAnnotation, deleteAnnotation: async () => {} });
+  const knows = () => (saveAnnotation.mock.lastCall as unknown as [string, { knows: string[] }])[1].knows;
+  const [first, second, third] = ["10", "11", "12"].map((hour) => `2026-01-01T${hour}:00:00.000Z`) as [
+    string,
+    string,
+    string,
+  ];
+  await store.save(note("a", { updatedAt: second }), { over: first });
+  expect(knows()).toEqual([first]);
+  await store.save(note("a", { updatedAt: third }), { over: second });
+  expect(knows()).toEqual([first, second]);
+});
+
+test("the versions of a note are sent one after another", async () => {
+  const finish: (() => void)[] = [];
+  const saveAnnotation = vi.fn(() => new Promise<void>((resolve) => finish.push(resolve)));
+  const store = new NoteStore(memoryStorage(), { saveAnnotation, deleteAnnotation: async () => {} });
+  void store.save(note("a", { note: "1" }));
+  const second = store.save(note("a", { note: "2" }));
+  void store.save(note("b"));
+  expect(saveAnnotation).toHaveBeenCalledTimes(2);
+  finish[0]!();
+  await vi.waitFor(() => expect(saveAnnotation).toHaveBeenCalledTimes(3));
+  finish[2]!();
+  expect(await second).toBe(true);
+  expect(store.merge([]).map(({ id }) => id)).toEqual(["b"]);
+});
+
+test("a note deleted before the app had dates for it is still deleted", async () => {
+  const storage = memoryStorage();
+  storage.setItem("note:a", "null");
+  const deleteAnnotation = vi.fn(async () => {});
+  const store = new NoteStore(storage, { saveAnnotation: async () => {}, deleteAnnotation });
+  expect(store.merge([note("a")])).toEqual([]);
+  await store.sendPending();
+  expect(deleteAnnotation).toHaveBeenCalledTimes(1);
 });
 
 test("a note the server can never accept does not block the others", async () => {

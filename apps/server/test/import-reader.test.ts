@@ -22,12 +22,15 @@ test("a long reading goes on while it tells how it goes, and is given up when it
       if (++step <= ${steps}) return process.send({ progress: step / 10 });
       clearInterval(timer);
       if (step === 11) process.send({ result: [] });
-    }, 200);
+    }, 450);
   });`;
   const parts: number[] = [];
-  const talks = await readerOf(program(10), 1500);
-  expect(await talks.run(task, (part) => parts.push(part))).toEqual([]);
+  // Less than the whole reading takes, and enough to start a program in a busy computer.
+  const talks = await readerOf(program(10), 4000);
+  const stops = await readerOf(program(2), 4000);
+  await Promise.all([
+    expect(talks.run(task, (part) => parts.push(part))).resolves.toEqual([]),
+    expect(stops.run(task)).rejects.toMatchObject({ code: "import.tooLarge" }),
+  ]);
   expect(parts).toHaveLength(10);
-  const stops = await readerOf(program(2), 1500);
-  await expect(stops.run(task)).rejects.toMatchObject({ code: "import.tooLarge" });
-});
+}, 20_000);

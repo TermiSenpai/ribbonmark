@@ -1,22 +1,30 @@
 import type { List, ListInput, ManualState, Preferences } from "@app/api-contract";
 import { and, asc, eq, inArray, not, type SQL } from "drizzle-orm";
 import { type Viewer, visible } from "./accounts/access.ts";
+import { isLastChange } from "./changes.ts";
 import type { Db } from "./db/database.ts";
 import { chapters, lists, listWorks, preferences, readingPositions, workStates, works } from "./db/schema.ts";
-import { forgetPlaces } from "./reading.ts";
+import { forgetPlaces, wasReset } from "./reading.ts";
 
 /** Date of a chapter that was marked as read without being opened. */
 export const NEVER_OPENED = new Date(0);
 
-export function setWorkState(db: Db, userId: string, workId: string, state: ManualState | null): boolean {
+export function setWorkState(
+  db: Db,
+  userId: string,
+  workId: string,
+  state: ManualState | null,
+  updatedAt = new Date(),
+): boolean {
   if (!db.select({ id: works.id }).from(works).where(eq(works.id, workId)).get()) return false;
+  if (!isLastChange(db, userId, `state:${workId}`, updatedAt)) return true;
   if (state === null) {
     db.delete(workStates)
       .where(and(eq(workStates.userId, userId), eq(workStates.workId, workId)))
       .run();
     return true;
   }
-  const values = { state, updatedAt: new Date() };
+  const values = { state, updatedAt };
   db.insert(workStates)
     .values({ userId, workId, ...values })
     .onConflictDoUpdate({ target: [workStates.userId, workStates.workId], set: values })
@@ -31,6 +39,7 @@ export function markChapters(
   workId: string,
   chapterIds: string[],
   finished: boolean,
+  finishedAt = new Date(),
 ): boolean {
   return db.transaction((tx) => {
     const known = new Map(
@@ -43,11 +52,11 @@ export function markChapters(
     );
     if (!chapterIds.every((id) => known.has(id))) return false;
     if (!finished) {
-      forgetPlaces(tx, userId, chapterIds);
+      forgetPlaces(tx, userId, chapterIds, finishedAt);
       return true;
     }
-    const finishedAt = new Date();
     for (const chapterId of chapterIds) {
+      if (wasReset(tx, userId, chapterId, finishedAt)) continue;
       const key = and(eq(readingPositions.userId, userId), eq(readingPositions.chapterId, chapterId));
       const current = tx.select().from(readingPositions).where(key).get();
       if (current) {
@@ -142,8 +151,9 @@ export function deleteList(db: Db, userId: string, id: string) {
 export const getPreferences = (db: Db, userId: string): Preferences =>
   db.select().from(preferences).where(eq(preferences.userId, userId)).get()?.values ?? {};
 
-export function savePreferences(db: Db, userId: string, changes: Preferences): Preferences {
-  const values = { ...getPreferences(db, userId), ...changes };
+export function savePreferences(db: Db, userId: string, changes: Preferences, at = new Date()): Preferences {
+  const last = Object.entries(changes).filter(([name]) => isLastChange(db, userId, `preference:${name}`, at));
+  const values: Preferences = { ...getPreferences(db, userId), ...Object.fromEntries(last) };
   db.insert(preferences)
     .values({ userId, values })
     .onConflictDoUpdate({ target: preferences.userId, set: { values } })

@@ -1,0 +1,65 @@
+.usage {
+  display: grid;
+  gap: 0.625rem;
+
+  & header,
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) 1.5rem;
+  }
+
+  & header {
+    justify-content: space-between;
+  }
+
+  & strong {
+    font-size: var(--type-title);
+    font-weight: 700;
+  }
+
+  & header span,
+  & li {
+    color: var(--color-text-muted);
+    font-size: var(--type-label);
+  }
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  & [data-tone="accent"] {
+    background: var(--color-accent);
+  }
+
+  & [data-tone="progress"] {
+    background: var(--color-progress);
+  }
+
+  & [data-tone="success"] {
+    background: var(--color-success);
+  }
+}
+
+.track {
+  display: flex;
+  overflow: hidden;
+  gap: 0.125rem;
+  block-size: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--color-track);
+
+  /* However little it is, it is there. */
+  & span {
+    min-inline-size: 0.25rem;
+  }
+}
+
+.dot {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 0.25rem;
+}

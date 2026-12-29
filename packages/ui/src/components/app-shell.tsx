@@ -30,6 +30,8 @@ export type AppShellProps = {
   };
   /** Whoever is here: at the foot of the side menu, on wide screens, and at the top on phones. */
   account?: { label: string; name: string; link: LinkElement; items: MenuItem[]; active: boolean };
+  /** Something that whoever reads has to know, on every page. */
+  banner?: ReactNode;
   /** Above the page, on wide screens. */
   toolbar?: ReactNode;
   /** The bar with the logo on phones. Pages with a title of their own go without it. */
@@ -46,7 +48,7 @@ export type AppShellProps = {
 /** Side menu on wide screens, a narrow one on medium ones, and bars on phones. */
 export function AppShell(props: AppShellProps) {
   const { appName, logo, navLabel, sections, compactSections = sections, lists, account, toolbar } = props;
-  const { showTop = true, topTools, mode, modeLabel, onToggleMode, children } = props;
+  const { showTop = true, topTools, banner, mode, modeLabel, onToggleMode, children } = props;
   const ModeIcon = mode === "dark" ? Sun : Moon;
   const items = (list: Section[], itemClass: string | undefined) =>
     list.map((section) => (
@@ -127,6 +129,9 @@ export function AppShell(props: AppShellProps) {
         </div>
       </div>
       <div className={styles.page}>
+        <div className={styles.banner} role="status">
+          {banner}
+        </div>
         {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
         <main className={cx(styles.main, !showTop && styles.bare)}>{children}</main>
       </div>

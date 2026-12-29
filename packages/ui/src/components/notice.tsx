@@ -28,6 +28,25 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warning";
   return <div className={cx(styles.notice, tone === "warning" && styles.warning)}>{children}</div>;
 }
 
+/** Something about the whole app, above the page while it lasts. */
+export function Banner({
+  icon,
+  children,
+  action,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className={styles.banner}>
+      {icon}
+      <p>{children}</p>
+      {action}
+    </div>
+  );
+}
+
 /** Floating message above the lower bar. Stays until the reader answers it. */
 export function Toast({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (

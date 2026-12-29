@@ -1,4 +1,4 @@
-import type { ReaderSettings, ReaderSettingsByScope } from "@app/api-contract";
+import type { ReaderSettings, ReaderSettingsByScope, ReaderSettingsChanges } from "@app/api-contract";
 import type { ReadingDirection } from "@app/content";
 import type { Typography } from "@app/reader";
 
@@ -67,4 +67,14 @@ export function applyChange(
     result[scopes[name]] = Object.fromEntries(kept);
   }
   return result;
+}
+
+/** What has to be said to the server to go from some settings to others. The size of the letters goes apart. */
+export function settingsChanges(before: AllSettings = {}, after: AllSettings = {}): ReaderSettingsChanges {
+  const names = Object.keys({ ...before, ...after }).filter(
+    (name) => name !== "size",
+  ) as (keyof ReaderSettings)[];
+  return Object.fromEntries(
+    names.filter((name) => before[name] !== after[name]).map((name) => [name, after[name] ?? null]),
+  );
 }

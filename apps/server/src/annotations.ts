@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import type { Annotation, AnnotationInput } from "@app/api-contract";
 import { type ContentDocument, resolveAnchor } from "@app/content";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { type Viewer, visible } from "./accounts/access.ts";
+import { isLastChange } from "./changes.ts";
 import type { Db, Transaction } from "./db/database.ts";
 import { annotations, chapterRevisions, chapters, works } from "./db/schema.ts";
 
@@ -37,6 +39,9 @@ export function listAnnotations(db: Db, viewer: Viewer, workId?: string): Annota
 }
 
 /** False when there is no such chapter, or the annotation belongs to someone else. */
+/** The date is how a device recognises its own changes, so a clock that is only a little ahead is left as it is. */
+const CLOCK_ERROR_MS = 60_000;
+
 export function saveAnnotation(db: Db, userId: string, id: string, input: AnnotationInput): boolean {
   return db.transaction((tx) => {
     const current = tx.select().from(annotations).where(eq(annotations.id, id)).get();
@@ -51,8 +56,8 @@ export function saveAnnotation(db: Db, userId: string, id: string, input: Annota
       .where(eq(chapters.id, input.chapterId))
       .get();
     if (!chapter) return false;
-    const updatedAt = new Date(Math.min(Date.parse(input.updatedAt), Date.now()));
-    if (current && current.updatedAt > updatedAt) return true;
+    const updatedAt = new Date(Math.min(Date.parse(input.updatedAt), Date.now() + CLOCK_ERROR_MS));
+    if (!isLastChange(tx, userId, `note:${id}`, updatedAt) && !current) return true;
 
     const { chapterId, kind, color, note } = input;
     // It may have been written while the author was saving a new version.
@@ -68,6 +73,18 @@ export function saveAnnotation(db: Db, userId: string, id: string, input: Annota
       createdAt: new Date(input.createdAt),
       updatedAt,
     };
+    const isOld = current !== undefined && current.updatedAt > updatedAt;
+    if (current && isOtherText(current, input)) {
+      const { id: _, userId: __, ...before } = current;
+      const lost = isOld ? values : before;
+      const copy = copyId(id, lost.note);
+      if (isLastChange(tx, userId, `note:${copy}`, lost.updatedAt))
+        tx.insert(annotations)
+          .values({ id: copy, userId, ...lost })
+          .onConflictDoNothing()
+          .run();
+    }
+    if (isOld) return true;
     tx.insert(annotations)
       .values({ id, userId, ...values })
       .onConflictDoUpdate({ target: annotations.id, set: values })
@@ -76,10 +93,26 @@ export function saveAnnotation(db: Db, userId: string, id: string, input: Annota
   });
 }
 
-export function deleteAnnotation(db: Db, userId: string, id: string) {
-  db.delete(annotations)
-    .where(and(eq(annotations.id, id), eq(annotations.userId, userId)))
-    .run();
+/** Each device wrote something else in the same note, without having seen what the other one wrote. */
+function isOtherText(current: { note: string; updatedAt: Date }, { note, knows }: AnnotationInput) {
+  if (!knows || current.note === "" || note === "" || current.note === note) return false;
+  return !knows.some((date) => Date.parse(date) === current.updatedAt.getTime());
+}
+
+/** The same one each time, so that sending the note again does not make another copy. */
+function copyId(id: string, note: string) {
+  const hash = createHash("sha256").update(`${id}\n${note}`).digest("hex");
+  return hash.replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, "$1-$2-4$3-8$4-$5");
+}
+
+/** A later change stays. */
+export function deleteAnnotation(db: Db, userId: string, id: string, at = new Date()) {
+  db.transaction((tx) => {
+    if (!isLastChange(tx, userId, `note:${id}`, at)) return;
+    tx.delete(annotations)
+      .where(and(eq(annotations.id, id), eq(annotations.userId, userId)))
+      .run();
+  });
 }
 
 /** Takes every note of a chapter to its place in the new text. The ones left without a place keep their text. */

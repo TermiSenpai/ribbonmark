@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { applyChange, changeScope, effectiveSettings, scopesOf } from "../src/reading/settings.ts";
+import {
+  applyChange,
+  changeScope,
+  effectiveSettings,
+  scopesOf,
+  settingsChanges,
+} from "../src/reading/settings.ts";
 
 const scopes = scopesOf({ id: "0-1", kind: "novel" });
 
@@ -40,4 +46,11 @@ test("a setting for every work leaves alone the ones that have their own", () =>
     "work:0-1": { theme: "black" },
     all: {},
   });
+});
+
+test("only what changes is sent, and what is taken away is said", () => {
+  expect(
+    settingsChanges({ theme: "sepia", measure: 60, font: "ui" }, { theme: "sepia", measure: 70, size: 20 }),
+  ).toEqual({ measure: 70, font: null });
+  expect(settingsChanges(undefined, undefined)).toEqual({});
 });

@@ -50,7 +50,13 @@ export async function startServer({
   ...options
 }: Omit<Partial<ServerOptions>, "account"> & { account?: ServerOptions["account"] | null } = {}) {
   const dataDir = options.dataDir ?? (await temporaryFolder());
-  const server = await createServer({ dataDir, linkedFolders: [], ...options, ...(account && { account }) });
+  const server = await createServer({
+    dataDir,
+    linkedFolders: [],
+    sendNotice: async () => {},
+    ...options,
+    ...(account && { account }),
+  });
   let closed = false;
   const close = async () => {
     if (!closed) await server.close();

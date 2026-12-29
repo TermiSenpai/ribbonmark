@@ -1,3 +1,4 @@
+import type { IncomingHttpHeaders } from "node:http";
 import { Readable } from "node:stream";
 import {
   activityOverviewSchema,
@@ -6,6 +7,7 @@ import {
   annotationInputSchema,
   annotationSchema,
   chapterSchema,
+  chapterSizeSchema,
   creationSchema,
   draftInputSchema,
   draftSavedSchema,
@@ -36,7 +38,7 @@ import {
   preferencesSchema,
   readChaptersInputSchema,
   readerSettingsByScopeSchema,
-  readerSettingsSchema,
+  readerSettingsChangesSchema,
   readTextSchema,
   refreshResultSchema,
   reviewSchema,
@@ -59,6 +61,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { mustSeeChapter } from "./accounts/access.ts";
 import { moveWork } from "./accounts/libraries.ts";
+import { deviceKind } from "./accounts/sessions.ts";
 import {
   deleteActivity,
   getActivity,
@@ -69,6 +72,7 @@ import {
   startAgain,
 } from "./activity.ts";
 import { deleteAnnotation, listAnnotations, saveAnnotation } from "./annotations.ts";
+import { changedAt } from "./changes.ts";
 import { copyWork } from "./creating/copy.ts";
 import {
   discardDraft,
@@ -97,7 +101,7 @@ import type { Imports } from "./importing/imports.ts";
 import type { AssetStore } from "./library/asset-store.ts";
 import { browseFolders } from "./library/browse.ts";
 import type { LinkedWorks } from "./library/linked-works.ts";
-import { getAlbum, getChapter, getWork, listWorks } from "./library/queries.ts";
+import { getAlbum, getChapter, getSizes, getWork, listWorks } from "./library/queries.ts";
 import { searchText } from "./library/search.ts";
 import {
   deleteList,
@@ -122,6 +126,9 @@ export type Services = {
   imports: Imports;
   maxUpload: number;
 };
+
+/** When it was done, for what was done without connection. */
+const dateOf = (headers: IncomingHttpHeaders) => changedAt(headers["x-changed-at"]);
 
 /** Years of reading, with all its notes. */
 const MAX_PERSONAL_DATA = 100 * 1024 ** 2;
@@ -180,8 +187,8 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       config: { access: { sees: "work" } },
       schema: { params: byId, body: workStateInputSchema, response: changed },
     },
-    async ({ params, body, viewer }, reply) =>
-      done(reply, setWorkState(db, viewer.id, params.id, body.state)),
+    async ({ params, body, viewer, headers }, reply) =>
+      done(reply, setWorkState(db, viewer.id, params.id, body.state, dateOf(headers))),
   );
 
   app.put(
@@ -190,14 +197,15 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       config: { access: { sees: "work" } },
       schema: { params: byId, body: readChaptersInputSchema, response: changed },
     },
-    async ({ params, body, viewer }, reply) =>
-      done(reply, markChapters(db, viewer.id, params.id, body.chapterIds, body.finished)),
+    async ({ params, body, viewer, headers }, reply) =>
+      done(reply, markChapters(db, viewer.id, params.id, body.chapterIds, body.finished, dateOf(headers))),
   );
 
   app.put(
     "/works/:id/review",
     { config: { access: { sees: "work" } }, schema: { params: byId, body: reviewSchema, response: changed } },
-    async ({ params, body, viewer }, reply) => done(reply, saveReview(db, viewer.id, params.id, body)),
+    async ({ params, body, viewer, headers }, reply) =>
+      done(reply, saveReview(db, viewer.id, params.id, body, dateOf(headers))),
   );
 
   app.post(
@@ -260,6 +268,15 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     async ({ params, viewer }) => getAlbum(db, viewer.id, params.id),
   );
 
+  app.get(
+    "/works/:id/sizes",
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, response: { 200: z.array(chapterSizeSchema) } },
+    },
+    async ({ params }) => getSizes(db, params.id),
+  );
+
   const listId = z.object({ id: z.uuid() });
 
   app.get(
@@ -304,7 +321,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       config: { access: "person" },
       schema: { body: preferencesSchema, response: { 200: preferencesSchema, ...errors } },
     },
-    async ({ body, viewer }) => savePreferences(db, viewer.id, body),
+    async ({ body, viewer, headers }) => savePreferences(db, viewer.id, body, dateOf(headers)),
   );
 
   app.get(
@@ -352,7 +369,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       schema: { params: byId, body: positionInputSchema, response: { 204: z.undefined(), ...errors } },
     },
     async ({ params, body, viewer }, reply) => {
-      const result = savePosition(db, viewer.id, params.id, body);
+      const result = savePosition(db, viewer.id, params.id, body, deviceKind(db, viewer.sessionId));
       if (result === "notFound") return reply.code(404).send(failure("notFound"));
       if (result === "invalid") return reply.code(400).send(failure("request.invalid"));
       return reply.code(204).send();
@@ -373,18 +390,18 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     async ({ viewer }) => getReaderSettings(db, viewer.id),
   );
 
-  app.put(
+  app.patch(
     "/me/reader-settings/:scope",
     {
       config: { access: "person" },
       schema: {
         params: z.object({ scope: settingsScopeSchema }),
-        body: readerSettingsSchema,
+        body: readerSettingsChangesSchema,
         response: { 200: readerSettingsByScopeSchema, ...errors },
       },
     },
-    async ({ params, body, viewer }) => {
-      saveReaderSettings(db, viewer.id, params.scope, body);
+    async ({ params, body, viewer, headers }) => {
+      saveReaderSettings(db, viewer.id, params.scope, body, dateOf(headers));
       return getReaderSettings(db, viewer.id);
     },
   );
@@ -425,8 +442,8 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       config: { access: "person" },
       schema: { params: annotationId, response: { 204: z.undefined(), ...errors } },
     },
-    async ({ params, viewer }, reply) => {
-      deleteAnnotation(db, viewer.id, params.id);
+    async ({ params, viewer, headers }, reply) => {
+      deleteAnnotation(db, viewer.id, params.id, dateOf(headers));
       return reply.code(204).send();
     },
   );

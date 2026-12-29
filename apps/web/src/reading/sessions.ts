@@ -1,4 +1,5 @@
-import { ApiError, type SessionInput, sessionInputSchema } from "@app/api-contract";
+import { type SessionInput, sessionInputSchema } from "@app/api-contract";
+import { isRefused } from "../offline/refused.ts";
 
 const PREFIX = "session:";
 type Send = (id: string, session: SessionInput, options?: { keepalive?: boolean }) => Promise<void>;
@@ -23,9 +24,7 @@ export class SessionStore {
     try {
       await this.send(id, session, options);
     } catch (error) {
-      // Its chapter is gone, for instance: sending it again would give the same answer.
-      const isRefused = error instanceof ApiError && ["notFound", "request.invalid"].includes(error.code);
-      if (!isRefused) return;
+      if (!isRefused(error)) return;
     }
     if (this.storage.getItem(PREFIX + id) === text) this.storage.removeItem(PREFIX + id);
   }

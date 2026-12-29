@@ -1,11 +1,13 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { installable } from "./installable.ts";
 import { APP_NAME } from "./src/app-config.ts";
 
 export default defineConfig({
   plugins: [
     react(),
     { name: "app-name", transformIndexHtml: (html) => html.replaceAll("%APP_NAME%", APP_NAME) },
+    installable(),
   ],
   server: {
     host: "127.0.0.1",

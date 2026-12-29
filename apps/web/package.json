@@ -14,6 +14,7 @@
     "@app/content": "workspace:*",
     "@app/editor": "workspace:*",
     "@app/i18n": "workspace:*",
+    "@app/offline": "workspace:*",
     "@app/reader": "workspace:*",
     "@app/ui": "workspace:*",
     "@fontsource-variable/archivo": "^6.0.1",

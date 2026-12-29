@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../../account/form-dialog.tsx";
 import { startAt } from "../../account/session.ts";
-import { api, forgetAccount, personalStorage, queryClient, sendPending, usePreferences } from "../../api.ts";
+import { api, forgetEverything, queryClient, sendPending, usePreferences } from "../../api.ts";
 import { APP_NAME } from "../../app-config.ts";
 import { download } from "../../connectors/notes-export.ts";
 import { dayOf } from "../../days.ts";
@@ -171,8 +171,7 @@ function RemoveAccount({ onClose }: { onClose: () => void }) {
       ready={password !== ""}
       onSubmit={async () => {
         await api.deleteAccount(password);
-        personalStorage.clear();
-        forgetAccount();
+        await forgetEverything();
         startAt("/login");
       }}
       onClose={onClose}

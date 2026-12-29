@@ -1,7 +1,7 @@
 import type { Annotation, AnnotationInput, WorkDetail } from "@app/api-contract";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
-import { noteStore, queries, queryClient } from "../api.ts";
+import { noteStore, now, queries, queryClient } from "../api.ts";
 import { newId } from "./notes.ts";
 
 const { queryKey } = queries.annotations;
@@ -27,12 +27,12 @@ export function useNotes() {
 
   const save = useCallback(
     (note: Annotation, options?: { keepalive?: boolean }) => {
-      const next = { ...note, updatedAt: new Date().toISOString() };
+      const next = { ...note, updatedAt: now().toISOString() };
       const isSame = ({ id }: Annotation) => id === note.id;
       void apply(
         (notes) =>
           notes.some(isSame) ? notes.map((item) => (isSame(item) ? next : item)) : [...notes, next],
-        () => noteStore.save(next, options),
+        () => noteStore.save(next, { ...options, over: note.updatedAt }),
       );
       return next;
     },
@@ -65,13 +65,13 @@ export function newNote(
   chapter: { id: string; number: string; title: string | null },
   input: Pick<AnnotationInput, "kind" | "color" | "anchor">,
 ): Annotation {
-  const now = new Date().toISOString();
+  const createdAt = now().toISOString();
   return {
     ...input,
     id: newId(),
     note: "",
-    createdAt: now,
-    updatedAt: now,
+    createdAt,
+    updatedAt: createdAt,
     located: true,
     workId: work.id,
     workTitle: work.title,

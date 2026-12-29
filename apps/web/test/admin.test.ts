@@ -60,7 +60,7 @@ test("a task says what it did, or why it could not", () => {
   expect(said({})).toBe("Nada que eliminar, hace 20 min");
   expect(said({ amount: 3 })).toBe("3 elementos eliminados, hace 20 min");
   expect(said({ kind: "folders" })).toBe("Sin cambios, hace 20 min");
-  expect(said({ kind: "backup", amount: 1_900_000_000 })).toBe("1,9 GB, hace 20 min");
+  expect(said({ kind: "backup", amount: 1_900_000_000 })).toBe("1,9\u00a0GB, hace 20 min");
   expect(said({ state: "running", finishedAt: null })).toBe("En marcha");
   expect(said({ kind: "folders", state: "failed", amount: null, error: "folder.notFound" })).toBe(
     "No se encuentra alguna carpeta. Hace 20 min",
@@ -85,7 +85,7 @@ test("what has happened is told with its details", () => {
   expect(event({})).toBe("Servidor en marcha");
   expect(event({ code: "account.signedIn", detail: "Marina" })).toBe("Ha entrado Marina");
   expect(event({ code: "backup.made", detail: "2026-12-28", amount: 2_000_000 })).toBe(
-    "Copia de seguridad del 28 de diciembre de 2026, 2 MB",
+    "Copia de seguridad del 28 de diciembre de 2026, 2\u00a0MB",
   );
   expect(event({ code: "media.cleaned", amount: 4 })).toBe("Archivos sin usar borrados: 4");
 });

@@ -10,6 +10,7 @@ import {
 } from "@app/api-contract";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { type Viewer, visible } from "./accounts/access.ts";
+import { isLastChange } from "./changes.ts";
 import type { Db } from "./db/database.ts";
 import {
   chapters,
@@ -153,15 +154,22 @@ function speedOf(db: Db, userId: string): ReadingSpeed {
   return { wordsPerMinute: perMinute("words"), pagesPerMinute: perMinute("pages") };
 }
 
-export function saveReview(db: Db, userId: string, workId: string, { rating, text }: Review): boolean {
+export function saveReview(
+  db: Db,
+  userId: string,
+  workId: string,
+  { rating, text }: Review,
+  updatedAt = new Date(),
+): boolean {
   if (!db.select({ id: works.id }).from(works).where(eq(works.id, workId)).get()) return false;
+  if (!isLastChange(db, userId, `review:${workId}`, updatedAt)) return true;
   if (rating === null && text === "") {
     db.delete(reviews)
       .where(and(eq(reviews.userId, userId), eq(reviews.workId, workId)))
       .run();
     return true;
   }
-  const values = { rating, text, updatedAt: new Date() };
+  const values = { rating, text, updatedAt };
   db.insert(reviews)
     .values({ userId, workId, ...values })
     .onConflictDoUpdate({ target: [reviews.userId, reviews.workId], set: values })

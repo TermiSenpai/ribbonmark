@@ -1,0 +1,21 @@
+{
+  "name": "@app/offline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@app/api-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@app/i18n": "workspace:*"
+  }
+}

@@ -29,12 +29,13 @@ export function HistoryScreen() {
   const [isClearing, setClearing] = useState(false);
   const days = activity?.days ?? [];
   const from = days.at(-shown)?.day ?? days[0]?.day;
-  const { data: sessions } = useQuery({
+  const { data: sessions, error: sessionsError } = useQuery({
     ...queries.sessions(from ? { from } : {}),
     enabled: from !== undefined,
   });
   const history = useMemo(() => historyByDay(sessions ?? []), [sessions]);
-  if (error && !activity) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
+  const problem = (!activity && error) || (!sessions && sessionsError);
+  if (problem) return <Problem code={problemCode(problem)} onRetry={() => void refetch()} />;
   if (!activity || !isLoaded) return null;
 
   const remove = (day: string, workId: string) =>

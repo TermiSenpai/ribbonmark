@@ -2,7 +2,7 @@ import type { Review, WorkDetail } from "@app/api-contract";
 import { Button, RatingField, TextAreaField } from "@app/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, refreshWorks } from "../api.ts";
+import { changes, refreshWorks } from "../api.ts";
 import styles from "./work-review.module.css";
 
 const SAVE_DELAY_MS = 1000;
@@ -26,7 +26,7 @@ export function WorkReview({ work }: { work: WorkDetail }) {
       if (!wanted) return;
       pending.current = null;
       try {
-        await api.saveReview(work.id, { ...wanted, text: wanted.text.trim() });
+        await changes.saveReview(work.id, { ...wanted, text: wanted.text.trim() });
         setFailed(false);
         await refreshWorks();
       } catch {

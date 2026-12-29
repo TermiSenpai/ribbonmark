@@ -44,6 +44,7 @@ export * from "./components/status-rows.tsx";
 export * from "./components/steps.tsx";
 export * from "./components/story-header.tsx";
 export * from "./components/tabs.tsx";
+export * from "./components/usage-bar.tsx";
 export * from "./components/voice-bar.tsx";
 export * from "./components/work-header.tsx";
 export * from "./components/work-rows.tsx";

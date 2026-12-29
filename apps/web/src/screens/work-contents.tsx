@@ -16,10 +16,18 @@ import {
 } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDownUp, Check, CheckCheck, EllipsisVertical, RotateCcw } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowDownUp,
+  Check,
+  CheckCheck,
+  EllipsisVertical,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, queries, refreshWorks, usePreferences } from "../api.ts";
+import { changes, download, downloads, queries, refreshWorks, usePreferences } from "../api.ts";
 import { splitAlbum } from "../connectors/album.ts";
 import { builtInLists, nextInSeries, sortWorks } from "../connectors/catalogue.ts";
 import { chapterByNumber, chaptersAround } from "../connectors/chapters.ts";
@@ -27,6 +35,7 @@ import { countsOf, isUnread, mediaTotal, readingTime } from "../connectors/libra
 import { useAlbumTiles } from "../library/album-tiles.tsx";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { chapterLink, workItem } from "../library/work-items.tsx";
+import { useDownload, useOnline } from "../offline/use-offline.ts";
 import styles from "./work.module.css";
 import { useOpenWork } from "./work.tsx";
 import { WorkOpinion } from "./work-opinion.tsx";
@@ -68,6 +77,8 @@ function Chapters({ work }: { work: WorkDetail }) {
   const [number, setNumber] = useState("");
   const [missing, setMissing] = useState<string | null>(null);
   const { chapters } = work;
+  const kept = useDownload(work.id);
+  const isOnline = useOnline();
   const recent = useMemo(
     () => new Set(work.newChapters.filter(isUnread).map(({ id }) => id)),
     [work.newChapters],
@@ -87,13 +98,16 @@ function Chapters({ work }: { work: WorkDetail }) {
   const mark = (list: ChapterSummary[], finished: boolean) =>
     void run(
       () =>
-        api.markChapters(
+        changes.markChapters(
           work.id,
           list.map(({ id }) => id),
           finished,
         ),
       refreshWorks,
     );
+  /** As the rest of the work was downloaded, or as it is on the server. */
+  const bring = (id: string) =>
+    download(work, { pictures: "original", sounds: true, ...kept?.plan, chapterIds: [id] });
   const goTo = (event: FormEvent) => {
     event.preventDefault();
     const chapter = chapterByNumber(chapters, number);
@@ -145,6 +159,11 @@ function Chapters({ work }: { work: WorkDetail }) {
         rows={shown.map((chapter) => {
           const status = chapter.finished ? "read" : chapter.id === work.next?.id ? "current" : "unread";
           const place = chapters.indexOf(chapter);
+          const isKept = kept?.chapterIds.has(chapter.id) ?? false;
+          const isWanted = kept?.plan.chapterIds
+            ? kept.plan.chapterIds.includes(chapter.id)
+            : kept?.skipped.includes(chapter.id) === false;
+          const canBring = downloads.isPossible && isOnline && !isWanted;
           return {
             id: chapter.id,
             number: chapter.number,
@@ -164,6 +183,18 @@ function Chapters({ work }: { work: WorkDetail }) {
             ),
             newLabel: recent.has(chapter.id) ? t("work.new") : undefined,
             link: chapterLink(chapter.id),
+            kept:
+              isKept || (isWanted && kept?.state === "working")
+                ? { isReady: isKept, label: t(isKept ? "downloads.saved" : "downloads.saving") }
+                : undefined,
+            action: canBring && (
+              <IconButton
+                label={t("downloads.chapter", { number: chapter.number })}
+                onClick={() => bring(chapter.id)}
+              >
+                <ArrowDownToLine size="1.125rem" aria-hidden />
+              </IconButton>
+            ),
             menu: (
               <Menu
                 label={t("work.chapterMenu", { number: chapter.number })}
@@ -193,6 +224,26 @@ function Chapters({ work }: { work: WorkDetail }) {
                               chapters.slice(0, place + 1).filter(({ finished }) => !finished),
                               true,
                             ),
+                        },
+                      ]
+                    : []),
+                  ...(canBring
+                    ? [
+                        {
+                          id: "download",
+                          label: t("downloads.chapterAction"),
+                          icon: <ArrowDownToLine size="1.125rem" aria-hidden />,
+                          onSelect: () => bring(chapter.id),
+                        },
+                      ]
+                    : []),
+                  ...(isKept
+                    ? [
+                        {
+                          id: "forget",
+                          label: t("downloads.chapterRemove"),
+                          icon: <Trash2 size="1.125rem" aria-hidden />,
+                          onSelect: () => void downloads.removeChapters(work.id, [chapter.id]),
                         },
                       ]
                     : []),

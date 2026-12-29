@@ -63,6 +63,11 @@ export function findSession(
     db.update(sessions).set({ lastSeenAt: now, expiresAt }).where(eq(sessions.id, session.id)).run();
     db.update(users).set({ lastSeenAt: now }).where(eq(users.id, user.id)).run();
   }
+  return { viewer: viewerOf(db, user, session.id), renew: isStale && session.kept };
+}
+
+/** Somebody, and what they can see now. */
+export function viewerOf(db: Db, user: typeof users.$inferSelect, sessionId: string): Viewer {
   const { id, name, role } = user;
   const libraryIds =
     role === "admin"
@@ -73,11 +78,7 @@ export function findSession(
           .where(eq(libraryAccess.userId, id))
           .all()
           .map((library) => library.id);
-  const maxAge = role === "child" ? (user.maxAge ?? 0) : null;
-  return {
-    viewer: { id, name, role, sessionId: session.id, libraryIds, maxAge },
-    renew: isStale && session.kept,
-  };
+  return { id, name, role, sessionId, libraryIds, maxAge: role === "child" ? (user.maxAge ?? 0) : null };
 }
 
 /** The one that is asking goes first, and then the last ones used. */
@@ -110,6 +111,10 @@ export const closeSessions = (db: Pick<Db, "delete">, userId: string, but?: stri
     .delete(sessions)
     .where(and(eq(sessions.userId, userId), but === undefined ? undefined : ne(sessions.id, but)))
     .run();
+
+export const deviceKind = (db: Db, sessionId: string): Device["type"] | null =>
+  db.select({ device: sessions.device }).from(sessions).where(eq(sessions.id, sessionId)).get()?.device
+    .type ?? null;
 
 /** Longest names first: every browser says that it is also some of the others. */
 const BROWSERS: [name: string, sign: RegExp][] = [

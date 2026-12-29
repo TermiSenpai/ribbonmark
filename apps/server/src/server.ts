@@ -26,11 +26,15 @@ import { indexPending } from "./library/chapter-index.ts";
 import { LinkedWorks } from "./library/linked-works.ts";
 import { Maintenance } from "./maintenance.ts";
 import type { HomeNetwork } from "./network.ts";
+import { noticeRoutes } from "./notice-routes.ts";
+import { Notifier, type Send as SendNotice } from "./notices.ts";
 import { Refusal } from "./refusal.ts";
 import { apiRoutes } from "./routes.ts";
 import { getInstanceId } from "./settings.ts";
 
 export type ServerOptions = {
+  /** Takes the place of the services of the browsers. */
+  sendNotice?: SendNotice | undefined;
   dataDir: string;
   /** Built web app. Without it only the API is served. */
   webDir?: string;
@@ -113,7 +117,13 @@ export async function createServer(options: ServerOptions) {
     backups,
     onError: (error, task) => app.log.error(error, task),
   });
+  const notifier = new Notifier({
+    db,
+    send: options.sendNotice,
+    onError: (error) => app.log.error(error, "notices"),
+  });
   app.addHook("onClose", async () => {
+    await notifier.stop();
     await maintenance.stop();
     await imports.close();
     sqlite.close();
@@ -160,6 +170,7 @@ export async function createServer(options: ServerOptions) {
         network: options.network,
         onRestore: options.onRestore,
       });
+      await api.register(noticeRoutes, { notifier });
       await api.register(apiRoutes, { db, store, linkedWorks, refreshFolders, imports, maxUpload });
     },
     { prefix: "/api" },
@@ -198,7 +209,10 @@ export async function createServer(options: ServerOptions) {
   await maintenance.run("folders");
   await imports.resume();
   await app.ready();
-  if (options.backups) maintenance.start();
+  if (options.backups) {
+    maintenance.start();
+    notifier.start();
+  }
   return {
     app,
     db,

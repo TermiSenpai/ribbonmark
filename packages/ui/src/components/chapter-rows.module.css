@@ -91,14 +91,31 @@
   flex: none;
 }
 
+.kept {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-target);
+  color: var(--color-progress);
+
+  &.ready {
+    color: var(--color-success);
+  }
+}
+
 @media (width < 45rem) {
   .row {
     gap: 0.625rem;
     padding-inline-start: var(--space-3);
   }
 
-  .media {
+  .media,
+  .action {
     display: none;
+  }
+
+  .kept {
+    inline-size: 1.25rem;
   }
 
   .time {

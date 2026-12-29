@@ -1,4 +1,4 @@
-import type { PositionInput } from "@app/api-contract";
+import { ApiError, type PositionInput } from "@app/api-contract";
 import { expect, test, vi } from "vitest";
 import { PositionStore } from "../src/reading/positions.ts";
 import { memoryStorage } from "./helpers.ts";
@@ -56,6 +56,32 @@ test("an answer that arrives late does not mark a newer position as sent", async
   await first;
   void store.sendPending();
   expect(send).toHaveBeenCalledTimes(3);
+});
+
+test("a place in a chapter that is gone is not sent for ever", async () => {
+  const send = vi.fn(async () => {
+    throw new ApiError("notFound");
+  });
+  const store = new PositionStore(memoryStorage(), send);
+  await store.save(position(1, "2026-01-01T10:00:00.000Z"));
+  await store.sendPending();
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("the places that wait are known with their work", async () => {
+  const send = vi.fn(async () => {
+    throw new ApiError("network");
+  });
+  const storage = memoryStorage();
+  const store = new PositionStore(storage, send);
+  const place = position(1, "2026-01-01T10:00:00.000Z");
+  await store.save(place, { workId: "w1" });
+  expect(new PositionStore(storage, send).waiting()).toEqual([{ workId: "w1", position: place }]);
+  send.mockResolvedValue(undefined as never);
+  await store.sendPending();
+  expect(store.waiting()).toEqual([]);
+  expect(store.isOwn("c1", "2026-01-01T10:00:00.000Z")).toBe(true);
+  expect(store.isOwn("c1", "2026-01-01T11:00:00.000Z")).toBe(false);
 });
 
 test("damaged storage is ignored", () => {

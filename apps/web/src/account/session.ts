@@ -16,6 +16,6 @@ export const startAt = (place: string) => window.location.assign(place);
 export async function signOut() {
   await sendPending().catch(() => {});
   await api.signOut();
-  forgetAccount();
+  await forgetAccount();
   startAt("/login");
 }

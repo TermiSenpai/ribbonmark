@@ -8,33 +8,90 @@ import {
   type Preferences,
   type SessionState,
 } from "@app/api-contract";
+import { enter, leave, personCache } from "@app/offline";
 import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { expiry } from "./account/expiry.ts";
 import { PersonalStorage } from "./account/personal-storage.ts";
 import { setReadingSpeed } from "./connectors/speed.ts";
+import { offlineFetch } from "./offline/answers.ts";
+import { ChangeStore } from "./offline/changes.ts";
+import { Clock } from "./offline/clock.ts";
+import { Connection } from "./offline/connection.ts";
+import { type DownloadPlan, Downloads } from "./offline/downloads.ts";
+import { finishedSince } from "./offline/finished.ts";
+import { forgetNotices, renewNotices, showNotice } from "./offline/notices.ts";
+import { keepForGood } from "./offline/space.ts";
+import { chapterWith, summaryOf, type Waiting, workWith } from "./offline/waiting.ts";
 import { NoteStore } from "./reading/notes.ts";
 import { PositionStore } from "./reading/positions.ts";
 import { SessionStore } from "./reading/sessions.ts";
 
+const ACCOUNT_KEY = "account";
 /** What whoever is here leaves on the device. */
 export const personalStorage = new PersonalStorage(localStorage);
 let hasCome = false;
 
-export const api = createApiClient({ onSignedOut: () => expiry.set(hasCome) });
+const AWAY_KEY = "away";
+/** For this window only: the next page of the app does not wait again to find it out. */
+export const connection = new Connection(sessionStorage.getItem(AWAY_KEY) === null);
+connection.subscribe(() => {
+  if (connection.isOnline) sessionStorage.removeItem(AWAY_KEY);
+  else sessionStorage.setItem(AWAY_KEY, "1");
+});
+/** Whoever is here, or was the last time while the server has not said it. */
+let personId = lastAccount()?.id ?? null;
+/** Only secure pages have them: without them the app needs the connection. */
+export const deviceCaches: CacheStorage | undefined = globalThis.caches;
+export const currentPersonId = () => personId;
+
+const clock = new Clock(localStorage);
+/** The time of the server: what is done on several devices is put in order by it. */
+export const now = clock.now;
+
+export const api = createApiClient({
+  fetcher: offlineFetch({
+    fetcher: (...args) => fetch(...args),
+    caches: deviceCaches,
+    connection,
+    clock,
+    person: currentPersonId,
+  }),
+  onSignedOut: () => expiry.set(hasCome),
+});
 export const positions = new PositionStore(personalStorage, api.savePosition);
 export const sessions = new SessionStore(personalStorage, api.saveSession);
-export const noteStore = new NoteStore(personalStorage, api);
+export const noteStore = new NoteStore(personalStorage, api, now);
+/** Everything else that somebody chooses: it reaches the server now, or when it can be reached. */
+export const changes = new ChangeStore(personalStorage, api, now);
 
-/** What was read and noted without connection. */
+export const downloads = new Downloads({
+  caches: deviceCaches,
+  fetcher: (...args) => fetch(...args),
+  person: currentPersonId,
+  locks: globalThis.navigator?.locks,
+});
+
+/** What was read, noted and chosen without connection. */
 export const sendPending = () =>
-  Promise.all([positions.sendPending(), sessions.sendPending(), noteStore.sendPending()]);
+  Promise.all([
+    positions.sendPending(),
+    sessions.sendPending(),
+    noteStore.sendPending(),
+    changes.sendPending(),
+  ]);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
+    // The browser does not know whether the server can be reached, or what is kept on the device.
+    mutations: { networkMode: "always" },
     queries: {
+      networkMode: "always",
       refetchOnWindowFocus: false,
-      retry: (count, error) => count < 2 && error instanceof ApiError && error.code === "network",
+      // Once it is known that the server is not there, waiting for it only delays saying so.
+      retry: (count, error) =>
+        count < (connection.isOnline ? 2 : 1) && error instanceof ApiError && error.code === "network",
+      retryDelay: (count) => 300 * 3 ** count,
     },
   },
 });
@@ -59,8 +116,10 @@ export const queries = {
       staleTime: Infinity,
     }),
   libraries: queryOptions({ queryKey: ["libraries"], queryFn: api.listLibraries, staleTime: 60_000 }),
-  works: queryOptions({ queryKey: ["works"], queryFn: () => withSpeed(api.listWorks()) }),
-  work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => withSpeed(api.getWork(id)) }),
+  works: queryOptions({ queryKey: ["works"], queryFn: () => withSpeed(getWorks()) }),
+  work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => withSpeed(getWork(id)) }),
+  sizes: (id: string) =>
+    queryOptions({ queryKey: ["works", id, "sizes"], queryFn: () => api.getSizes(id), gcTime: 60_000 }),
   activity: queryOptions({ queryKey: ["activity"], queryFn: getActivity }),
   sessions: (range: ActivityRange) =>
     queryOptions({
@@ -68,11 +127,11 @@ export const queries = {
       queryFn: () => api.listSessions(range),
       placeholderData: keepPreviousData,
     }),
-  chapter: (id: string) => queryOptions({ queryKey: ["chapters", id], queryFn: () => api.getChapter(id) }),
+  chapter: (id: string) => queryOptions({ queryKey: ["chapters", id], queryFn: () => getChapter(id) }),
   annotations: queryOptions({ queryKey: ["annotations"], queryFn: api.listAnnotations }),
   album: (id: string) => queryOptions({ queryKey: ["works", id, "album"], queryFn: () => api.getAlbum(id) }),
   lists: queryOptions({ queryKey: ["lists"], queryFn: api.listLists }),
-  preferences: queryOptions({ queryKey: ["preferences"], queryFn: api.getPreferences, staleTime: Infinity }),
+  preferences: queryOptions({ queryKey: ["preferences"], queryFn: getPreferences, staleTime: Infinity }),
   search: (query: string, withinRead: boolean) =>
     queryOptions({
       queryKey: ["search", query, withinRead],
@@ -125,13 +184,24 @@ export const queries = {
     }),
   readerSettings: queryOptions({
     queryKey: ["reader-settings"],
-    queryFn: api.getReaderSettings,
+    queryFn: async () => changes.readerSettings(await api.getReaderSettings()),
     staleTime: Infinity,
   }),
 };
 
-const ACCOUNT_KEY = "account";
-export const forgetAccount = () => localStorage.removeItem(ACCOUNT_KEY);
+export async function forgetAccount() {
+  localStorage.removeItem(ACCOUNT_KEY);
+  personId = null;
+  void forgetNotices().catch(() => {});
+  if (deviceCaches) await leave(deviceCaches).catch(() => {});
+}
+
+/** Leaves nothing of whoever is here on the device, for when the account is deleted. */
+export async function forgetEverything() {
+  personalStorage.clear();
+  if (personId !== null) await deviceCaches?.delete(personCache(personId)).catch(() => false);
+  await forgetAccount();
+}
 
 /** Whoever came in the last time, for opening the app without connection. */
 function lastAccount(): Account | null {
@@ -153,17 +223,61 @@ async function getSession(): Promise<SessionState> {
     session = { state: "signedIn", account };
   }
   if (session.state !== "signedIn") {
-    forgetAccount();
+    await forgetAccount();
     return session;
   }
   hasCome = true;
-  personalStorage.open(session.account.id);
+  personId = session.account.id;
+  personalStorage.open(personId);
+  if (deviceCaches) await enter(deviceCaches, personId).catch(() => {});
   try {
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(session.account));
   } catch {
     // Without room for it, the app needs the connection to be opened.
   }
   return session;
+}
+
+// What the server says, with what was done here and it does not know yet.
+
+/** The work of a place that was saved before it said it. */
+const workOfPlace = (chapterId: string) =>
+  downloads.list.find(({ chapterIds }) => chapterIds.has(chapterId))?.workId;
+
+function waitingFor(workId: string): Waiting {
+  const places = positions
+    .waiting()
+    .filter(({ workId: own, position }) => (own ?? workOfPlace(position.locator.chapterId)) === workId)
+    .map(({ position }) => position);
+  const marks = changes.marks(workId);
+  return { places, marks, state: changes.state(workId), review: changes.review(workId) };
+}
+
+const getWork = async (id: string) => workWith(await api.getWork(id), waitingFor(id));
+
+async function getWorks() {
+  const works = await api.listWorks();
+  const waiting = new Set([
+    ...changes.works(),
+    ...positions.waiting().map(({ workId, position }) => workId ?? workOfPlace(position.locator.chapterId)),
+  ]);
+  if (waiting.size === 0) return works;
+  return Promise.all(
+    works.map(async (work) => {
+      if (!waiting.has(work.id)) return work;
+      // Its chapters are needed. Without them it stays as the server said.
+      return getWork(work.id).then(summaryOf, () => work);
+    }),
+  );
+}
+
+async function getChapter(id: string) {
+  const chapter = await api.getChapter(id);
+  return chapterWith(chapter, changes.marks(chapter.workId)[id]);
+}
+
+async function getPreferences(): Promise<Preferences> {
+  return { ...(await api.getPreferences()), ...changes.preferences() };
 }
 
 async function getActivity() {
@@ -189,14 +303,14 @@ export function usePreferences() {
   return { preferences: data ?? {}, isLoaded: !isPending, change: changePreferences };
 }
 
-export async function changePreferences(changes: Preferences) {
+export async function changePreferences(chosen: Preferences) {
   const { queryKey } = queries.preferences;
   const before = queryClient.getQueryData(queryKey);
-  queryClient.setQueryData(queryKey, { ...before, ...changes });
+  queryClient.setQueryData(queryKey, { ...before, ...chosen });
   try {
-    await api.savePreferences(changes);
+    await changes.savePreferences(chosen);
   } catch {
-    // It still holds until the page is closed.
+    // The server does not take it. It still holds until the page is closed.
   }
 }
 
@@ -232,32 +346,92 @@ const OWN_PACE = [
   "imports",
 ];
 
+const CHECK_MS = 5000;
+
+/** Asks the server for the least, to know whether it is there. */
+async function lookForServer() {
+  const response = await fetch("/api/health", { signal: AbortSignal.timeout(CHECK_MS) });
+  if (!response.ok) throw new ApiError("network");
+  await sendPending();
+  connection.set(true);
+  // What is on screen may be what was kept.
+  await queryClient.invalidateQueries();
+}
+
+/** Goes on with what was left half done, and with what the browser may have deleted by itself. */
+async function openDownloads() {
+  await downloads.load();
+  await downloads.check();
+  if (!connection.isOnline) return;
+  if (downloads.list.length > 0) bringReaderNeeds();
+  await downloads.refresh();
+}
+
+/** For whoever left the app doing it in the background. */
+function tellDownloads() {
+  let before = downloads.list;
+  return downloads.subscribe(() => {
+    const finished = finishedSince(before, downloads.list);
+    before = downloads.list;
+    if (queryClient.getQueryData(queries.preferences.queryKey)?.noticesDownloads === false) return;
+    for (const { workId, title } of finished)
+      void showNotice({ type: "download", workId, title }).catch(() => {});
+  });
+}
+
+/** What the reader opens with is kept once it has been asked for, and it may not have been opened yet. */
+const bringReaderNeeds = () =>
+  void Promise.allSettled([
+    queryClient.ensureQueryData(queries.readerSettings),
+    queryClient.ensureQueryData(queries.annotations),
+  ]);
+
+/** Keeps a work on this device. It goes on by itself, whatever is done in the app. */
+export function download(work: { id: string; title: string }, plan: DownloadPlan) {
+  void keepForGood();
+  bringReaderNeeds();
+  void downloads.add(work, plan);
+}
+
 /** Brings in what was written in the linked folders, and sends what was read without connection. */
 export function useLibraryRefresh() {
   useEffect(() => {
     let stopped = false;
+    let isBusy = false;
     const refresh = async () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || isBusy) return;
+      isBusy = true;
       try {
-        await sendPending();
+        const wasAway = !connection.isOnline;
+        if (wasAway) await lookForServer();
+        else await sendPending();
         const { changed } = await api.refreshLibrary();
+        if (wasAway || changed) void downloads.refresh();
         if (changed && !stopped)
           await queryClient.invalidateQueries({
             predicate: ({ queryKey }) => !OWN_PACE.includes(String(queryKey[0])),
           });
       } catch {
         // The next turn tries again. What is on screen can still be read.
+      } finally {
+        isBusy = false;
       }
     };
     void refresh();
+    void openDownloads();
+    void renewNotices(api).catch(() => {});
+    const stopTelling = tellDownloads();
     const timer = window.setInterval(refresh, REFRESH_MS);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       stopped = true;
+      stopTelling();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
     };
   }, []);
 }

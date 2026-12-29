@@ -57,8 +57,8 @@ Dos cosas que condicionan el plan:
 | **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Hecha |
 | **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Hecha |
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Hecha, salvo probar la imagen Docker |
-| **9. Sin conexión** | App instalable, descargas y sincronización | Siguiente |
-| **10. Extensiones** | OPDS y fuentes aisladas | Pendiente |
+| **9. Sin conexión** | App instalable, descargas, sincronización y avisos | Hecha, salvo probarla en un móvil real |
+| **10. Extensiones** | OPDS y fuentes aisladas | Siguiente |
 | **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Pendiente |
 
 **Por qué este orden**
@@ -304,8 +304,38 @@ Cómo quedó:
 
 ### Fase 9: sin conexión
 
-- App instalable, descargas por capítulo y por obra, cola de cambios y resolución de conflictos según el diseño (§16).
+| Paso | Qué | Se da por bueno cuando |
+|---|---|---|
+| 9.1 | **Pantallas que faltan** en `UI.pen`: elegir qué se descarga, estado de descarga en la ficha y los capítulos, aviso de otro dispositivo, instalar la app | Salen de la biblioteca de componentes |
+| 9.2 | **App instalable** que abre sin servidor: _service worker_ propio, manifiesto e iconos | Con el servidor parado, la app abre y una versión nueva se usa al recargar |
+| 9.3 | **Saber si hay conexión** y guardar una copia de lo último que respondió el servidor, por persona | Fuera de casa la app no se queda esperando: enseña lo guardado en menos de 1 s |
+| 9.4 | **Descargas** por obra, por capítulo y los siguientes, con calidad, pausa, espacio usado y comprobación de que siguen completas | Se corta a medias y sigue por donde iba; un capítulo corregido se vuelve a bajar |
+| 9.5 | **Cambios sin conexión:** estados, leídos, valoraciones, preferencias y ajustes esperan en el dispositivo y se ven ya aplicados | Todo llega al volver, una sola vez |
+| 9.6 | **Conflictos** según el diseño (§16): notas cambiadas en dos sitios, borrados que no vuelven, reloj desajustado y «Ir al capítulo 14, leído en la tableta» | Cada fila de la tabla del diseño tiene su prueba |
+| 9.7 | **Avisos** de capítulos nuevos, descargas, importaciones y recordatorio, con su horario | Llegan con la app cerrada y nada sale del servidor sin que la persona lo active |
+| 9.8 | **Repaso** en tres navegadores con el servidor parado, y guía para poner HTTPS | Se lee, se anota y se sincroniza al volver |
+
+Decisiones:
+
+- Las descargas usan Cache Storage, que solo existe en conexiones seguras o en `localhost`. Por la red de casa sin HTTPS se lee igual, pero la app explica por qué ahí no se puede descargar.
+- Lo descargado se guarda con las mismas direcciones que usa la app, así que las pantallas no distinguen de dónde sale. No hay una segunda forma de leer un capítulo.
+- El _service worker_ solo se ocupa de abrir la app y de los medios. Los datos los guarda la página, que sabe quién está usando el dispositivo.
+- En la versión de desarrollo no hay _service worker_, porque ocultaría los cambios del código. Abrir sin servidor se prueba en la compilación.
+- Se descarga con la app abierta. Los navegadores no permiten otra cosa de forma general; al volver a abrirla, sigue sola.
+- Un cambio lleva la fecha en que se hizo, corregida con el reloj del servidor. Gana el último, y el servidor no acepta fechas futuras.
+- Los avisos salen del servidor hacia el servicio del navegador, cifrados. Solo se aceptan direcciones de los servicios conocidos, para que nadie use el servidor para llamar a otros equipos.
 - **Hecha cuando:** se lee en modo avión en Android e iOS y todo se sincroniza al volver.
+
+Cómo quedó:
+
+- La app se instala y abre con el servidor parado. Una versión nueva se prepara en segundo plano y avisa: se usa al recargar.
+- Con el servidor parado se ve lo descargado y lo último consultado; lo demás dice que falta conexión. Se ha probado cortando el servidor en Chromium y Firefox, de 390 a 3840 píxeles. El WebKit de pruebas en Windows no tiene _service worker_, así que en Safari solo está probado con conexión.
+- Estados, leídos, valoraciones, preferencias, ajustes, avance y notas esperan en el dispositivo y se ven ya aplicados. Las listas y «Empezar de nuevo» necesitan conexión.
+- Una nota cambiada en dos dispositivos se conserva dos veces, y lo borrado no vuelve.
+- Si se ha leído más adelante en otro dispositivo, el lector lo pregunta una vez, sin mover nada por su cuenta.
+- Los avisos se activan en cada dispositivo y terminan con su sesión. El de Mozilla ha aceptado los envíos; mostrar el aviso y abrirlo se ha probado en Chromium. Faltan Apple y un móvil real.
+- El `README.md` explica dos formas de tener HTTPS: Tailscale, solo para dispositivos propios, y Caddy con un dominio.
+- Queda por probar el modo avión en un Android y un iPhone de verdad.
 
 ### Fase 10: extensiones
 

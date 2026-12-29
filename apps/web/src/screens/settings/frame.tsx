@@ -2,6 +2,7 @@ import { NavGroup, PageHeader, SettingsLayout } from "@app/ui";
 import { Link } from "@tanstack/react-router";
 import {
   Accessibility,
+  Bell,
   BookOpen,
   Clapperboard,
   Keyboard,
@@ -22,6 +23,7 @@ const icons: Record<SettingsPage, ReactNode> = {
   appearance: <Palette size="1.25rem" aria-hidden />,
   reading: <BookOpen size="1.25rem" aria-hidden />,
   media: <Clapperboard size="1.25rem" aria-hidden />,
+  notices: <Bell size="1.25rem" aria-hidden />,
   accessibility: <Accessibility size="1.25rem" aria-hidden />,
   shortcuts: <Keyboard size="1.25rem" aria-hidden />,
   privacy: <ShieldCheck size="1.25rem" aria-hidden />,

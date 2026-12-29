@@ -77,6 +77,7 @@ import { dayOf } from "../days.ts";
 import { readAgain } from "../library/read-again.ts";
 import { useMedia } from "../library/use-media.ts";
 import { WorkReview } from "../library/work-review.tsx";
+import { AheadDialog } from "../reading/ahead-dialog.tsx";
 import { type ComicLayout, comicLayout } from "../reading/comic.ts";
 import { keysOf, sideOf } from "../reading/shortcuts.ts";
 import type { ReadTarget } from "../reading/target.ts";
@@ -387,6 +388,7 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
       }
       data-paragraphs={settings.paragraphs}
     >
+      {target.note === undefined && target.block === undefined && <AheadDialog chapter={chapter} />}
       <ReaderBar
         hidden={barsHidden}
         backLink={<Link to="/works/$workId" params={{ workId: work.id }} onClick={position.saveNow} />}

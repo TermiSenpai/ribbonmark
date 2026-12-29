@@ -21,6 +21,7 @@ import { ActivityScreen } from "./screens/activity.tsx";
 import { adminPages } from "./screens/admin/pages.ts";
 import { CreateScreen } from "./screens/create.tsx";
 import { CreateFolderScreen } from "./screens/create-folder.tsx";
+import { DownloadsScreen } from "./screens/downloads.tsx";
 import { HistoryScreen } from "./screens/history.tsx";
 import { HomeScreen } from "./screens/home.tsx";
 import { LibraryScreen } from "./screens/library.tsx";
@@ -146,6 +147,11 @@ const series = createRoute({
   },
 });
 const more = createRoute({ getParentRoute: () => shell, path: "/more", component: MoreScreen });
+const downloads = createRoute({
+  getParentRoute: () => shell,
+  path: "/downloads",
+  component: DownloadsScreen,
+});
 const activity = createRoute({ getParentRoute: () => shell, path: "/activity", component: ActivityScreen });
 const history = createRoute({
   getParentRoute: () => shell,
@@ -277,6 +283,7 @@ export const router = createRouter({
       list,
       series,
       more,
+      downloads,
       activity,
       history,
       notes,

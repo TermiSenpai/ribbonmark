@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { expect, test } from "vitest";
@@ -218,6 +218,18 @@ test("a cover asked for several times at once reaches everyone", async () => {
   const ask = () => app.inject(`/api/assets/${work.coverAssetId}/size/160`);
   const answers = await Promise.all(Array.from({ length: 12 }, ask));
   expect(answers.map(({ statusCode }) => statusCode)).toEqual(Array(12).fill(200));
+});
+
+test("tells what each chapter takes on a device before it is downloaded", async () => {
+  const { folder, get, work, chapters } = await library();
+  const { size } = await stat(join(folder, "media/faro.png"));
+  const sizes = await get(`/works/${work.id}/sizes`);
+  expect(sizes).toMatchObject([
+    { id: chapters[0].id, revision: 1, pictures: size, sounds: 0 },
+    { id: chapters[1].id, revision: 1, pictures: 0, sounds: 0 },
+    { id: chapters[2].id, revision: 1, pictures: 0, sounds: wav.length },
+  ]);
+  expect(sizes[1].text).toBeGreaterThan(20);
 });
 
 test("a picture whose file is missing is neither counted nor in the album", async () => {

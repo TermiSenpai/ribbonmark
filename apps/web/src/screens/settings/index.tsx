@@ -4,6 +4,7 @@ import { AccountSettings } from "./account.tsx";
 import { AppearanceSettings } from "./appearance.tsx";
 import { SettingsMenu } from "./frame.tsx";
 import { MediaSettings } from "./media.tsx";
+import { NoticeSettings } from "./notices.tsx";
 import type { SettingsPage } from "./pages.ts";
 import { PrivacySettings } from "./privacy.tsx";
 import { ReadingSettings } from "./reading.tsx";
@@ -14,6 +15,7 @@ const screens: Record<SettingsPage, ComponentType> = {
   appearance: AppearanceSettings,
   reading: ReadingSettings,
   media: MediaSettings,
+  notices: NoticeSettings,
   accessibility: AccessibilitySettings,
   shortcuts: ShortcutSettings,
   privacy: PrivacySettings,

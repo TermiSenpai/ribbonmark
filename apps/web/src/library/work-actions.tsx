@@ -20,6 +20,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowDownToLine,
   BookmarkPlus,
   BookOpen,
   CheckCheck,
@@ -43,9 +44,10 @@ import { createContext, type FormEvent, type ReactNode, use, useId, useMemo, use
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../account/form-dialog.tsx";
 import { useAccount } from "../account/session.ts";
-import { api, queries, queryClient, refreshCreations, refreshLists, refreshWorks } from "../api.ts";
+import { api, changes, queries, queryClient, refreshCreations, refreshLists, refreshWorks } from "../api.ts";
 import { type ReadAction, readAction } from "../connectors/library.ts";
 import { newId } from "../reading/notes.ts";
+import { DownloadDialog } from "./download-dialog.tsx";
 import { LibraryField } from "./library-field.tsx";
 import { readAgain } from "./read-again.ts";
 import styles from "./work-actions.module.css";
@@ -60,6 +62,8 @@ type Actions = {
   markRead: (works: readonly WorkSummary[]) => Promise<boolean>;
   /** Opens its first chapter with nothing read. Its page can bring back what was. */
   startAgain: (work: WorkSummary) => Promise<boolean>;
+  /** Keeps it on this device, after asking what is wanted. */
+  download: (work: Pick<WorkSummary, "id" | "title">) => void;
   /** Sends it to the trash, after asking. */
   remove: (work: Removable) => void;
 };
@@ -84,6 +88,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
   const [removing, setRemoving] = useState<Removable | null>(null);
   const [copying, setCopying] = useState<WorkSummary | null>(null);
   const [exporting, setExporting] = useState<WorkSummary | null>(null);
+  const [downloading, setDownloading] = useState<Pick<WorkSummary, "id" | "title"> | null>(null);
   const [moving, setMoving] = useState<WorkSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
@@ -104,12 +109,12 @@ export function WorkActions({ children }: { children: ReactNode }) {
       }
     };
     const setState: Actions["setState"] = (works, state) =>
-      run(() => Promise.all(works.map((work) => api.setWorkState(work.id, state))));
+      run(() => Promise.all(works.map((work) => changes.setState(work.id, state))));
     const markRead: Actions["markRead"] = (works) =>
       run(async () => {
         for (const work of works) {
           const unread = (await chaptersOf(work)).filter(({ finished }) => !finished).map(({ id }) => id);
-          if (unread.length > 0) await api.markChapters(work.id, unread, true);
+          if (unread.length > 0) await changes.markChapters(work.id, unread, true);
         }
       });
     const startAgain: Actions["startAgain"] = (work) =>
@@ -226,6 +231,12 @@ export function WorkActions({ children }: { children: ReactNode }) {
                 },
               ]),
         {
+          id: "download",
+          label: t("downloads.forOffline"),
+          icon: <ArrowDownToLine size="1.125rem" aria-hidden />,
+          onSelect: () => setDownloading(work),
+        },
+        {
           id: "export",
           label: t("export.action"),
           icon: <Download size="1.125rem" aria-hidden />,
@@ -254,7 +265,16 @@ export function WorkActions({ children }: { children: ReactNode }) {
           : []),
       ];
     };
-    return { run, save: setSaving, itemsFor, setState, markRead, startAgain, remove: setRemoving };
+    return {
+      run,
+      save: setSaving,
+      itemsFor,
+      setState,
+      markRead,
+      startAgain,
+      download: setDownloading,
+      remove: setRemoving,
+    };
   }, [t, navigate, canEdit, canMove]);
 
   return (
@@ -277,7 +297,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
                   setForgetting(null);
                   void actions.run(async () => {
                     const ids = (await chaptersOf(forgetting)).map(({ id }) => id);
-                    await api.markChapters(forgetting.id, ids, false);
+                    await changes.markChapters(forgetting.id, ids, false);
                   });
                 }}
               >
@@ -316,6 +336,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
           }
         />
       )}
+      {downloading && <DownloadDialog work={downloading} onClose={() => setDownloading(null)} />}
       {moving && <MoveDialog work={moving} onClose={() => setMoving(null)} />}
       {exporting && <ExportDialog work={exporting} onClose={() => setExporting(null)} />}
       {copying && <CopyDialog work={copying} run={actions.run} onClose={() => setCopying(null)} />}

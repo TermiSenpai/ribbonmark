@@ -57,6 +57,7 @@ import {
   type ReadText,
   readTextSchema,
 } from "./imports.ts";
+import { type NoticeAddress, type NoticeStatus, noticeStatusSchema } from "./notices.ts";
 import {
   type PersonalData,
   type PersonalDataResult,
@@ -70,8 +71,10 @@ import {
   albumItemSchema,
   annotationSchema,
   type Chapter,
+  type ChapterSize,
   type Creation,
   chapterSchema,
+  chapterSizeSchema,
   creationSchema,
   type Draft,
   type DraftInput,
@@ -98,8 +101,8 @@ import {
   type PositionInput,
   type Preferences,
   preferencesSchema,
-  type ReaderSettings,
   type ReaderSettingsByScope,
+  type ReaderSettingsChanges,
   readerSettingsByScopeSchema,
   refreshResultSchema,
   type SearchResult,
@@ -166,10 +169,12 @@ export type ApiClient = {
   getWork(id: string): Promise<WorkDetail>;
   getChapter(id: string): Promise<Chapter>;
   /** Null lets the state follow the reading again. */
-  setWorkState(workId: string, state: ManualState | null): Promise<void>;
-  markChapters(workId: string, chapterIds: string[], finished: boolean): Promise<void>;
+  setWorkState(workId: string, state: ManualState | null, change?: Change): Promise<void>;
+  markChapters(workId: string, chapterIds: string[], finished: boolean, change?: Change): Promise<void>;
   /** Pictures, videos and audios of a work, in reading order. */
   getAlbum(workId: string): Promise<AlbumItem[]>;
+  /** What each chapter takes, in order, before downloading it. */
+  getSizes(workId: string): Promise<ChapterSize[]>;
   listLists(): Promise<List[]>;
   /** Creates it or replaces it. The id is chosen here. */
   saveList(id: string, input: ListInput): Promise<void>;
@@ -178,7 +183,7 @@ export type ApiClient = {
   deleteList(id: string): Promise<void>;
   getPreferences(): Promise<Preferences>;
   /** Changes only the ones given. */
-  savePreferences(changes: Preferences): Promise<Preferences>;
+  savePreferences(changes: Preferences, change?: Change): Promise<Preferences>;
   /** What someone has read, noted and chosen here. */
   exportPersonalData(): Promise<PersonalData>;
   /** Adds what comes from `exportPersonalData` to what is here. */
@@ -195,20 +200,28 @@ export type ApiClient = {
   saveSession(id: string, input: SessionInput, options?: { keepalive?: boolean }): Promise<void>;
   /** Without a range, all of it. The place in every chapter stays. */
   deleteActivity(range?: ActivityRange): Promise<void>;
-  saveReview(workId: string, review: Review): Promise<void>;
+  saveReview(workId: string, review: Review, change?: Change): Promise<void>;
   /** Keeps what was read of a work as an earlier reading, and leaves it as not read. */
   startAgain(workId: string): Promise<{ id: string }>;
   /** Goes back to an earlier reading, and forgets the one after it. */
   restoreReading(id: string): Promise<void>;
+  /** Whether this device receives notices, and the key of the server for asking the browser for them. */
+  getNotices(): Promise<NoticeStatus>;
+  receiveNotices(address: NoticeAddress): Promise<void>;
+  stopNotices(): Promise<void>;
   /** Reads the linked folders again. */
   refreshLibrary(): Promise<{ changed: boolean }>;
   getReaderSettings(): Promise<ReaderSettingsByScope>;
-  saveReaderSettings(scope: string, settings: ReaderSettings): Promise<ReaderSettingsByScope>;
+  saveReaderSettings(
+    scope: string,
+    settings: ReaderSettingsChanges,
+    change?: Change,
+  ): Promise<ReaderSettingsByScope>;
   /** Highlights, notes and bookmarks of every work, in reading order. */
   listAnnotations(): Promise<Annotation[]>;
   /** Creates it or replaces it. The id is chosen here, so sending it twice does no harm. */
   saveAnnotation(id: string, input: AnnotationInput, options?: { keepalive?: boolean }): Promise<void>;
-  deleteAnnotation(id: string): Promise<void>;
+  deleteAnnotation(id: string, change?: Change): Promise<void>;
 
   /** The works written here, the last one written first. */
   listCreations(): Promise<Creation[]>;
@@ -294,6 +307,9 @@ export type AdminClient = {
   openNetwork(open: boolean): Promise<Network>;
 };
 
+/** When it was done, if it was not now. The last change wins, so it can be sent late, or twice. */
+export type Change = { at?: string | undefined; keepalive?: boolean | undefined };
+
 const created = z.object({ id: z.string() });
 const rangeQuery = (range: ActivityRange = {}) => {
   const query = new URLSearchParams();
@@ -316,6 +332,7 @@ export function createApiClient({
     body?: unknown,
     keepalive = false,
     signal?: AbortSignal,
+    change?: Change,
   ) => {
     let response: Response;
     try {
@@ -323,9 +340,11 @@ export function createApiClient({
         method,
         keepalive,
         ...(signal ? { signal } : {}),
-        ...(body === undefined
-          ? {}
-          : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+        headers: {
+          ...(body !== undefined && { "content-type": "application/json" }),
+          ...(change?.at && { "x-changed-at": change.at }),
+        },
+        ...(body !== undefined && { body: JSON.stringify(body) }),
       });
     } catch (error) {
       if (signal?.aborted) throw error;
@@ -337,6 +356,8 @@ export function createApiClient({
     if (code === "account.required") onSignedOut?.();
     throw new ApiError(code);
   };
+  const sendChange = (method: string, path: string, body: unknown, change?: Change) =>
+    send(method, path, body, change?.keepalive, undefined, change);
   const id = encodeURIComponent;
 
   const admin: AdminClient = {
@@ -418,14 +439,16 @@ export function createApiClient({
     listWorks: async () => z.array(workSummarySchema).parse(await send("GET", "/works")),
     getWork: async (workId) => workDetailSchema.parse(await send("GET", `/works/${id(workId)}`)),
     getChapter: async (chapterId) => chapterSchema.parse(await send("GET", `/chapters/${id(chapterId)}`)),
-    setWorkState: async (workId, state) => {
-      await send("PUT", `/works/${id(workId)}/state`, { state });
+    setWorkState: async (workId, state, change) => {
+      await sendChange("PUT", `/works/${id(workId)}/state`, { state }, change);
     },
-    markChapters: async (workId, chapterIds, finished) => {
-      await send("PUT", `/works/${id(workId)}/chapters/read`, { chapterIds, finished });
+    markChapters: async (workId, chapterIds, finished, change) => {
+      await sendChange("PUT", `/works/${id(workId)}/chapters/read`, { chapterIds, finished }, change);
     },
     getAlbum: async (workId) =>
       z.array(albumItemSchema).parse(await send("GET", `/works/${id(workId)}/media`)),
+    getSizes: async (workId) =>
+      z.array(chapterSizeSchema).parse(await send("GET", `/works/${id(workId)}/sizes`)),
     listLists: async () => z.array(listSchema).parse(await send("GET", "/lists")),
     saveList: async (listId, input) => {
       await send("PUT", `/lists/${id(listId)}`, input);
@@ -437,8 +460,8 @@ export function createApiClient({
       await send("DELETE", `/lists/${id(listId)}`);
     },
     getPreferences: async () => preferencesSchema.parse(await send("GET", "/me/preferences")),
-    savePreferences: async (changes) =>
-      preferencesSchema.parse(await send("PATCH", "/me/preferences", changes)),
+    savePreferences: async (changes, change) =>
+      preferencesSchema.parse(await sendChange("PATCH", "/me/preferences", changes, change)),
     exportPersonalData: async () => personalDataSchema.parse(await send("GET", "/me/data")),
     importPersonalData: async (data) => personalDataResultSchema.parse(await send("POST", "/me/data", data)),
     search: async (query, { withinRead, signal }) =>
@@ -457,8 +480,15 @@ export function createApiClient({
     deleteActivity: async (range) => {
       await send("DELETE", `/me/activity${rangeQuery(range)}`);
     },
-    saveReview: async (workId, review) => {
-      await send("PUT", `/works/${id(workId)}/review`, review);
+    saveReview: async (workId, review, change) => {
+      await sendChange("PUT", `/works/${id(workId)}/review`, review, change);
+    },
+    getNotices: async () => noticeStatusSchema.parse(await send("GET", "/me/notices")),
+    receiveNotices: async (address) => {
+      await send("PUT", "/me/notices", address);
+    },
+    stopNotices: async () => {
+      await send("DELETE", "/me/notices");
     },
     startAgain: async (workId) => created.parse(await send("POST", `/works/${id(workId)}/readings`)),
     restoreReading: async (readingId) => {
@@ -467,14 +497,16 @@ export function createApiClient({
     refreshLibrary: async () => refreshResultSchema.parse(await send("POST", "/library/refresh")),
     getReaderSettings: async () =>
       readerSettingsByScopeSchema.parse(await send("GET", "/me/reader-settings")),
-    saveReaderSettings: async (scope, settings) =>
-      readerSettingsByScopeSchema.parse(await send("PUT", `/me/reader-settings/${id(scope)}`, settings)),
+    saveReaderSettings: async (scope, settings, change) =>
+      readerSettingsByScopeSchema.parse(
+        await sendChange("PATCH", `/me/reader-settings/${id(scope)}`, settings, change),
+      ),
     listAnnotations: async () => z.array(annotationSchema).parse(await send("GET", "/annotations")),
     saveAnnotation: async (annotationId, input, options) => {
       await send("PUT", `/annotations/${id(annotationId)}`, input, options?.keepalive);
     },
-    deleteAnnotation: async (annotationId) => {
-      await send("DELETE", `/annotations/${id(annotationId)}`);
+    deleteAnnotation: async (annotationId, change) => {
+      await sendChange("DELETE", `/annotations/${id(annotationId)}`, undefined, change);
     },
 
     listCreations: async () => z.array(creationSchema).parse(await send("GET", "/creations")),

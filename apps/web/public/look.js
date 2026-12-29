@@ -7,6 +7,9 @@
   try {
     const { marks, scale } = JSON.parse(localStorage.getItem("look") ?? "{}");
     Object.assign(dataset, marks);
+    if (marks?.mode)
+      for (const meta of document.querySelectorAll("meta[name=theme-color]"))
+        meta.media = meta.dataset.of === marks.mode ? "all" : "not all";
     const fits = Math.min(scale ?? 1, Math.max(1, innerWidth / 320));
     if (fits !== 1) style.setProperty("--ui-scale", fits);
   } catch {

@@ -75,8 +75,8 @@ async function used() {
   await request("PUT", `/lists/${chosen}/works`, { workIds: [work.id] });
   await request("PUT", `/lists/${randomUUID()}`, { name: "Cortas", rules: { maxMinutes: 60 } });
   await request("PATCH", "/me/preferences", { dailyGoal: 20, lessMotion: true });
-  await request("PUT", "/me/reader-settings/all", { measure: 60 });
-  await request("PUT", `/me/reader-settings/work:${work.id}`, { theme: "sepia" });
+  await request("PATCH", "/me/reader-settings/all", { measure: 60 });
+  await request("PATCH", `/me/reader-settings/work:${work.id}`, { theme: "sepia" });
   return home;
 }
 
@@ -176,9 +176,9 @@ test("everything that belongs to someone goes out, or is left out on purpose", (
     ...["readingPositions", "readingSessions", "reviews", "workStates"],
   ];
   /** Chapters that went back to not being read only matter to the devices of this server. */
-  const staysHere = ["imports", "readingResets"];
+  const staysHere = ["changes", "imports", "readingResets"];
   /** Who can come into this server, that means nothing in another one. */
-  staysHere.push("invitations", "libraryAccess", "sessions");
+  staysHere.push("invitations", "libraryAccess", "noticeDevices", "sessions");
   const owned = Object.entries(schema).flatMap(([name, table]) =>
     is(table, SQLiteTable) && "userId" in getTableColumns(table) ? name : [],
   );

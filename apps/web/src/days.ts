@@ -15,3 +15,9 @@ export function addDays(day: string, count: number): string {
   date.setDate(date.getDate() + count);
   return dayOf(date);
 }
+
+/** An hour of the day, as clocks say it in that language. */
+export const hourText = (hour: number, language: string) =>
+  new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" }).format(
+    new Date(2026, 0, 1, hour),
+  );

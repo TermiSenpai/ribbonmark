@@ -67,6 +67,15 @@ export function followWidth() {
   return () => window.removeEventListener("resize", applyScale);
 }
 
+/** The bar of the browser goes with the chosen mode, or with the device. */
+function colorBar(mode: string | undefined) {
+  for (const meta of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) {
+    const { of } = meta.dataset;
+    if (mode === undefined) meta.media = `(prefers-color-scheme: ${of})`;
+    else meta.media = mode === of ? "all" : "not all";
+  }
+}
+
 const MARKS = ["mode", "covers", "motion", "veil", "contrast", "letters", "targets"];
 
 /** Puts the look on the page and keeps it on the device, so that the next time it is there from the start. */
@@ -79,6 +88,7 @@ export function applyLook(preferences: Preferences) {
     if (marks[name] === undefined) delete dataset[name];
     else dataset[name] = marks[name];
   }
+  colorBar(marks.mode);
   chosenScale = scale;
   applyScale();
   try {

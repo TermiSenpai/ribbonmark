@@ -11,6 +11,7 @@ import {
   type ImportState,
   type ImportSummary,
   type ManualState,
+  type NoticeAddress,
   type Preferences,
   type ReaderSettings,
   type Role,
@@ -300,6 +301,8 @@ export const readingPositions = sqliteTable(
     locator: text("locator", { mode: "json" }).$type<Locator>().notNull(),
     readAt: time("read_at").notNull(),
     finishedAt: time("finished_at"),
+    /** What it was read on. */
+    device: text("device").$type<Device["type"]>(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.chapterId] })],
 );
@@ -514,6 +517,39 @@ export const preferences = sqliteTable("preferences", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   values: text("values", { mode: "json" }).$type<Preferences>().notNull(),
+});
+
+/** When someone changed or deleted each thing for the last time. What an old device says later does not count. */
+export const changes = sqliteTable(
+  "changes",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** `state:<work>`, `review:<work>`, `preference:<name>`, `reader:<scope>:<name>` or `note:<id>`. */
+    what: text("what").notNull(),
+    changedAt: time("changed_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.what] })],
+);
+
+/** Devices where somebody asked for notices, and what each one has been told. It ends with its session. */
+export const noticeDevices = sqliteTable("notice_devices", {
+  sessionId: text("session_id")
+    .primaryKey()
+    .references(() => sessions.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull(),
+  keys: text("keys", { mode: "json" }).$type<NoticeAddress["keys"]>().notNull(),
+  timeZone: text("time_zone").notNull(),
+  /** What came to the library before this is known. */
+  chaptersAt: time("chapters_at").notNull(),
+  /** Days of the device, as "2026-12-28". */
+  chaptersDay: text("chapters_day"),
+  reminderDay: text("reminder_day"),
+  importsAt: time("imports_at").notNull(),
 });
 
 /** Files on their way to the library. What was read of them waits in a folder of its own until it is saved. */

@@ -19,7 +19,7 @@ import {
   ScreenTracker,
 } from "@app/reader";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { positions, queries, queryClient, sessions } from "../api.ts";
+import { now, positions, queries, queryClient, sessions } from "../api.ts";
 import { ReadingMeter } from "./reading-meter.ts";
 
 /** Long enough not to save while scrolling, short enough not to lose the line. */
@@ -87,12 +87,12 @@ export function useChapterPosition(
         contentRevision: current.revision,
         ...point,
       }),
-      readAt: new Date().toISOString(),
+      readAt: now().toISOString(),
       finished: isFinished,
     };
     lastSaved.current = position;
     return positions
-      .save(position, options)
+      .save(position, { ...options, workId: current.workId })
       .then(() => queryClient.invalidateQueries({ queryKey: ["works"] }));
   }, []);
 

@@ -8,6 +8,7 @@ import {
   workStatuses,
 } from "@app/content";
 import { z } from "zod";
+import { deviceSchema } from "./accounts.ts";
 import { pastReadingSchema, reviewSchema } from "./activity.ts";
 
 /** The server answers with codes. Turning them into sentences is up to the client. */
@@ -167,6 +168,15 @@ export const chapterSchema = z.object({
   position: z.object({ locator: locatorSchema, readAt: isoDate, finished: z.boolean() }).nullable(),
   /** When it went back to not being read. A place saved before that no longer counts. */
   resetAt: isoDate.nullable(),
+  /** The last chapter read after this one in the work, and what kind of device it was read on. */
+  ahead: z
+    .object({
+      chapterId: z.string(),
+      number: z.string(),
+      readAt: isoDate,
+      device: deviceSchema.shape.type.nullable(),
+    })
+    .nullable(),
   previousId: z.string().nullable(),
   nextId: z.string().nullable(),
 });
@@ -206,6 +216,13 @@ export const readerSettingsSchema = z.object({
   stripGap: z.number().min(0).max(80).optional(),
 });
 export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
+/** Only what changes. Null takes it away, so that a broader scope decides. */
+export type ReaderSettingsChanges = { [Name in keyof ReaderSettings]?: ReaderSettings[Name] | null };
+export const readerSettingsChangesSchema = z.object(
+  Object.fromEntries(
+    Object.entries(readerSettingsSchema.shape).map(([name, field]) => [name, field.nullable()]),
+  ),
+) as unknown as z.ZodType<ReaderSettingsChanges>;
 
 /** `all`, `kind:novel` or `work:<id>`. The closest scope wins. */
 export const settingsScopeSchema = z.string().regex(/^(?:all|kind:[a-z-]+|work:[0-9a-f-]+)$/);
@@ -229,9 +246,12 @@ export const annotationFields = z.object({
   /** By the clock of the device. The most recent change wins. */
   updatedAt: isoDate,
 });
-export const annotationInputSchema = annotationFields.refine(
-  ({ kind, color }) => (kind === "highlight") === (color !== null),
-);
+export const annotationInputSchema = annotationFields
+  .extend({
+    /** Dates of the versions of the note that this device has had. Another one was written somewhere else. */
+    knows: z.array(isoDate).max(100).optional(),
+  })
+  .refine(({ kind, color }) => (kind === "highlight") === (color !== null));
 export type AnnotationInput = z.infer<typeof annotationInputSchema>;
 
 export const annotationSchema = annotationFields.extend({
@@ -269,6 +289,17 @@ export const albumItemSchema = z.object({
   reached: z.boolean(),
 });
 export type AlbumItem = z.infer<typeof albumItemSchema>;
+
+/** What a chapter takes on a device, in bytes, and the version of it that there is now. */
+export const chapterSizeSchema = z.object({
+  id: z.string(),
+  revision: z.number().int(),
+  text: z.number().int(),
+  pictures: z.number().int(),
+  /** Videos too. */
+  sounds: z.number().int(),
+});
+export type ChapterSize = z.infer<typeof chapterSizeSchema>;
 
 const names = z.array(z.string().max(200)).max(100);
 /** What a work must meet to be shown. Inside a field any value is enough; every field has to be met. */
@@ -338,6 +369,19 @@ export const preferencesSchema = z
     dailyGoal: z.number().int().min(5).max(600).nullable(),
     /** Shows how many days in a row something was read. */
     showsStreak: z.boolean(),
+
+    // Notices only reach the devices where somebody asked for them.
+    noticesChapters: z.boolean(),
+    /** All the new chapters together, once a day. */
+    noticesDaily: z.boolean(),
+    noticesDownloads: z.boolean(),
+    noticesImports: z.boolean(),
+    /** Hour of the day to be reminded of reading. */
+    reminderAt: z.number().int().min(0).max(23).nullable(),
+    /** Hours of the day without notices. Null for none. */
+    quietHours: z
+      .object({ from: z.number().int().min(0).max(23), to: z.number().int().min(0).max(23) })
+      .nullable(),
 
     colorMode: z.enum(["auto", "light", "dark"]),
     coverSize: z.enum(["small", "medium", "large"]),

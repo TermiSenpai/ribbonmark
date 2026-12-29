@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCheck, RefreshCw, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, queries, refreshWorks, usePreferences } from "../api.ts";
+import { api, now, queries, refreshWorks, usePreferences } from "../api.ts";
 import { updatesByDay } from "../connectors/catalogue.ts";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { updateItem } from "../library/work-items.tsx";
@@ -47,7 +47,7 @@ export function UpdatesScreen() {
               <Button
                 variant="ghost"
                 iconOnPhone
-                onClick={() => change({ updatesSeenAt: new Date().toISOString() })}
+                onClick={() => change({ updatesSeenAt: now().toISOString() })}
               >
                 <CheckCheck size="1.25rem" aria-hidden />
                 <span>{t("updates.markSeen")}</span>

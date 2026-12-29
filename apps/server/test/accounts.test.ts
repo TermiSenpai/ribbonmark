@@ -282,3 +282,25 @@ test("devices are told by what the browser says", () => {
   });
   expect(deviceOf(undefined)).toEqual({ type: "computer", browser: null });
 });
+
+test("behind a proxy that gives HTTPS, the session only travels over it", async () => {
+  const proxied = {
+    host: "127.0.0.1:4300",
+    "x-forwarded-for": "203.0.113.7",
+    "x-forwarded-proto": "https",
+    "x-forwarded-host": "read.example.com",
+  };
+  const body = { name: "Inés", password: PASSWORD, keep: true };
+  const trusting = await startServer({ trustProxy: true });
+  // An old browser only says where it comes from.
+  const ownPage = { ...proxied, origin: "https://read.example.com" };
+  const [cookie] = (await signIn(trusting, body, ownPage)).cookies;
+  expect(cookie).toMatchObject({ secure: true, httpOnly: true });
+  const elsewhere = { ...proxied, origin: "https://other.example.com" };
+  expect((await signIn(trusting, body, elsewhere)).statusCode).toBe(403);
+
+  // Without saying so in its settings, nobody is believed.
+  const plain = await startServer();
+  const [open] = (await signIn(plain, body, { ...proxied, "sec-fetch-site": "same-origin" })).cookies;
+  expect(open?.secure).toBeUndefined();
+});

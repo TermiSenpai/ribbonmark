@@ -1,8 +1,17 @@
 import type { WorkDetail } from "@app/api-contract";
-import { IconButton, iconButtonClass, Notice, PhoneBar, StoryHeader, TabLinks, WorkHeader } from "@app/ui";
+import {
+  Button,
+  IconButton,
+  iconButtonClass,
+  Notice,
+  PhoneBar,
+  StoryHeader,
+  TabLinks,
+  WorkHeader,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useParams, useRouterState } from "@tanstack/react-router";
-import { BookmarkPlus } from "lucide-react";
+import { BookmarkPlus, CircleCheck, Download, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { queries } from "../api.ts";
@@ -20,6 +29,7 @@ import {
 } from "../connectors/library.ts";
 import { kindText, warningText } from "../i18n.ts";
 import { ReadButton, useWorkActions, WorkMenu } from "../library/work-actions.tsx";
+import { useDownload, useOnline } from "../offline/use-offline.ts";
 import { Problem, problemCode } from "./problem.tsx";
 import styles from "./work.module.css";
 
@@ -95,6 +105,7 @@ export function WorkScreen({ workId }: { workId: string }) {
     actions: (
       <>
         {action && <ReadButton work={work} action={action} />}
+        <DownloadButton work={work} />
         <span className={styles.tools}>
           <IconButton tone="filled" label={t("actions.save")} onClick={() => save([work])}>
             <BookmarkPlus size="1.25rem" aria-hidden />
@@ -138,5 +149,30 @@ export function WorkScreen({ workId }: { workId: string }) {
       <TabLinks label={t("work.tabs")} links={tabs.map((item) => ({ ...item, active: item.id === tab }))} />
       <Outlet />
     </div>
+  );
+}
+
+const downloadIcons = { ready: CircleCheck, going: LoaderCircle, none: Download };
+
+/** Whether the work is on this device, and what brings it. */
+function DownloadButton({ work }: { work: WorkDetail }) {
+  const { t } = useTranslation();
+  const { download } = useWorkActions();
+  const isOnline = useOnline();
+  const kept = useDownload(work.id);
+  const state = !kept ? "none" : kept.state === "ready" ? "ready" : "going";
+  const Icon = downloadIcons[state];
+  // Without connection there is nothing to bring.
+  if (!kept && !isOnline) return null;
+  const label = {
+    none: t("downloads.action"),
+    ready: t("downloads.saved"),
+    going: t("downloads.count", { done: kept?.done, total: kept?.total }),
+  }[state];
+  return (
+    <Button size="lg" onClick={() => download(work)}>
+      <Icon size="1.125rem" aria-hidden />
+      {label}
+    </Button>
   );
 }
