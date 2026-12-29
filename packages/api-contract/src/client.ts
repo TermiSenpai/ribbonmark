@@ -48,6 +48,29 @@ import {
 } from "./admin.ts";
 import { ApiError } from "./error.ts";
 import {
+  type BringInput,
+  type Catalog,
+  type CatalogEntries,
+  type CatalogWork,
+  catalogEntriesSchema,
+  catalogSchema,
+  catalogWorkSchema,
+  type Extension,
+  type ExtensionChanges,
+  type ExtensionPreview,
+  type ExtensionRepository,
+  type ExtensionSource,
+  extensionPreviewSchema,
+  extensionSchema,
+  type Following,
+  followingSchema,
+  type NewReadingApp,
+  newReadingAppSchema,
+  type ReadingApp,
+  readingAppSchema,
+  repositorySchema,
+} from "./extensions.ts";
+import {
   type ExportFormat,
   type ImportDetail,
   type ImportPlan,
@@ -127,6 +150,10 @@ export const exportUrl = (workId: string, format: ExportFormat) =>
 /** Cover that a file brings, before it is in the library. */
 export const importCoverUrl = (importId: string, unit: number) =>
   `/api/imports/${encodeURIComponent(importId)}/units/${unit}/cover`;
+
+/** A picture of a catalog, that the server asks for: the other place does not know who looks at it. */
+export const catalogPictureUrl = (catalogId: string, address: string) =>
+  `/api/catalogs/${encodeURIComponent(catalogId)}/picture?url=${encodeURIComponent(address)}`;
 
 /** First frame of an animation. */
 export const stillUrl = (assetId: string) => `${assetUrl(assetId)}/still`;
@@ -265,6 +292,26 @@ export type ApiClient = {
   finishImport(importId: string, plan: ImportPlan): Promise<void>;
   /** Also stops what is being done. */
   deleteImport(importId: string): Promise<void>;
+  /** Other places where there are works, for those who write. */
+  listCatalogs(): Promise<Catalog[]>;
+  /** One of its sections or what is found in it. `next` goes on from what came before. */
+  getCatalogEntries(
+    catalogId: string,
+    place: { path?: string | undefined; text?: string | undefined; next?: string | null | undefined },
+    signal?: AbortSignal,
+  ): Promise<CatalogEntries>;
+  getCatalogWork(catalogId: string, work: string): Promise<CatalogWork>;
+  /** Starts an import with it. */
+  bringWork(catalogId: string, input: BringInput): Promise<{ id: string }>;
+  /** Where the new chapters of a work come from, if they come from somewhere. */
+  getFollowing(workId: string): Promise<Following | null>;
+  /** Looks now. Tells how many chapters are on their way. */
+  checkFollowing(workId: string): Promise<{ chapters: number }>;
+  stopFollowing(workId: string): Promise<void>;
+  /** The programs that read the library of whoever asks. */
+  listReadingApps(): Promise<ReadingApp[]>;
+  addReadingApp(name: string): Promise<NewReadingApp>;
+  removeReadingApp(id: string): Promise<void>;
   /** Folders of the server, to choose one. Without a path, where to begin. */
   browseFolders(path?: string): Promise<FolderList>;
   previewFolder(path: string): Promise<FolderPreview>;
@@ -305,6 +352,18 @@ export type AdminClient = {
   getNetwork(): Promise<Network>;
   /** Whether other devices of the house can come in. */
   openNetwork(open: boolean): Promise<Network>;
+  listExtensions(): Promise<Extension[]>;
+  /** What it asks for, before installing it. */
+  previewExtension(source: ExtensionSource): Promise<ExtensionPreview>;
+  /** Only the one that was seen, told by its `sha256`. */
+  installExtension(source: ExtensionSource, sha256: string): Promise<{ id: string }>;
+  changeExtension(id: string, changes: ExtensionChanges): Promise<void>;
+  removeExtension(id: string): Promise<void>;
+  listRepositories(): Promise<ExtensionRepository[]>;
+  addRepository(url: string): Promise<{ id: string }>;
+  refreshRepository(id: string): Promise<void>;
+  /** What came from it stays. */
+  removeRepository(id: string): Promise<void>;
 };
 
 /** When it was done, if it was not now. The last change wins, so it can be sent late, or twice. */
@@ -361,6 +420,25 @@ export function createApiClient({
   const id = encodeURIComponent;
 
   const admin: AdminClient = {
+    listExtensions: async () => z.array(extensionSchema).parse(await send("GET", "/admin/extensions")),
+    previewExtension: async (source) =>
+      extensionPreviewSchema.parse(await send("POST", "/admin/extensions/preview", source)),
+    installExtension: async (source, sha256) =>
+      created.parse(await send("POST", "/admin/extensions", { source, sha256 })),
+    changeExtension: async (extensionId, changes) => {
+      await send("PATCH", `/admin/extensions/${id(extensionId)}`, changes);
+    },
+    removeExtension: async (extensionId) => {
+      await send("DELETE", `/admin/extensions/${id(extensionId)}`);
+    },
+    listRepositories: async () => z.array(repositorySchema).parse(await send("GET", "/admin/repositories")),
+    addRepository: async (url) => created.parse(await send("POST", "/admin/repositories", { url })),
+    refreshRepository: async (repositoryId) => {
+      await send("POST", `/admin/repositories/${id(repositoryId)}/refresh`);
+    },
+    removeRepository: async (repositoryId) => {
+      await send("DELETE", `/admin/repositories/${id(repositoryId)}`);
+    },
     getOverview: async () => adminOverviewSchema.parse(await send("GET", "/admin/overview")),
     listPeople: async () => z.array(personSchema).parse(await send("GET", "/admin/people")),
     setPermissions: async (personId, permissions) => {
@@ -579,6 +657,30 @@ export function createApiClient({
     },
     emptyTrash: async () => {
       await send("DELETE", "/trash");
+    },
+    listCatalogs: async () => z.array(catalogSchema).parse(await send("GET", "/catalogs")),
+    getCatalogEntries: async (catalogId, place, signal) => {
+      const query = new URLSearchParams();
+      for (const [name, value] of Object.entries(place)) if (value) query.set(name, value);
+      const path = `/catalogs/${id(catalogId)}/entries?${query}`;
+      return catalogEntriesSchema.parse(await send("GET", path, undefined, false, signal));
+    },
+    getCatalogWork: async (catalogId, work) =>
+      catalogWorkSchema.parse(await send("GET", `/catalogs/${id(catalogId)}/work?work=${id(work)}`)),
+    bringWork: async (catalogId, input) =>
+      created.parse(await send("POST", `/catalogs/${id(catalogId)}/works`, input)),
+    getFollowing: async (workId) =>
+      followingSchema.nullable().parse(await send("GET", `/works/${id(workId)}/following`)),
+    checkFollowing: async (workId) =>
+      z.object({ chapters: z.number() }).parse(await send("POST", `/works/${id(workId)}/following/check`)),
+    stopFollowing: async (workId) => {
+      await send("DELETE", `/works/${id(workId)}/following`);
+    },
+    listReadingApps: async () => z.array(readingAppSchema).parse(await send("GET", "/me/reading-apps")),
+    addReadingApp: async (name) =>
+      newReadingAppSchema.parse(await send("POST", "/me/reading-apps", { name })),
+    removeReadingApp: async (appId) => {
+      await send("DELETE", `/me/reading-apps/${id(appId)}`);
     },
     browseFolders: async (path) =>
       folderListSchema.parse(await send("GET", `/folders/browse${path ? `?path=${id(path)}` : ""}`)),

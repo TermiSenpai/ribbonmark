@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file; accounts with roles, invitations and libraries, administration, and other devices of the home network; installing the app, reading without connection, synchronization and notices. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file; accounts with roles, invitations and libraries, administration, and other devices of the home network; installing the app, reading without connection, synchronization and notices; extensions with their repositories, catalogs, works that are followed, and the library as an OPDS catalog for other apps. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -53,7 +53,7 @@ A self-hosted, multi-user web app (PWA) for reading novels with images, GIFs, vi
 - Red is the main color, not the whole palette: use it for primary actions, the newest chapter and the active section. Backgrounds stay neutral in light and dark modes, and reading progress is blue. Errors are orange (`danger`) so they do not read as the brand red.
 - The UI is modular and stays untouched when other code changes. Edit it only for new functionality, a visual or accessibility bug, or a design change the owner asks for.
 - The UI works from a phone to 4K and beyond, and rescales by itself. Everything hangs from the root font size (`--screen-scale`, in `apps/web/src/look.ts`), so write every measure in `rem`, icons included: a `px` stays small on a big screen. Pages fill the width up to `--page-max`; only text keeps a line length.
-- The app is called Ribbonmark. Keep the name in a single config file. The logo files are in `design/logo/`, and the `Brand` frame of `UI.pen` holds the same logo as components: change both together.
+- The app is called Ribbonmark. Keep the name in a single config file, `packages/api-contract/src/app.ts`. The logo files are in `design/logo/`, and the `Brand` frame of `UI.pen` holds the same logo as components: change both together.
 
 ## Architecture
 
@@ -67,6 +67,8 @@ Boundaries that span several packages:
 - `packages/importers` turns a file into a normalized document plus warnings. Importers never write to the database. The server runs them in a child process with a memory limit (`apps/server/src/importing/reader.ts`), because a hostile file can exhaust it.
 - The pages of a PDF are drawn there with `@hyzyla/pdfium`. It is also a dependency of `apps/server` so that the build leaves it outside and it finds its `.wasm`.
 - `packages/exporters` writes a work as EPUB, as CBZ, as the Markdown folder that is read back, or as a complete package. What goes out has to come back the same: a new kind of block needs both ways and a test.
+- `packages/extension-sdk` is what an extension is: its manifest, what it can give and the interpreter that runs it, QuickJS. It knows nobody else. The server runs each extension in a process without disk or network (`apps/server/src/extensions/runner.ts`), and does the requests itself.
+- `extensions/` has the ones that come with the app: plain JavaScript with its types in comments, checked like the rest. `extension.d.ts` and [docs/extensions.md](docs/extensions.md) are what others write theirs with: change them together with the contract.
 - `packages/offline` is the service worker: it opens the app and answers with downloaded media when the server does not. It knows nothing of the data, which `apps/web/src/offline` keeps for each person. It does not run in `pnpm dev`, so try it in a build.
 - The web app reaches the server only through `packages/api-contract`.
 - `packages/ui` is presentational: data and callbacks arrive as props. No requests, routes, business rules or literal user-facing strings.
@@ -88,6 +90,8 @@ Model rules that are easy to break:
 - **Files in watched folders are never modified.** Editing such a work creates a managed copy.
 - **The server returns error codes, not sentences**, so that the client can translate them.
 - **Library permissions also apply to media files, covers and search results.** Every route says who can use it (`config.access`), or the server does not start. What someone cannot see does not exist for them: `notFound`, not `forbidden`.
+- **`ExtensionNetwork` is the only way out for an extension**, also for the covers and files that it points to. The home network is closed except for the exact addresses that whoever administers writes.
+- **An extension gives files or chapters, and never writes in the library.** They become an import, with the same readers and the same review.
 - **What the browser keeps for a person goes through `personalStorage`**, never straight to `localStorage`: a device can be shared.
 
 ## Extensions policy

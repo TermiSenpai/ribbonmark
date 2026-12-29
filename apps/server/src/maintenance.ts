@@ -7,6 +7,7 @@ import { purgeTrash } from "./creating/trash.ts";
 import type { Db, Sqlite } from "./db/database.ts";
 import { assets, tasks, workSources, works } from "./db/schema.ts";
 import type { EventLog } from "./events.ts";
+import type { Catalogs } from "./extensions/catalogs.ts";
 import type { Imports } from "./importing/imports.ts";
 import type { AssetStore } from "./library/asset-store.ts";
 import type { LinkedWorks } from "./library/linked-works.ts";
@@ -24,6 +25,7 @@ type Options = {
   store: AssetStore;
   imports: Imports;
   linkedWorks: LinkedWorks;
+  catalogs: Pick<Catalogs, "isDue" | "refresh">;
   events: EventLog;
   backups: string;
   onError: (error: Error, task: string) => void;
@@ -34,6 +36,7 @@ const FAILED: Record<TaskKind, EventCode> = {
   backup: "backup.failed",
   trash: "maintenance.failed",
   media: "maintenance.failed",
+  catalogs: "extension.failed",
 };
 
 /**
@@ -46,7 +49,10 @@ export class Maintenance {
   private queue: Promise<void> = Promise.resolve();
   /** Apart, because whoever opens the app does not wait for a copy. */
   private folders: Promise<void> = Promise.resolve();
+  /** Apart too: other places can take as long as they want. */
+  private catalogs: Promise<void> = Promise.resolve();
   private isBusy = false;
+  private isLooking = false;
   private isStopped = false;
   /** A copy that failed is not tried again every minute. */
   private notBefore = 0;
@@ -72,7 +78,7 @@ export class Maintenance {
   async stop() {
     clearInterval(this.timer);
     this.isStopped = true;
-    await Promise.all([this.folders, this.queue]);
+    await Promise.all([this.folders, this.catalogs, this.queue]);
   }
 
   list(): Task[] {
@@ -92,13 +98,14 @@ export class Maintenance {
   }
 
   /** Does it now. What goes wrong is written down, and does not stop anything else. */
-  run(kind: TaskKind, now = new Date()): Promise<void> {
-    const queue = kind === "folders" ? "folders" : "queue";
+  run(kind: TaskKind, now?: Date): Promise<void> {
+    const queue = kind === "folders" || kind === "catalogs" ? kind : "queue";
     this[queue] = this[queue].then(() => this.attempt(kind, now));
     return this[queue];
   }
 
   private async check(now = new Date()) {
+    this.lookAtCatalogs(now);
     if (this.isBusy) return;
     this.isBusy = true;
     try {
@@ -115,6 +122,15 @@ export class Maintenance {
     }
   }
 
+  /** Without waiting: it can take longer than what is left until the next look. */
+  private lookAtCatalogs(now: Date) {
+    if (this.isLooking || !this.options.catalogs.isDue(now)) return;
+    this.isLooking = true;
+    void this.run("catalogs", now).finally(() => {
+      this.isLooking = false;
+    });
+  }
+
   private async needsBackup(now: Date): Promise<boolean> {
     if (now.getTime() < this.notBefore) return false;
     const [last] = await listBackups(this.options.backups);
@@ -126,7 +142,8 @@ export class Maintenance {
     return this.options.db.select().from(tasks).where(eq(tasks.kind, kind)).get();
   }
 
-  private async attempt(kind: TaskKind, now: Date) {
+  private async attempt(kind: TaskKind, asked: Date | undefined) {
+    const now = asked ?? new Date();
     if (this.isStopped) return;
     const { db, events, onError } = this.options;
     const save = (values: Omit<typeof tasks.$inferInsert, "kind">) =>
@@ -139,7 +156,7 @@ export class Maintenance {
     const running = { amount: null, error: null, finishedAt: null };
     save({ state: "running", startedAt, ...running });
     try {
-      const amount = await this.tasks[kind](now);
+      const amount = await this.tasks[kind](now, asked === undefined);
       save({ state: "done", startedAt, amount, error: null, finishedAt: new Date() });
     } catch (error) {
       const code = error instanceof Refusal ? error.code : "server.unexpected";
@@ -152,7 +169,7 @@ export class Maintenance {
   }
 
   /** Every one tells how much it did. */
-  private readonly tasks: Record<TaskKind, (now: Date) => Promise<number>> = {
+  private readonly tasks: Record<TaskKind, (now: Date, isWhole: boolean) => Promise<number>> = {
     folders: async () => {
       const { linkedWorks, events } = this.options;
       const { changed, missing } = await linkedWorks.refresh();
@@ -161,6 +178,7 @@ export class Maintenance {
       if (missing.length > 0) throw new Refusal("folder.notFound");
       return changed;
     },
+    catalogs: (now, isWhole) => this.options.catalogs.refresh(isWhole ? null : now),
     backup: async (now) => {
       const { db, sqlite, store, backups, events } = this.options;
       const { dailyBackups: daily, weeklyBackups: weekly } = getSetting(db, "server");

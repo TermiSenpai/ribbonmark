@@ -3,6 +3,7 @@ export * from "./activity.ts";
 export * from "./admin.ts";
 export * from "./client.ts";
 export * from "./error.ts";
+export * from "./extensions.ts";
 export * from "./imports.ts";
 export * from "./notices.ts";
 export * from "./personal-data.ts";

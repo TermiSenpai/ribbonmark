@@ -3,6 +3,7 @@ export const adminPages = [
   "people",
   "libraries",
   "folders",
+  "extensions",
   "tasks",
   "backups",
   "devices",
@@ -12,6 +13,6 @@ export type AdminPage = (typeof adminPages)[number];
 
 /** As they go in the menu of a phone, where the summary is above them. */
 export const adminGroups: AdminPage[][] = [
-  ["people", "libraries", "folders", "devices"],
+  ["people", "libraries", "folders", "extensions", "devices"],
   ["tasks", "backups", "log"],
 ];

@@ -19,6 +19,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   "account.nameTaken": 409,
   "account.lastAdmin": 409,
   "library.notEmpty": 409,
+  "extension.changed": 409,
 };
 
 /** Something that cannot be done, with the reason that the client will explain. */

@@ -19,6 +19,11 @@ module.exports = {
       "^(packages/(?!content/|exporters/)|apps/)",
     ),
     forbid(
+      "extension-contract-knows-nobody",
+      "^packages/extension-sdk/src",
+      "^(packages/(?!extension-sdk/)|apps/)|node_modules/.*(fastify|better-sqlite3|drizzle)",
+    ),
+    forbid(
       "ui-is-presentational",
       "^packages/ui/src",
       "^(packages/(?!ui/)|apps/)|node_modules/.*(@tanstack|i18next)",

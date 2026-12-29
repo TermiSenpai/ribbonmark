@@ -26,6 +26,7 @@ import {
   FileDown,
   FileUp,
   FolderSync,
+  Globe,
   ListChecks,
   LoaderCircle,
   type LucideIcon,
@@ -58,6 +59,7 @@ export function CreateScreen() {
   const { t, i18n } = useTranslation();
   const { canAdminister } = useAccount();
   const { data: creations, error, refetch } = useQuery(queries.creations);
+  const { data: catalogs = [] } = useQuery(queries.catalogs);
   const [isWriting, setWriting] = useState(false);
   const [isWhole, setWhole] = useState(false);
   if (error && !creations) return <Problem code={problemCode(error)} onRetry={() => void refetch()} />;
@@ -93,6 +95,17 @@ export function CreateScreen() {
             text: t("create.importText"),
             link: <Link to="/create/import" />,
           },
+          ...(canAdminister || catalogs.length > 0
+            ? [
+                {
+                  id: "catalog",
+                  icon: <Globe aria-hidden />,
+                  title: t("create.catalog"),
+                  text: t("create.catalogText"),
+                  link: <Link to="/create/catalogs" />,
+                },
+              ]
+            : []),
           // The folders of the server are only for whoever looks after it.
           ...(canAdminister
             ? [
@@ -199,6 +212,7 @@ function RecentImports() {
 
 const icons: Record<ImportState, LucideIcon> = {
   receiving: FileUp,
+  fetching: LoaderCircle,
   reading: LoaderCircle,
   ready: ListChecks,
   saving: LoaderCircle,

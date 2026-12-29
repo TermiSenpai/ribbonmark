@@ -14,6 +14,7 @@ const LEVELS: Partial<Record<EventCode, EventLevel>> = {
   "backup.failed": "error",
   "maintenance.failed": "error",
   "import.failed": "error",
+  "extension.failed": "warning",
 };
 
 /** What happens in the server, for whoever administers it. */

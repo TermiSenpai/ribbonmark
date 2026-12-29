@@ -13,8 +13,10 @@ export const warningText = (t: TFunction, { code, detail = "", file }: Warning) 
   `${file ? `${file}: ` : ""}${translateCode(t, `warning.${code}`, { detail })}`;
 
 /** Why the server did not do what was asked. */
-export function refusalText(t: TFunction, error: unknown): string {
-  const code = error instanceof ApiError ? error.code : "server.unexpected";
+export const refusalText = (t: TFunction, error: unknown) =>
+  codeText(t, error instanceof ApiError ? error.code : "server.unexpected");
+
+export function codeText(t: TFunction, code: string): string {
   const text = translateCode(t, `refusal.${code}`);
   return text === `refusal.${code}` ? t("refusal.other") : text;
 }

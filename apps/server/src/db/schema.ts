@@ -5,6 +5,8 @@ import {
   type ErrorCode,
   type EventCode,
   type EventLevel,
+  type Extension,
+  type ExtensionOrigin,
   FIRST_LIBRARY,
   type ImportFormat,
   type ImportPlan,
@@ -21,6 +23,7 @@ import {
   type WorkFilter,
 } from "@app/api-contract";
 import type { Anchor, ContentDocument, Locator, ReadingDirection, ReadingProfile } from "@app/content";
+import type { Description, Repository, SettingValues } from "@app/extension-sdk";
 import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 const id = () => text("id").primaryKey();
@@ -562,12 +565,28 @@ export const imports = sqliteTable("imports", {
   progress: real("progress").notNull().default(0),
   error: text("error").$type<ErrorCode>(),
   chapters: integer("chapters").notNull().default(0),
+  /** Null when somebody sent the files. */
+  source: text("source", { mode: "json" }).$type<ImportSource>(),
   /** What was decided, to go on with it if the server stops. */
   plan: text("plan", { mode: "json" }).$type<ImportPlan>(),
   works: text("works", { mode: "json" }).$type<ImportSummary["works"]>().notNull(),
   createdAt: time("created_at").notNull(),
   updatedAt: time("updated_at").notNull(),
 });
+
+/** What has to be brought from a catalog. */
+export type ImportSource = {
+  extensionId: string;
+  /** Name that the catalog gives to the work. */
+  work: string;
+  title: string;
+  /** File to bring, or the names of the chapters. */
+  file: { name: string; url: string } | null;
+  chapters: { id: string; title: string }[];
+  follow: boolean;
+  /** Work of the library that waits for these chapters. Then nobody reviews them. */
+  addTo: string | null;
+};
 
 export const importFiles = sqliteTable(
   "import_files",
@@ -602,4 +621,62 @@ export const workSources = sqliteTable(
     createdAt: time("created_at").notNull(),
   },
   (table) => [index("work_sources_by_work").on(table.workId), index("work_sources_by_file").on(table.sha256)],
+);
+
+/** Programs that bring works from other places. Their code is here so that the copies have it. */
+export const extensions = sqliteTable("extensions", {
+  id: id(),
+  code: text("code").notNull(),
+  sha256: text("sha256").notNull(),
+  description: text("description", { mode: "json" }).$type<Description>().notNull(),
+  origin: text("origin").$type<ExtensionOrigin>().notNull(),
+  repositoryId: text("repository_id").references(() => extensionRepositories.id, { onDelete: "set null" }),
+  enabled: integer("enabled", { mode: "boolean" }).notNull(),
+  settings: text("settings", { mode: "json" }).$type<SettingValues>().notNull(),
+  /** Minutes. 0 for never. */
+  checkEvery: integer("check_every").$type<Extension["checkEvery"]>().notNull().default(1440),
+  installedAt: time("installed_at").notNull(),
+});
+
+/** Lists of extensions that somebody publishes. */
+export const extensionRepositories = sqliteTable("extension_repositories", {
+  id: id(),
+  url: text("url").notNull().unique(),
+  list: text("list", { mode: "json" }).$type<Repository>().notNull(),
+  checkedAt: time("checked_at").notNull(),
+  error: text("error").$type<ErrorCode>(),
+});
+
+/** Works whose new chapters are added by themselves. */
+export const followedWorks = sqliteTable("followed_works", {
+  workId: text("work_id")
+    .primaryKey()
+    .references(() => works.id, { onDelete: "cascade" }),
+  extensionId: text("extension_id")
+    .notNull()
+    .references(() => extensions.id, { onDelete: "cascade" }),
+  /** Name that the catalog gives to the work. */
+  remoteId: text("remote_id").notNull(),
+  /** Whoever asked for it. */
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  /** Chapters of the catalog that are already here, or that were left out. */
+  known: strings("known"),
+  checkedAt: time("checked_at").notNull(),
+  error: text("error").$type<ErrorCode>(),
+});
+
+/** Other programs that read the library of somebody. */
+export const readingApps = sqliteTable(
+  "reading_apps",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    keyHash: text("key_hash").notNull().unique(),
+    createdAt: time("created_at").notNull(),
+    lastUsedAt: time("last_used_at"),
+  },
+  (table) => [index("reading_apps_by_user").on(table.userId)],
 );

@@ -9,6 +9,7 @@ import { fileKind, sizeText } from "../connectors/files.ts";
 import { kindText, statusText } from "../i18n.ts";
 import styles from "./work.module.css";
 import { useOpenWork } from "./work.tsx";
+import { WorkFollowing } from "./work-following.tsx";
 
 const FILES = 8;
 const icons = {
@@ -90,37 +91,42 @@ export function WorkData() {
       <Panel title={t("data.title")}>
         <DataList items={items.flatMap(({ label, value }) => (value ? [{ label, value }] : []))} />
       </Panel>
-      <Panel title={t(work.written ? "data.written" : "data.files")}>
-        <p className={styles.muted}>{t(work.written ? "data.writtenText" : "data.filesText")}</p>
-        {work.written && canEdit && (
-          <span className={styles.bar}>
-            <ButtonLink link={<Link to="/write/$workId" params={{ workId: work.id }} />}>
-              <PenLine size="1.125rem" aria-hidden />
-              {t("actions.write")}
-            </ButtonLink>
-          </span>
-        )}
-        {work.folder && <DataList items={[{ label: t("data.folder"), value: work.folder }]} />}
-        <ListRows
-          rows={files.map((file) => {
-            const Icon = icons[fileKind(file.path)];
-            return {
-              id: file.path,
-              icon: <Icon size="1.25rem" aria-hidden />,
-              title: file.path,
-              detail: t("data.modified", {
-                size: sizeText(file.size, language),
-                date: format.moment.format(new Date(file.modifiedAt)),
-              }),
-            };
-          })}
-        />
-        {files.length < work.files.length && (
-          <div>
-            <Button onClick={() => setWhole(true)}>{t("data.seeFiles", { count: work.files.length })}</Button>
-          </div>
-        )}
-      </Panel>
+      <div className={styles.column}>
+        {canEdit && <WorkFollowing workId={work.id} />}
+        <Panel title={t(work.written ? "data.written" : "data.files")}>
+          <p className={styles.muted}>{t(work.written ? "data.writtenText" : "data.filesText")}</p>
+          {work.written && canEdit && (
+            <span className={styles.bar}>
+              <ButtonLink link={<Link to="/write/$workId" params={{ workId: work.id }} />}>
+                <PenLine size="1.125rem" aria-hidden />
+                {t("actions.write")}
+              </ButtonLink>
+            </span>
+          )}
+          {work.folder && <DataList items={[{ label: t("data.folder"), value: work.folder }]} />}
+          <ListRows
+            rows={files.map((file) => {
+              const Icon = icons[fileKind(file.path)];
+              return {
+                id: file.path,
+                icon: <Icon size="1.25rem" aria-hidden />,
+                title: file.path,
+                detail: t("data.modified", {
+                  size: sizeText(file.size, language),
+                  date: format.moment.format(new Date(file.modifiedAt)),
+                }),
+              };
+            })}
+          />
+          {files.length < work.files.length && (
+            <div>
+              <Button onClick={() => setWhole(true)}>
+                {t("data.seeFiles", { count: work.files.length })}
+              </Button>
+            </div>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

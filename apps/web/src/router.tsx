@@ -15,6 +15,7 @@ import { queries, queryClient, useLibraryRefresh } from "./api.ts";
 import { useLook } from "./color-mode.ts";
 import { chapterToContinue, readSearch } from "./connectors/catalogue.ts";
 import { type StepId, stepIds } from "./importing/steps.ts";
+import { type CatalogPlace, catalogPlace } from "./library/catalog-place.ts";
 import { savedStart, startOf } from "./look.ts";
 import { type ReadTarget, readTarget } from "./reading/target.ts";
 import { ActivityScreen } from "./screens/activity.tsx";
@@ -180,9 +181,12 @@ const admin = createRoute({ getParentRoute: () => shell, path: "/admin", compone
 const adminPage = createRoute({
   getParentRoute: () => shell,
   path: "/admin/$page",
+  /** The one of a list that is open. */
+  validateSearch: ({ open }: Record<string, unknown>): { open?: string } =>
+    typeof open === "string" && open !== "" ? { open } : {},
   component: function AdminPageRoute() {
     const { page } = adminPage.useParams();
-    return <Admin page={adminPages.find((id) => id === page)} />;
+    return <Admin page={adminPages.find((id) => id === page)} open={adminPage.useSearch().open} />;
   },
 });
 
@@ -213,6 +217,23 @@ const importOpen = createRoute({
   component: function ImportOpen() {
     const { importId } = importOpen.useParams();
     return <Import key={importId} importId={importId} step={importOpen.useSearch().step} />;
+  },
+});
+const Catalogs = lazyRouteComponent(() => import("./screens/catalogs.tsx"), "CatalogsScreen");
+const Catalog = lazyRouteComponent(() => import("./screens/catalog.tsx"), "CatalogScreen");
+const catalogs = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/catalogs",
+  component: () => <Catalogs />,
+});
+const catalog = createRoute({
+  getParentRoute: () => shell,
+  path: "/create/catalogs/$catalogId",
+  validateSearch: (search: Record<string, unknown>): CatalogPlace => catalogPlace(search),
+  component: function CatalogRoute() {
+    const place = catalog.useSearch();
+    const { catalogId } = catalog.useParams();
+    return <Catalog key={`${catalogId} ${place.path ?? ""}`} catalogId={catalogId} place={place} />;
   },
 });
 const WorkForm = lazyRouteComponent(() => import("./screens/create-work.tsx"), "CreateWorkScreen");
@@ -291,6 +312,8 @@ export const router = createRouter({
       createFolder,
       importNew,
       importOpen,
+      catalogs,
+      catalog,
       createWork,
       trash,
       settings,

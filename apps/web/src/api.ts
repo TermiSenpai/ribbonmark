@@ -9,7 +9,13 @@ import {
   type SessionState,
 } from "@app/api-contract";
 import { enter, leave, personCache } from "@app/offline";
-import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  QueryClient,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
 import { useEffect } from "react";
 import { expiry } from "./account/expiry.ts";
 import { PersonalStorage } from "./account/personal-storage.ts";
@@ -99,7 +105,10 @@ export const queryClient = new QueryClient({
 /** How often something that the server is doing is looked at. */
 export const WORKING_MS = 600;
 export const isWorking = (item: Pick<ImportSummary, "state"> | undefined) =>
-  item?.state === "reading" || item?.state === "saving";
+  item?.state === "fetching" || item?.state === "reading" || item?.state === "saving";
+
+/** What another place says holds for a while. */
+const CATALOG_MS = 5 * 60_000;
 
 export const queries = {
   session: queryOptions({
@@ -174,6 +183,25 @@ export const queries = {
       queryFn: () => api.getImport(id),
       refetchInterval: ({ state }) => (isWorking(state.data) ? WORKING_MS : false),
     }),
+  catalogs: queryOptions({ queryKey: ["catalogs"], queryFn: api.listCatalogs }),
+  /** One section of a catalog, or what is found in it. The other place is not asked again for a while. */
+  catalogEntries: (id: string, place: { path?: string | undefined; text?: string | undefined }) =>
+    infiniteQueryOptions({
+      queryKey: ["catalogs", id, "entries", place],
+      queryFn: ({ pageParam, signal }) => api.getCatalogEntries(id, { ...place, next: pageParam }, signal),
+      initialPageParam: null as string | null,
+      getNextPageParam: ({ next }) => next,
+      staleTime: CATALOG_MS,
+    }),
+  catalogWork: (id: string, work: string) =>
+    queryOptions({
+      queryKey: ["catalogs", id, "work", work],
+      queryFn: () => api.getCatalogWork(id, work),
+      staleTime: CATALOG_MS,
+    }),
+  following: (workId: string) =>
+    queryOptions({ queryKey: ["following", workId], queryFn: () => api.getFollowing(workId) }),
+  readingApps: queryOptions({ queryKey: ["reading-apps"], queryFn: api.listReadingApps }),
   /** Text of a chapter that is being reviewed. It is another one if its file is divided again. */
   importText: (id: string, unit: number, chapter: number, source: string) =>
     queryOptions({
@@ -344,6 +372,9 @@ const OWN_PACE = [
   "history",
   "folders",
   "imports",
+  "catalogs",
+  "following",
+  "reading-apps",
 ];
 
 const CHECK_MS = 5000;

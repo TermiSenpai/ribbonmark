@@ -30,7 +30,9 @@ ENV NODE_ENV=production \
   DATA_DIR=/data \
   WEB_DIR=/app/apps/server/web \
   MIGRATIONS_DIR=/app/apps/server/migrations \
-  IMPORT_WORKER=/app/apps/server/import/worker.js
+  IMPORT_WORKER=/app/apps/server/import/worker.js \
+  EXTENSION_WORKER=/app/apps/server/extensions/worker.js \
+  OFFICIAL_EXTENSIONS=/app/apps/server/official
 VOLUME ["/data", "/library"]
 EXPOSE 4300
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \

@@ -1,0 +1,32 @@
+.search {
+  inline-size: 20rem;
+}
+
+.more {
+  justify-self: center;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+
+  & > :empty {
+    position: absolute;
+  }
+
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+@media (width < 45rem) {
+  .search {
+    inline-size: auto;
+  }
+}

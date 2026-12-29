@@ -1,7 +1,8 @@
 import type { AdminOverview } from "@app/api-contract";
-import { Notice, PageHeader, SettingsLayout, Stats } from "@app/ui";
+import { type Back, Notice, PageHeader, SettingsLayout, Stats } from "@app/ui";
 import { Link } from "@tanstack/react-router";
 import {
+  Blocks,
   DatabaseBackup,
   FolderSync,
   LayoutDashboard,
@@ -27,6 +28,7 @@ export const adminIcons: Record<AdminPage, ReactNode> = {
   people: <Users size="1.25rem" aria-hidden />,
   libraries: <LibraryBig size="1.25rem" aria-hidden />,
   folders: <FolderSync size="1.25rem" aria-hidden />,
+  extensions: <Blocks size="1.25rem" aria-hidden />,
   tasks: <ListChecks size="1.25rem" aria-hidden />,
   backups: <DatabaseBackup size="1.25rem" aria-hidden />,
   devices: <MonitorSmartphone size="1.25rem" aria-hidden />,
@@ -36,12 +38,17 @@ export const adminIcons: Record<AdminPage, ReactNode> = {
 /** The parts of the administration beside the open one. On a phone each one is a page with its way back. */
 export function AdminFrame({
   page,
+  title,
+  back,
   text,
   problem,
   actions,
   children,
 }: {
   page: AdminPage;
+  /** Of something inside the page, on a phone, with the way back to it. */
+  title?: string | undefined;
+  back?: Back | undefined;
   text?: ReactNode;
   /** Why the last thing that was asked could not be done. */
   problem?: string | undefined;
@@ -53,11 +60,11 @@ export function AdminFrame({
   return (
     <div className={styles.page}>
       <PageHeader
-        title={page === "summary" ? t("admin.title") : t(`admin.pages.${page}`)}
+        title={title ?? (page === "summary" ? t("admin.title") : t(`admin.pages.${page}`))}
         text={text}
         actions={actions}
-        hasMainAction={page !== "log"}
-        {...(isPhone && { back: { label: t("admin.back"), link: <Link to="/admin" /> } })}
+        hasMainAction={page !== "log" && page !== "extensions"}
+        {...(isPhone && { back: back ?? { label: t("admin.back"), link: <Link to="/admin" /> } })}
       />
       <SettingsLayout
         wide

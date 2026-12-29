@@ -2,10 +2,18 @@ import { z } from "zod";
 import { errorCodes, mediaCountsSchema, warningSchema, workInputSchema } from "./schemas.ts";
 
 /**
- * `receiving` its files, `reading` them, `ready` to be reviewed, `saving` what was decided, and the end:
+ * `receiving` its files, or `fetching` them from a catalog, `reading` them, `ready` to be reviewed, `saving` what was decided, and the end:
  * `done` or `failed`. The server goes on with it when it starts again.
  */
-export const importStates = ["receiving", "reading", "ready", "saving", "done", "failed"] as const;
+export const importStates = [
+  "receiving",
+  "fetching",
+  "reading",
+  "ready",
+  "saving",
+  "done",
+  "failed",
+] as const;
 export type ImportState = (typeof importStates)[number];
 
 export const importFormats = ["epub", "docx", "markdown", "html", "text", "comic", "pdf", "package"] as const;

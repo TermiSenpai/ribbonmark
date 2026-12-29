@@ -18061,6 +18061,28 @@
                           "fontSize": 15
                         }
                       }
+                    },
+                    {
+                      "id": "aAxng",
+                      "type": "ref",
+                      "ref": "EGd0O",
+                      "name": "Option Buscar en un catálogo",
+                      "width": "fill_container",
+                      "descendants": {
+                        "jHUAW": {
+                          "icon": "rss",
+                          "width": 28,
+                          "height": 28
+                        },
+                        "xgybo": {
+                          "content": "Buscar en un catálogo",
+                          "fontSize": 18
+                        },
+                        "idGNF": {
+                          "content": "Trae obras de los catálogos que tengas conectados.",
+                          "fontSize": 15
+                        }
+                      }
                     }
                   ]
                 },
@@ -21301,7 +21323,7 @@
             "reader": "night"
           },
           "width": 1440,
-          "height": 1000,
+          "height": 1180,
           "fill": "$surface",
           "clip": true,
           "children": [
@@ -21544,13 +21566,13 @@
                               "id": "uUQPG",
                               "type": "ref",
                               "ref": "wDOhE",
-                              "name": "Badge Sin firmar",
+                              "name": "Badge Oficial",
                               "variant": {
-                                "tone": "warning"
+                                "tone": "success"
                               },
                               "descendants": {
-                                "yGJB7": {
-                                  "content": "Sin firmar"
+                                "xz5UD": {
+                                  "content": "Oficial"
                                 }
                               }
                             },
@@ -21672,19 +21694,19 @@
                       "id": "J1yapW",
                       "type": "ref",
                       "ref": "gWV6e",
-                      "name": "Setting Buscar obras nuevas",
+                      "name": "Setting Buscar capítulos nuevos",
                       "width": "fill_container",
                       "descendants": {
                         "QlD0Q": {
-                          "content": "Buscar obras nuevas"
+                          "content": "Buscar capítulos nuevos"
                         },
                         "cXurN": {
-                          "content": "Comprueba el catálogo cada cierto tiempo."
+                          "content": "De las obras que añadas con ella."
                         },
                         "u7LTM": {
                           "children": [
                             {
-                              "id": "JiNLh",
+                              "id": "C3SKMw",
                               "type": "ref",
                               "ref": "AdfEq",
                               "name": "Select Cada 12 horas",
@@ -21695,6 +21717,67 @@
                                 },
                                 "yAz5n": {
                                   "content": "Cada 12 horas"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v0WSLt",
+                  "name": "Repository",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "id": "ZaPfV",
+                      "type": "ref",
+                      "ref": "bA4qS",
+                      "name": "Header ejemplo.org",
+                      "width": "fill_container",
+                      "descendants": {
+                        "bs0iF": {
+                          "content": "ejemplo.org"
+                        },
+                        "AbHMz": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "WPlxj",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Available Biblioteca municipal",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "file-code"
+                        },
+                        "TvGHB": {
+                          "content": "Biblioteca municipal"
+                        },
+                        "EUIfy": {
+                          "content": "Catálogo público de préstamo, versión 1.2.0"
+                        },
+                        "Q3HUP": {
+                          "children": [
+                            {
+                              "id": "PZQRY",
+                              "type": "ref",
+                              "ref": "Cqf60",
+                              "name": "Button Instalar",
+                              "variant": {
+                                "kind": "secondary"
+                              },
+                              "descendants": {
+                                "OQcHB": {
+                                  "content": "Instalar"
                                 }
                               }
                             }
@@ -46941,6 +47024,64 @@
                               }
                             }
                           ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XIwZY",
+                          "name": "Reading Apps",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "id": "Ogofu",
+                              "type": "ref",
+                              "ref": "bA4qS",
+                              "name": "Header Otras apps de lectura",
+                              "width": "fill_container",
+                              "descendants": {
+                                "bs0iF": {
+                                  "content": "Otras apps de lectura"
+                                },
+                                "AbHMz": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "z2mpD",
+                              "type": "ref",
+                              "ref": "gWV6e",
+                              "name": "Setting Catálogo OPDS",
+                              "width": "fill_container",
+                              "descendants": {
+                                "QlD0Q": {
+                                  "content": "Catálogo OPDS"
+                                },
+                                "cXurN": {
+                                  "content": "Lee tu biblioteca desde otra app, con una clave que puedes borrar."
+                                },
+                                "u7LTM": {
+                                  "children": [
+                                    {
+                                      "id": "IzawZ",
+                                      "type": "ref",
+                                      "ref": "Cqf60",
+                                      "name": "Button Crear una clave",
+                                      "variant": {
+                                        "kind": "secondary"
+                                      },
+                                      "descendants": {
+                                        "OQcHB": {
+                                          "content": "Crear una clave"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
@@ -72085,6 +72226,1181 @@
                   "content": "Para descargar aquí hace falta una dirección segura (https). Leer con conexión funciona igual."
                 }
               }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "c9jR9j",
+          "x": 9140,
+          "y": 20700,
+          "name": "Catalog",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "clip": true,
+          "children": [
+            {
+              "id": "H95fg",
+              "type": "ref",
+              "ref": "ObtvH",
+              "name": "Sidebar",
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "vcjUA",
+              "name": "Main",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                24,
+                40,
+                56,
+                40
+              ],
+              "children": [
+                {
+                  "id": "Tfr8u",
+                  "type": "ref",
+                  "ref": "dJ3ZU",
+                  "name": "Page Header",
+                  "width": "fill_container",
+                  "descendants": {
+                    "vsJWk": {
+                      "content": "Catálogo de casa"
+                    },
+                    "ul0uW": {
+                      "content": "Catálogo OPDS"
+                    },
+                    "eYSum": {
+                      "children": [
+                        {
+                          "id": "kNAAI",
+                          "type": "ref",
+                          "ref": "uk8BR",
+                          "name": "Search",
+                          "width": 320,
+                          "descendants": {
+                            "c9l8Q": {
+                              "content": "Buscar en el catálogo"
+                            },
+                            "sdj3w": {
+                              "enabled": false
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "MCMh2",
+                  "name": "Sections",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "id": "tFx48",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Section Novedades",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "folder"
+                        },
+                        "TvGHB": {
+                          "content": "Novedades"
+                        },
+                        "EUIfy": {
+                          "content": "Lo último que se ha añadido"
+                        },
+                        "Q3HUP": {
+                          "children": []
+                        }
+                      }
+                    },
+                    {
+                      "id": "Ff3qN",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Section Por autor",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "folder"
+                        },
+                        "TvGHB": {
+                          "content": "Por autor"
+                        },
+                        "EUIfy": {
+                          "content": "312 autores"
+                        },
+                        "Q3HUP": {
+                          "children": []
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "idLlV",
+                  "name": "Works",
+                  "width": "fill_container",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "id": "NULVE",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work La heredera del invierno",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/winter-heiress.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1.5384615384615383,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "La heredera del invierno"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "bxELn",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Nivel cero",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/level-zero.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "Nivel cero"
+                        },
+                        "i9IdY": {
+                          "content": "CBZ"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "q86Oxq",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Las mareas de Orsa",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/orsa-tides.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "Las mareas de Orsa"
+                        },
+                        "i9IdY": {
+                          "content": "En tu biblioteca"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "C9y7e",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work El jardín de los relojes",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/clock-garden.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "El jardín de los relojes"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "BTvAj",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Carta a nadie",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/letter-to-no-one.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "Carta a nadie"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "b0DtG",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Un invierno en la estación 9",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/winter-station.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          }
+                        },
+                        "z1FG0": {
+                          "content": "Un invierno en la estación 9"
+                        },
+                        "i9IdY": {
+                          "content": "PDF"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "AfDVH",
+                  "name": "More",
+                  "width": "fill_container",
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "id": "zSiMg",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Ver más",
+                      "variant": {
+                        "kind": "secondary"
+                      },
+                      "descendants": {
+                        "OQcHB": {
+                          "content": "Ver más"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "AkHq3",
+          "x": 10680,
+          "y": 20700,
+          "name": "Dialog Catalog Work",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "zzZmi",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "wpy2T",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "El jardín de los relojes",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "V7yja8",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Marta Olmeda, en español. Una relojera hereda un jardín donde cada flor marca una hora distinta.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "Q03xO",
+              "type": "ref",
+              "ref": "AdfEq",
+              "name": "Select Archivo",
+              "width": "fill_container",
+              "descendants": {
+                "GV6D4": {
+                  "enabled": true,
+                  "content": "Archivo"
+                },
+                "yAz5n": {
+                  "content": "EPUB, 2,4 MB"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "lO14i",
+              "name": "Next Step",
+              "width": "fill_container",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-body",
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "Se descarga en el servidor y podrás revisarla antes de guardarla.",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "frame",
+              "id": "s0vecS",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "asMMx",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Cancel",
+                  "variant": {
+                    "kind": "ghost"
+                  },
+                  "descendants": {
+                    "T2ZZuA": {
+                      "content": "Cancelar"
+                    }
+                  }
+                },
+                {
+                  "id": "UbVcn",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Add",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Añadir"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "G04ta",
+          "x": 10680,
+          "y": 21240,
+          "name": "Dialog Add Repository",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "bQq7K",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lDyou",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Añadir un repositorio",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "snEnG",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Es una lista de extensiones que publica otra persona. Añade solo las que conozcas.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "u872I",
+              "type": "ref",
+              "ref": "o0Ks5d",
+              "name": "Field Dirección",
+              "width": "fill_container",
+              "descendants": {
+                "J9K7l": {
+                  "content": "Dirección"
+                },
+                "lI7Gp": {
+                  "content": "https://ejemplo.org/extensiones.json"
+                },
+                "hfJBf": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "XgLkM",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "buRJO",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Cancel",
+                  "variant": {
+                    "kind": "ghost"
+                  },
+                  "descendants": {
+                    "T2ZZuA": {
+                      "content": "Cancelar"
+                    }
+                  }
+                },
+                {
+                  "id": "M5NDTj",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Add",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Añadir"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "i5k6Q",
+          "x": 11200,
+          "y": 20700,
+          "name": "Dialog Install Extension",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "YKrOL",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "dook1",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "¿Instalar «Biblioteca municipal»?",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "yVXNw",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Versión 1.2.0, de ejemplo.org. Es código de terceros.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Edhun",
+              "name": "Permissions",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "g12TqI",
+                  "name": "Permissions Title",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-label",
+                  "fontWeight": "600",
+                  "content": "Podrá conectarse a"
+                },
+                {
+                  "type": "text",
+                  "id": "iQmfL",
+                  "name": "Host",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "content": "catalogo.biblioteca.example"
+                },
+                {
+                  "type": "text",
+                  "id": "ABuFj",
+                  "name": "Never",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "No puede ver tus obras, tus notas ni tu actividad, ni entrar en tu red de casa.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "NrfXP",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "dJYnh",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Cancel",
+                  "variant": {
+                    "kind": "ghost"
+                  },
+                  "descendants": {
+                    "T2ZZuA": {
+                      "content": "Cancelar"
+                    }
+                  }
+                },
+                {
+                  "id": "RTiwQ",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Install",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Instalar"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Qxx1h",
+          "x": 11200,
+          "y": 21240,
+          "name": "Dialog Reading App Key",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "u6mNi1",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rmyy2",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Clave para otras apps",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "E97af",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Cópiala ahora: no se vuelve a mostrar.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "t6Z4f3",
+              "type": "ref",
+              "ref": "o0Ks5d",
+              "name": "Field Dirección",
+              "width": "fill_container",
+              "descendants": {
+                "J9K7l": {
+                  "content": "Dirección del catálogo"
+                },
+                "lI7Gp": {
+                  "content": "http://192.168.1.20:4300/opds"
+                },
+                "hfJBf": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "id": "gvs12",
+              "type": "ref",
+              "ref": "o0Ks5d",
+              "name": "Field Clave",
+              "width": "fill_container",
+              "descendants": {
+                "J9K7l": {
+                  "content": "Clave"
+                },
+                "lI7Gp": {
+                  "content": "k7mw-93xd-pt4h-vq2n"
+                },
+                "hfJBf": {
+                  "content": "El usuario es tu nombre en la app."
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "xukk6",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "PI0Gi",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Done",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Hecho"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "TP8w7",
+          "x": 4700,
+          "y": 14200,
+          "name": "Mobile Catalog",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 390,
+          "height": 844,
+          "fill": "$surface",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "DfihZ",
+              "type": "ref",
+              "ref": "eHjrU",
+              "name": "Mobile Header",
+              "width": "fill_container",
+              "descendants": {
+                "H4oo0": {
+                  "enabled": true
+                },
+                "K5AArg": {
+                  "content": "Catálogo de casa"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "C3u3L",
+              "name": "Mobile Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                8,
+                16,
+                16,
+                16
+              ],
+              "children": [
+                {
+                  "id": "SL6Gn",
+                  "type": "ref",
+                  "ref": "uk8BR",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "descendants": {
+                    "c9l8Q": {
+                      "content": "Buscar en el catálogo"
+                    },
+                    "sdj3w": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "d5u8xN",
+                  "type": "ref",
+                  "ref": "s0qB4",
+                  "name": "Section Novedades",
+                  "width": "fill_container",
+                  "descendants": {
+                    "AUfOY": {
+                      "icon": "folder"
+                    },
+                    "TvGHB": {
+                      "content": "Novedades"
+                    },
+                    "EUIfy": {
+                      "content": "Lo último que se ha añadido"
+                    },
+                    "Q3HUP": {
+                      "children": []
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "R2zgCY",
+                  "name": "Works 1",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "tyVz7",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work La heredera del invierno",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/winter-heiress.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1.5384615384615383,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "La heredera del invierno"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "xxF9r",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Nivel cero",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/level-zero.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "Nivel cero"
+                        },
+                        "i9IdY": {
+                          "content": "CBZ"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "RB0f3",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Las mareas de Orsa",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/orsa-tides.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "Las mareas de Orsa"
+                        },
+                        "i9IdY": {
+                          "content": "En tu biblioteca"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bQwGM",
+                  "name": "Works 2",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "gAXr1",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work El jardín de los relojes",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/clock-garden.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "El jardín de los relojes"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "S2zmuj",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Carta a nadie",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/letter-to-no-one.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "Carta a nadie"
+                        },
+                        "i9IdY": {
+                          "content": "EPUB"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "J0ezJy",
+                      "type": "ref",
+                      "ref": "tqkL7",
+                      "name": "Work Un invierno en la estación 9",
+                      "width": "fill_container",
+                      "descendants": {
+                        "zcl9J": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "design/covers/winter-station.png",
+                            "mode": "cover",
+                            "transform": [
+                              1,
+                              0,
+                              0,
+                              1,
+                              0,
+                              0
+                            ]
+                          },
+                          "height": 164
+                        },
+                        "z1FG0": {
+                          "content": "Un invierno en la estación 9"
+                        },
+                        "i9IdY": {
+                          "content": "PDF"
+                        },
+                        "WOztl": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "AVYHE",
+              "type": "ref",
+              "ref": "Jmdpy",
+              "name": "Bottom Bar",
+              "width": "fill_container"
             }
           ]
         }

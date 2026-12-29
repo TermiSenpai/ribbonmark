@@ -22,6 +22,7 @@ const processes = [
       ...shared,
       DATA_DIR: `${root}/.data/dev`,
       LINKED_FOLDERS: folders.join(";"),
+      OFFICIAL_EXTENSIONS: `${root}/extensions`,
       DEV_ACCOUNT: `${account.name}:${account.password}`,
     },
   }),

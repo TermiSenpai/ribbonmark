@@ -16,11 +16,15 @@ export async function build(folder: string): Promise<number> {
   const steps = [
     { cwd: `${root}/apps/web`, args: ["--outDir", `${folder}/web`, "--emptyOutDir"] },
     // Dependencies stay in node_modules; everything written here goes into one file.
-    // The reading of imported files runs in another process, so it is a program of its own.
+    // The reading of imported files and the extensions run in other processes: they are programs of their own.
     { cwd: `${root}/apps/server`, args: ["--ssr", "src/main.ts", "--outDir", `${folder}/server`] },
     {
       cwd: `${root}/apps/server`,
       args: ["--ssr", "src/importing/worker.ts", "--outDir", `${folder}/import`],
+    },
+    {
+      cwd: `${root}/apps/server`,
+      args: ["--ssr", "src/extensions/worker.ts", "--outDir", `${folder}/extensions`],
     },
   ];
   for (const { cwd, args } of steps) {
@@ -29,6 +33,7 @@ export async function build(folder: string): Promise<number> {
     if (code !== 0) return code;
   }
   await cp(`${root}/apps/server/migrations`, `${folder}/migrations`, { recursive: true });
+  await cp(`${root}/extensions`, `${folder}/official`, { recursive: true });
   return 0;
 }
 
@@ -37,6 +42,8 @@ export const partsOf = (folder: string) => ({
   WEB_DIR: `${folder}/web`,
   MIGRATIONS_DIR: `${folder}/migrations`,
   IMPORT_WORKER: `${folder}/import/worker.js`,
+  EXTENSION_WORKER: `${folder}/extensions/worker.js`,
+  OFFICIAL_EXTENSIONS: `${folder}/official`,
 });
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

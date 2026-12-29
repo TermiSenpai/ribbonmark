@@ -170,3 +170,25 @@ test("a full copy of a work comes back with its ids, and only with files of its 
   const broken = tree({ ...files, "chapters/1.json": '{"version":1,"blocks":[{"type":"paragraph"}]}' });
   expect(summary(await readTree(broken, "copia.zip"))).toEqual([["copia.zip", "import.damaged"]]);
 });
+
+test("pages with their data next to them, as a catalog leaves them, are as many chapters as pages", async () => {
+  const headings = "<h2>Capítulo 1</h2><p>Uno</p><h2>Capítulo 2</h2><p>Dos</p>";
+  const data = "title: El faro\nauthors: [Inés]\nlanguage: gl\nstatus: ongoing";
+  const [unit] = await readTree(
+    tree({
+      "faro/work.yaml": data,
+      "faro/0001.html": `<title>Primero</title><p>.</p>${headings}`,
+      "faro/cover.jpg": "c",
+    }),
+    "",
+  );
+  if (!unit || "error" in unit) throw new Error();
+  expect(unit.work).toMatchObject({
+    format: "html",
+    work: { title: "El faro", authors: ["Inés"], language: "gl", status: "ongoing" },
+    cover: "faro/cover.jpg",
+    chapters: [{ title: "Primero" }],
+    warnings: [],
+  });
+  expect(unit.work.chapters[0]!.document.blocks).toHaveLength(5);
+});

@@ -339,8 +339,40 @@ Cómo quedó:
 
 ### Fase 10: extensiones
 
-- OPDS como cliente y servidor, contrato, aislamiento con QuickJS, permisos y extensión de muestra con contenido de dominio público. Se mantiene la política del diseño (§4.4).
+OPDS como cliente y servidor, contrato, aislamiento con QuickJS, permisos y extensión de muestra con contenido de dominio público. Se mantiene la política del diseño (§4.4).
+
+| Paso | Qué | Se da por bueno cuando |
+|---|---|---|
+| 10.1 | **Pantallas que faltan** en `UI.pen`: recorrer un catálogo, ficha de una obra que no está en la biblioteca, repositorio, permisos al instalar y clave para otras apps | Salen de la biblioteca de componentes |
+| 10.2 | **Contrato** en `packages/extension-sdk`: manifiesto, funciones, límites y esquemas de lo que devuelven | Lo que no cumple el esquema no entra, con un motivo que se entiende |
+| 10.3 | **Aislamiento:** QuickJS en un proceso aparte, sin disco, sin red y con tope de memoria y tiempo | Bucles sin fin, memoria sin límite, `import`, `constructor` y promesas que no terminan acaban en un error y el servidor sigue |
+| 10.4 | **Salida a la red** que hace el servidor: dominios declarados, direcciones privadas, redirecciones, tamaño y frecuencia | Cada forma conocida de llegar a la red local tiene su prueba y falla |
+| 10.5 | **Instalar y administrar:** repositorios, archivo propio, permisos, ajustes, versiones nuevas | Una versión que pide más direcciones lo pregunta antes |
+| 10.6 | **Extensiones oficiales:** catálogo OPDS, carpeta WebDAV y plantilla con poemas de dominio público | Pasan por el mismo aislamiento que las demás |
+| 10.7 | **Traer obras:** recorrer, buscar y añadir; seguir las que publican capítulos | Lo que llega pasa por la revisión de siempre; un capítulo nuevo aparece solo en «Novedades» |
+| 10.8 | **La biblioteca como catálogo OPDS** para otras apps, con una clave propia de cada persona | Un lector externo ve solo lo que esa persona puede ver |
+| 10.9 | **Repaso** en tres navegadores, de móvil a 4K, y guía para escribir una extensión | La plantilla se copia, se cambia y se instala siguiendo solo la guía |
+
+Decisiones:
+
+- **Una extensión entrega archivos o capítulos, nunca escribe en la biblioteca.** El servidor los guarda como una importación, con los mismos lectores, límites y revisión.
+- **Una extensión es un solo archivo `.js`**, con su manifiesto dentro. No puede importar nada: si usa una biblioteca, la lleva incluida.
+- **Las peticiones llevan el nombre de la app** y no guardan cookies, para que ninguna extensión se haga pasar por un navegador.
+- **La red local está cerrada** salvo la dirección exacta que escriba quien administra en los ajustes de la extensión, para poder usar un catálogo de casa.
+- **«Oficial» es lo que viene con la app.** Lo demás se marca «De terceros», llega apagado y se comprueba con la huella que da su repositorio. No hay firmas: obligarían a decidir quién firma.
+- **Seguir una obra solo añade capítulos.** No cambia los que ya están, que pueden tener notas o correcciones.
+- **Otras apps entran con una clave aparte**, que se borra sin cambiar la contraseña, porque OPDS la envía en cada petición.
 - **Hecha cuando:** los intentos de salir del aislamiento fallan.
+
+Cómo quedó:
+
+- Los intentos de salir fallan, cada uno con su prueba: bucles sin fin, memoria sin límite, `import`, `constructor`, promesas que no terminan, disco, procesos, y las formas conocidas de llegar a la red de casa.
+- Algunas operaciones del intérprete no se pueden interrumpir desde dentro. Por eso cada extensión tiene su proceso, y el servidor lo cierra al pasar su tiempo.
+- Las tres extensiones oficiales vienen apagadas. La de OPDS se ha probado contra el catálogo de la propia app y contra uno inventado con las rarezas habituales; la de WebDAV, contra respuestas inventadas. Falta probarlas con servidores ajenos de verdad, como Calibre o Nextcloud.
+- «Extensiones» es un apartado de Administración, así que lleva al lado el menú de los demás apartados.
+- Una obra traída como archivo no se puede seguir: solo las que llegan por capítulos.
+- Las contraseñas de los ajustes se guardan en la base de datos y en sus copias. La app no las devuelve a la pantalla.
+- La guía está en `docs/extensions.md`.
 
 ### Fase 11: versión 1.0
 
@@ -360,7 +392,7 @@ Cómo quedó:
 | 7 | `Activity`, `History`, `Settings`, `Settings Reading`, `Settings Media`, `Settings Accessibility`, `Settings Shortcuts`, `Settings Privacy` |
 | 8 | `First Run`, `Login`, `Settings Account`, `Users`, `Administration`, `Admin Libraries`, `Admin Folders`, `Admin Tasks`, `Admin Backups`, `Admin Log` |
 | 9 | `Downloads`, `Offline`, `Settings Notifications` |
-| 10 | `Extensions` |
+| 10 | `Extensions`, `Catalog`, `Dialog Catalog Work`, `Dialog Add Repository`, `Dialog Install Extension`, `Dialog Reading App Key` |
 
 Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secciones que aún no funcionan no se muestran.
 

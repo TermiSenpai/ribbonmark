@@ -38,6 +38,15 @@ export const errorCodes = [
   "account.nameTaken",
   "account.lastAdmin",
   "library.notEmpty",
+  "extension.invalid",
+  "extension.failed",
+  "extension.tooSlow",
+  "extension.noMemory",
+  "extension.notAllowed",
+  "extension.tooMany",
+  "extension.unreachable",
+  "extension.noAccess",
+  "extension.changed",
   "server.unexpected",
 ] as const;
 export const errorSchema = z.object({ error: z.enum(errorCodes) });

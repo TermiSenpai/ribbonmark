@@ -65,7 +65,7 @@ export class ShellKeeper {
     const { origin: from, pathname, search } = new URL(request.url);
     if (request.method !== "GET" || from !== origin) return null;
     if (isMedia(pathname)) return this.media(request, pathname);
-    if (/^\/api(?:\/|$)/.test(pathname)) return null;
+    if (/^\/(?:api|opds)(?:\/|$)/.test(pathname)) return null;
     if (request.mode === "navigate") return this.page(request);
     if (pathname.startsWith("/assets/") || shell.files.includes(pathname + search)) return this.file(request);
     return null;

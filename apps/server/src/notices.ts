@@ -160,7 +160,7 @@ export class Notifier {
     if (!failed) return null;
     const file = this.db.select().from(importFiles).where(eq(importFiles.importId, failed.id)).get();
     return {
-      notice: { type: "import", importId: failed.id, name: file?.name ?? "" },
+      notice: { type: "import", importId: failed.id, name: failed.source?.title ?? file?.name ?? "" },
       known: { importsAt: failed.updatedAt },
     };
   }

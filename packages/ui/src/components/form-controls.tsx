@@ -290,6 +290,32 @@ export function StepperField({
   );
 }
 
+/** Turns something on or off, where what it is is already written beside it. */
+export function Switch({
+  label,
+  checked,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <input
+      type="checkbox"
+      // biome-ignore lint/a11y/useAriaPropsForRole: a real checkbox already says whether it is on.
+      role="switch"
+      className={styles.switch}
+      aria-label={label}
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.checked)}
+    />
+  );
+}
+
 /** Something that is on or off, with what it does. */
 export function SwitchRow({
   label,

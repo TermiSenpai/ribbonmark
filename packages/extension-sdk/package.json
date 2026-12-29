@@ -1,0 +1,22 @@
+{
+  "name": "@app/extension-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./page-media": "./src/page-media.ts",
+    "./sandbox": "./src/sandbox.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@jitl/quickjs-ng-wasmfile-release-sync": "^0.32.0",
+    "domhandler": "^6.0.1",
+    "htmlparser2": "^12.0.0",
+    "quickjs-emscripten-core": "^0.32.0",
+    "zod": "^4.6.7"
+  }
+}

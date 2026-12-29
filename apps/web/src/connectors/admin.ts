@@ -40,6 +40,7 @@ export function taskText(task: Task, language: string, t: TFunction, now = new D
     backup: () => sizeText(amount, language),
     trash: () => (amount > 0 ? t("tasks.removed", { count: amount }) : t("tasks.nothing")),
     media: () => (amount > 0 ? t("tasks.removed", { count: amount }) : t("tasks.nothing")),
+    catalogs: () => t(amount > 0 ? "tasks.brought" : "tasks.noChapters", { count: amount }),
   }[task.kind]();
   return t("tasks.result", { what, when });
 }
@@ -83,11 +84,15 @@ export function eventText({ code, detail, amount }: ServerEvent, language: strin
 export const isOnlyHere = ({ hostname }: URL | Location) =>
   hostname === "localhost" || hostname === "[::1]" || hostname.startsWith("127.");
 
-/** Where whoever is invited has to go. */
-export function invitationLink(token: string, here: URL | Location, network: Network | undefined): string {
+/** A page of the app as another device has to ask for it. */
+export function addressFor(path: string, here: URL | Location, network: Network | undefined): string {
   const [address] = network?.open ? network.addresses : [];
-  return new URL(`/invitation/${token}`, isOnlyHere(here) && address ? address : here.origin).href;
+  return new URL(path, isOnlyHere(here) && address ? address : here.origin).href;
 }
+
+/** Where whoever is invited has to go. */
+export const invitationLink = (token: string, here: URL | Location, network: Network | undefined) =>
+  addressFor(`/invitation/${token}`, here, network);
 
 const DAY_MS = 86_400_000;
 export const daysLeft = (expiresAt: string, now = new Date()) =>

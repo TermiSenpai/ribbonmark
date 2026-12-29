@@ -18,6 +18,8 @@ const server = await runServer({
   ...(env.BACKUP_DIR ? { backupDir: resolve(env.BACKUP_DIR) } : {}),
   ...(env.WEB_DIR ? { webDir: resolve(env.WEB_DIR) } : {}),
   ...(env.IMPORT_WORKER ? { importWorker: resolve(env.IMPORT_WORKER) } : {}),
+  ...(env.EXTENSION_WORKER ? { extensionWorker: resolve(env.EXTENSION_WORKER) } : {}),
+  ...(env.OFFICIAL_EXTENSIONS ? { officialExtensions: resolve(env.OFFICIAL_EXTENSIONS) } : {}),
   ...(env.MIGRATIONS_DIR ? { migrationsFolder: resolve(env.MIGRATIONS_DIR) } : {}),
 });
 

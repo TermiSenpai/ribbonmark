@@ -1,5 +1,6 @@
 import type { ImportSummary, ImportUnit, ReadChapter } from "@app/api-contract";
 import type { TFunction } from "i18next";
+import { codeText } from "../i18n.ts";
 import type { Review } from "../importing/review.ts";
 import type { SentRow } from "../importing/sender.ts";
 import type { StepId } from "../importing/steps.ts";
@@ -8,6 +9,7 @@ import { sizeText } from "./files.ts";
 
 /** Why something could not be done, in one sentence. */
 export function reasonText(code: string | null, t: TFunction): string {
+  if (code?.startsWith("extension.")) return codeText(t, code);
   const reasons = t("import.reason", { returnObjects: true }) as Record<string, string>;
   return reasons[code ?? "other"] ?? reasons.other!;
 }
@@ -73,6 +75,8 @@ function stateText({ state, error, works, files }: ImportSummary, t: TFunction):
   switch (state) {
     case "receiving":
       return `${t("import.recentReceiving")}, ${t("import.files", { count: files })}`;
+    case "fetching":
+      return t("import.recentFetching");
     case "reading":
       return t("import.recentReading");
     case "ready":

@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. It can be installed, and works that you download are read without connection. Each person has an account of their own, and whoever administers it decides who sees each library. Until you allow it, it only answers to the computer it runs on.
+It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. Extensions find works in other places, and other reading apps can use it as their catalog. It can be installed, and works that you download are read without connection. Each person has an account of their own, and whoever administers it decides who sees each library. Until you allow it, it only answers to the computer it runs on.
 
 ## Run it
 
@@ -77,6 +77,18 @@ On iPhone and iPad, install the app first: in Safari, Share and then "Añadir a 
 The pages of a PDF are kept as pictures, with their text to search in it. Pictures on their own are the pages of a comic, with a chapter for each folder; `ComicInfo.xml` is read if there is one.
 
 The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a folder in the format below, or as a complete copy to import in another Ribbonmark. Books with DRM are not supported.
+
+## Catalogs and extensions
+
+"Crear" → "Buscar en un catálogo" finds works in another server, in your own cloud or in a public library, and brings them through the same review as a file. Works that are published by chapters can be followed: the new ones are added by themselves.
+
+Catalogs come from extensions, that are off until somebody turns them on in "Administración" → "Extensiones". Three are included: OPDS catalogs, WebDAV folders (Nextcloud, a NAS) and a sample with public domain poems. Others can be added from a file or from a repository. An extension is code written by somebody else, so each one runs shut in: it only reaches the addresses that it declares and the ones that you write, never your library, your files or the rest of your home network. Even so, install only the ones that you know, and use them with works that you have the right to read.
+
+[Writing an extension](docs/extensions.md) explains how to make one.
+
+## From other reading apps
+
+"Ajustes" → "Cuenta y sesiones" → "Crear una clave" gives the address and the key to read your library in any app that knows OPDS, also in a reader with an electronic ink screen. The user is your name in Ribbonmark. Each app has its own key, that can be deleted without changing your password, and only sees what you see. What you read in them does not come back here.
 
 ## Your data
 

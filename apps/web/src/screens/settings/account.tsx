@@ -11,6 +11,7 @@ import { useAttempt } from "../../account/use-attempt.ts";
 import { api, queries, queryClient } from "../../api.ts";
 import sections from "../sections.module.css";
 import { SettingsFrame } from "./frame.tsx";
+import { ReadingApps } from "./reading-apps.tsx";
 
 const icons = { computer: Monitor, phone: Smartphone, tablet: Tablet };
 const refresh = () => queryClient.invalidateQueries({ queryKey: queries.account.queryKey });
@@ -90,6 +91,7 @@ export function AccountSettings() {
           />
           <p role="alert">{problem}</p>
         </Panel>
+        <ReadingApps />
         <div>
           <Button onClick={() => void attempt(signOut)} disabled={isBusy}>
             <LogOut size="1.125rem" aria-hidden />

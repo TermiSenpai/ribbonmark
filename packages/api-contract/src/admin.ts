@@ -3,7 +3,7 @@ import { errorCodes } from "./schemas.ts";
 
 const isoDate = z.iso.datetime();
 
-export const taskKinds = ["folders", "backup", "trash", "media"] as const;
+export const taskKinds = ["folders", "backup", "trash", "media", "catalogs"] as const;
 export const taskKindSchema = z.enum(taskKinds);
 export type TaskKind = z.infer<typeof taskKindSchema>;
 export const taskStateSchema = z.enum(["running", "done", "failed"]);
@@ -45,6 +45,10 @@ export const eventCodes = [
   "import.failed",
   "network.opened",
   "network.closed",
+  "extension.installed",
+  "extension.updated",
+  "extension.removed",
+  "extension.failed",
 ] as const;
 export const eventCodeSchema = z.enum(eventCodes);
 export type EventCode = z.infer<typeof eventCodeSchema>;

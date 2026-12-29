@@ -71,6 +71,13 @@
       "when": 1798526535376,
       "tag": "0009_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798528617153,
+      "tag": "0010_careful_killraven",
+      "breakpoints": true
     }
   ]
 }

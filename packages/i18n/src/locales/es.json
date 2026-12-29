@@ -752,7 +752,9 @@
     "needsTitle": "Escribe un título. Puedes cambiarlo después.",
     "import": "Importar archivos",
     "importText": "EPUB, PDF, CBZ, DOCX, Markdown, TXT, HTML o una carpeta con todo.",
-    "recent": "Importaciones recientes"
+    "recent": "Importaciones recientes",
+    "catalog": "Buscar en un catálogo",
+    "catalogText": "Obras de otro servidor, de tu nube o de una biblioteca pública."
   },
   "folder": {
     "title": "Vigilar una carpeta",
@@ -1218,7 +1220,9 @@
       "import.notReady": "Esta importación ya ha cambiado. Vuelve a abrirla.",
       "other": "Algo ha fallado. Inténtalo otra vez."
     },
-    "fileCover": "Poner la del archivo"
+    "fileCover": "Poner la del archivo",
+    "recentFetching": "Descargando del catálogo",
+    "fetchingTitle": "Descargando la obra"
   },
   "export": {
     "action": "Exportar",
@@ -1467,6 +1471,29 @@
         "computer": "Ordenador",
         "phone": "Móvil",
         "tablet": "Tableta"
+      },
+      "apps": {
+        "title": "Otras apps de lectura",
+        "label": "Catálogo OPDS",
+        "text": "Lee tu biblioteca desde otra app, con una clave que puedes borrar.",
+        "create": "Crear una clave",
+        "createTitle": "Clave para otra app",
+        "createText": "Cada app tiene la suya, para poder quitársela sin tocar tu contraseña.",
+        "name": "Nombre de la app o del dispositivo",
+        "ready": "Clave para «{{name}}»",
+        "readyText": "Cópiala ahora: no se vuelve a mostrar.",
+        "address": "Dirección del catálogo",
+        "user": "El usuario es tu nombre en la app: {{name}}",
+        "key": "Clave",
+        "copyAddress": "Copiar la dirección",
+        "copyKey": "Copiar la clave",
+        "copied": "Copiado",
+        "onlyHere": "Esta dirección solo funciona en este mismo ordenador. Para usarla desde otro, abre la app con la dirección que tiene en la red.",
+        "used": "Usada {{when}}",
+        "unused": "Sin usar todavía",
+        "remove": "Quitar la clave de «{{name}}»",
+        "removeTitle": "¿Quitar la clave de «{{name}}»?",
+        "removeText": "Esa app dejará de poder leer tu biblioteca."
       }
     }
   },
@@ -1569,7 +1596,18 @@
     },
     "network": "La app no responde. Comprueba la conexión y que el servidor sigue encendido.",
     "notFound": "Ya no existe o ha cambiado.",
-    "other": "Algo ha fallado. Vuelve a intentarlo."
+    "other": "Algo ha fallado. Vuelve a intentarlo.",
+    "extension": {
+      "invalid": "No es una extensión, o una lista de extensiones, que se pueda usar.",
+      "failed": "La extensión ha fallado. Comprueba que la dirección de sus ajustes es la que pide.",
+      "tooSlow": "La extensión tarda demasiado en responder.",
+      "noMemory": "La extensión necesita más memoria de la que tiene permitida.",
+      "notAllowed": "La extensión ha intentado ir a una dirección que no tiene permitida.",
+      "tooMany": "Ha llegado más de lo que se puede recibir de una vez.",
+      "unreachable": "No se puede llegar a ese sitio. Comprueba que la dirección es correcta y que funciona.",
+      "noAccess": "Ese sitio pide un usuario y una contraseña, o no acepta los que hay escritos.",
+      "changed": "Ha cambiado desde que la viste. Vuelve a abrirla."
+    }
   },
   "role": {
     "admin": "Administración",
@@ -1591,6 +1629,7 @@
       "people": "Usuarios",
       "libraries": "Bibliotecas",
       "folders": "Carpetas vigiladas",
+      "extensions": "Extensiones",
       "tasks": "Tareas",
       "backups": "Copias de seguridad",
       "devices": "Otros dispositivos",
@@ -1723,7 +1762,12 @@
     "nothing": "Nada que eliminar",
     "folderMissing": "No se encuentra alguna carpeta.",
     "unexpected": "Algo ha fallado.",
-    "notYet": "El servidor aún no ha tenido nada que hacer."
+    "notYet": "El servidor aún no ha tenido nada que hacer.",
+    "catalogs": "Buscar capítulos nuevos",
+    "noChapters": "Sin capítulos nuevos",
+    "brought_one": "{{count}} capítulo nuevo",
+    "brought_many": "{{count}} capítulos nuevos",
+    "brought_other": "{{count}} capítulos nuevos"
   },
   "backups": {
     "last": "La última se hizo: {{when}}.",
@@ -1809,6 +1853,12 @@
       "network": {
         "opened": "App abierta a otros dispositivos de casa",
         "closed": "App cerrada a otros dispositivos"
+      },
+      "extension": {
+        "installed": "Extensión instalada: {{detail}}",
+        "updated": "Extensión actualizada: {{detail}}",
+        "removed": "Extensión eliminada: {{detail}}",
+        "failed": "Ha fallado una extensión: {{detail}}"
       }
     }
   },
@@ -1916,5 +1966,121 @@
     "others_one": "{{count}} obra más",
     "others_many": "{{count}} obras más",
     "others_other": "{{count}} obras más"
+  },
+  "extensions": {
+    "text": "Conectan la app con catálogos que tú eliges.",
+    "warning": "Una extensión es código de terceros. Instala solo las que conozcas y úsalas con obras que tengas derecho a leer.",
+    "installed": "Instaladas",
+    "official": "Oficial",
+    "fromFile": "De un archivo",
+    "fromGone": "De un repositorio",
+    "unfinished": "Sin configurar",
+    "updatable": "Actualización",
+    "settings": "Permisos y ajustes de «{{name}}»",
+    "use": "Usar «{{name}}»",
+    "back": "Volver a las extensiones",
+    "permissions": "Permisos de {{name}}",
+    "connect": "Conectarse a",
+    "connectText": "Solo puede hablar con estas direcciones.",
+    "connectNone": "A ningún sitio",
+    "library": "Leer tu biblioteca",
+    "libraryText": "No puede ver tus obras, tus notas ni tu actividad.",
+    "notAllowed": "No permitido",
+    "check": "Buscar capítulos nuevos",
+    "checkText": "De las obras que añadas con ella y quieras seguir.",
+    "every": {
+      "0": "Solo cuando lo pidas",
+      "360": "Cada 6 horas",
+      "1440": "Cada día",
+      "10080": "Cada semana"
+    },
+    "options": "Ajustes",
+    "needs": "Rellena lo que falta para poder usarla.",
+    "save": "Guardar los ajustes",
+    "saved": "Guardados",
+    "passwordSet": "Ya hay una guardada. Escribe otra para cambiarla.",
+    "forget": "Quitar: {{label}}",
+    "version": "Versión {{version}}",
+    "newVersion": "Hay una versión nueva: {{version}}.",
+    "update": "Actualizar",
+    "remove": "Eliminar",
+    "removeTitle": "¿Eliminar «{{name}}»?",
+    "removeText": "Las obras que trajo se quedan en tu biblioteca, pero ya no se buscarán sus capítulos nuevos.",
+    "addRepository": "Añadir repositorio",
+    "repositoryTitle": "Añadir un repositorio",
+    "repositoryText": "Es una lista de extensiones que publica otra persona. Añade solo las que conozcas.",
+    "address": "Dirección",
+    "add": "Añadir",
+    "more": "Más opciones",
+    "file": "Instalar desde un archivo",
+    "tooLarge": "Ese archivo es demasiado grande para ser una extensión.",
+    "repositoryMenu": "Opciones de {{name}}",
+    "refresh": "Buscar cambios",
+    "removeRepository": "Quitar el repositorio",
+    "removeRepositoryTitle": "¿Quitar «{{name}}»?",
+    "removeRepositoryText": "Las extensiones que instalaste desde él se quedan, pero no se actualizarán.",
+    "repositoryEmpty": "No tiene ninguna extensión.",
+    "detail": "{{description}} Versión {{version}}.",
+    "install": "Instalar",
+    "installName": "Instalar «{{name}}»",
+    "alreadyInstalled": "Instalada",
+    "installTitle": "¿Instalar «{{name}}»?",
+    "updateTitle": "¿Actualizar «{{name}}»?",
+    "from": "Versión {{version}}, de {{source}}. Es código de terceros.",
+    "aFile": "un archivo",
+    "willConnect": "Podrá conectarse a",
+    "newConnect": "Ahora también podrá conectarse a",
+    "ownAddress": "La dirección que escribas en sus ajustes",
+    "cannot": "No puede ver tus obras, tus notas ni tu actividad, ni entrar por su cuenta en tu red de casa.",
+    "followed_one": "{{count}} obra seguida",
+    "followed_many": "{{count}} obras seguidas",
+    "followed_other": "{{count}} obras seguidas"
+  },
+  "catalogs": {
+    "title": "Catálogos",
+    "text": "Elige dónde buscar",
+    "back": "Volver a los catálogos",
+    "backTo": "Volver a {{name}}",
+    "empty": "Aún no hay ningún catálogo",
+    "emptyText": "Activa una extensión para buscar en otro servidor, en tu nube o en una biblioteca pública.",
+    "emptyReader": "Quien administra la app puede añadirlos.",
+    "manage": "Administrar extensiones",
+    "search": "Buscar en el catálogo",
+    "found": "Resultados de «{{text}}»",
+    "here": "En tu biblioteca",
+    "more": "Ver más",
+    "loading": "Cargando el catálogo",
+    "nothing": "Aquí no hay nada",
+    "nothingText": "Este apartado del catálogo está vacío.",
+    "notFound": "Nada con «{{text}}»",
+    "notFoundText": "Prueba con otras palabras del título o de la autoría.",
+    "prompt": "Busca una obra",
+    "promptText": "Este catálogo no tiene apartados: escribe el título o quién la escribió.",
+    "failed": "No se ha podido abrir el catálogo",
+    "retry": "Reintentar",
+    "inLanguage": "en {{language}}",
+    "file": "Archivo",
+    "contents": "Contenido",
+    "follow": "Añadir los capítulos nuevos",
+    "followText": "Cuando salgan, aparecerán solos en tu biblioteca.",
+    "already": "Ya tienes una obra con este título.",
+    "seeOwn": "Ver la obra",
+    "empties": "No tiene ningún archivo que se pueda traer.",
+    "how": "Se descarga en el servidor y podrás revisarla antes de guardarla.",
+    "add": "Añadir",
+    "opening": "Abriendo la obra"
+  },
+  "following": {
+    "title": "Capítulos nuevos",
+    "label": "Se añaden solos",
+    "from": "Vienen de «{{source}}».",
+    "off": "«{{source}}» está desactivada, así que no se buscan.",
+    "checked": "Se miró {{when}}.",
+    "check": "Mirar ahora",
+    "none": "No hay capítulos nuevos.",
+    "stop": "Dejar de seguirla",
+    "coming_one": "{{count}} capítulo nuevo en camino.",
+    "coming_many": "{{count}} capítulos nuevos en camino.",
+    "coming_other": "{{count}} capítulos nuevos en camino."
   }
 }

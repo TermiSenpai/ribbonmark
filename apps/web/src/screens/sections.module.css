@@ -8,3 +8,20 @@
     position: absolute;
   }
 }
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+/* The button is beside the field, whose label is above it and whose help is under it. */
+.copied {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+
+  & > :last-child {
+    margin-block-start: 1.75rem;
+  }
+}

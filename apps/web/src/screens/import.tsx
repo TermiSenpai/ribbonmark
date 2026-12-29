@@ -41,9 +41,15 @@ function OpenImport({ importId, step }: { importId: string; step: StepId | undef
   return <ImportReview key={importId} detail={data} step={step} />;
 }
 
+const titles = {
+  fetching: "import.fetchingTitle",
+  reading: "import.readingTitle",
+  saving: "import.savingTitle",
+} as const;
+
 function Working({ detail }: { detail: ImportDetail }) {
   const { t } = useTranslation();
-  const title = t(detail.state === "saving" ? "import.savingTitle" : "import.readingTitle");
+  const title = t(titles[detail.state as keyof typeof titles]);
   return (
     <div className={screens.page}>
       <section className={styles.state}>

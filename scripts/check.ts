@@ -9,6 +9,7 @@ const typescript = "node_modules/typescript/bin/tsc";
 
 const checks = [
   ...projects.map((project) => ({ name: `types: ${project}`, args: [typescript, "-p", project] })),
+  { name: "types: extensions", args: [typescript, "-p", "extensions"] },
   { name: "types: scripts", args: [typescript, "-p", "scripts"] },
   { name: "lint", args: ["node_modules/@biomejs/biome/bin/biome", "check", "."] },
   { name: "styles", args: ["node_modules/stylelint/bin/stylelint.mjs", "{apps,packages}/*/src/**/*.css"] },

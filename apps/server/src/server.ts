@@ -2,7 +2,8 @@ import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { constants } from "node:zlib";
-import { type ErrorCode, MAX_FILE_BYTES, type NewAccount } from "@app/api-contract";
+import { type ErrorCode, MAX_FILE_BYTES, type NewAccount, OPDS_PATH } from "@app/api-contract";
+import { APP_NAME } from "@app/api-contract/app";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import fastify from "fastify";
@@ -12,13 +13,20 @@ import {
   validatorCompiler,
 } from "fastify-type-provider-zod";
 import { Attempts } from "./accounts/attempts.ts";
-import { guardRoutes, registerCookies } from "./accounts/guard.ts";
+import { byKey, bySession, guardRoutes, registerCookies } from "./accounts/guard.ts";
 import { isFromElsewhere } from "./accounts/origin.ts";
 import { createFirstAccount, isSetUp } from "./accounts/people.ts";
 import { accountRoutes } from "./accounts/routes.ts";
 import { adminRoutes } from "./admin/routes.ts";
 import { openDatabase } from "./db/database.ts";
 import { EventLog } from "./events.ts";
+import { extensionAdminRoutes } from "./extensions/admin-routes.ts";
+import { bringWork } from "./extensions/bring.ts";
+import { Catalogs } from "./extensions/catalogs.ts";
+import { Extensions } from "./extensions/extensions.ts";
+import { ExtensionNetwork } from "./extensions/network.ts";
+import { catalogRoutes } from "./extensions/routes.ts";
+import { ExtensionRunner, type RunnerOptions } from "./extensions/runner.ts";
 import { Imports } from "./importing/imports.ts";
 import type { ReaderLimits } from "./importing/reader.ts";
 import { AssetStore } from "./library/asset-store.ts";
@@ -28,6 +36,7 @@ import { Maintenance } from "./maintenance.ts";
 import type { HomeNetwork } from "./network.ts";
 import { noticeRoutes } from "./notice-routes.ts";
 import { Notifier, type Send as SendNotice } from "./notices.ts";
+import { opdsRoutes, readingAppRoutes } from "./opds/routes.ts";
 import { Refusal } from "./refusal.ts";
 import { apiRoutes } from "./routes.ts";
 import { getInstanceId } from "./settings.ts";
@@ -50,6 +59,11 @@ export type ServerOptions = {
   /** Program that reads what is imported. A finished build has it in a file of its own. */
   importWorker?: string;
   importLimits?: Partial<ReaderLimits>;
+  /** Program that runs the extensions. A finished build has it in a file of its own. */
+  extensionWorker?: string;
+  extensionLimits?: RunnerOptions["limits"];
+  /** Folder of the extensions that come with the app. */
+  officialExtensions?: string;
   /** Made when there is none, to develop and to test. Its password can be as short as one wants. */
   account?: NewAccount;
   /** Asked for making the first account from another device. Without it, another one every time. */
@@ -94,6 +108,19 @@ export async function createServer(options: ServerOptions) {
   app.setSerializerCompiler(serializerCompiler);
   app.removeContentTypeParser("text/plain");
   const maxUpload = options.maxUpload ?? MAX_FILE_BYTES;
+  const runner = new ExtensionRunner({
+    workerFile: options.extensionWorker,
+    limits: options.extensionLimits,
+    onLog: (id, text) => app.log.warn({ extension: id }, text),
+  });
+  const extensionNetwork = new ExtensionNetwork({ appName: APP_NAME });
+  const extensions = new Extensions({
+    db,
+    events,
+    runner,
+    network: extensionNetwork,
+    official: options.officialExtensions,
+  });
   const imports = new Imports({
     db,
     store,
@@ -101,11 +128,14 @@ export async function createServer(options: ServerOptions) {
     maxUpload,
     workerFile: options.importWorker,
     limits: options.importLimits,
+    bring: (order) => bringWork({ ...order, extensions, maxBytes: maxUpload }),
+    onBrought: (end) => catalogs.brought(end),
     onError: (error, id) => {
       app.log.error(error, `import ${id}`);
       events.add("import.failed");
     },
   });
+  const catalogs = new Catalogs({ db, extensions, imports });
   const backups = options.backupDir ?? join(options.dataDir, "backups");
   const maintenance = new Maintenance({
     db,
@@ -113,6 +143,7 @@ export async function createServer(options: ServerOptions) {
     store,
     imports,
     linkedWorks,
+    catalogs,
     events,
     backups,
     onError: (error, task) => app.log.error(error, task),
@@ -124,8 +155,13 @@ export async function createServer(options: ServerOptions) {
   });
   app.addHook("onClose", async () => {
     await notifier.stop();
+    // Before anything that waits for them.
+    await runner.close();
     await maintenance.stop();
     await imports.close();
+    // Again, for what was asked for in between.
+    await runner.close();
+    extensionNetwork.close();
     sqlite.close();
   });
 
@@ -157,7 +193,7 @@ export async function createServer(options: ServerOptions) {
   await registerCookies(app);
   await app.register(
     async (api) => {
-      guardRoutes(api, { db, cookieName });
+      guardRoutes(api, { db, identify: bySession(db, cookieName) });
       await api.register(accountRoutes, { db, events, attempts: new Attempts(), cookieName, setupCode });
       await api.register(adminRoutes, {
         prefix: "/admin",
@@ -170,10 +206,20 @@ export async function createServer(options: ServerOptions) {
         network: options.network,
         onRestore: options.onRestore,
       });
+      await api.register(extensionAdminRoutes, { prefix: "/admin", extensions });
+      await api.register(catalogRoutes, { catalogs });
+      await api.register(readingAppRoutes, { db });
       await api.register(noticeRoutes, { notifier });
       await api.register(apiRoutes, { db, store, linkedWorks, refreshFolders, imports, maxUpload });
     },
     { prefix: "/api" },
+  );
+  await app.register(
+    async (catalog) => {
+      guardRoutes(catalog, { db, identify: byKey(db, new Attempts()) });
+      await catalog.register(opdsRoutes, { db, store });
+    },
+    { prefix: OPDS_PATH },
   );
 
   const { webDir } = options;
@@ -188,7 +234,7 @@ export async function createServer(options: ServerOptions) {
   }
   app.setNotFoundHandler(async (request, reply) => {
     const { pathname } = new URL(request.url, "http://localhost");
-    const isPage = webDir && request.method === "GET" && !/^\/(?:api|assets)(?:\/|$)/.test(pathname);
+    const isPage = webDir && request.method === "GET" && !/^\/(?:api|assets|opds)(?:\/|$)/.test(pathname);
     if (!isPage) return reply.code(404).send(failure("notFound"));
     if (/^\/[\w-]+\.(?:js|svg|png|ico|webmanifest)$/.test(pathname))
       return reply.sendFile(pathname.slice(1), webDir);
@@ -206,6 +252,7 @@ export async function createServer(options: ServerOptions) {
     await linkedWorks.link(folder).catch((error: Error) => app.log.warn({ folder }, error.message));
   }
   events.add("server.started");
+  await extensions.prepare();
   await maintenance.run("folders");
   await imports.resume();
   await app.ready();

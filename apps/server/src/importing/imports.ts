@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, open, readdir, rename, rm } from "node:fs/promises";
+import { mkdir, open, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
@@ -25,7 +25,8 @@ import sharp from "sharp";
 import { libraryFor, mustEdit, type Viewer } from "../accounts/access.ts";
 import { ownWork } from "../creating/works.ts";
 import type { Db, Transaction } from "../db/database.ts";
-import { importFiles, imports } from "../db/schema.ts";
+import { type ImportSource, importFiles, imports } from "../db/schema.ts";
+import type { Basket } from "../extensions/bring.ts";
 import { createId } from "../ids.ts";
 import type { AssetStore, StoredFile } from "../library/asset-store.ts";
 import { indexWork } from "../library/chapter-index.ts";
@@ -46,6 +47,17 @@ export type ImportOptions = {
   maxUpload: number;
   workerFile?: URL | string | undefined;
   limits?: Partial<ReaderLimits> | undefined;
+  /** Fetches the files of a work that is in a catalog. */
+  bring?: (order: {
+    source: ImportSource;
+    basket: Basket;
+    signal: AbortSignal;
+    onProgress: (part: number) => void;
+  }) => Promise<void>;
+  /** What came from a catalog is in the library, or it could not be. */
+  onBrought?: (
+    end: { userId: string; source: ImportSource } & ({ workIds: string[] } | { error: ErrorCode }),
+  ) => void;
   onError: (error: Error, id: string) => void;
 };
 
@@ -70,6 +82,8 @@ export class Imports {
   /** Apart, so that who reviews an import does not wait for the ones that are being read. */
   private readonly divider: ImportReader;
   private queue: Promise<void> = Promise.resolve();
+  /** At the same time: they spend their time waiting for others. */
+  private readonly fetching = new Map<string, { stop: AbortController; done: Promise<void> }>();
   private working: { id: string; stop: AbortController; done: Promise<void> } | undefined;
   private isClosing = false;
 
@@ -94,6 +108,7 @@ export class Imports {
         // It comes from a copy of the library, and files on their way are not in the copies.
         db.delete(imports).where(eq(imports.id, row.id)).run();
       } else if (row.state === "reading" || row.state === "saving") this.enqueue(row.id);
+      else if (row.state === "fetching") this.fetch(row);
       if (needsFiles) folders.delete(row.id);
     }
     for (const name of folders) await rm(join(this.root, name), { recursive: true, force: true });
@@ -103,7 +118,9 @@ export class Imports {
   async close() {
     this.isClosing = true;
     this.working?.stop.abort();
+    for (const { stop } of this.fetching.values()) stop.abort();
     await Promise.all([this.reader.stop(), this.divider.stop()]);
+    await Promise.all([...this.fetching.values()].map(({ done }) => done));
     await this.queue;
   }
 
@@ -129,7 +146,9 @@ export class Imports {
       .from(imports)
       .where(eq(imports.userId, userId))
       .orderBy(desc(imports.createdAt), desc(imports.id))
-      .all();
+      .all()
+      // Nobody has to look at the ones that go by themselves to a work that is already here.
+      .filter(({ source }) => !source?.addTo);
     return rows.map((row) => summarize(row, this.filesOf(row.id)));
   }
 
@@ -167,6 +186,26 @@ export class Imports {
       .values({ id, userId, state: "receiving", works: [], createdAt: now, updatedAt: now })
       .run();
     return { id };
+  }
+
+  /** With the files that there are in a catalog. */
+  async createFrom(userId: string, source: ImportSource): Promise<{ id: string }> {
+    const id = createId();
+    const now = new Date();
+    await mkdir(join(this.staging(id).folder, "files"), { recursive: true });
+    const row = this.options.db
+      .insert(imports)
+      .values({ id, userId, state: "fetching", source, works: [], createdAt: now, updatedAt: now })
+      .returning()
+      .get();
+    this.fetch(row);
+    return { id };
+  }
+
+  /** Chapters on their way to this work. */
+  isAddingTo(workId: string): boolean {
+    const rows = this.options.db.select({ source: imports.source }).from(imports).all();
+    return rows.some(({ source }) => source?.addTo === workId);
   }
 
   /** One of its files, or the picture that will be the cover. */
@@ -320,6 +359,9 @@ export class Imports {
 
   private async erase(id: string) {
     this.options.db.delete(imports).where(eq(imports.id, id)).run();
+    const fetching = this.fetching.get(id);
+    fetching?.stop.abort();
+    await fetching?.done;
     if (this.working?.id === id) {
       const { stop, done } = this.working;
       stop.abort();
@@ -381,10 +423,106 @@ export class Imports {
       this.working = { id, stop, done };
       await done;
       this.working = undefined;
+      if (!stop.signal.aborted) await this.tellEnd(id);
     });
   }
 
-  private async read({ id }: Row, signal: AbortSignal) {
+  private fetch({ id, source }: Row) {
+    const { db, bring, onError } = this.options;
+    if (!source || !bring) return;
+    const stop = new AbortController();
+    const { signal } = stop;
+    const staging = this.staging(id);
+    let files = 0;
+    const add = async (get: (path: string) => Promise<string>): Promise<string> => {
+      const temporary = join(staging.folder, "files", `${createId()}.partial`);
+      try {
+        const name = safeName(await get(temporary));
+        const hash = createHash("sha256");
+        let size = 0;
+        for await (const part of createReadStream(temporary)) {
+          size += (part as Buffer).length;
+          hash.update(part as Buffer);
+        }
+        signal.throwIfAborted();
+        const position = files++;
+        if (position >= MAX_IMPORT_FILES) throw new Refusal("import.tooLarge");
+        db.insert(importFiles)
+          .values({ importId: id, position, name, size, sha256: hash.digest("hex"), isCover: false })
+          .run();
+        await rename(temporary, staging.file(position));
+        return name;
+      } finally {
+        await rm(temporary, { force: true });
+      }
+    };
+    const work = async () => {
+      // What was left halfway starts again.
+      db.delete(importFiles).where(eq(importFiles.importId, id)).run();
+      await rm(join(staging.folder, "files"), { recursive: true, force: true });
+      await mkdir(join(staging.folder, "files"), { recursive: true });
+      await bring({
+        source,
+        signal,
+        basket: {
+          add,
+          write: async (name, text) => {
+            await add(async (path) => {
+              await writeFile(path, text);
+              return name;
+            });
+          },
+        },
+        onProgress: (progress) => this.update(id, { progress }),
+      });
+      signal.throwIfAborted();
+      this.update(id, { state: "reading", progress: 0 });
+      this.enqueue(id);
+    };
+    const done = work()
+      .catch(async (error: Error) => {
+        if (signal.aborted) return;
+        if (!(error instanceof Refusal)) onError(error, id);
+        this.update(id, {
+          state: "failed",
+          error: error instanceof Refusal ? error.code : "server.unexpected",
+        });
+        await staging.remove();
+        // It is over: whoever deletes it now does not have to wait for it.
+        this.fetching.delete(id);
+        await this.tellEnd(id);
+      })
+      .finally(() => this.fetching.delete(id));
+    this.fetching.set(id, { stop, done });
+  }
+
+  /** The ones that nobody is looking at end here, whatever happened. */
+  private async tellEnd(id: string) {
+    const row = this.options.db.select().from(imports).where(eq(imports.id, id)).get();
+    const { source, state, error, userId } = row ?? {};
+    if (!source?.addTo || !userId || (state !== "done" && !error)) return;
+    if (error) this.options.onBrought?.({ userId, source, error });
+    await this.erase(id);
+  }
+
+  /** Chapters of a work that is followed: whoever follows it already said yes. */
+  private addBySelf(id: string, workId: string, units: readonly StagedUnit[]) {
+    ownWork(this.options.db, workId);
+    const plan: OnePlan = {
+      type: "one",
+      target: { type: "add", workId },
+      work: null,
+      cover: null,
+      firstNumber: 1,
+      chapters: units.flatMap((unit, index) =>
+        unit.chapters.map(({ title }, chapter) => ({ title, parts: [{ unit: index, chapter }] })),
+      ),
+    };
+    this.update(id, { state: "saving", plan });
+    this.enqueue(id);
+  }
+
+  private async read({ id, source }: Row, signal: AbortSignal) {
     const files = this.filesOf(id).filter(({ isCover }) => !isCover);
     const staging = this.staging(id);
     await rm(join(staging.folder, "units"), { recursive: true, force: true });
@@ -425,6 +563,7 @@ export class Imports {
     await staging.saveUnits(units.sort((one, other) => byName(one.name, other.name)));
     if (units.some(({ error }) => error === null)) {
       this.update(id, { state: "ready", progress: 0, chapters: countChapters(units) });
+      if (source?.addTo) this.addBySelf(id, source.addTo, units);
       return;
     }
     this.update(id, { state: "failed", error: units[0]!.error });
@@ -453,6 +592,8 @@ export class Imports {
       const prepared = await this.prepare(job.plan, staging, units, files, signal, (part) =>
         progress(part * 0.8),
       );
+      // The pages that were made here from what a catalog told are not files of anybody.
+      if (row.source?.file === null) prepared.sources = [];
       signal.throwIfAborted();
       saveWork(db, prepared, (tx, work) => {
         saved.push({ ...work, unit: job.unit });
@@ -462,6 +603,8 @@ export class Imports {
     }
     // Also when it stopped right after saving. What is left without it is done when the server starts.
     for (const { id: workId } of saved) await indexWork(db, workId, signal);
+    const { source, userId } = row;
+    if (source) this.options.onBrought?.({ userId, source, workIds: saved.map((work) => work.id) });
     this.update(id, { state: "done", progress: 1, plan: null });
     await staging.remove();
   }
@@ -663,8 +806,8 @@ function summarize(row: Row, all: readonly FileRow[]): ImportSummary {
     .sort(byName);
   return {
     id,
-    name: first,
-    others: others.length,
+    name: row.source?.title ?? first,
+    others: row.source ? 0 : others.length,
     state,
     progress,
     error,

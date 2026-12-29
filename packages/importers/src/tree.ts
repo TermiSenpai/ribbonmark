@@ -172,8 +172,12 @@ async function readPages(files: FileTree, paths: string[], name: string): Promis
     ? [...new Set(listed)].map((path) => pages.find((page) => page.path === path)!)
     : pages.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
 
+  const folder = folderOf(paths[0]!);
+  const known = inFolder(folder, "work.yaml");
+  const data = files.has(known) ? parseWork((await files.read(known)).toString("utf8")) : null;
   const [only] = ordered;
-  const starts = ordered.length === 1 ? findChapters(only!.document.blocks) : [];
+  // With its data next to it, whoever made it already said which are its chapters.
+  const starts = ordered.length === 1 && !data ? findChapters(only!.document.blocks) : [];
   const chapters: ImportedChapter[] =
     starts.length > 0
       ? splitAt(only!.document, starts)
@@ -188,10 +192,15 @@ async function readPages(files: FileTree, paths: string[], name: string): Promis
   const title = (index ?? (ordered.length === 1 ? only : undefined))?.pageTitle ?? titleFromFile(name);
   return {
     format: "html",
-    work: { title, ...(language ? { language } : {}) },
-    cover: files.paths.find((path) => isCover(folderOf(paths[0]!), path)) ?? null,
+    work: data
+      ? { ...data.work, title: data.work.title ?? title }
+      : { title, ...(language ? { language } : {}) },
+    cover: files.paths.find((path) => isCover(folder, path)) ?? null,
     chapters,
-    warnings: ordered.flatMap((page) => page.warnings.filter(({ code }) => !code.startsWith("chapter."))),
+    warnings: [
+      ...(data?.warnings ?? []),
+      ...ordered.flatMap((page) => page.warnings.filter(({ code }) => !code.startsWith("chapter."))),
+    ],
     embedded,
   };
 }

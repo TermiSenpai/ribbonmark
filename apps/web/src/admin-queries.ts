@@ -20,12 +20,17 @@ export const adminQueries = {
   settings: queryOptions({ queryKey: [...all, "settings"], queryFn: api.admin.getSettings }),
   backups: queryOptions({ queryKey: [...all, "backups"], queryFn: api.admin.listBackups }),
   network: queryOptions({ queryKey: [...all, "network"], queryFn: api.admin.getNetwork }),
+  extensions: queryOptions({ queryKey: [...all, "extensions"], queryFn: api.admin.listExtensions }),
+  repositories: queryOptions({ queryKey: [...all, "repositories"], queryFn: api.admin.listRepositories }),
 };
 
 export const refreshAdmin = () => queryClient.invalidateQueries({ queryKey: all });
 /** Also the ones that everybody uses, for choosing where to put a work. */
 export const refreshLibraries = () =>
   Promise.all([refreshAdmin(), queryClient.invalidateQueries({ queryKey: ["libraries"] })]);
+/** Extensions, with what is found in the catalogs that they give. */
+export const refreshExtensions = () =>
+  Promise.all([refreshAdmin(), queryClient.invalidateQueries({ queryKey: ["catalogs"] })]);
 /** Folders, with the works that come from them. */
 export const refreshFolders = () =>
   queryClient.invalidateQueries({
