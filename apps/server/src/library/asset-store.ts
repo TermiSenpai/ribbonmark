@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream } from "node:fs";
 import { copyFile, mkdir, rename, rm, stat, utimes } from "node:fs/promises";
 import { extname, join } from "node:path";
 import type { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { MAX_PICTURE_BYTES, sliceHeight, type UploadedAsset } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
 import sharp, { type Sharp } from "sharp";
@@ -11,6 +10,7 @@ import type { Db, Transaction } from "../db/database.ts";
 import { assets, sourceFiles } from "../db/schema.ts";
 import { createId } from "../ids.ts";
 import { Refusal } from "../refusal.ts";
+import { saveFile } from "../save-file.ts";
 import { HEAD_BYTES, sniff } from "./sniff.ts";
 import type { FileInfo } from "./work-folder.ts";
 
@@ -194,7 +194,7 @@ export class AssetStore {
           yield chunk;
         }
       };
-      await pipeline(file, measured, createWriteStream(temporary));
+      await saveFile(measured(file), temporary);
 
       const type = sniff(head);
       if (!type) throw new Refusal("file.unsupported");

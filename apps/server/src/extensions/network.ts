@@ -1,14 +1,13 @@
 import { lookup as findAddresses } from "node:dns/promises";
-import { createWriteStream } from "node:fs";
 import { rm } from "node:fs/promises";
 import { Agent as HttpAgent, type IncomingMessage, request as openHttp } from "node:http";
 import { Agent as HttpsAgent, request as openHttps } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import type { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { ExtensionFailure } from "@app/extension-sdk";
 import type { HostRequest, HostResponse } from "@app/extension-sdk/sandbox";
+import { saveFile } from "../save-file.ts";
 
 /** Where an extension can go: what it declared, and the addresses that whoever administers wrote for it. */
 export type Allowed = { hosts: readonly string[]; addresses: readonly string[] };
@@ -146,7 +145,7 @@ export class ExtensionNetwork {
       }
     };
     try {
-      await pipeline(count(this.read(response, maxBytes)), createWriteStream(path));
+      await saveFile(count(this.read(response, maxBytes)), path);
     } catch (error) {
       await rm(path, { force: true });
       throw error instanceof ExtensionFailure ? error : unreachable(messageOf(error));

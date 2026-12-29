@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream } from "node:fs";
 import { mkdir, open, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { buffer } from "node:stream/consumers";
-import { pipeline } from "node:stream/promises";
 import {
   type ErrorCode,
   type ImportDetail,
@@ -32,6 +31,7 @@ import type { AssetStore, StoredFile } from "../library/asset-store.ts";
 import { indexWork } from "../library/chapter-index.ts";
 import { HEAD_BYTES, sniff } from "../library/sniff.ts";
 import { Refusal } from "../refusal.ts";
+import { saveFile } from "../save-file.ts";
 import { describeText } from "./describe.ts";
 import { duplicateFinder } from "./duplicates.ts";
 import { ImportReader, type ReaderLimits } from "./reader.ts";
@@ -221,18 +221,15 @@ export class Imports {
       const hash = createHash("sha256");
       const limit = isCover ? Math.min(MAX_PICTURE_BYTES, maxUpload) : maxUpload;
       let size = 0;
-      await pipeline(
-        file,
-        async function* (source: AsyncIterable<Buffer>) {
-          for await (const chunk of source) {
-            size += chunk.length;
-            if (size > limit) throw new Refusal("file.tooLarge");
-            hash.update(chunk);
-            yield chunk;
-          }
-        },
-        createWriteStream(temporary),
-      );
+      const measured = async function* (source: AsyncIterable<Buffer>) {
+        for await (const chunk of source) {
+          size += chunk.length;
+          if (size > limit) throw new Refusal("file.tooLarge");
+          hash.update(chunk);
+          yield chunk;
+        }
+      };
+      await saveFile(measured(file), temporary);
       if (isCover && (await typeOf(temporary))?.kind !== "image") throw new Refusal("file.unsupported");
       const files = this.filesOf(id);
       if (files.length >= MAX_IMPORT_FILES) throw new Refusal("import.tooLarge");
