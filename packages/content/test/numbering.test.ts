@@ -23,6 +23,16 @@ test("when the numbers do not follow the order, the titles stay as they are", ()
   expect(numberChapters(front)).toEqual({ first: 1, titles: front });
 });
 
+test("most of the numbers are enough to know that what goes before is the 0, and no title is lost", () => {
+  const broken = ["Portada", "Capítulo 1", "Capítulo 2: La sal", "Capítulo 3", "Capítulo 2: Otra vez"];
+  expect(numberChapters(broken)).toEqual({ first: 0, titles: broken });
+  // Half of them is not most of them.
+  const half = ["Portada", "Capítulo 1", "Capítulo 7"];
+  expect(numberChapters(half)).toEqual({ first: 1, titles: half });
+  // In a work that already has chapters the place is the one that follows.
+  expect(numberChapters(broken, 13)).toEqual({ first: 13, titles: broken });
+});
+
 test("numbers that are part of a title are not touched", () => {
   for (const titles of [
     ["1984"],

@@ -25,7 +25,8 @@ export const saysItsNumber = (title: string) => NAMED.test(title.trim());
 
 /**
  * The number goes apart from the title. When the titles bring theirs, and all of them are the ones that the
- * chapters get by their place, they are taken out; otherwise they say something that would be lost.
+ * chapters get by their place, they are taken out; otherwise they say something that would be lost, and only
+ * tell whether there is something before the chapter 1.
  * `next` is the number that follows, in a work that already has chapters.
  */
 export function numberChapters(
@@ -45,7 +46,11 @@ export function numberChapters(
 
   const first = reference.value - reference.index;
   const isAllowed = next === undefined ? first === 1 || (first === 0 && reference.index > 0) : first === next;
-  if (!isAllowed || numbered.some(({ index, value }) => value !== index + first)) return unchanged;
+  if (!isAllowed || numbered.some(({ index, value }) => value !== index + first)) {
+    const agree = numbered.filter(({ index, value }) => value === index).length;
+    const hasFront = next === undefined && reference.index > 0 && agree * 2 > numbered.length;
+    return hasFront ? { ...unchanged, first: 0 } : unchanged;
+  }
   const own = new Map(numbered.map(({ index, rest }) => [index, rest.trim() || null]));
   return { first, titles: titles.map((title, index) => (own.has(index) ? own.get(index)! : title)) };
 }
