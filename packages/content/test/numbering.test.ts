@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { numberChapters } from "../src/index.ts";
+import { numberChapters, saysItsNumber } from "../src/index.ts";
 
 test("a title that repeats the number of its chapter loses it", () => {
   expect(numberChapters(["Capítulo 1: La sal", "Capítulo 2. El faro", "CAPÍTULO III", "4 - Fin"])).toEqual({
@@ -43,4 +43,33 @@ test("in a work that already has chapters, the numbers go on from the last one",
     titles: ["La sal", null],
   });
   expect(numberChapters(["Capítulo 1: La sal"], 13)).toEqual({ first: 13, titles: ["Capítulo 1: La sal"] });
+});
+
+test("a title can say its number by itself", () => {
+  for (const title of [
+    "Capítulo 1",
+    "Capítulo 3: La sal",
+    " CAPÍTULO III ",
+    "Cap. 4 - Fin",
+    "Chapter 12 The salt",
+  ]) {
+    expect(saysItsNumber(title), title).toBe(true);
+  }
+  for (const title of [
+    "La sal",
+    "1984",
+    "3 amigos",
+    "Capítulo final",
+    "Capítulo 1, segunda parte",
+    "Chi",
+    "Capi",
+  ]) {
+    expect(saysItsNumber(title), title).toBe(false);
+  }
+});
+
+test("a word that starts like «chapter» and ends in Roman numerals is a title", () => {
+  expect(numberChapters(["Chi"])).toEqual({ first: 1, titles: ["Chi"] });
+  expect(numberChapters(["Cap.III"])).toEqual({ first: 1, titles: ["Cap.III"] });
+  expect(numberChapters(["Cap.I", "Cap.II"])).toEqual({ first: 1, titles: [null, null] });
 });

@@ -44,7 +44,6 @@ export type Typography = {
 export type ChapterViewProps = {
   document: ContentDocument;
   title: string;
-  eyebrow?: string | undefined;
   language: string;
   labels: ReaderLabels;
   /** Address of a media source. The reader itself knows nothing about the server. */
@@ -86,7 +85,7 @@ export function typographyStyle({ size, measure, lineHeight, font }: Typography)
 }
 
 export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
-  const { document, title, eyebrow, language, labels, assetUrl, stillUrl, onSound, ref } = props;
+  const { document, title, language, labels, assetUrl, stillUrl, onSound, ref } = props;
   const { viewerTitle, finished = false, animationsPaused = false } = props;
   const { marks = NO_MARKS, onMark, comic, slices, choices, pictureUrl } = props;
   const marksByBlock = useMarksByBlock(document, marks);
@@ -154,7 +153,6 @@ export const ChapterView = memo(function ChapterView(props: ChapterViewProps) {
           onClick={handleClick}
         >
           <header className={outside}>
-            {eyebrow && <p>{eyebrow}</p>}
             <h1>{title}</h1>
           </header>
           {body}

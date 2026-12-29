@@ -1077,7 +1077,6 @@ function Preview({
         <ChapterView
           document={written.document}
           title={written.title ?? t("work.chapter", { number })}
-          eyebrow={written.title ? t("work.chapter", { number }) : undefined}
           language={work.language}
           labels={labels}
           assetUrl={assetUrl}

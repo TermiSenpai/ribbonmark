@@ -489,7 +489,6 @@ function OpenChapter({ chapter, work, target }: { chapter: Chapter; work: WorkDe
             ref={article}
             document={chapter.document}
             title={title}
-            eyebrow={chapter.title ? t("work.chapter", { number: chapter.number }) : undefined}
             language={work.language}
             labels={labels}
             assetUrl={assetUrl}

@@ -6,7 +6,7 @@ import {
   type WorkState,
   type WorkSummary,
 } from "@app/api-contract";
-import { allBlocks, blockText, type ContentDocument } from "@app/content";
+import { allBlocks, blockText, type ContentDocument, saysItsNumber } from "@app/content";
 import { formatReadingTime, formatTimeAgo } from "@app/i18n";
 import type { BadgeTone, CountItem, CoverProps } from "@app/ui";
 import type { TFunction } from "i18next";
@@ -57,10 +57,11 @@ export function sectionsOf(
   return sections.map((section) => ({ ...section, current: section === current }));
 }
 
-export const chapterName = (chapter: Pick<ChapterSummary, "number" | "title">, t: TFunction) =>
-  chapter.title
-    ? t("work.chapterTitle", { number: chapter.number, title: chapter.title })
-    : t("work.chapter", { number: chapter.number });
+/** The place of a chapter and its title. A title that brings its own number is enough: «2. Capítulo 1» says two. */
+export function chapterName({ number, title }: Pick<ChapterSummary, "number" | "title">, t: TFunction) {
+  if (!title) return t("work.chapter", { number });
+  return saysItsNumber(title) ? title : t("work.chapterTitle", { number, title });
+}
 
 export const workMeta = (work: WorkSummary, t: TFunction) =>
   [

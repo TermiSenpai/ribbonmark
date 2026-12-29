@@ -1,6 +1,6 @@
 import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
-import { bylineOf, coverOf, readAction, workLine } from "../src/connectors/library.ts";
+import { bylineOf, chapterName, coverOf, readAction, workLine } from "../src/connectors/library.ts";
 import { aReading, aWork } from "./helpers.ts";
 
 const { t } = spanish();
@@ -25,6 +25,14 @@ test("the main button says where it leads", () => {
     label: "Volver al capítulo 1",
   });
   expect(readAction(aWork("a", { next: null, chapterCount: 0 }), t)).toBeNull();
+});
+
+test("a chapter is called by its place and its title, but never with two numbers", () => {
+  const name = (number: string, title: string | null) => chapterName({ number, title }, t);
+  expect(name("2", null)).toBe("Capítulo 2");
+  expect(name("2", "La sal")).toBe("2. La sal");
+  expect(name("2", "Capítulo 1")).toBe("Capítulo 1");
+  expect(name("2", "Capítulo 1: La sal")).toBe("Capítulo 1: La sal");
 });
 
 test("a work says in a line how it stands", () => {

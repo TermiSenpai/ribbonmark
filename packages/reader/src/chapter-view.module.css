@@ -56,13 +56,6 @@
 .header {
   margin-block-end: 2.25rem;
 
-  & p {
-    margin-block-end: var(--space-2);
-    color: var(--reader-muted);
-    font-family: var(--font-ui);
-    font-size: var(--type-body);
-  }
-
   & h1 {
     font-family: var(--font-read);
     font-size: 2.1em;

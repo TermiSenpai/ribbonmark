@@ -1,7 +1,11 @@
 const WORD = "(?:cap[íi]tulo|cap[íi]tol|cap\\.?|chapter|ch\\.?|chapitre|capitolo|kapitel|episodio|episode)";
 const SIGN = "[.:)\\-–—]";
 /** "Capítulo 3", "Capítulo 3: La sal", "Capítulo III La sal". */
-const NAMED = new RegExp(`^${WORD}\\s*(\\d{1,5}|[ivxlcdm]{1,9})(?:\\s*${SIGN}+\\s*(.*)|\\s+(.*))?$`, "iu");
+// Roman numerals need something before them: "Chi" is a word.
+const NAMED = new RegExp(
+  `^${WORD}(?:\\s*(?=\\d)|\\s+|(?<=\\.))(\\d{1,5}|[ivxlcdm]{1,9})(?:\\s*${SIGN}+\\s*(.*)|\\s+(.*))?$`,
+  "iu",
+);
 /** "3", "3. La sal", "3 - La sal". Without a sign, the number belongs to the title. */
 const BARE = new RegExp(`^(\\d{1,5})(?:\\s*${SIGN}+\\s*(.*))?$`, "u");
 
@@ -15,6 +19,9 @@ function numberOf(digits: string): number {
     0,
   );
 }
+
+/** "Capítulo 3: La sal" needs no other number in front. */
+export const saysItsNumber = (title: string) => NAMED.test(title.trim());
 
 /**
  * The number goes apart from the title. When the titles bring theirs, and all of them are the ones that the
