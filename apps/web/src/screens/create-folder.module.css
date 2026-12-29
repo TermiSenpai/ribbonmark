@@ -30,18 +30,6 @@
   }
 }
 
-.path {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.625rem;
-
-  /* Beside the field, whatever is written under it. */
-  & > button {
-    align-self: start;
-    margin-block-start: calc(var(--type-label) * 1.5 + var(--space-2));
-  }
-}
-
 .muted {
   color: var(--color-text-muted);
   font-size: var(--type-body);

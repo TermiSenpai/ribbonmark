@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import styles from "./entry-page.module.css";
 
 /** The door of the app: a picture beside what is asked for. On phones the picture goes above. */
@@ -47,29 +47,46 @@ export function EntryPage({
 
 /** One thing to do at a time, in the middle of an empty page. */
 export function SetupPage({
+  logo,
   steps,
   title,
   text,
-  choice,
   children,
 }: {
+  logo?: ReactNode;
   steps?: ReactNode;
   title: string;
   text?: ReactNode;
-  /** The last thing of all, like the language. */
-  choice?: ReactNode;
   children: ReactNode;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Each step takes the place of another. Whoever does not see it has to know that it changed.
+  useEffect(() => {
+    if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <main className={styles.setup}>
+      {logo && <span className={styles.logo}>{logo}</span>}
       {steps}
       <div className={styles.heading}>
-        <h1>{title}</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          {title}
+        </h1>
         {text && <p>{text}</p>}
       </div>
       {children}
-      {choice && <div className={styles.choice}>{choice}</div>}
     </main>
+  );
+}
+
+/** At the foot of a step: back on one side and forward on the other. */
+export function SetupActions({ back, children }: { back?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.actions}>
+      {back}
+      {children}
+    </div>
   );
 }
 

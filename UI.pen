@@ -23553,9 +23553,9 @@
         {
           "type": "frame",
           "id": "hKZfd",
-          "x": 4560,
-          "y": 9200,
-          "name": "First Run",
+          "x": 3040,
+          "y": 24300,
+          "name": "First Run Works",
           "theme": {
             "mode": "dark",
             "reader": "night"
@@ -23585,7 +23585,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "Y8rWQg",
+                      "id": "YmqCA",
                       "name": "Step Tu cuenta",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -23593,7 +23593,7 @@
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "ZL7lo",
+                          "id": "ccpFy",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
@@ -23602,7 +23602,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "h07ki6",
+                          "id": "Y62xe",
                           "name": "Step Label",
                           "fill": "$text",
                           "fontFamily": "$font-ui",
@@ -23614,15 +23614,15 @@
                     },
                     {
                       "type": "frame",
-                      "id": "OVkQD",
-                      "name": "Step Biblioteca",
+                      "id": "BxLot",
+                      "name": "Step Obras",
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 9,
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "M2Ao9P",
+                          "id": "bWEDa",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
@@ -23631,27 +23631,27 @@
                         },
                         {
                           "type": "text",
-                          "id": "j4bO7d",
+                          "id": "f6iipQ",
                           "name": "Step Label",
                           "fill": "$text",
                           "fontFamily": "$font-ui",
                           "fontSize": "$type-body",
                           "fontWeight": "600",
-                          "content": "Biblioteca"
+                          "content": "Obras"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "TSV2B",
-                      "name": "Step Copias",
+                      "id": "VbC1O",
+                      "name": "Step Dispositivos",
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 9,
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "vPCKI",
+                          "id": "w71H9",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
@@ -23660,7 +23660,36 @@
                         },
                         {
                           "type": "text",
-                          "id": "POYoo",
+                          "id": "aorjz",
+                          "name": "Step Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Dispositivos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Il8zh",
+                      "name": "Step Copias",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Oq3qc",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "p4IZB6",
                           "name": "Step Label",
                           "fill": "$text-muted",
                           "fontFamily": "$font-ui",
@@ -23688,7 +23717,7 @@
                       "fontFamily": "$font-ui",
                       "fontSize": "$type-page",
                       "fontWeight": "700",
-                      "content": "Crea tu primera biblioteca"
+                      "content": "¿Dónde tienes tus obras?"
                     },
                     {
                       "type": "text",
@@ -23700,28 +23729,10 @@
                       "fontSize": "$type-lead",
                       "fontWeight": "normal",
                       "lineHeight": 1.45,
-                      "content": "Una biblioteca agrupa obras y decide quién puede verlas. Podrás crear más.",
+                      "content": "Si ya tienes alguna en una carpeta, elígela. Si no, empieza sin ninguna.",
                       "textGrowth": "fixed-width"
                     }
                   ]
-                },
-                {
-                  "id": "E2T8nL",
-                  "type": "ref",
-                  "ref": "o0Ks5d",
-                  "name": "Library Name",
-                  "width": "fill_container",
-                  "descendants": {
-                    "J9K7l": {
-                      "content": "Nombre"
-                    },
-                    "lI7Gp": {
-                      "content": "Novelas"
-                    },
-                    "hfJBf": {
-                      "enabled": false
-                    }
-                  }
                 },
                 {
                   "type": "frame",
@@ -23771,56 +23782,79 @@
                   ]
                 },
                 {
-                  "id": "XvlKz",
-                  "type": "ref",
-                  "ref": "o0Ks5d",
-                  "name": "Folder Path",
+                  "type": "frame",
+                  "id": "o0k53J",
+                  "name": "Folder Row",
                   "width": "fill_container",
-                  "descendants": {
-                    "J9K7l": {
-                      "content": "Carpeta en el servidor"
+                  "gap": 12,
+                  "children": [
+                    {
+                      "id": "XvlKz",
+                      "type": "ref",
+                      "ref": "o0Ks5d",
+                      "name": "Folder Path",
+                      "width": "fill_container",
+                      "descendants": {
+                        "J9K7l": {
+                          "content": "Carpeta de tus obras"
+                        },
+                        "lI7Gp": {
+                          "content": "/libros/novelas"
+                        },
+                        "hfJBf": {
+                          "content": "3 obras en esta carpeta"
+                        }
+                      }
                     },
-                    "lI7Gp": {
-                      "content": "/libros/novelas"
-                    },
-                    "hfJBf": {
-                      "content": "Se han encontrado 142 archivos compatibles."
+                    {
+                      "type": "frame",
+                      "id": "cXAaD",
+                      "name": "Folder Button",
+                      "layout": "vertical",
+                      "padding": [
+                        23,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "id": "KEShk",
+                          "type": "ref",
+                          "ref": "Cqf60",
+                          "name": "Button Elegir",
+                          "variant": {
+                            "kind": "secondary"
+                          },
+                          "descendants": {
+                            "OQcHB": {
+                              "content": "Elegir"
+                            }
+                          }
+                        }
+                      ]
                     }
-                  }
+                  ]
                 },
                 {
                   "type": "frame",
                   "id": "eNjor",
                   "name": "Setup Footer",
                   "width": "fill_container",
-                  "justifyContent": "space_between",
+                  "justifyContent": "end",
                   "alignItems": "center",
                   "children": [
-                    {
-                      "id": "NDpyb",
-                      "type": "ref",
-                      "ref": "Cqf60",
-                      "name": "Button Atrás",
-                      "variant": {
-                        "kind": "ghost"
-                      },
-                      "descendants": {
-                        "T2ZZuA": {
-                          "content": "Atrás"
-                        }
-                      }
-                    },
                     {
                       "id": "xGut4",
                       "type": "ref",
                       "ref": "Cqf60",
-                      "name": "Button Crear biblioteca",
+                      "name": "Button Continuar",
                       "variant": {
                         "kind": "primary"
                       },
                       "descendants": {
                         "RA7LK": {
-                          "content": "Crear biblioteca"
+                          "content": "Continuar"
                         }
                       }
                     }
@@ -54657,9 +54691,9 @@
         {
           "type": "frame",
           "id": "yTMSu",
-          "x": 4230,
-          "y": 14200,
-          "name": "Mobile First Run",
+          "x": 9900,
+          "y": 24300,
+          "name": "Mobile First Run Works",
           "theme": {
             "mode": "dark",
             "reader": "night"
@@ -54695,88 +54729,77 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "v7VQ25",
+                      "id": "G7PNU",
                       "name": "Step Tu cuenta",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": 8,
+                      "gap": 9,
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "bVqY9",
+                          "id": "i8a1Zh",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
                           "fill": "$accent",
                           "cornerRadius": 2
-                        },
-                        {
-                          "type": "text",
-                          "id": "UR9rw",
-                          "name": "Step Label",
-                          "fill": "$text",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$type-label",
-                          "fontWeight": "600",
-                          "content": "Tu cuenta"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "evUZa",
-                      "name": "Step Biblioteca",
+                      "id": "XcrnO",
+                      "name": "Step Obras",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": 8,
+                      "gap": 9,
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "M2UOnE",
+                          "id": "j7Mj6",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
                           "fill": "$accent",
                           "cornerRadius": 2
-                        },
-                        {
-                          "type": "text",
-                          "id": "cHdjG",
-                          "name": "Step Label",
-                          "fill": "$text",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$type-label",
-                          "fontWeight": "600",
-                          "content": "Biblioteca"
                         }
                       ]
                     },
                     {
                       "type": "frame",
-                      "id": "VTEkL",
-                      "name": "Step Copias",
+                      "id": "jo7W2",
+                      "name": "Step Dispositivos",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": 8,
+                      "gap": 9,
                       "children": [
                         {
                           "type": "rectangle",
-                          "id": "pvRI0",
+                          "id": "sq5uH",
                           "name": "Step Line",
                           "width": "fill_container",
                           "height": 4,
                           "fill": "$track",
                           "cornerRadius": 2
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SsvPR",
+                      "name": "Step Copias",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
                         {
-                          "type": "text",
-                          "id": "fqIAF",
-                          "name": "Step Label",
-                          "fill": "$text-muted",
-                          "fontFamily": "$font-ui",
-                          "fontSize": "$type-label",
-                          "fontWeight": "600",
-                          "content": "Copias"
+                          "type": "rectangle",
+                          "id": "bd3sy",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
                         }
                       ]
                     }
@@ -54792,26 +54815,8 @@
                   "fontSize": 28,
                   "fontWeight": "700",
                   "lineHeight": 1.15,
-                  "content": "Crea tu primera biblioteca",
+                  "content": "¿Dónde tienes tus obras?",
                   "textGrowth": "fixed-width"
-                },
-                {
-                  "id": "wIzSS",
-                  "type": "ref",
-                  "ref": "o0Ks5d",
-                  "name": "Library Name",
-                  "width": "fill_container",
-                  "descendants": {
-                    "J9K7l": {
-                      "content": "Nombre"
-                    },
-                    "lI7Gp": {
-                      "content": "Novelas"
-                    },
-                    "hfJBf": {
-                      "enabled": false
-                    }
-                  }
                 },
                 {
                   "id": "kVfwc",
@@ -54852,35 +54857,73 @@
                   }
                 },
                 {
-                  "id": "Xrj7g",
-                  "type": "ref",
-                  "ref": "o0Ks5d",
-                  "name": "Folder Path",
+                  "type": "frame",
+                  "id": "hzZhI",
+                  "name": "Folder Row",
                   "width": "fill_container",
-                  "descendants": {
-                    "J9K7l": {
-                      "content": "Carpeta en el servidor"
+                  "gap": 10,
+                  "children": [
+                    {
+                      "id": "Xrj7g",
+                      "type": "ref",
+                      "ref": "o0Ks5d",
+                      "name": "Folder Path",
+                      "width": "fill_container",
+                      "descendants": {
+                        "J9K7l": {
+                          "content": "Carpeta de tus obras"
+                        },
+                        "lI7Gp": {
+                          "content": "/libros/novelas"
+                        },
+                        "hfJBf": {
+                          "content": "3 obras en esta carpeta"
+                        }
+                      }
                     },
-                    "lI7Gp": {
-                      "content": "/libros/novelas"
-                    },
-                    "hfJBf": {
-                      "content": "142 archivos compatibles."
+                    {
+                      "type": "frame",
+                      "id": "L0Famu",
+                      "name": "Folder Button",
+                      "layout": "vertical",
+                      "padding": [
+                        23,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "id": "NRgZD",
+                          "type": "ref",
+                          "ref": "Cqf60",
+                          "name": "Button Elegir",
+                          "variant": {
+                            "kind": "secondary"
+                          },
+                          "width": "fit_content",
+                          "descendants": {
+                            "OQcHB": {
+                              "content": "Elegir"
+                            }
+                          }
+                        }
+                      ]
                     }
-                  }
+                  ]
                 },
                 {
                   "id": "ZeY7M",
                   "type": "ref",
                   "ref": "Cqf60",
-                  "name": "Button Crear biblioteca",
+                  "name": "Button Continuar",
                   "variant": {
                     "kind": "primary"
                   },
                   "width": "fill_container",
                   "descendants": {
                     "RA7LK": {
-                      "content": "Crear biblioteca"
+                      "content": "Continuar"
                     }
                   }
                 }
@@ -73431,6 +73474,1349 @@
               "ref": "Jmdpy",
               "name": "Bottom Bar",
               "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ZsOur",
+          "x": 0,
+          "y": 24300,
+          "name": "First Run Welcome",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "B3jek",
+              "name": "Setup Body",
+              "width": 640,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XfoWb",
+                  "name": "Logo",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$accent",
+                  "cornerRadius": "$radius-md",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "pFdDs",
+                      "type": "ref",
+                      "ref": "NT9TK",
+                      "name": "Logo Glyph",
+                      "width": 21,
+                      "height": 27.7,
+                      "fill": "$on-accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UozbV",
+                  "name": "Setup Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NktoF",
+                      "name": "Setup Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-page",
+                      "fontWeight": "700",
+                      "content": "Te damos la bienvenida a Ribbonmark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "D4PlB9",
+                      "name": "Setup Detail",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-lead",
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Vamos a dejarla lista en cuatro pasos. Casi todo se puede cambiar después en la app.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V1vQV",
+                  "name": "Setup List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "SDo5i",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row Tu cuenta",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "user-round"
+                        },
+                        "TvGHB": {
+                          "content": "Tu cuenta"
+                        },
+                        "EUIfy": {
+                          "content": "Un usuario y una contraseña para entrar"
+                        }
+                      }
+                    },
+                    {
+                      "id": "OYLq8",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row Obras",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "library"
+                        },
+                        "TvGHB": {
+                          "content": "Obras"
+                        },
+                        "EUIfy": {
+                          "content": "La carpeta donde las tienes, si ya hay alguna"
+                        }
+                      }
+                    },
+                    {
+                      "id": "F6t1KT",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row Dispositivos",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "monitor-smartphone"
+                        },
+                        "TvGHB": {
+                          "content": "Dispositivos"
+                        },
+                        "EUIfy": {
+                          "content": "Leer también desde el móvil o la tableta"
+                        }
+                      }
+                    },
+                    {
+                      "id": "yINAG",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row Copias",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "archive"
+                        },
+                        "TvGHB": {
+                          "content": "Copias"
+                        },
+                        "EUIfy": {
+                          "content": "A qué hora se guarda la de cada día"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "BRxVR",
+                  "type": "ref",
+                  "ref": "AdfEq",
+                  "name": "Language",
+                  "width": "fill_container",
+                  "descendants": {
+                    "GV6D4": {
+                      "content": "Idioma"
+                    },
+                    "yAz5n": {
+                      "content": "Español"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "kyOBz",
+                  "name": "Setup Footer",
+                  "width": "fill_container",
+                  "justifyContent": "end",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "nHGxA",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Empezar",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Empezar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "K0v98I",
+          "x": 1520,
+          "y": 24300,
+          "name": "First Run Account",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "T2nptG",
+              "name": "Setup Body",
+              "width": 640,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KFHaM",
+                  "name": "Setup Steps",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kCC11",
+                      "name": "Step Tu cuenta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "q1aH1",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "Gn4oZ",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Tu cuenta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sj2zq",
+                      "name": "Step Obras",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "lsw18",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "PXYU4",
+                          "name": "Step Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Obras"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fzi6A",
+                      "name": "Step Dispositivos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "VC0HR",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "xYmOb",
+                          "name": "Step Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Dispositivos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MGROm",
+                      "name": "Step Copias",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "m6zmSf",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "Mg2VA",
+                          "name": "Step Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Copias"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o0s95",
+                  "name": "Setup Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yu0dg",
+                      "name": "Setup Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-page",
+                      "fontWeight": "700",
+                      "content": "Crea tu usuario y tu contraseña",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "n4XbS",
+                      "name": "Setup Detail",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-lead",
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Con ellos entras desde cualquier dispositivo y administras la app. Lo que ya hayas leído aquí pasa a ser tuyo.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "id": "z43dsL",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "Field Usuario",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Usuario"
+                    },
+                    "lI7Gp": {
+                      "content": "marina"
+                    },
+                    "hfJBf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "FkZnL",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "Field Contraseña",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Contraseña"
+                    },
+                    "lI7Gp": {
+                      "content": "••••••••••••"
+                    },
+                    "hfJBf": {
+                      "content": "Al menos 8 caracteres."
+                    }
+                  }
+                },
+                {
+                  "id": "kf0dq",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "Field Repite la contraseña",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Repite la contraseña"
+                    },
+                    "lI7Gp": {
+                      "content": "••••••••••••"
+                    },
+                    "hfJBf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "xtzVW",
+                  "name": "Setup Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "E3OTD",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Atrás",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Atrás"
+                        }
+                      }
+                    },
+                    {
+                      "id": "R7G7QV",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Crear cuenta",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Crear cuenta"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "UYPyh",
+          "x": 4560,
+          "y": 24300,
+          "name": "First Run Devices",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "p88Dk",
+              "name": "Setup Body",
+              "width": 640,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "f3Ao9V",
+                  "name": "Setup Steps",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "CvxmA",
+                      "name": "Step Tu cuenta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "SGkol",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "k5PU4d",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Tu cuenta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rMYe6",
+                      "name": "Step Obras",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "y2dLqX",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "M7TDV",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Obras"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nn6i4",
+                      "name": "Step Dispositivos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "QBgHB",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "Wd84z",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Dispositivos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KVWEi",
+                      "name": "Step Copias",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "n7lyD",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "xzbKV",
+                          "name": "Step Label",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Copias"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vpy9d",
+                  "name": "Setup Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CC9b7",
+                      "name": "Setup Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-page",
+                      "fontWeight": "700",
+                      "content": "¿Leerás desde otros dispositivos?",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NP4qF",
+                      "name": "Setup Detail",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-lead",
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Lee desde el móvil o la tableta con la misma cuenta. Se puede cambiar en Administración.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "id": "bw4zo",
+                  "type": "ref",
+                  "ref": "gWV6e",
+                  "name": "Setting Abrir en casa",
+                  "width": "fill_container",
+                  "descendants": {
+                    "QlD0Q": {
+                      "content": "Permitir otros dispositivos de casa"
+                    },
+                    "cXurN": {
+                      "content": "Los que estén en la misma wifi podrán abrir la app y entrar con su cuenta. Windows puede pedirte permiso para redes privadas."
+                    },
+                    "u7LTM": {
+                      "children": [
+                        {
+                          "id": "hmrcv",
+                          "type": "ref",
+                          "ref": "M9R6yQ",
+                          "name": "Switch",
+                          "variant": {
+                            "state": "on"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "O0OmGd",
+                  "type": "ref",
+                  "ref": "s0qB4",
+                  "name": "Row http://192.168.1.20:4300",
+                  "width": "fill_container",
+                  "descendants": {
+                    "AUfOY": {
+                      "icon": "wifi"
+                    },
+                    "TvGHB": {
+                      "content": "http://192.168.1.20:4300"
+                    },
+                    "EUIfy": {
+                      "content": "Los dos tienen que estar en la misma red"
+                    }
+                  }
+                },
+                {
+                  "id": "j5Y5tZ",
+                  "type": "ref",
+                  "ref": "a4UB1a",
+                  "name": "Notice",
+                  "width": "fill_container",
+                  "descendants": {
+                    "ee5bf": {
+                      "icon": "shield-alert"
+                    },
+                    "A77vu": {
+                      "content": "Lo que se envía por la red de casa no va cifrado. Úsalo solo en una red de confianza, nunca en una wifi pública."
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "PV2KX",
+                  "name": "Setup Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "fkP06",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Atrás",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Atrás"
+                        }
+                      }
+                    },
+                    {
+                      "id": "TONqq",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Continuar",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Continuar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "WXlx3",
+          "x": 6080,
+          "y": 24300,
+          "name": "First Run Backups",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Z96vy",
+              "name": "Setup Body",
+              "width": 640,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XxpkX",
+                  "name": "Setup Steps",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EOwYr",
+                      "name": "Step Tu cuenta",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "X13EHR",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "CA0nS",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Tu cuenta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nLOLw",
+                      "name": "Step Obras",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Pp2Jd",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "gB4Uz",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Obras"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N7QTh",
+                      "name": "Step Dispositivos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "n5AWp",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "o1luxA",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Dispositivos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vqwht",
+                      "name": "Step Copias",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 9,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "CnPMF",
+                          "name": "Step Line",
+                          "width": "fill_container",
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "text",
+                          "id": "dbUSx",
+                          "name": "Step Label",
+                          "fill": "$text",
+                          "fontFamily": "$font-ui",
+                          "fontSize": "$type-body",
+                          "fontWeight": "600",
+                          "content": "Copias"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EOuZs",
+                  "name": "Setup Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ObJ4X",
+                      "name": "Setup Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-page",
+                      "fontWeight": "700",
+                      "content": "Tus copias de seguridad",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oX7aA",
+                      "name": "Setup Detail",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-lead",
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Cada día se guarda una copia de todo lo que hay en la app. Las carpetas vigiladas no se copian.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "id": "C5iqK",
+                  "type": "ref",
+                  "ref": "AdfEq",
+                  "name": "Hour",
+                  "width": "fill_container",
+                  "descendants": {
+                    "GV6D4": {
+                      "content": "Hora de la copia"
+                    },
+                    "yAz5n": {
+                      "content": "4:00"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "s9z3pN",
+                  "name": "Setup Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "pjCsr",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Atrás",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Atrás"
+                        }
+                      }
+                    },
+                    {
+                      "id": "MPacG",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Continuar",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Continuar"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mkWMC",
+          "x": 7600,
+          "y": 24300,
+          "name": "First Run Ready",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "I4gyah",
+              "name": "Setup Body",
+              "width": 640,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "fTlan",
+                  "name": "Setup Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YzPPo",
+                      "name": "Setup Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-page",
+                      "fontWeight": "700",
+                      "content": "Todo listo, marina",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tkDUD",
+                      "name": "Setup Detail",
+                      "width": "fill_container",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-lead",
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Así ha quedado. Lo puedes cambiar en Ajustes y en Administración.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N9xmW",
+                  "name": "Setup List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "AFVuS",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row marina",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "user-round"
+                        },
+                        "TvGHB": {
+                          "content": "marina"
+                        },
+                        "EUIfy": {
+                          "content": "Tu usuario para entrar en cualquier dispositivo"
+                        }
+                      }
+                    },
+                    {
+                      "id": "hhhl2",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row 3 obras",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "library"
+                        },
+                        "TvGHB": {
+                          "content": "3 obras"
+                        },
+                        "EUIfy": {
+                          "content": "En tu biblioteca"
+                        }
+                      }
+                    },
+                    {
+                      "id": "A5Asc5",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row http://192.168.1.20:4300",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "monitor-smartphone"
+                        },
+                        "TvGHB": {
+                          "content": "http://192.168.1.20:4300"
+                        },
+                        "EUIfy": {
+                          "content": "La dirección para tus otros dispositivos"
+                        }
+                      }
+                    },
+                    {
+                      "id": "XoVpF",
+                      "type": "ref",
+                      "ref": "s0qB4",
+                      "name": "Row Copia diaria a las 4:00",
+                      "width": "fill_container",
+                      "descendants": {
+                        "AUfOY": {
+                          "icon": "archive"
+                        },
+                        "TvGHB": {
+                          "content": "Copia diaria a las 4:00"
+                        },
+                        "EUIfy": {
+                          "content": "Se guardan las de los últimos siete días"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dIr8m",
+                  "name": "Setup Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "CBCkG",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Atrás",
+                      "variant": {
+                        "kind": "ghost"
+                      },
+                      "descendants": {
+                        "T2ZZuA": {
+                          "content": "Atrás"
+                        }
+                      }
+                    },
+                    {
+                      "id": "LLzGp",
+                      "type": "ref",
+                      "ref": "Cqf60",
+                      "name": "Button Empezar a leer",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "descendants": {
+                        "RA7LK": {
+                          "content": "Empezar a leer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ykzAD",
+          "x": 9120,
+          "y": 24300,
+          "name": "Dialog Choose Folder",
+          "width": 560,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "fill": "$surface",
+          "cornerRadius": 20,
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 28,
+          "children": [
+            {
+              "type": "text",
+              "id": "lvV10",
+              "name": "Dialog Title",
+              "fill": "$text",
+              "fontFamily": "$font-ui",
+              "fontSize": 20,
+              "fontWeight": "700",
+              "content": "Elige la carpeta"
+            },
+            {
+              "type": "text",
+              "id": "nbvgp",
+              "name": "Dialog Path",
+              "fill": "$text-muted",
+              "fontFamily": "$font-ui",
+              "fontSize": "$type-body",
+              "fontWeight": "normal",
+              "content": "/libros"
+            },
+            {
+              "type": "frame",
+              "id": "CxKgV",
+              "name": "Folder List",
+              "width": "fill_container",
+              "layout": "vertical",
+              "children": [
+                {
+                  "id": "CsfVu",
+                  "type": "ref",
+                  "ref": "s0qB4",
+                  "name": "Folder Discos y carpeta personal",
+                  "width": "fill_container",
+                  "descendants": {
+                    "AUfOY": {
+                      "icon": "folder-up"
+                    },
+                    "TvGHB": {
+                      "content": "Discos y carpeta personal"
+                    },
+                    "EUIfy": {
+                      "content": "Carpeta anterior"
+                    }
+                  }
+                },
+                {
+                  "id": "y8U2uE",
+                  "type": "ref",
+                  "ref": "s0qB4",
+                  "name": "Folder novelas",
+                  "width": "fill_container",
+                  "descendants": {
+                    "AUfOY": {
+                      "icon": "folder"
+                    },
+                    "TvGHB": {
+                      "content": "novelas"
+                    },
+                    "EUIfy": {
+                      "content": "Abrir esta carpeta"
+                    }
+                  }
+                },
+                {
+                  "id": "J9v47f",
+                  "type": "ref",
+                  "ref": "s0qB4",
+                  "name": "Folder comics",
+                  "width": "fill_container",
+                  "descendants": {
+                    "AUfOY": {
+                      "icon": "folder"
+                    },
+                    "TvGHB": {
+                      "content": "comics"
+                    },
+                    "EUIfy": {
+                      "content": "Abrir esta carpeta"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "djLKV",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 12,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "vxlBs",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Button Cancelar",
+                  "variant": {
+                    "kind": "ghost"
+                  },
+                  "descendants": {
+                    "T2ZZuA": {
+                      "content": "Cancelar"
+                    }
+                  }
+                },
+                {
+                  "id": "rAwJz",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Button Usar esta carpeta",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Usar esta carpeta"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }

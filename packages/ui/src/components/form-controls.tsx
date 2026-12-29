@@ -482,3 +482,13 @@ export function SearchField({ label, onChange, ...input }: TextInputProps & { la
     </div>
   );
 }
+
+/** A field with what helps to fill it in beside it, whatever is written under it. */
+export function FieldWithButton({ button, children }: { button: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.withButton}>
+      {children}
+      {button}
+    </div>
+  );
+}

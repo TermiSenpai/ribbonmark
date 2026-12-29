@@ -458,3 +458,14 @@ legend.label {
     padding-inline: var(--space-3);
   }
 }
+
+.withButton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.625rem;
+
+  & > button {
+    align-self: start;
+    margin-block-start: calc(var(--type-label) * 1.5 + var(--space-2));
+  }
+}

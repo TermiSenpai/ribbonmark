@@ -23,12 +23,10 @@ Con [Node 24.11 o posterior](https://nodejs.org) y Git:
 ```sh
 git clone <dirección de este repositorio> ribbonmark
 cd ribbonmark
-corepack enable pnpm
-pnpm install
-pnpm read
+node scripts/read.ts
 ```
 
-Abre <http://localhost:4300> y crea tu cuenta. [Instalar Ribbonmark](docs/install.es.md) lo explica paso a paso, también con Docker, y cómo leer desde el móvil, actualizarla, y guardar y recuperar copias.
+En Windows puedes hacer doble clic en `read.cmd` en lugar de la última línea. La primera vez lo prepara todo y abre el navegador, donde la app te acompaña paso a paso: tu usuario y contraseña, tus obras, tus dispositivos y tus copias. [Instalar Ribbonmark](docs/install.es.md) lo explica paso a paso, también con Docker, y cómo leer desde el móvil, actualizarla, y guardar y recuperar copias.
 
 ## Más información
 

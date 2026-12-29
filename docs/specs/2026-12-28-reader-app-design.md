@@ -503,7 +503,7 @@ En la ficha, el color de la portada se corrige siempre hasta cumplir el contrast
 ### Mapa
 
 ```
-Primer inicio ─ idioma, cuenta de administrador, biblioteca, primera importación
+Primer inicio ─ bienvenida e idioma, usuario y contraseña, obras, otros dispositivos, copias, resumen
 Acceso ─ usuarios de la instalación
 Inicio
 Biblioteca ─ Obra ─ Lector

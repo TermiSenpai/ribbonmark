@@ -1,12 +1,12 @@
 /**
  * Reading version: a finished build with its own data. Work on the code does not touch it.
  *
- *   node scripts/read.ts            open it, building it only if there is none
+ *   node scripts/read.ts            open it. The first time it also installs what it needs and builds it
  *   node scripts/read.ts --update   check the code, build it and replace the previous one;
  *                                   if it is open, the new one waits until it is opened again
  */
 import { spawn } from "node:child_process";
-import { rename, rm, stat } from "node:fs/promises";
+import { readFile, rename, rm, stat } from "node:fs/promises";
 import { build, partsOf } from "./build.ts";
 import { isReading, loadEnv, readingPort, readingUrl, root, run } from "./processes.ts";
 
@@ -43,6 +43,25 @@ function stop(code: number): never {
   process.exit(code);
 }
 
+/** The first time there is only the code. pnpm comes through npm, that every Node has. */
+async function install() {
+  if (await stat(`${root}/node_modules/vite`).catch(() => null)) return;
+  console.log("Preparing the app for the first time. It takes a few minutes.");
+  const { packageManager } = JSON.parse(await readFile(`${root}/package.json`, "utf8"));
+  const child = spawn(`npx --yes ${packageManager} install --frozen-lockfile`, {
+    cwd: root,
+    shell: true,
+    stdio: "inherit",
+  });
+  const code = await new Promise<number>((resolve) => {
+    child.on("error", () => resolve(1));
+    child.on("exit", (exit) => resolve(exit ?? 1));
+  });
+  if (code === 0) return;
+  console.error("It could not be prepared. Check the connection and try again.");
+  process.exit(code);
+}
+
 /** Never while it is open: the page and the server have to be of the same version. */
 async function usePrepared() {
   if (!(await stat(prepared).catch(() => null))) return;
@@ -53,6 +72,7 @@ async function usePrepared() {
 async function open() {
   loadEnv();
   if (await isReading()) return openBrowser();
+  await install();
   await usePrepared();
   if (!(await stat(`${release}/server/main.js`).catch(() => null))) {
     await prepare();

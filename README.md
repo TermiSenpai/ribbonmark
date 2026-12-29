@@ -23,12 +23,10 @@ With [Node 24.11 or later](https://nodejs.org) and Git:
 ```sh
 git clone <address of this repository> ribbonmark
 cd ribbonmark
-corepack enable pnpm
-pnpm install
-pnpm read
+node scripts/read.ts
 ```
 
-Open <http://localhost:4300> and make your account. [Install Ribbonmark](docs/install.md) explains it step by step, also with Docker, and how to read from the phone, update it, and keep and restore copies.
+On Windows you can double-click `read.cmd` instead of the last line. The first time it prepares everything and opens the browser, where the app goes with you step by step: your user name and password, your works, your devices and your backups. [Install Ribbonmark](docs/install.md) explains it step by step, also with Docker, and how to read from the phone, update it, and keep and restore copies.
 
 ## Learn more
 

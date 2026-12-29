@@ -1,13 +1,25 @@
 import type { FolderPreview } from "@app/api-contract";
-import { Button, ButtonLink, cx, Dialog, EmptyState, ListRows, PageHeader, Panel, TextField } from "@app/ui";
+import {
+  Button,
+  ButtonLink,
+  cx,
+  Dialog,
+  EmptyState,
+  FieldWithButton,
+  ListRows,
+  PageHeader,
+  Panel,
+  TextField,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Folder, FolderCheck, FolderOpen, FolderSync, FolderUp, FolderX } from "lucide-react";
+import { Folder, FolderCheck, FolderOpen, FolderSync, FolderX } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, queries, queryClient, refreshCreations } from "../api.ts";
 import { wordsText } from "../connectors/creations.ts";
 import { warningText } from "../i18n.ts";
+import { FolderRows } from "../library/folder-rows.tsx";
 import { LibraryField } from "../library/library-field.tsx";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { workLink } from "../library/work-items.tsx";
@@ -28,7 +40,6 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
   const open = (next: string | null) =>
     void navigate({ to: "/create/folder", search: next ? { path: next } : {} });
   const isWrong = folders.error !== null && problemCode(folders.error) === "folder.notFound";
-  const chaptersIn = (count: number) => (count === 0 ? t("folder.none") : t("work.chapters", { count }));
 
   return (
     <div className={screens.page}>
@@ -40,49 +51,28 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
       <div className={styles.columns}>
         <section className={styles.card} aria-label={t("folder.path")}>
           <form
-            className={styles.path}
             onSubmit={(event: FormEvent) => {
               event.preventDefault();
               if (typed.trim() === (path ?? "")) void folders.refetch();
               else open(typed.trim());
             }}
           >
-            <TextField
-              label={t("folder.path")}
-              spellCheck={false}
-              autoComplete="off"
-              autoCapitalize="off"
-              value={typed}
-              error={isWrong ? t("folder.notFound") : undefined}
-              hint={path === undefined ? t("folder.start") : undefined}
-              onChange={setTyped}
-            />
-            <Button type="submit">{t("folder.go")}</Button>
+            <FieldWithButton button={<Button type="submit">{t("folder.go")}</Button>}>
+              <TextField
+                label={t("folder.path")}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="off"
+                value={typed}
+                error={isWrong ? t("folder.notFound") : undefined}
+                hint={path === undefined ? t("folder.start") : undefined}
+                onChange={setTyped}
+              />
+            </FieldWithButton>
           </form>
           {folders.data && (
             <>
-              <ListRows
-                rows={[
-                  ...(folders.data.path !== null
-                    ? [
-                        {
-                          id: "..",
-                          icon: <FolderUp size="1.25rem" aria-hidden />,
-                          title: folders.data.parent ? nameOf(folders.data.parent) : t("folder.disks"),
-                          detail: t("folder.parent"),
-                          onSelect: () => open(folders.data.parent),
-                        },
-                      ]
-                    : []),
-                  ...folders.data.folders.map((folder) => ({
-                    id: folder.path,
-                    icon: <Folder size="1.25rem" aria-hidden />,
-                    title: folder.name,
-                    detail: folders.data.path === null ? undefined : chaptersIn(folder.chapters),
-                    onSelect: () => open(folder.path),
-                  })),
-                ]}
-              />
+              <FolderRows listing={folders.data} onOpen={open} />
               {folders.data.path !== null && folders.data.folders.length === 0 && (
                 <p className={styles.muted}>{t("folder.noFolders")}</p>
               )}
@@ -103,8 +93,6 @@ export function CreateFolderScreen({ path }: { path: string | undefined }) {
     </div>
   );
 }
-
-const nameOf = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 
 function Preview({ path }: { path: string }) {
   const { t } = useTranslation();

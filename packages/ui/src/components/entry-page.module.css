@@ -43,6 +43,11 @@
   display: grid;
   gap: 0.375rem;
 
+  /* It takes the focus only to be read aloud: there is nothing to do in it. */
+  & h1:focus {
+    outline: none;
+  }
+
   & h1 {
     font-size: 1.875rem;
     font-weight: 700;
@@ -86,6 +91,16 @@
   inline-size: min(13.75rem, 100%);
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  & > :last-child {
+    margin-inline-start: auto;
+  }
+}
+
 .setup {
   display: grid;
   grid-template-columns: minmax(0, 40rem);
@@ -121,12 +136,17 @@
     padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
   }
 
-  .logo {
+  .entry .logo {
     display: none;
   }
 
   .setup {
     align-content: start;
+    padding-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+
+  .actions > :last-child {
+    flex: 1;
   }
 }
 

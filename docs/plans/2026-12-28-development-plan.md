@@ -395,6 +395,7 @@ Cómo quedó:
 - Se corrigió un fallo del lector: en un manga de derecha a izquierda, la pantalla de fin de capítulo quedaba en el lado contrario y no se veía.
 - **El JavaScript inicial del lector no cumple el límite:** ocupa 218 KB comprimido, sin contar los textos, y el diseño pide menos de 200. Lo que queda es React, las rutas, los idiomas y la validación de datos. Cambiar esta última ahorraría unos 13 KB y obligaría a rehacer unas 500 llamadas, así que se deja.
 - Con 4G corriente y un procesador cuatro veces más lento, la app instalada muestra lo principal en 1,0 a 1,4 s. La primera visita tarda de 2,0 a 3,1 s según la pantalla, así que algunas pasan del límite de 2,5. Con 5.000 obras, la búsqueda responde en 58 a 107 ms: el límite de 100 se pasa por poco en el peor caso.
+- Después se amplió el primer inicio, a petición del autor: un asistente con bienvenida, usuario y contraseña, obras, dispositivos, copias y resumen. La primera vez, `read.cmd` instala lo que falta y lo abre.
 - Weblate no está conectado, porque necesita el repositorio publicado. `TRANSLATING.md` dice cómo configurarlo.
 
 ## 7. Pantallas por fase
@@ -408,7 +409,7 @@ Cómo quedó:
 | 5 | `Import Wizard`, `Dialogs and Notices` |
 | 6 | `Reader Comic`, `Reader Strip`, `Tablet Comic Landscape` |
 | 7 | `Activity`, `History`, `Settings`, `Settings Reading`, `Settings Media`, `Settings Accessibility`, `Settings Shortcuts`, `Settings Privacy` |
-| 8 | `First Run`, `Login`, `Settings Account`, `Users`, `Administration`, `Admin Libraries`, `Admin Folders`, `Admin Tasks`, `Admin Backups`, `Admin Log` |
+| 8 | `First Run Welcome`, `First Run Account`, `First Run Works`, `First Run Devices`, `First Run Backups`, `First Run Ready`, `Login`, `Settings Account`, `Users`, `Administration`, `Admin Libraries`, `Admin Folders`, `Admin Tasks`, `Admin Backups`, `Admin Log` |
 | 9 | `Downloads`, `Offline`, `Settings Notifications` |
 | 10 | `Extensions`, `Catalog`, `Dialog Catalog Work`, `Dialog Add Repository`, `Dialog Install Extension`, `Dialog Reading App Key` |
 

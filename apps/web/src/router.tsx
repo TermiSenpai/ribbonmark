@@ -106,7 +106,15 @@ const invitation = createRoute({
   }),
 });
 const Setup = lazyRouteComponent(() => import("./account/setup.tsx"), "SetupScreen");
-const setup = createRoute({ getParentRoute: () => root, path: "/setup", component: Setup });
+const setup = createRoute({
+  getParentRoute: () => root,
+  path: "/setup",
+  validateSearch: ({ step }: Record<string, unknown>): { step?: string } =>
+    typeof step === "string" ? { step } : {},
+  component: opening(Setup, function SetupRoute() {
+    return <Setup step={setup.useSearch().step} />;
+  }),
+});
 
 const shell = createRoute({ getParentRoute: () => root, id: "shell", component: Shell });
 const home = createRoute({ getParentRoute: () => shell, path: "/", component: Home });

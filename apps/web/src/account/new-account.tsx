@@ -1,5 +1,5 @@
 import { MIN_PASSWORD } from "@app/api-contract";
-import { Button, EntryForm, TextField } from "@app/ui";
+import { Button, EntryForm, SetupActions, TextField } from "@app/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { refusalText } from "../i18n.ts";
@@ -10,11 +10,14 @@ type Chosen = { name: string; password: string };
 export function NewAccountForm({
   person,
   action,
+  back,
   children,
   onSubmit,
 }: {
   person?: string | null;
   action: string;
+  /** What takes back to the step before, if there is one. */
+  back?: ReactNode;
   /** Other things that are asked for. */
   children?: ReactNode;
   onSubmit: (chosen: Chosen) => Promise<unknown>;
@@ -41,6 +44,11 @@ export function NewAccountForm({
       setBusy(false);
     }
   };
+  const send = (
+    <Button variant="primary" size="lg" block={!back} type="submit" disabled={isBusy}>
+      {action}
+    </Button>
+  );
   return (
     <EntryForm problem={problem} onSubmit={() => void create()}>
       <TextField
@@ -75,9 +83,7 @@ export function NewAccountForm({
         onChange={setRepeated}
       />
       {children}
-      <Button variant="primary" size="lg" block type="submit" disabled={isBusy}>
-        {action}
-      </Button>
+      {back ? <SetupActions back={back}>{send}</SetupActions> : send}
     </EntryForm>
   );
 }

@@ -11,6 +11,7 @@ The first version.
 - **Library** with filters, lists, series, albums, updates and search inside the text.
 - **Editor** with drafts, history, trash and preview.
 - **Import** of EPUB, PDF, CBZ, DOCX, Markdown, TXT, HTML and pictures, and **export** to EPUB, CBZ, a Markdown folder or a complete package. Watched folders are read without touching them.
+- **First steps** that go with you: your user name and password, your works, your devices and your backups. Opening it the first time installs what it needs.
 - **Accounts** with roles, invitations and libraries that only some can see.
 - **Without connection**: the app is installed, works are downloaded, and what you read is sent when the connection is back.
 - **Reading aloud**, private statistics, goals and notices.

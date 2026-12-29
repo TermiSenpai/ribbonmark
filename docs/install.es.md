@@ -33,23 +33,26 @@ Para Windows, macOS y Linux, con [Node 24.11 o posterior](https://nodejs.org) y 
 ```sh
 git clone <dirección de este repositorio> ribbonmark
 cd ribbonmark
-corepack enable pnpm
-pnpm install
-pnpm read
+node scripts/read.ts
 ```
 
-La primera vez tarda un poco, porque construye la app. Deja la ventana abierta: al cerrarla, la app se para. En Windows, después de `pnpm install`, se abre con doble clic en `read.cmd`.
+En Windows, en lugar de la última línea, puedes hacer doble clic en `read.cmd`.
 
-Si no tienes `corepack`, `npm install --global pnpm` hace lo mismo.
+La primera vez descarga lo que necesita y construye la app, así que tarda unos minutos. Después se abre el navegador con los primeros pasos. Deja la ventana abierta: al cerrarla, la app se para. Para volver a abrirla, haz lo mismo.
 
 Tus datos están en `.data/reading`, dentro de esa carpeta.
 
 ## 2. Crea tu cuenta
 
-1. Abre <http://localhost:4300>.
-2. Escribe un nombre y una contraseña. Esta primera cuenta administra la app. Con Docker, o desde otro dispositivo, pide además un código, que está en la ventana del servidor o en `docker compose logs app`. Sirve para que nadie se te adelante.
-3. Elige una carpeta con obras, o empieza sin ninguna. Con Docker, la carpeta es `/library`.
-4. Elige la hora de la copia diaria.
+La primera vez, la propia app te acompaña paso a paso. Si el navegador no se ha abierto solo, entra en <http://localhost:4300>.
+
+1. **Bienvenida.** Elige el idioma y pulsa "Empezar".
+2. **Tu cuenta.** Escribe tu usuario y una contraseña, dos veces. Esta primera cuenta administra la app. Con Docker, o desde otro dispositivo, pide además un código, que está en la ventana del servidor o en `docker compose logs app`. Sirve para que nadie se te adelante.
+3. **Obras.** Pulsa "Elegir" para buscar la carpeta donde las tienes, o empieza sin ninguna. Con Docker, la carpeta es `/library`.
+4. **Dispositivos.** Actívalo si también leerás desde el móvil o la tableta. [Más sobre esto](#3-otros-dispositivos).
+5. **Copias.** Elige la hora de la de cada día.
+
+Al final te enseña cómo ha quedado todo. Tu nombre y tu contraseña se pueden cambiar después en "Ajustes", y lo demás, en "Administración".
 
 "Crear" importa archivos (EPUB, PDF, CBZ, DOCX, Markdown y otros) o escribe una obra nueva. [Usar Ribbonmark](using.md) explica el resto, en inglés.
 
@@ -106,12 +109,12 @@ Sin Docker, cierra la app y:
 
 ```sh
 git pull
-pnpm install
-pnpm read:update
-pnpm read
+npx pnpm install
+node scripts/read.ts --update
+node scripts/read.ts
 ```
 
-`pnpm read:update` pasa además todas las comprobaciones, y no cambia nada si alguna falla.
+La tercera línea pasa además todas las comprobaciones, y no cambia nada si alguna falla.
 
 ## 5. Copias de seguridad
 
@@ -133,8 +136,8 @@ Las copias no van cifradas. Guárdalas donde solo tú puedas leerlas.
 Si la app no se abre, sin Docker:
 
 ```sh
-pnpm restore               # dice qué copias hay
-pnpm restore 2026-12-20    # vuelve a esa
+node scripts/restore.ts               # dice qué copias hay
+node scripts/restore.ts 2026-12-20    # vuelve a esa
 ```
 
 ### Cambiar de ordenador

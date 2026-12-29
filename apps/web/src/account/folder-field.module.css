@@ -1,0 +1,11 @@
+/* However many there are, the buttons of the dialog stay in view. */
+.folders {
+  overflow-y: auto;
+  block-size: 24rem;
+  max-block-size: 45dvh;
+  overscroll-behavior: contain;
+
+  &:focus {
+    outline: none;
+  }
+}
