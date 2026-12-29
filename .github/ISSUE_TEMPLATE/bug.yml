@@ -1,0 +1,45 @@
+name: Something does not work
+description: The app does something that it should not, or does not do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or in Spanish. / Puedes escribir en inglés o en castellano.
+
+        Do not add works that you cannot share, passwords, or the address of your server. For a security problem, read SECURITY.md first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      placeholder: |
+        1. Open...
+        2. Tap...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "1.0.0"
+  - type: input
+    id: where
+    attributes:
+      label: Device and browser
+      placeholder: "Android 16, Firefox 150, installed as an app"
+  - type: dropdown
+    id: server
+    attributes:
+      label: How you run the server
+      options: [Docker, pnpm read, Another way]
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A picture, or what "Administration" → "Log" says.

@@ -8,6 +8,7 @@ import { adminQueries } from "../admin-queries.ts";
 import { api, queries } from "../api.ts";
 import { hourOptions } from "../connectors/admin.ts";
 import { refusalText } from "../i18n.ts";
+import { LanguageChoice } from "./language-choice.tsx";
 import { NewAccountForm } from "./new-account.tsx";
 import { startAt } from "./session.ts";
 
@@ -42,6 +43,7 @@ function AccountStep({ needsCode }: { needsCode: boolean }) {
       steps={<Progress current="account" />}
       title={t("setup.accountTitle")}
       text={t("setup.accountText")}
+      choice={<LanguageChoice />}
     >
       <NewAccountForm
         action={t("setup.next")}

@@ -10,3 +10,13 @@
   border-radius: inherit;
   background: var(--color-progress);
 }
+
+@media (forced-colors: active) {
+  .track {
+    border: 0.0625rem solid ButtonBorder;
+  }
+
+  .fill {
+    background: Highlight;
+  }
+}

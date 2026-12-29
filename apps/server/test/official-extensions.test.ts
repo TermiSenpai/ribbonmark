@@ -42,6 +42,18 @@ test("they are all there, off, and none asks for a place by itself", async () =>
   ]);
 });
 
+test("they speak the language of whoever asks", async () => {
+  const server = await startServer({ officialExtensions });
+  const names = async (language: string) => {
+    const headers = { "accept-language": language };
+    const response = await server.inject({ method: "GET", url: "/api/admin/extensions", headers });
+    return response.json<Extension[]>().map(({ name }) => name);
+  };
+  const spanish = ["Catálogo OPDS", "Poemas de muestra", "Carpeta WebDAV"];
+  expect((await names("es-ES")).sort()).toEqual(spanish.sort());
+  expect((await names("en")).sort()).toEqual(["OPDS catalog", "Sample poems", "WebDAV folder"]);
+});
+
 test("the library of another server of the app comes through its OPDS catalog", async () => {
   const folder = await temporaryFolder();
   await writeWork(folder, await sampleWork());

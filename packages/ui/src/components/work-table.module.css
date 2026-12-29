@@ -89,7 +89,7 @@
 
 .progress {
   display: grid;
-  grid-template-columns: 6.875rem 3rem;
+  grid-template-columns: 6.875rem minmax(3rem, max-content);
   align-items: center;
   gap: 0.625rem;
 }

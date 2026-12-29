@@ -1,11 +1,13 @@
 import type { Notice } from "@app/api-contract";
+import { rememberedLanguage } from "./device.ts";
 import { type NoticeTexts, noticeOf } from "./notices.ts";
 import { type Shell, ShellKeeper } from "./shell-keeper.ts";
 
 declare const self: ServiceWorkerGlobalScope;
 /** Written by the build. */
 declare const __SHELL__: Shell;
-declare const __NOTICES__: { language: string; texts: NoticeTexts };
+/** By language. The first one is for when it is not known. */
+declare const __NOTICES__: Record<string, NoticeTexts>;
 
 const PATIENCE_MS = 600;
 
@@ -34,10 +36,13 @@ self.addEventListener("push", (event) => {
   } catch {
     return;
   }
-  const { title, body, tag, url } = noticeOf(notice, __NOTICES__.texts, __NOTICES__.language);
-  event.waitUntil(
-    self.registration.showNotification(title, { body, tag, icon: "/icon-192.png", data: { url } }),
-  );
+  const show = async () => {
+    const known = await rememberedLanguage(self.caches).catch(() => null);
+    const language = known && known in __NOTICES__ ? known : Object.keys(__NOTICES__)[0]!;
+    const { title, body, tag, url } = noticeOf(notice, __NOTICES__[language]!, language);
+    await self.registration.showNotification(title, { body, tag, icon: "/icon-192.png", data: { url } });
+  };
+  event.waitUntil(show());
 });
 
 /** Goes to it in the app that is open, or opens it. */

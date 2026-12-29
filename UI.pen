@@ -23530,6 +23530,21 @@
                   "lineHeight": 1.45,
                   "content": "¿No recuerdas la contraseña? Pide a quien administra el servidor que la restablezca.",
                   "textGrowth": "fixed-width"
+                },
+                {
+                  "id": "IfpRx",
+                  "type": "ref",
+                  "ref": "AdfEq",
+                  "name": "Select Idioma",
+                  "width": 220,
+                  "descendants": {
+                    "GV6D4": {
+                      "enabled": false
+                    },
+                    "yAz5n": {
+                      "content": "Español"
+                    }
+                  }
                 }
               ]
             }
@@ -30334,6 +30349,21 @@
                         },
                         "OQcHB": {
                           "content": "Usar una llave de acceso"
+                        }
+                      }
+                    },
+                    {
+                      "id": "D8BZBj",
+                      "type": "ref",
+                      "ref": "AdfEq",
+                      "name": "Select Idioma",
+                      "width": 220,
+                      "descendants": {
+                        "GV6D4": {
+                          "enabled": false
+                        },
+                        "yAz5n": {
+                          "content": "Español"
                         }
                       }
                     }

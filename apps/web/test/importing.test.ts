@@ -1,6 +1,6 @@
 import type { ImportSummary, ImportUnit, ReadChapter, ReadText } from "@app/api-contract";
 import { ApiError } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { describe, expect, test, vi } from "vitest";
 import { countTexts, importName, importText } from "../src/connectors/imports.ts";
 import {
@@ -23,7 +23,7 @@ import {
 } from "../src/importing/review.ts";
 import { FileSender } from "../src/importing/sender.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const NO_MEDIA = { images: 0, animations: 0, videos: 0, audios: 0 };
 const chapter = (title: string | null, words = 100, images = 0): ReadChapter => ({
   title,

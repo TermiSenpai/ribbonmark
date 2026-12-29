@@ -10,7 +10,7 @@ import {
   type Following,
   MAX_PICTURE_BYTES,
 } from "@app/api-contract";
-import type { SourceCard } from "@app/extension-sdk";
+import { type SourceCard, speaking } from "@app/extension-sdk";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import type { Viewer } from "../accounts/access.ts";
@@ -37,14 +37,12 @@ export class Catalogs {
     this.options = options;
   }
 
-  list(): Catalog[] {
-    return this.options.extensions.ready().map(({ id, description: { manifest, functions } }) => ({
-      id,
-      name: manifest.name,
-      description: manifest.description,
-      canBrowse: functions.includes("browse"),
-      canSearch: functions.includes("search"),
-    }));
+  list(languages?: string): Catalog[] {
+    return this.options.extensions.ready().map(({ id, description: { manifest, functions } }) => {
+      const { name, description } = speaking(manifest, languages);
+      const [canBrowse, canSearch] = [functions.includes("browse"), functions.includes("search")];
+      return { id, name, description, canBrowse, canSearch };
+    });
   }
 
   async entries(
@@ -111,10 +109,10 @@ export class Catalogs {
     });
   }
 
-  following(workId: string): Following | null {
+  following(workId: string, languages?: string): Following | null {
     const row = this.followed(workId);
     if (!row) return null;
-    const extension = this.options.extensions.list().find(({ id }) => id === row.extensionId);
+    const extension = this.options.extensions.list(languages).find(({ id }) => id === row.extensionId);
     return {
       source: extension?.name ?? row.extensionId,
       active: extension?.enabled === true && extension.isComplete,

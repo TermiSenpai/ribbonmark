@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { usePreferences } from "../../api.ts";
 import { useColorMode } from "../../color-mode.ts";
+import { languageChoices } from "../../language.ts";
 import { SettingsFrame } from "./frame.tsx";
 import { ChoiceSetting, SwitchSetting } from "./rows.tsx";
 
 export function AppearanceSettings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { preferences, change } = usePreferences();
   const { systemMode } = useColorMode();
   const { colorMode = "auto", coverSize = "medium", startsAt = "home" } = preferences;
@@ -20,6 +21,14 @@ export function AppearanceSettings() {
           value,
           label: t(`options.appearance.modes.${value}`),
         }))}
+      />
+      <ChoiceSetting
+        asList
+        label={t("options.appearance.language")}
+        text={t("options.appearance.languageText")}
+        value={i18n.language}
+        onChange={(language) => change({ language })}
+        options={languageChoices()}
       />
       <ChoiceSetting
         label={t("options.appearance.covers")}

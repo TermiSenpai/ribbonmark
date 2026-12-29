@@ -1,5 +1,5 @@
 import type { ServerEvent, Task } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import {
   daysLeft,
@@ -14,7 +14,7 @@ import {
   taskText,
 } from "../src/connectors/admin.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const now = new Date("2026-12-28T12:00:00");
 
 test("the first library has the name of the app's language until it gets one", () => {

@@ -170,7 +170,11 @@ export function SearchBox({
     notes: t("search.yourNotes"),
     actions: t("search.actions"),
   };
-  const groups = groupsOf[place].flatMap((id): ResultGroup[] => {
+  // What goes under something that has not arrived waits for it, so as not to jump down later.
+  const { isLoading: areWorksComing } = useQuery(queries.works);
+  const isTextComing = found.isLoading && place === "all";
+  const ready = areWorksComing ? [] : isTextComing ? groupsOf.works : groupsOf[place];
+  const groups = ready.flatMap((id): ResultGroup[] => {
     const rows = all[id];
     const limit = place === "all" ? TOGETHER[id] : ALONE;
     if (rows.length === 0 || (text.trim() === "" && place !== "actions")) return [];

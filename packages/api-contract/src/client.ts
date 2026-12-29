@@ -381,9 +381,12 @@ const newWorkResult = created.extend({ chapterId: z.string() });
 export function createApiClient({
   fetcher = (...args) => fetch(...args),
   onSignedOut,
+  language,
 }: {
   fetcher?: typeof fetch;
   onSignedOut?: () => void;
+  /** The one that the app speaks, which can be another than the one of the browser. */
+  language?: () => string;
 } = {}): ApiClient {
   const send = async (
     method: string,
@@ -402,6 +405,7 @@ export function createApiClient({
         headers: {
           ...(body !== undefined && { "content-type": "application/json" }),
           ...(change?.at && { "x-changed-at": change.at }),
+          ...(language && { "accept-language": language() }),
         },
         ...(body !== undefined && { body: JSON.stringify(body) }),
       });

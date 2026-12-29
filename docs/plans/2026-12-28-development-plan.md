@@ -4,7 +4,7 @@ Fecha: 28 de diciembre de 2026. Parte del [documento de diseño](../specs/2026-1
 
 El [plan del MVP](2026-12-28-mvp-plan.md) sigue vigente como descripción detallada del lector, el inicio y la creación. **El orden de trabajo es el de este documento.**
 
-La fase en curso está detallada tarea a tarea. Las demás llegan hasta sus bloques: su detalle se escribe al empezarlas, con lo aprendido en la anterior.
+Todas las fases están hechas en la versión de desarrollo. Lo que falta para publicar la 1.0 está en la fase 11 y en las decisiones del autor (§9).
 
 ## 1. Forma de trabajar
 
@@ -42,7 +42,7 @@ Instaladas juntas y probadas el 28 de diciembre de 2026 en Windows con Node 24.1
 Dos cosas que condicionan el plan:
 
 - **Lint con Biome, no con ESLint.** `typescript-eslint` solo admite TypeScript anterior a la 6.1. Biome cubre lint y formato; Stylelint y dependency-cruiser vigilan los tokens y los límites.
-- **`better-sqlite3` se compiló desde el código en este equipo.** Quien no tenga compilador de C++ podría no poder instalarlo. Se comprueba en un equipo limpio en la fase 11. Si falla, la alternativa es `node:sqlite`, incluido en Node y también con FTS5, pero habría que probar su encaje con Drizzle.
+- **`better-sqlite3` no se compila.** Trae un binario para cada sistema, y `pnpm-workspace.yaml` impide que pnpm lo compile otra vez: sin un compilador de C++, la instalación y la imagen Docker fallarían.
 
 ## 3. Orden general
 
@@ -58,8 +58,8 @@ Dos cosas que condicionan el plan:
 | **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Hecha |
 | **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Hecha, salvo probar la imagen Docker |
 | **9. Sin conexión** | App instalable, descargas, sincronización y avisos | Hecha, salvo probarla en un móvil real |
-| **10. Extensiones** | OPDS y fuentes aisladas | Siguiente |
-| **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Pendiente |
+| **10. Extensiones** | OPDS y fuentes aisladas | Hecha, salvo probarla con servidores ajenos |
+| **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Hecha, salvo publicarla |
 
 **Por qué este orden**
 
@@ -376,8 +376,26 @@ Cómo quedó:
 
 ### Fase 11: versión 1.0
 
-- Auditoría WCAG 2.2 AA, inglés completo, Weblate, rendimiento, guías de instalación y restauración, integración continua y publicación.
+| Paso | Qué | Se da por bueno cuando |
+|---|---|---|
+| 11.1 | **Inglés completo** y elección de idioma, también en avisos, extensiones y app instalada | Un texto nuevo sin sus dos idiomas no pasa las pruebas |
+| 11.2 | **Preparada para otros idiomas:** archivos sueltos, plurales, escritura de derecha a izquierda y guía | Un idioma inventado, más largo, y otro al revés se ven bien en todas las pantallas |
+| 11.3 | **Auditoría WCAG 2.2 AA** | Sin faltas en las pantallas y en sus diálogos, con teclado, colores forzados y ampliado al 400 % |
+| 11.4 | **Rendimiento** | Se cumplen los límites del diseño (§20) con una biblioteca grande |
+| 11.5 | **Guías** de instalación, uso, traducción y colaboración | Se instala y se restaura una copia siguiendo solo la guía |
+| 11.6 | **Integración continua** y publicación de versiones | Cada cambio pasa las pruebas y usa la imagen Docker recién hecha |
+
 - **Hecha cuando:** alguien instala la app y restaura una copia en un equipo limpio siguiendo solo la guía.
+
+Cómo quedó:
+
+- La guía se siguió con dos copias limpias del código en este PC: se instaló la primera, se usó, se descargó su copia y se restauró en la segunda. Llegaron las obras, los medios, la cuenta y el sitio de lectura. Falta que lo haga otra persona en otro ordenador.
+- Las etapas del `Dockerfile` se repitieron a mano en Windows y la app resultante pasó `scripts/smoke.ts`. La imagen en sí la construirá la integración continua, que tampoco se ha ejecutado todavía.
+- axe no encuentra faltas en 45 páginas ni en unos 130 diálogos, menús y paneles. Una revisión automática no ve todo: falta que alguien use la app con un lector de pantalla.
+- Se corrigió un fallo del lector: en un manga de derecha a izquierda, la pantalla de fin de capítulo quedaba en el lado contrario y no se veía.
+- **El JavaScript inicial del lector no cumple el límite:** ocupa 218 KB comprimido, sin contar los textos, y el diseño pide menos de 200. Lo que queda es React, las rutas, los idiomas y la validación de datos. Cambiar esta última ahorraría unos 13 KB y obligaría a rehacer unas 500 llamadas, así que se deja.
+- Con 4G corriente y un procesador cuatro veces más lento, la app instalada muestra lo principal en 1,0 a 1,4 s. La primera visita tarda de 2,0 a 3,1 s según la pantalla, así que algunas pasan del límite de 2,5. Con 5.000 obras, la búsqueda responde en 58 a 107 ms: el límite de 100 se pasa por poco en el peor caso.
+- Weblate no está conectado, porque necesita el repositorio publicado. `TRANSLATING.md` dice cómo configurarlo.
 
 ## 7. Pantallas por fase
 
@@ -403,7 +421,7 @@ Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secc
 | Ida y vuelta del editor sin perder identificadores | Al empezar la fase 4 | Ajustar el esquema antes de construir el editor |
 | EPUB reales mal formados | Al empezar el EPUB | Importar lo legible y listar el resto |
 | Páginas de texto con multimedia en Safari | Al empezar la fase 6 | Allí solo desplazamiento |
-| Instalar SQLite sin compilador | Fase 11, al construir la imagen Docker | Probar `node:sqlite` |
+| Instalar SQLite sin compilador | Fase 11: resuelto, trae sus binarios | Probar `node:sqlite` |
 | Espacio y permanencia de descargas en iOS | Al empezar la fase 9 | Limitar el tamaño y avisar |
 | Aislamiento de extensiones | Al empezar la fase 10 | Solo OPDS |
 

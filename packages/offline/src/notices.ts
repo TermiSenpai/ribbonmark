@@ -9,7 +9,12 @@ export function noticeOf(notice: Notice, texts: NoticeTexts, language: string): 
   const say = (key: string, values: Record<string, string | number> = {}) =>
     (texts[key] ?? "").replaceAll(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name] ?? ""));
   const count = (key: string, amount: number) =>
-    say(`${key}_${new Intl.PluralRules(language).select(amount)}`, { count: amount });
+    // The languages that are not complete borrow from others, with fewer plurals.
+    say(pluralOf(key, amount), { count: amount });
+  const pluralOf = (key: string, amount: number) => {
+    const exact = `${key}_${new Intl.PluralRules(language).select(amount)}`;
+    return exact in texts ? exact : `${key}_other`;
+  };
   const { type: tag } = notice;
 
   switch (notice.type) {

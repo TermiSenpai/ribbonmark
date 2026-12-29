@@ -82,6 +82,10 @@
   line-height: 1.45;
 }
 
+.choice {
+  inline-size: min(13.75rem, 100%);
+}
+
 .setup {
   display: grid;
   grid-template-columns: minmax(0, 40rem);

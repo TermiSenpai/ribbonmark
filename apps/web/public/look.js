@@ -5,7 +5,8 @@
   const big = Math.min(long / 1920, short / 1080, innerWidth / 1440);
   if (big > 1) style.setProperty("--screen-scale", Math.floor(big * 16) / 16);
   try {
-    const { marks, scale } = JSON.parse(localStorage.getItem("look") ?? "{}");
+    const { marks, scale, language } = JSON.parse(localStorage.getItem("look") ?? "{}");
+    if (language) document.documentElement.lang = language;
     Object.assign(dataset, marks);
     if (marks?.mode)
       for (const meta of document.querySelectorAll("meta[name=theme-color]"))

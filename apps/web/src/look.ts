@@ -92,7 +92,7 @@ export function applyLook(preferences: Preferences) {
   chosenScale = scale;
   applyScale();
   try {
-    localStorage.setItem(KEY, JSON.stringify({ marks, scale, startsAt: preferences.startsAt }));
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), marks, scale, startsAt: preferences.startsAt }));
   } catch {
     // Without storage it is put on a moment after the page is drawn.
   }
@@ -107,11 +107,25 @@ export function startOf(startsAt: StartsAt, path: string, navigation: string) {
   return startsAt === "reading" ? "/continue" : null;
 }
 
+type Saved = Partial<Look> & { startsAt?: StartsAt; language?: string };
+
 /** What was chosen the last time, before the server has said anything. */
-export function savedStart(): StartsAt {
+function saved(): Saved {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}").startsAt;
+    return JSON.parse(localStorage.getItem(KEY) ?? "{}");
   } catch {
-    return undefined;
+    return {};
+  }
+}
+export const savedStart = (): StartsAt => saved().startsAt;
+export const savedLanguage = () => saved().language;
+/** Somebody has already used the app here. */
+export const isKnownDevice = () => saved().marks !== undefined;
+
+export function saveLanguage(language: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...saved(), language }));
+  } catch {
+    // Without storage it is asked to the browser every time.
   }
 }

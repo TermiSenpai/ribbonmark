@@ -31,3 +31,8 @@
   inline-size: 100%;
   padding-inline: var(--reader-gutter, 1rem);
 }
+
+/* What is written at the end goes from left to right, but its place is on the side that the pages come from. */
+.frame[data-paged][dir="rtl"] > .end {
+  inset-inline: auto calc(var(--screens, 1) * 100%);
+}

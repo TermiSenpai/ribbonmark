@@ -3,6 +3,11 @@
   gap: 2.25rem;
   font-family: var(--font-ui);
   line-height: 1.4;
+
+  /* What takes the focus is not left under the bars. */
+  & :is(a, button) {
+    scroll-margin-block: 5rem;
+  }
 }
 
 .summary {

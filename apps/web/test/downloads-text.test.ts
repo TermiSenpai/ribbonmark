@@ -1,5 +1,5 @@
 import type { ChapterSize } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import {
   downloadLine,
@@ -12,7 +12,7 @@ import {
 import type { Download } from "../src/offline/downloads.ts";
 import { aChapter } from "./helpers.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const chapters = Array.from({ length: 30 }, (_, index) =>
   aChapter(`c${index + 1}`, { number: String(index + 1), finished: index < 5 }),
 );

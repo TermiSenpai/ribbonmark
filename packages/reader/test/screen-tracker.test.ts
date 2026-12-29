@@ -95,3 +95,16 @@ test("only the pages that are near are loaded", () => {
   const isAsked = [...root.querySelectorAll("img")].map((picture) => picture.loading === "eager");
   expect(isAsked).toEqual([true, true, true, false, false, false]);
 });
+
+test("the focus in what comes after the chapter shows it, moved by the browser or not", () => {
+  const { tracker, box } = open([["a"], ["b"]]);
+  const next = document.createElement("button");
+  box.append(next);
+  tracker.goTo(null);
+  next.focus();
+  expect(tracker.pages().isEnd).toBe(true);
+  box.scrollLeft = 1.3 * WIDTH;
+  box.dispatchEvent(new Event("scroll"));
+  expect(tracker.pages().isEnd).toBe(true);
+  expect(box.scrollLeft).toBe(2 * WIDTH);
+});

@@ -3,20 +3,44 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "vite";
 import tokens from "../../design/tokens.json" with { type: "json" };
-import texts from "../../packages/i18n/src/locales/es.json" with { type: "json" };
+import { languagesBehind, SOURCE_LANGUAGE } from "../../packages/i18n/src/languages.ts";
+import type es from "../../packages/i18n/src/locales/es.json";
 import { APP_NAME } from "./src/app-config.ts";
+import { manifestName, readLocales } from "./translations.ts";
 
 const pathOf = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const MANIFEST = "manifest.webmanifest";
 const { dark, light } = tokens.color.surface;
 
+type Shown = Pick<typeof es, "app" | "home" | "nav" | "downloads" | "notices">;
+
+/** Each language, with what it does not say yet taken from the ones behind it. */
+function shownTexts(): Map<string, Shown> {
+  const locales = readLocales();
+  const textsOf = (code: string) => locales.find((locale) => locale.code === code)!.texts as Partial<Shown>;
+  return new Map(
+    locales
+      .toSorted((a, b) => Number(b.code === SOURCE_LANGUAGE) - Number(a.code === SOURCE_LANGUAGE))
+      .map(({ code }) => {
+        const chain = [...languagesBehind(code, locales), SOURCE_LANGUAGE].reverse().map(textsOf);
+        const merged = (group: keyof Shown) =>
+          Object.assign({}, ...[...chain, textsOf(code)].map((texts) => written(texts[group] ?? {})));
+        const shown = { app: merged("app"), home: merged("home"), nav: merged("nav") };
+        return [code, { ...shown, downloads: merged("downloads"), notices: merged("notices") }];
+      }),
+  );
+}
+
+/** Without the texts that a translator left empty. */
+const written = (texts: object) =>
+  Object.fromEntries(Object.entries(texts).filter(([, text]) => text !== ""));
+
 /** What the device needs to know to install the app. */
-export const manifest = {
+const manifestOf = (lang: string, texts: Shown) => ({
   id: "/",
   name: APP_NAME,
   short_name: APP_NAME,
   description: texts.app.description,
-  lang: "es",
+  lang,
   start_url: "/",
   scope: "/",
   display: "standalone",
@@ -33,7 +57,12 @@ export const manifest = {
     { name: texts.nav.library, url: "/library" },
     { name: texts.downloads.title, url: "/downloads" },
   ],
-};
+});
+const manifests = () =>
+  [...shownTexts()].map(([code, texts]) => ({
+    name: manifestName(code),
+    source: JSON.stringify(manifestOf(code, texts)),
+  }));
 
 /** Files with a fixed name. The page asks for this one with its version, because it goes with the styles. */
 const LOOK = "/look.js";
@@ -57,16 +86,17 @@ export function installable(): Plugin {
       isBuild = config.command === "build";
     },
     configureServer({ middlewares }) {
-      middlewares.use(`/${MANIFEST}`, (_, response) => {
-        response.setHeader("content-type", "application/manifest+json").end(JSON.stringify(manifest));
-      });
+      for (const { name, source } of manifests())
+        middlewares.use(`/${name}`, (_, response) => {
+          response.setHeader("content-type", "application/manifest+json").end(source);
+        });
     },
     async transformIndexHtml(html) {
       const look = isBuild ? `${LOOK}?v=${hash(await readFile(pathOf(`public${LOOK}`)))}` : LOOK;
       return {
         html: html.replace(LOOK, look),
         tags: [
-          { tag: "link", attrs: { rel: "manifest", href: `/${MANIFEST}` } },
+          { tag: "link", attrs: { rel: "manifest", href: `/${manifestName(SOURCE_LANGUAGE)}` } },
           { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
           ...Object.entries({ light, dark }).map(([mode, content]) => ({
             tag: "meta",
@@ -97,7 +127,7 @@ export function installable(): Plugin {
             .sort(),
         ];
         const shell = { version: hash(String(page.source), ...files), files };
-        this.emitFile({ type: "asset", fileName: MANIFEST, source: JSON.stringify(manifest) });
+        for (const { name, source } of manifests()) this.emitFile({ type: "asset", fileName: name, source });
         this.emitFile({ type: "asset", fileName: "sw.js", source: await serviceWorker(shell) });
       },
     },
@@ -112,7 +142,9 @@ async function serviceWorker(shell: { version: string; files: string[] }) {
     publicDir: false,
     define: {
       __SHELL__: JSON.stringify(shell),
-      __NOTICES__: JSON.stringify({ language: "es", texts: texts.notices }),
+      __NOTICES__: JSON.stringify(
+        Object.fromEntries([...shownTexts()].map(([code, { notices }]) => [code, notices])),
+      ),
     },
     build: {
       write: false,

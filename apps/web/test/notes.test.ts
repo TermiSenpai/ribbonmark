@@ -1,5 +1,5 @@
 import { type Annotation, ApiError } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test, vi } from "vitest";
 import { filterNotes, type NoteFilter } from "../src/connectors/notes.ts";
 import { notesToJson, notesToMarkdown } from "../src/connectors/notes-export.ts";
@@ -128,7 +128,7 @@ test("a note the server can never accept does not block the others", async () =>
 });
 
 test("notes are exported to Markdown by work and chapter", () => {
-  const { t } = createI18n();
+  const { t } = spanish();
   const list = [
     note("a", { note: "Repite *mucho*." }),
     note("b", { kind: "bookmark", color: null }),

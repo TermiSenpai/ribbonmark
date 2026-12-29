@@ -30,6 +30,24 @@ test("another site cannot use the server from the browser", async () => {
   expect(await post({ host, "sec-fetch-site": "same-site" })).toBe(403);
 });
 
+test("a file of the app that the build left compressed is sent as it is", async () => {
+  const webDir = await temporaryFolder();
+  await writeWork(webDir, {
+    "index.html": "",
+    "assets/a-1.js": "long",
+    "assets/a-1.js.gz": "short",
+    "assets/b-1.js": "alone",
+  });
+  const { app } = await startServer({ webDir });
+  const ask = (url: string) => app.inject({ url, headers: { "accept-encoding": "gzip" } });
+  const compressed = await ask("/assets/a-1.js");
+  expect(compressed.body).toBe("short");
+  expect(compressed.headers["content-encoding"]).toBe("gzip");
+  expect(compressed.headers["content-type"]).toContain("javascript");
+  expect((await ask("/assets/b-1.js")).body).toBe("alone");
+  expect((await app.inject("/assets/a-1.js")).body).toBe("long");
+});
+
 test("serves the web app, and its routes when the page is reloaded", async () => {
   const webDir = await temporaryFolder();
   await writeWork(webDir, { "index.html": "<title>app</title>", "assets/a-1234.js": "1", "mode.js": "2" });

@@ -21,6 +21,7 @@ import {
   repositorySchema,
   type Setting,
   type SettingValues,
+  speaking,
 } from "@app/extension-sdk";
 import type { HostRequest } from "@app/extension-sdk/sandbox";
 import { asc, eq, sql } from "drizzle-orm";
@@ -70,7 +71,8 @@ export class Extensions {
     }
   }
 
-  list(): Extension[] {
+  /** In the languages that whoever asks accepts, as every other list. */
+  list(languages?: string): Extension[] {
     const { db } = this.options;
     const followed = new Map(
       db
@@ -88,7 +90,7 @@ export class Extensions {
         .map((row) => [row.id, row]),
     );
     return this.rows().map((row) => {
-      const { manifest } = row.description;
+      const manifest = speaking(row.description.manifest, languages);
       const repository = repositories.get(row.repositoryId ?? "");
       const latest = repository?.list.extensions.find(({ id }) => id === row.id)?.version;
       return {
@@ -107,12 +109,12 @@ export class Extensions {
   }
 
   /** Reads one without installing it, to see what it asks for. */
-  async inspect(source: ExtensionSource): Promise<ExtensionPreview> {
+  async inspect(source: ExtensionSource, languages?: string): Promise<ExtensionPreview> {
     const { code, description } = await this.read(source);
     const { manifest } = description;
     const current = this.row(manifest.id)?.description.manifest;
     return {
-      ...aboutOf(manifest),
+      ...aboutOf(speaking(manifest, languages)),
       sha256: sha256Of(code),
       replaces: current?.version ?? null,
       newHosts: manifest.hosts.filter((host) => !current?.hosts.includes(host)),
@@ -163,14 +165,14 @@ export class Extensions {
     this.options.events.add("extension.removed", { detail: id });
   }
 
-  listRepositories(): ExtensionRepository[] {
+  listRepositories(languages?: string): ExtensionRepository[] {
     const installed = new Map(this.rows().map((row) => [row.id, row.description.manifest.version]));
     return this.repositoryRows().map(({ id, url, list, checkedAt, error }) => ({
       id,
       url,
       name: list.name,
       extensions: list.extensions.map((extension) => ({
-        ...aboutOf(extension),
+        ...aboutOf(speaking(extension, languages)),
         installed: installed.get(extension.id) ?? null,
       })),
       checkedAt: checkedAt.toISOString(),

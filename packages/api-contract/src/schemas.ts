@@ -393,6 +393,8 @@ export const preferencesSchema = z
       .nullable(),
 
     colorMode: z.enum(["auto", "light", "dark"]),
+    /** Of the app. The one of each work is among its data. */
+    language: z.string().max(35),
     coverSize: z.enum(["small", "medium", "large"]),
     /** Page that the app opens at: the home, the library or the chapter that is being read. */
     startsAt: z.enum(["home", "library", "reading"]),

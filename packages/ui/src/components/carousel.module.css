@@ -38,7 +38,7 @@
   & button {
     display: grid;
     align-items: center;
-    inline-size: 1.25rem;
+    inline-size: 1.5rem;
     block-size: 1.5rem;
     padding-inline: 0.1875rem;
     transition: inline-size 0.2s;
@@ -71,6 +71,12 @@
   block-size: 1px;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .lines button::before {
+    background: ButtonText;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

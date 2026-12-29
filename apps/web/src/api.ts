@@ -1,3 +1,5 @@
+// Also here, and first: every page shares the file where this ends up, with all the schemas.
+import "@app/api-contract/browser";
 import {
   type Account,
   type ActivityRange,
@@ -20,6 +22,7 @@ import { useEffect } from "react";
 import { expiry } from "./account/expiry.ts";
 import { PersonalStorage } from "./account/personal-storage.ts";
 import { setReadingSpeed } from "./connectors/speed.ts";
+import { i18n } from "./i18n.ts";
 import { offlineFetch } from "./offline/answers.ts";
 import { ChangeStore } from "./offline/changes.ts";
 import { Clock } from "./offline/clock.ts";
@@ -64,6 +67,7 @@ export const api = createApiClient({
     person: currentPersonId,
   }),
   onSignedOut: () => expiry.set(hasCome),
+  language: () => i18n.language,
 });
 export const positions = new PositionStore(personalStorage, api.savePosition);
 export const sessions = new SessionStore(personalStorage, api.saveSession);
@@ -341,6 +345,12 @@ export async function changePreferences(chosen: Preferences) {
     // The server does not take it. It still holds until the page is closed.
   }
 }
+
+/** What the server says in the language of the app: the names of the extensions. */
+i18n.on("languageChanged", () => {
+  const spoken = ["admin", "catalogs", "following"];
+  void queryClient.invalidateQueries({ predicate: ({ queryKey }) => spoken.includes(String(queryKey[0])) });
+});
 
 export const refreshActivity = () => queryClient.invalidateQueries({ queryKey: queries.activity.queryKey });
 /** Everything that says what has been read. */

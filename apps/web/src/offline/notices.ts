@@ -1,7 +1,7 @@
 import type { ApiClient, Notice } from "@app/api-contract";
-import { resources } from "@app/i18n";
-import { noticeOf } from "@app/offline";
+import { type NoticeTexts, noticeOf } from "@app/offline";
 import { useCallback, useEffect, useState } from "react";
+import { i18n } from "../i18n.ts";
 
 /** Why this device cannot receive them, or whether it does. */
 export type NoticeState = "insecure" | "install" | "unsupported" | "blocked" | "off" | "on";
@@ -65,7 +65,12 @@ export async function forgetNotices() {
 export async function showNotice(notice: Notice) {
   const worker = await registration();
   if (document.visibilityState === "visible" || !(await worker?.pushManager?.getSubscription())) return;
-  const { title, body, tag, url } = noticeOf(notice, resources.es.translation.notices, "es");
+  const texts: NoticeTexts = Object.assign(
+    {},
+    // From the last one behind to the one in use.
+    ...i18n.languages.toReversed().map((code) => i18n.getResource(code, "translation", "notices")),
+  );
+  const { title, body, tag, url } = noticeOf(notice, texts, i18n.language);
   await worker?.showNotification(title, { body, tag, icon: "/icon-192.png", data: { url } });
 }
 

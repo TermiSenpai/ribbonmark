@@ -8,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { rename, rm, stat } from "node:fs/promises";
 import { build, partsOf } from "./build.ts";
-import { isReading, loadEnv, READING_PORT, READING_URL, root, run } from "./processes.ts";
+import { isReading, loadEnv, readingPort, readingUrl, root, run } from "./processes.ts";
 
 const release = `${root}/apps/server/dist`;
 /** Finished, but not in use yet. */
@@ -21,6 +21,7 @@ async function update() {
   const { code } = await run({ name: "check", args: ["scripts/check.ts"] }).done;
   if (code !== 0) stop(code);
   await prepare();
+  loadEnv();
   if (await isReading()) {
     console.log("Ready. It is open now, so the new version starts the next time you open it.");
     return;
@@ -50,19 +51,19 @@ async function usePrepared() {
 }
 
 async function open() {
+  loadEnv();
   if (await isReading()) return openBrowser();
   await usePrepared();
   if (!(await stat(`${release}/server/main.js`).catch(() => null))) {
     await prepare();
     await usePrepared();
   }
-  loadEnv();
   const { child, done } = run({
     name: "reading",
     args: [`${release}/server/main.js`],
     env: {
       NODE_ENV: "production",
-      PORT: READING_PORT,
+      PORT: readingPort(),
       DATA_DIR: `${root}/.data/reading`,
       ...partsOf(release),
     },
@@ -73,7 +74,7 @@ async function open() {
   void done.then(() => (exited = true));
   while (!exited && !(await isReading())) await new Promise((resolve) => setTimeout(resolve, 200));
   if (!exited) {
-    console.log(`Reading at ${READING_URL}. Close this window to stop.`);
+    console.log(`Reading at ${readingUrl()}. Close this window to stop.`);
     openBrowser();
   }
   process.exitCode = (await done).code;
@@ -83,7 +84,10 @@ function openBrowser() {
   if (process.argv.includes("--no-open")) return;
   const [command, ...args] =
     process.platform === "win32"
-      ? ["cmd", "/c", "start", "", READING_URL]
-      : [process.platform === "darwin" ? "open" : "xdg-open", READING_URL];
-  spawn(command!, args, { stdio: "ignore", detached: true }).unref();
+      ? ["cmd", "/c", "start", "", readingUrl()]
+      : [process.platform === "darwin" ? "open" : "xdg-open", readingUrl()];
+  const browser = spawn(command!, args, { stdio: "ignore", detached: true });
+  // A server without a screen has nothing to open it with, and the app goes on.
+  browser.on("error", () => {});
+  browser.unref();
 }

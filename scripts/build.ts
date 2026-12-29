@@ -3,9 +3,11 @@
  *
  *   node scripts/build.ts <folder>
  */
-import { cp, rm } from "node:fs/promises";
-import { resolve } from "node:path";
+import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { brotliCompress, gzip } from "node:zlib";
 import { root, run } from "./processes.ts";
 
 const vite = `${root}/node_modules/vite/bin/vite.js`;
@@ -32,9 +34,20 @@ export async function build(folder: string): Promise<number> {
       .done;
     if (code !== 0) return code;
   }
+  await compress(`${folder}/web/assets`);
   await cp(`${root}/apps/server/migrations`, `${folder}/migrations`, { recursive: true });
   await cp(`${root}/extensions`, `${folder}/official`, { recursive: true });
   return 0;
+}
+
+/** With all the time that the server does not have when somebody asks. Without HTTPS, browsers only take gzip. */
+async function compress(folder: string) {
+  for (const name of await readdir(folder)) {
+    if (!/\.(?:js|css|svg)$/.test(name)) continue;
+    const content = await readFile(join(folder, name));
+    await writeFile(join(folder, `${name}.br`), await promisify(brotliCompress)(content));
+    await writeFile(join(folder, `${name}.gz`), await promisify(gzip)(content, { level: 9 }));
+  }
 }
 
 /** Where the server finds each part of what was built. */

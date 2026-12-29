@@ -83,7 +83,8 @@ export function AppShell(props: AppShellProps) {
         </header>
       )}
       <div className={styles.side}>
-        <span className={styles.logo} role="img" aria-label={appName}>
+        {/* The title of every page already says the name. */}
+        <span className={styles.logo} aria-hidden>
           {logo}
         </span>
         <nav className={styles.wide} aria-label={navLabel}>
@@ -132,7 +133,7 @@ export function AppShell(props: AppShellProps) {
         <div className={styles.banner} role="status">
           {banner}
         </div>
-        {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
+        {toolbar && <header className={styles.toolbar}>{toolbar}</header>}
         <main className={cx(styles.main, !showTop && styles.bare)}>{children}</main>
       </div>
       {/* One destination is no menu: the page you are on. */}

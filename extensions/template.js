@@ -12,6 +12,8 @@ export const manifest = {
   name: "Poemas de muestra",
   version: "1.0.0",
   api: 1,
+  /** The one of its name, its description and its settings. It can have others, under `translations`. */
+  language: "es",
   description: "Unas rimas de Bécquer, para probar los catálogos y como modelo para escribir una extensión.",
   // It goes nowhere. One that does says here where to: ["poems.example.org"].
   hosts: [],
@@ -26,6 +28,18 @@ export const manifest = {
       ],
     },
   ],
+  translations: {
+    en: {
+      name: "Sample poems",
+      description: "Some poems by Bécquer, in Spanish, to try the catalogs and to write an extension from.",
+      settings: {
+        order: {
+          label: "Order of the poems",
+          options: { book: "As in the book", short: "The shortest first" },
+        },
+      },
+    },
+  },
 };
 
 const WORK = {

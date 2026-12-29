@@ -229,6 +229,8 @@ export async function createServer(options: ServerOptions) {
       prefix: "/assets/",
       decorateReply: false,
       immutable: true,
+      // The build leaves each file compressed beside it.
+      preCompressed: true,
       maxAge: "365d",
     });
   }

@@ -35,6 +35,8 @@ export const manifest = {
 | `api` | The version of this contract: `1` |
 | `hosts` | Where it can go. `*.example.org` is everything under it. No addresses of a network, like `192.168.1.5` |
 | `settings` | What whoever administers has to write, explained below |
+| `language` | The language of its name, its description and its settings. English, if it is not said |
+| `translations` | The same texts in other languages, explained below |
 
 ## Functions
 
@@ -103,6 +105,21 @@ settings: [
 ```
 
 Each one can have a `help`. With an `address`, the extension can go to what is written in it, also inside the home network: it is the only way in there. While a `required` one is empty, the extension is not used. Passwords are kept in the database of the app and in its copies, so ask for one made for the app if the place allows it.
+
+## Languages
+
+Each person sees the extension in the language that they chose for the app, if it is there. Otherwise, in English, or as it was written.
+
+```js
+language: "en",
+translations: {
+  es: {
+    name: "Biblioteca de ejemplo",
+    description: "Sus novelas, que se leen gratis.",
+    settings: { order: { label: "Orden", options: { new: "Lo último primero" } } },
+  },
+},
+```
 
 ## Limits
 

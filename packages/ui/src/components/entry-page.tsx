@@ -9,6 +9,7 @@ export function EntryPage({
   title,
   text,
   help,
+  choice,
   children,
 }: {
   appName: string;
@@ -17,8 +18,10 @@ export function EntryPage({
   art: string;
   title: string;
   text?: ReactNode;
-  /** Under everything else. */
+  /** Under what is asked for. */
   help?: ReactNode;
+  /** The last thing of all, like the language. */
+  choice?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -35,6 +38,7 @@ export function EntryPage({
           </div>
           {children}
           {help && <p className={styles.help}>{help}</p>}
+          {choice && <div className={styles.choice}>{choice}</div>}
         </div>
       </main>
     </div>
@@ -46,11 +50,14 @@ export function SetupPage({
   steps,
   title,
   text,
+  choice,
   children,
 }: {
   steps?: ReactNode;
   title: string;
   text?: ReactNode;
+  /** The last thing of all, like the language. */
+  choice?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -61,6 +68,7 @@ export function SetupPage({
         {text && <p>{text}</p>}
       </div>
       {children}
+      {choice && <div className={styles.choice}>{choice}</div>}
     </main>
   );
 }

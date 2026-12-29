@@ -1,5 +1,5 @@
 import type { WorkInput } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import {
   creationState,
@@ -13,7 +13,7 @@ import {
   trashTitle,
 } from "../src/connectors/creations.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const work: WorkInput = {
   title: "The tides",
   originalTitle: null,

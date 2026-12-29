@@ -84,6 +84,17 @@
     max-width: 100%;
   }
 
+  /* Back and forward change sides in the languages that are written from right to left. */
+  :is(
+    .lucide-arrow-left,
+    .lucide-chevron-left,
+    .lucide-chevron-right,
+    .lucide-chevron-first,
+    .lucide-chevron-last
+  ):dir(rtl) {
+    scale: -1 1;
+  }
+
   :focus-visible {
     outline: 0.125rem solid var(--color-focus);
     outline-offset: 0.125rem;

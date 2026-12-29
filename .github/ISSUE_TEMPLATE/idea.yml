@@ -1,0 +1,22 @@
+name: An idea
+description: Something that the app could do.
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do, and what stops you today
+      description: You can write in English or in Spanish. / Puedes escribir en inglés o en castellano.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How you imagine it
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Extensions
+      options:
+        - label: It does not ask for a source of works without permission, nor to get around DRM, paywalls or systems against bots.
+          required: true

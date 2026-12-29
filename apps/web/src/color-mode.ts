@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { changePreferences, queries } from "./api.ts";
+import { speak } from "./language.ts";
 import { applyLook, followWidth } from "./look.ts";
 
 export type ColorMode = "light" | "dark";
@@ -48,6 +49,10 @@ export function useLook(isSignedIn: boolean) {
     applyLook(preferences);
     for (const listener of listeners) listener();
   }, [preferences]);
+  const language = preferences?.language;
+  useEffect(() => {
+    if (language) void speak(language);
+  }, [language]);
 }
 
 /** The mode used to be kept only on the device. */

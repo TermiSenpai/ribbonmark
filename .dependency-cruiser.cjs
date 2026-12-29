@@ -55,7 +55,13 @@ module.exports = {
       "^(apps/web/|packages/(ui|reader|editor|i18n)/)|node_modules/.*react",
     ),
     { name: "no-cycles", severity: "error", from: {}, to: { circular: true } },
-    { name: "no-missing", severity: "error", from: {}, to: { couldNotResolve: true, pathNot: "^mdast$" } },
+    // virtual:languages is made by apps/web/translations.ts.
+    {
+      name: "no-missing",
+      severity: "error",
+      from: {},
+      to: { couldNotResolve: true, pathNot: "^(mdast|virtual:languages)$" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

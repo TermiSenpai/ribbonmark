@@ -21,8 +21,10 @@ const nothing = (reply: FastifyReply) => reply.code(204).send();
 export async function catalogRoutes(instance: FastifyInstance, { catalogs }: { catalogs: Catalogs }) {
   const app = instance.withTypeProvider<ZodTypeProvider>();
 
-  app.get("/catalogs", { config, schema: { response: { 200: z.array(catalogSchema) } } }, async () =>
-    catalogs.list(),
+  app.get(
+    "/catalogs",
+    { config, schema: { response: { 200: z.array(catalogSchema) } } },
+    async ({ headers }) => catalogs.list(headers["accept-language"]),
   );
   app.get(
     "/catalogs/:id/entries",
@@ -79,7 +81,7 @@ export async function catalogRoutes(instance: FastifyInstance, { catalogs }: { c
   app.get(
     "/works/:id/following",
     { ...following, schema: { params: byId, response: { 200: followingSchema.nullable(), ...errors } } },
-    async ({ params }) => catalogs.following(params.id),
+    async ({ params, headers }) => catalogs.following(params.id, headers["accept-language"]),
   );
   app.delete(
     "/works/:id/following",

@@ -1,8 +1,14 @@
 import { createInstance, type TFunction } from "i18next";
-import es from "./locales/es.json" with { type: "json" };
+import type es from "./locales/es.json";
 
-export const DEFAULT_LANGUAGE = "es";
-export const resources = { es: { translation: es } };
+export {
+  chooseLanguage,
+  type Language,
+  languagesBehind,
+  SOURCE_LANGUAGE,
+  type Texts,
+  translatedPercent,
+} from "./languages.ts";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -13,13 +19,14 @@ declare module "i18next" {
 
 type Plugin = Parameters<ReturnType<typeof createInstance>["use"]>[0];
 
+/** It speaks when it is given the texts of a language. */
 export function createI18n(...plugins: Plugin[]) {
   const i18n = createInstance();
   for (const plugin of plugins) i18n.use(plugin);
   void i18n.init({
-    lng: DEFAULT_LANGUAGE,
-    fallbackLng: DEFAULT_LANGUAGE,
-    resources,
+    lng: "es",
+    fallbackLng: ["en", "es"],
+    resources: {},
     initAsync: false,
     interpolation: { escapeValue: false },
   });

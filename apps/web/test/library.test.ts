@@ -1,9 +1,9 @@
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import { bylineOf, coverOf, readAction, workLine } from "../src/connectors/library.ts";
 import { aReading, aWork } from "./helpers.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const HOUR = 60 * 230;
 
 test("the main button says where it leads", () => {

@@ -1,5 +1,5 @@
 import type { CatalogWork, Extension, ExtensionSetting, Following, Network } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import {
   addressesOf,
@@ -11,7 +11,7 @@ import {
   summaryText,
 } from "../src/connectors/catalogs.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const card = { id: "1", title: "La sal", authors: ["Inés"], cover: null, text: "EPUB", workId: null };
 
 test("a card says that it is already here, or what tells it from the others", () => {

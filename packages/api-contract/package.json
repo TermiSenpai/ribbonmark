@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "sideEffects": [
+    "./src/browser.ts"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./app": "./src/app.ts",

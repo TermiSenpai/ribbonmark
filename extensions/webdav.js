@@ -6,6 +6,7 @@ export const manifest = {
   name: "Carpeta WebDAV",
   version: "1.0.0",
   api: 1,
+  language: "es",
   description: "Archivos de una nube propia o de un disco de red, como Nextcloud o un NAS.",
   settings: [
     {
@@ -23,6 +24,23 @@ export const manifest = {
       help: "Mejor una contraseña de aplicación, que se puede quitar sin cambiar la tuya.",
     },
   ],
+  translations: {
+    en: {
+      name: "WebDAV folder",
+      description: "Files from your own cloud or from a network disk, like Nextcloud or a NAS.",
+      settings: {
+        address: {
+          label: "Address of the folder",
+          help: "In Nextcloud it is in Files, Files settings, WebDAV.",
+        },
+        user: { label: "User" },
+        password: {
+          label: "Password",
+          help: "Better an app password, that can be taken away without changing yours.",
+        },
+      },
+    },
+  },
 };
 
 const READABLE = /\.(?:epub|cbz|pdf|docx|zip|md|markdown|txt|html?)$/i;

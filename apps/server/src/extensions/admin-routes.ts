@@ -27,8 +27,10 @@ export async function extensionAdminRoutes(
 ) {
   const app = instance.withTypeProvider<ZodTypeProvider>();
 
-  app.get("/extensions", { config, schema: { response: { 200: z.array(extensionSchema) } } }, async () =>
-    extensions.list(),
+  app.get(
+    "/extensions",
+    { config, schema: { response: { 200: z.array(extensionSchema) } } },
+    async ({ headers }) => extensions.list(headers["accept-language"]),
   );
   app.post(
     "/extensions/preview",
@@ -37,7 +39,7 @@ export async function extensionAdminRoutes(
       bodyLimit,
       schema: { body: extensionSourceSchema, response: { 200: extensionPreviewSchema, ...errors } },
     },
-    async ({ body }) => extensions.inspect(body),
+    async ({ body, headers }) => extensions.inspect(body, headers["accept-language"]),
   );
   app.post(
     "/extensions",
@@ -68,8 +70,10 @@ export async function extensionAdminRoutes(
     },
   );
 
-  app.get("/repositories", { config, schema: { response: { 200: z.array(repositorySchema) } } }, async () =>
-    extensions.listRepositories(),
+  app.get(
+    "/repositories",
+    { config, schema: { response: { 200: z.array(repositorySchema) } } },
+    async ({ headers }) => extensions.listRepositories(headers["accept-language"]),
   );
   app.post(
     "/repositories",

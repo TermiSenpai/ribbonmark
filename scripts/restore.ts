@@ -6,12 +6,12 @@
  */
 import { isReading, loadEnv, root, run } from "./processes.ts";
 
+loadEnv();
 const day = process.argv[2];
 if (day !== undefined && (await isReading())) {
   console.error("The reading version is open. Close it and try again.");
   process.exit(1);
 }
-loadEnv();
 const { done } = run({
   name: "restore",
   args: ["apps/server/src/restore.ts", ...(day === undefined ? [] : [day])],

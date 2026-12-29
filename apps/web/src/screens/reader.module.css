@@ -35,6 +35,11 @@
 .arrow {
   position: absolute;
   inset-block-start: calc(50% - 1.375rem);
+
+  /* The sides of a page are the same ones in every language. */
+  & svg {
+    scale: none;
+  }
 }
 
 .left {

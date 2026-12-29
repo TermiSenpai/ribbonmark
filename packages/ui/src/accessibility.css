@@ -50,3 +50,22 @@ html[data-covers="small"] {
 html[data-covers="large"] {
   --cover-size: min(13.5rem, 60vw);
 }
+
+/* With the colors that the system imposes there are no backgrounds of ours, and what is chosen was told by one. */
+@media (forced-colors: active) {
+  :is(
+    label:has([type="radio"]:checked),
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current]:not([aria-current="false"])
+  ) {
+    /* Otherwise the browser paints a plate behind the letters, of their same color. */
+    forced-color-adjust: none;
+
+    &,
+    & * {
+      background-color: SelectedItem;
+      color: SelectedItemText;
+    }
+  }
+}

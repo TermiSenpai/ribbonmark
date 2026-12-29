@@ -31,13 +31,14 @@ export function loadEnv() {
   }
 }
 
-export const READING_PORT = "4300";
-export const READING_URL = `http://localhost:${READING_PORT}`;
+/** Another program can have the usual port, so .env can say a different one. */
+export const readingPort = () => process.env.PORT || "4300";
+export const readingUrl = () => `http://localhost:${readingPort()}`;
 
 /** The reading version may be open in another window. */
 export async function isReading(): Promise<boolean> {
   try {
-    return (await fetch(`${READING_URL}/api/health`, { signal: AbortSignal.timeout(1000) })).ok;
+    return (await fetch(`${readingUrl()}/api/health`, { signal: AbortSignal.timeout(1000) })).ok;
   } catch {
     return false;
   }

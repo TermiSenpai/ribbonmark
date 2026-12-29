@@ -37,10 +37,34 @@ test("the service worker keeps every file with which the app opens", () => {
   expect(worker).not.toMatch(/cyrillic/);
 });
 
+test("no schema is made before it is said that code cannot be generated", () => {
+  const isSaid = (code: string) => code.search(/jitless:\s*(?:!0|true)/);
+  const withIt = [...files.values()].filter((code) => isSaid(code) !== -1);
+  const schemas = [...files.values()].filter((code) => code.includes("showsCarousel:"));
+  expect(schemas.some((code) => withIt.includes(code))).toBe(true);
+});
+
+test("each language is in a file of its own, and the notices in all of them", () => {
+  const start = [...files].find(([name]) => /^assets\/index-.*\.js$/.test(name))![1];
+  expect(start).not.toContain("Continuar leyendo");
+  expect(start).not.toContain("Continue reading");
+  const worker = files.get("sw.js") ?? "";
+  expect(worker).toContain("Los avisos funcionan");
+  expect(worker).toContain("Notifications work");
+  // Only to try the app.
+  expect([...files.values()].join()).not.toContain("en-XA");
+});
+
 test("the app can be installed", () => {
   const manifest = JSON.parse(files.get("manifest.webmanifest") ?? "{}");
   expect(manifest).toMatchObject({ name: "Ribbonmark", display: "standalone", start_url: "/" });
   expect(manifest.icons).toContainEqual(expect.objectContaining({ purpose: "maskable" }));
+  const english = JSON.parse(files.get("manifest-en.webmanifest") ?? "{}");
+  expect(english).toMatchObject({
+    id: manifest.id,
+    lang: "en",
+    shortcuts: [{ name: "Continue reading" }, {}, {}],
+  });
   const page = files.get("index.html") ?? "";
   expect(page).toContain('rel="manifest"');
   // The look is put on before the first paint, and it needs them there.

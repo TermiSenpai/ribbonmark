@@ -50,6 +50,18 @@ type Manifest = {
     | { type: "address"; required?: boolean }
     | { type: "choice"; options: { value: string; label: string }[] }
   ))[];
+  /** The language of all these texts. English, if it is not said. */
+  language?: string;
+  /** The same texts in others, like `{ es: { name: "…" } }`. What one lacks stays as it is above. */
+  translations?: Record<
+    string,
+    {
+      name?: string;
+      description?: string;
+      /** By the `key` of each one, and its options by their `value`. */
+      settings?: Record<string, { label?: string; help?: string; options?: Record<string, string> }>;
+    }
+  >;
 };
 type Settings = Record<string, string>;
 

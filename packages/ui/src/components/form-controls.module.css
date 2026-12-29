@@ -196,6 +196,17 @@ legend.label {
     --fill: var(--color-progress);
   }
 
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+
+    &,
+    &.progress {
+      --fill: Highlight;
+      --color-track: GrayText;
+      --color-knob: ButtonText;
+    }
+  }
+
   &::-webkit-slider-runnable-track {
     block-size: 0.3125rem;
     border-radius: var(--radius-full);

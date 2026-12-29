@@ -1,5 +1,5 @@
 import type { Session } from "@app/api-contract";
-import { createI18n } from "@app/i18n";
+import { spanish } from "@app/i18n/testing";
 import { describe, expect, test } from "vitest";
 import {
   barsOf,
@@ -16,7 +16,7 @@ import {
   weekOf,
 } from "../src/connectors/activity.ts";
 
-const { t } = createI18n();
+const { t } = spanish();
 const TODAY = "2026-12-28";
 
 const session = (id: string, fields: Partial<Session> = {}): Session => ({

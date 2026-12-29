@@ -24,6 +24,7 @@ export abstract class SlidingBox implements PagedPlace {
     this.box = box;
     this.onMove = onMove;
     box.addEventListener("scroll", this.handleScroll, { passive: true });
+    box.addEventListener("focusin", this.handleFocus);
   }
 
   /** Measures again how many screens there are. */
@@ -39,6 +40,7 @@ export abstract class SlidingBox implements PagedPlace {
   destroy() {
     cancelAnimationFrame(this.slide);
     this.box.removeEventListener("scroll", this.handleScroll);
+    this.box.removeEventListener("focusin", this.handleFocus);
     this.box.style.removeProperty("--screens");
   }
 
@@ -102,13 +104,27 @@ export abstract class SlidingBox implements PagedPlace {
   private handleScroll = () => {
     if (Math.abs(this.box.scrollLeft - this.ownScroll) < 2 && this.box.scrollTop === 0) return;
     const focused = this.root.ownerDocument.activeElement;
-    const byFocus = focused && focused !== this.root && this.root.contains(focused);
-    const screen = byFocus
-      ? this.screenOfElement(focused)
-      : Math.round(Math.abs(this.box.scrollLeft) / this.width());
+    const byFocus = focused && !focused.contains(this.root) && this.box.contains(focused);
+    this.moveTo(
+      byFocus ? this.screenWith(focused) : Math.round(Math.abs(this.box.scrollLeft) / this.width()),
+    );
+  };
+
+  /** Not every browser moves the box when the focus goes to another screen. */
+  private handleFocus = ({ target }: FocusEvent) => {
+    if (!(target instanceof Element) || target.contains(this.root)) return;
+    const { left, right } = this.box.getBoundingClientRect();
+    const isSeen = [...target.getClientRects()].some((part) => part.right > left && part.left < right);
+    if (!isSeen) this.moveTo(this.screenWith(target));
+  };
+
+  private screenWith = (element: Element) =>
+    this.root.contains(element) ? this.screenOfElement(element) : this.screens;
+
+  private moveTo(screen: number) {
     this.show(Math.min(this.screens, Math.max(0, screen)));
     this.follow();
-  };
+  }
 
   private follow() {
     if (this.screen < this.screens) this.point = this.read() ?? this.point;

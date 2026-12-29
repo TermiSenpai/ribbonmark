@@ -1245,6 +1245,8 @@
     "back": "Volver a los ajustes",
     "appearance": {
       "title": "Apariencia",
+      "language": "Idioma",
+      "languageText": "Las traducciones las hace la comunidad.",
       "mode": "Modo",
       "modeDarkNow": "Automático sigue el modo de tu dispositivo, que ahora es oscuro.",
       "modeLightNow": "Automático sigue el modo de tu dispositivo, que ahora es claro.",

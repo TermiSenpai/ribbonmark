@@ -1,9 +1,9 @@
 import type { Notice } from "@app/api-contract";
-import { resources } from "@app/i18n";
+import { spanishTexts } from "@app/i18n/testing";
 import { expect, test } from "vitest";
 import { type NoticeTexts, noticeOf } from "../src/notices.ts";
 
-const texts: NoticeTexts = resources.es.translation.notices;
+const texts: NoticeTexts = spanishTexts.notices;
 const said = (notice: Notice) => noticeOf(notice, texts, "es");
 const work = { workId: "w", title: "La sal", chapterId: "c3", number: "3" };
 

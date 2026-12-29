@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file; accounts with roles, invitations and libraries, administration, and other devices of the home network; installing the app, reading without connection, synchronization and notices; extensions with their repositories, catalogs, works that are followed, and the library as an OPDS catalog for other apps. The phase table in the development plan says what comes next.
+All the phases of the development plan are done in the development version; publishing it is what is left. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file; accounts with roles, invitations and libraries, administration, and other devices of the home network; installing the app, reading without connection, synchronization and notices; extensions with their repositories, catalogs, works that are followed, and the library as an OPDS catalog for other apps; Spanish and English. Section 9 of the development plan lists what only the owner can decide, and the notes of each phase say what could not be tried here.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -30,6 +30,7 @@ pnpm vitest run packages/content/test/locator.test.ts   # one test file; add -t 
 pnpm lint:fix       # format
 pnpm tokens         # regenerate packages/ui/src/tokens.css after editing design/tokens.json
 pnpm db:generate    # new migration after editing apps/server/src/db/schema.ts
+node scripts/smoke.ts http://localhost:<port> [code]   # goes through a new, empty server as its first person would; it writes in it
 ```
 
 - **The reading version belongs to the owner**, who reads their novel in it while the app is developed. Never test in it: opening a chapter there changes their progress. Test in the development version, or in a throwaway server with its own `PORT`, `DATA_DIR` and `LINKED_FOLDERS`.
@@ -37,6 +38,8 @@ pnpm db:generate    # new migration after editing apps/server/src/db/schema.ts
 - `scripts/build.ts` makes the production build for `read.ts` and for the `Dockerfile`. The image could not be built on the owner's computer, which has no Docker.
 - `.env` holds `LINKED_FOLDERS` (absolute paths separated by `;`); see `.env.example`.
 - Packages export TypeScript source with `.ts` import extensions, and Node runs it by stripping types: no enums, parameter properties or namespaces.
+- Guides for people are `README.md`, `docs/install.md`, `docs/using.md` and `CONTRIBUTING.md`; `README.es.md` and `docs/install.es.md` say the same in Spanish. Change them with what they describe, button names included.
+- `.github/workflows` runs the checks and tries the Docker image with `scripts/smoke.ts`. A tag `v1.2.3` publishes, with the notes of `CHANGELOG.md`.
 - Raise `IMPORT_VERSION` in `packages/importers` when the same file would now give a different document; otherwise chapters already in the library are not read again.
 - Look at visual changes in a production build too. It has already broken colors that were right in development.
 
@@ -47,7 +50,7 @@ A self-hosted, multi-user web app (PWA) for reading novels with images, GIFs, vi
 ## Decided by the owner
 
 - All code is in English: identifiers, comments, commits, translation keys.
-- The UI ships in Spanish (Castilian) first. No user-facing string is hardcoded; English and other languages come from community translations.
+- The UI ships in Spanish (Castilian) first. No user-facing string is hardcoded. A new text goes in `es.json` and `en.json` at once: a test asks for both complete. The other languages come from the community, and each one is only a file in `packages/i18n/src/locales`; [TRANSLATING.md](TRANSLATING.md) has the glossary.
 - The repository will be public, under the MIT license for now.
 - The UI has its own design. The owner rejected a close copy of olympuszyz.com, so do not drift back toward it. They like the mobile home layout: keep its organization.
 - Red is the main color, not the whole palette: use it for primary actions, the newest chapter and the active section. Backgrounds stay neutral in light and dark modes, and reading progress is blue. Errors are orange (`danger`) so they do not read as the brand red.
@@ -71,6 +74,7 @@ Boundaries that span several packages:
 - `extensions/` has the ones that come with the app: plain JavaScript with its types in comments, checked like the rest. `extension.d.ts` and [docs/extensions.md](docs/extensions.md) are what others write theirs with: change them together with the contract.
 - `packages/offline` is the service worker: it opens the app and answers with downloaded media when the server does not. It knows nothing of the data, which `apps/web/src/offline` keeps for each person. It does not run in `pnpm dev`, so try it in a build.
 - The web app reaches the server only through `packages/api-contract`.
+- Each screen is loaded when it is opened (`lazyRouteComponent` in `apps/web/src/router.tsx`). Do not import one from the code that every page needs.
 - `packages/ui` is presentational: data and callbacks arrive as props. No requests, routes, business rules or literal user-facing strings.
 - In `apps/web`, connectors fetch data and map it to what a screen expects; screens only arrange `packages/ui` components. An API change is absorbed in the connector, so component props must not mirror API shapes.
 - Colors and measures come only from tokens. Extend a component with a new variant, optional prop or slot rather than changing an existing one.

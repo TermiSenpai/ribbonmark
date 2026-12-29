@@ -6,6 +6,7 @@ export const manifest = {
   name: "Catálogo OPDS",
   version: "1.0.0",
   api: 1,
+  language: "es",
   description: "Obras de otro servidor o de una biblioteca pública que publique su catálogo en OPDS.",
   settings: [
     {
@@ -18,6 +19,20 @@ export const manifest = {
     { type: "text", key: "user", label: "Usuario", help: "Solo si el catálogo lo pide." },
     { type: "password", key: "password", label: "Contraseña o clave" },
   ],
+  translations: {
+    en: {
+      name: "OPDS catalog",
+      description: "Works from another server, or from a public library that publishes its catalog in OPDS.",
+      settings: {
+        address: {
+          label: "Address of the catalog",
+          help: "The other program gives it, and it usually ends in /opds.",
+        },
+        user: { label: "User", help: "Only if the catalog asks for it." },
+        password: { label: "Password or key" },
+      },
+    },
+  },
 };
 
 const ACQUISITION = "http://opds-spec.org/acquisition";
