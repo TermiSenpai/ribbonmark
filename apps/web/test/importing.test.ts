@@ -98,6 +98,14 @@ describe("where the files go", () => {
     expect(planOf(other, units, null)).toEqual({ type: "each", units: [{ unit: 0 }] });
   });
 
+  test("new works go to the chosen library, and what is added stays where its work is", () => {
+    const units = [unit("uno.txt", [chapter("I")])];
+    const review = { ...startReview(units), libraryId: "comics" };
+    expect(planOf(review, units, null)).toMatchObject({ type: "one", libraryId: "comics" });
+    const added = planOf({ ...review, destination: "add", workId: "a" }, units, null);
+    expect(added.libraryId).toBeUndefined();
+  });
+
   test("several files in one work keep their order, without the ones left out", () => {
     const units = [
       unit("a.txt", [chapter("Uno")]),

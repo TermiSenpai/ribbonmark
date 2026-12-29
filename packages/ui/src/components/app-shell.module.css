@@ -122,16 +122,22 @@
 }
 
 .foot {
-  margin-block: auto -1.5rem;
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+  margin-block-start: auto;
 }
 
-.mode {
-  flex: none;
-  margin-block-start: auto;
+/* The letter is wider than the icons above it, and stays in line with them. */
+.account > button {
+  gap: 0.5rem;
+  padding-inline-start: 0.5625rem;
+}
 
-  .foot + & {
-    margin-block-start: 0;
-  }
+.account .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* What a page puts behind itself goes also behind the tools above it. */
@@ -181,7 +187,7 @@
   }
 
   .wide,
-  .foot,
+  .account,
   .toolbar {
     display: none;
   }

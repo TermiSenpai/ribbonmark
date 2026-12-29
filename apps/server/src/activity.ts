@@ -9,6 +9,7 @@ import {
   SLOWEST_READING,
 } from "@app/api-contract";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { type Viewer, visible } from "./accounts/access.ts";
 import type { Db } from "./db/database.ts";
 import {
   chapters,
@@ -57,7 +58,7 @@ const inRange = (userId: string, { from, to }: ActivityRange) =>
     to ? lte(readingSessions.day, to) : undefined,
   );
 
-export function listSessions(db: Db, userId: string, range: ActivityRange): Session[] {
+export function listSessions(db: Db, viewer: Viewer, range: ActivityRange): Session[] {
   const size = new Map(
     db
       .select({ workId: chapters.workId, count: sql<number>`count(*)` })
@@ -72,7 +73,9 @@ export function listSessions(db: Db, userId: string, range: ActivityRange): Sess
     .from(readingSessions)
     .innerJoin(chapters, eq(chapters.id, readingSessions.chapterId))
     .innerJoin(works, eq(works.id, chapters.workId))
-    .where(and(inRange(userId, range), range.workId ? eq(works.id, range.workId) : undefined))
+    .where(
+      and(inRange(viewer.id, range), visible(viewer), range.workId ? eq(works.id, range.workId) : undefined),
+    )
     .orderBy(desc(readingSessions.day), desc(readingSessions.startedAt))
     .all()
     .map(({ session: { userId: _, startedAt, updatedAt, ...session }, chapter, work }) => ({
@@ -103,7 +106,8 @@ export function deleteActivity(db: Db, userId: string, range: ActivityRange) {
     .run();
 }
 
-export function getActivity(db: Db, userId: string): ActivityOverview {
+export function getActivity(db: Db, viewer: Viewer): ActivityOverview {
+  const userId = viewer.id;
   const days = db
     .select({ day: readingSessions.day, seconds: sql<number>`sum(${readingSessions.seconds})` })
     .from(readingSessions)
@@ -111,11 +115,12 @@ export function getActivity(db: Db, userId: string): ActivityOverview {
     .groupBy(readingSessions.day)
     .orderBy(readingSessions.day)
     .all();
-  return { days, finished: finishedWorks(db, userId), speed: speedOf(db, userId) };
+  return { days, finished: finishedWorks(db, viewer), speed: speedOf(db, userId) };
 }
 
 /** Works read to the end, also the earlier times. One that was only marked as read does not count. */
-function finishedWorks(db: Db, userId: string): FinishedWork[] {
+function finishedWorks(db: Db, viewer: Viewer): FinishedWork[] {
+  const userId = viewer.id;
   const rows = db.all<{ workId: string; finishedAt: number }>(sql`
     with read_here as (
       select distinct c.work_id as id from reading_sessions s join chapters c on c.id = s.chapter_id
@@ -128,7 +133,9 @@ function finishedWorks(db: Db, userId: string): FinishedWork[] {
       group by c.work_id having count(*) = count(p.finished_at)
       union all
       select work_id, finished_at from past_readings where user_id = ${userId} and finished_at is not null
-    ) where workId in (select id from read_here) order by finishedAt`);
+    ) where workId in (select id from read_here)
+      and exists (select 1 from works w where w.id = workId and ${visible(viewer, sql`w`)})
+    order by finishedAt`);
   return rows.map(({ workId, finishedAt }) => ({ workId, finishedAt: new Date(finishedAt).toISOString() }));
 }
 

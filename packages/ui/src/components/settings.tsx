@@ -15,10 +15,13 @@ export type SettingsLink = {
 export function SettingsLayout({
   label,
   links,
+  wide = false,
   children,
 }: {
   label: string;
   links: SettingsLink[];
+  /** For lists and tables, that can use all the room. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -41,7 +44,7 @@ export function SettingsLayout({
           ))}
         </ul>
       </nav>
-      <div className={styles.settings}>{children}</div>
+      <div className={cx(styles.settings, wide && styles.wide)}>{children}</div>
     </div>
   );
 }

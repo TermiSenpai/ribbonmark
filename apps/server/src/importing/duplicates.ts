@@ -1,5 +1,6 @@
 import type { Duplicate } from "@app/api-contract";
 import { inArray, sql } from "drizzle-orm";
+import { type Viewer, visible } from "../accounts/access.ts";
 import type { Db } from "../db/database.ts";
 import { workSources } from "../db/schema.ts";
 
@@ -15,13 +16,13 @@ const plain = (text: string) =>
     .trim();
 
 /** Tells which works of the library seem to be one that is going to be added. */
-export function duplicateFinder(db: Db): (candidate: Candidate) => Duplicate[] {
+export function duplicateFinder(db: Db, viewer: Viewer): (candidate: Candidate) => Duplicate[] {
   type Row = { id: string; title: string; authors: string; coverAssetId: string | null; linked: number };
   const works = db
     .all<Row>(sql`
       select id, title, authors, cover_asset_id as coverAssetId,
         exists (select 1 from linked_folders where work_id = works.id) as linked
-      from works where removed_at is null order by created_at`)
+      from works where removed_at is null and ${visible(viewer)} order by created_at`)
     .map((row) => {
       const authors: string[] = JSON.parse(row.authors);
       return { ...row, authors, name: plain(row.title), people: authors.map(plain) };

@@ -1,6 +1,12 @@
 .stats {
+  --half: calc(50% - var(--space-5));
+
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four in a row, or two and two when they have less than 36rem: never three and one. */
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(25% - var(--space-5), min(var(--half), (36rem - 100%) * 999)), 1fr)
+    );
   gap: var(--space-5);
   margin: 0;
 
@@ -224,7 +230,6 @@
 
 @media (width < 45rem) {
   .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
 
     & dd {

@@ -1,4 +1,13 @@
-import { AppShell, ButtonLink, SearchButton, SearchDialog, type Section } from "@app/ui";
+import {
+  AppShell,
+  Button,
+  ButtonLink,
+  type MenuItem,
+  SearchButton,
+  SearchDialog,
+  type Section,
+  Toast,
+} from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
@@ -6,14 +15,19 @@ import {
   Ellipsis,
   House,
   LibraryBig,
+  LogOut,
   PenLine,
   Plus,
   Search,
   Settings,
+  ShieldUser,
   Sparkles,
+  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { signOut, useAccount } from "../account/session.ts";
+import { useAttempt } from "../account/use-attempt.ts";
 import { queries } from "../api.ts";
 import { APP_NAME } from "../app-config.ts";
 import { useColorMode } from "../color-mode.ts";
@@ -27,6 +41,8 @@ const SIDE_LISTS = 8;
 export function Shell() {
   const { t } = useTranslation();
   const { mode, toggle } = useColorMode();
+  const account = useAccount();
+  const { attempt, problem, forget } = useAttempt();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const [isSearching, setSearching] = useState(false);
   const { data: works } = useQuery(queries.works);
@@ -102,16 +118,40 @@ export function Shell() {
       label: t("nav.more"),
       icon: <Ellipsis size="1.25rem" aria-hidden />,
       link: <Link to="/more" />,
-      active: isIn("/more", "/updates", "/create", "/trash", "/settings"),
-    },
-    settings: {
-      id: "settings",
-      label: t("options.title"),
-      icon: <Settings size="1.25rem" aria-hidden />,
-      link: <Link to="/settings" />,
-      active: isIn("/settings"),
+      active: isIn("/more", "/updates", "/create", "/trash", "/settings", "/admin"),
     },
   } satisfies Record<string, Section>;
+  const accountItems: MenuItem[] = [
+    {
+      id: "account",
+      label: t("account.you"),
+      icon: <UserRound size="1.125rem" aria-hidden />,
+      link: <Link to="/settings/$page" params={{ page: "account" }} />,
+    },
+    {
+      id: "settings",
+      label: t("options.title"),
+      icon: <Settings size="1.125rem" aria-hidden />,
+      link: <Link to="/settings" />,
+    },
+    ...(account.canAdminister
+      ? [
+          {
+            id: "admin",
+            label: t("admin.title"),
+            icon: <ShieldUser size="1.125rem" aria-hidden />,
+            link: <Link to="/admin" />,
+          },
+        ]
+      : []),
+    "separator",
+    {
+      id: "signOut",
+      label: t("account.signOut"),
+      icon: <LogOut size="1.125rem" aria-hidden />,
+      onSelect: () => void attempt(signOut),
+    },
+  ];
 
   return (
     <WorkActions>
@@ -124,9 +164,15 @@ export function Shell() {
           { ...sections.library, active: inLibrary && !hasActiveList },
           sections.updates,
           sections.activity,
-          sections.create,
+          ...(account.canEdit ? [sections.create] : []),
         ]}
-        foot={[sections.settings]}
+        account={{
+          label: t("account.menu"),
+          name: account.name,
+          link: <Link to="/settings/$page" params={{ page: "account" }} />,
+          items: accountItems,
+          active: isIn("/settings", "/admin"),
+        }}
         compactSections={[sections.home, sections.library, sections.search, sections.activity, sections.more]}
         lists={{
           title: t("nav.lists"),
@@ -151,7 +197,7 @@ export function Shell() {
                 onClick={() => setSearching(true)}
               />
             )}
-            {!isIn("/create") && (
+            {account.canEdit && !isIn("/create") && (
               <ButtonLink variant="outline" link={<Link to="/create" />}>
                 <Plus size="1.125rem" aria-hidden />
                 {t("nav.addWork")}
@@ -166,6 +212,17 @@ export function Shell() {
       >
         <Outlet />
       </AppShell>
+      {problem && (
+        <Toast
+          action={
+            <Button variant="ghost" onClick={forget}>
+              {t("reader.dismiss")}
+            </Button>
+          }
+        >
+          {problem}
+        </Toast>
+      )}
       {isSearching && (
         <SearchDialog label={t("search.title")} onClose={() => setSearching(false)}>
           <SearchBox variant="dialog" onDone={() => setSearching(false)} />

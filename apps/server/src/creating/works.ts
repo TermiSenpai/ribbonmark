@@ -1,6 +1,7 @@
 import type { Creation, Manuscript, NewWork, WorkInput } from "@app/api-contract";
 import { usualReading } from "@app/content";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { libraryFor, type Viewer, visible } from "../accounts/access.ts";
 import type { Db, Transaction } from "../db/database.ts";
 import { assets, chapters, linkedFolders, works } from "../db/schema.ts";
 import { createId } from "../ids.ts";
@@ -39,7 +40,7 @@ const writtenHere = sql`exists (
     or exists (select 1 from chapter_snapshots where chapter_id = o.id)))`;
 
 /** The works written here, the last one written first. */
-export function listCreations(db: Db): Creation[] {
+export function listCreations(db: Db, viewer: Viewer): Creation[] {
   const rows = db.all<Omit<Creation, "authors" | "updatedAt"> & { authors: string; updatedAt: number }>(sql`
     select w.id, w.title, w.authors, w.kind, w.cover_asset_id as coverAssetId,
       count(c.id) as chapterCount,
@@ -53,7 +54,8 @@ export function listCreations(db: Db): Creation[] {
     from works w
     left join chapters c on c.work_id = w.id and c.removed_at is null
     left join drafts d on d.chapter_id = c.id
-    where w.removed_at is null and not exists (select 1 from linked_folders f where f.work_id = w.id)
+    where w.removed_at is null and ${visible(viewer, sql`w`)}
+      and not exists (select 1 from linked_folders f where f.work_id = w.id)
       and (not exists (select 1 from work_sources s where s.work_id = w.id) or ${writtenHere})
     group by w.id order by updatedAt desc, w.id desc`);
   return rows.map((row) => ({
@@ -90,12 +92,17 @@ export function getManuscript(db: Db, workId: string): Manuscript {
 }
 
 /** With its first chapter, so that it can be written right away. */
-export function createWork(db: Db, input: NewWork): { id: string; chapterId: string } {
+export function createWork(
+  db: Db,
+  viewer: Viewer,
+  { libraryId, ...input }: NewWork,
+): { id: string; chapterId: string } {
   const id = createId();
   return db.transaction((tx) => {
     tx.insert(works)
       .values({
         id,
+        libraryId: libraryFor(tx, viewer, libraryId),
         ...input,
         ...usualReading(input.kind),
         status: "ongoing",

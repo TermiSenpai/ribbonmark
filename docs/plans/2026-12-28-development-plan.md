@@ -42,7 +42,7 @@ Instaladas juntas y probadas el 28 de diciembre de 2026 en Windows con Node 24.1
 Dos cosas que condicionan el plan:
 
 - **Lint con Biome, no con ESLint.** `typescript-eslint` solo admite TypeScript anterior a la 6.1. Biome cubre lint y formato; Stylelint y dependency-cruiser vigilan los tokens y los límites.
-- **`better-sqlite3` se compiló desde el código en este equipo.** Quien no tenga compilador de C++ podría no poder instalarlo. Se comprueba en un equipo limpio en la fase 8. Si falla, la alternativa es `node:sqlite`, incluido en Node y también con FTS5, pero habría que probar su encaje con Drizzle.
+- **`better-sqlite3` se compiló desde el código en este equipo.** Quien no tenga compilador de C++ podría no poder instalarlo. Se comprueba en un equipo limpio en la fase 11. Si falla, la alternativa es `node:sqlite`, incluido en Node y también con FTS5, pero habría que probar su encaje con Drizzle.
 
 ## 3. Orden general
 
@@ -55,16 +55,16 @@ Dos cosas que condicionan el plan:
 | **4. Crear** | Se enlaza una carpeta o se escribe una obra multimedia dentro de la app | Hecha |
 | **5. Importar y exportar** | EPUB, TXT, Markdown, HTML y DOCX entran; EPUB y Markdown salen | Hecha |
 | **6. Páginas y cómic** | Novela por páginas; manga, cómic, tira vertical y PDF | Hecha |
-| **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Siguiente |
-| **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Pendiente |
-| **9. Sin conexión** | App instalable, descargas y sincronización | Pendiente |
+| **7. Actividad y ajustes** | Tiempo, historial, objetivos, lectura en voz alta y todos los ajustes | Hecha |
+| **8. Cuentas y otros dispositivos** | Se lee desde el móvil y cada persona tiene lo suyo; Docker | Hecha, salvo probar la imagen Docker |
+| **9. Sin conexión** | App instalable, descargas y sincronización | Siguiente |
 | **10. Extensiones** | OPDS y fuentes aisladas | Pendiente |
 | **11. Versión 1.0** | Accesibilidad auditada, inglés, guías y publicación | Pendiente |
 
 **Por qué este orden**
 
 - **Las cuentas van al final**, por decisión del autor: no hacen falta para probar ni para la interfaz. Retrasarlas no obliga a rehacer nada, porque los datos de lectura ya guardan a qué usuario pertenecen.
-- **Mientras no haya cuentas, la app solo atiende a este ordenador.** Abrirla a la red sin contraseña dejaría la biblioteca a la vista de cualquiera conectado a ella. Por eso leer desde el móvil llega con la fase 8. Si hace falta antes, se puede adelantar solo ese bloque con un código de acceso, sin cuentas.
+- **Mientras no hubo cuentas, la app solo atendía a este ordenador.** Abrirla a la red sin contraseña habría dejado la biblioteca a la vista de cualquiera conectado a ella. Por eso leer desde el móvil llegó con la fase 8.
 - **El lector va primero** porque es lo más importante para el autor y su novela ya lleva imágenes.
 - **La biblioteca va antes que crear** para tener dónde poner las obras nuevas.
 - **Sin conexión va después de las cuentas**: instalar la app en un móvil exige una conexión segura.
@@ -269,6 +269,39 @@ Cómo quedó:
 - Administración, copias de seguridad programadas, registro e imagen Docker para x86-64 y ARM64.
 - **Hecha cuando:** se empieza un capítulo en el ordenador y se sigue en el móvil en la misma línea.
 
+| N.º | Tarea | Hecha cuando |
+|---|---|---|
+| 8.1 | **Dibujar** «Otros dispositivos», la invitación, los diálogos de permisos y de persona | Están en `UI.pen` con sus componentes |
+| 8.2 | **Cuentas en el servidor:** primer inicio, acceso, salida, sesiones, límite de intentos y origen de las peticiones | Sin sesión solo responden la salud, el estado, el acceso y la invitación |
+| 8.3 | **Una regla por ruta** y consultas filtradas por lo que cada persona puede ver | Una ruta sin regla no arranca. Una obra ajena da «no existe» en su ficha, capítulos, medios, portada, búsqueda, notas y listas |
+| 8.4 | **Personas, invitaciones y bibliotecas** | Quien entra con un enlace ve solo sus bibliotecas. Siempre queda quien administre |
+| 8.5 | **Red de casa** | Se abre y se cierra desde la app, y nunca sin una contraseña |
+| 8.6 | **Tareas, registro y copias** programables, con descarga y vuelta atrás desde la app | El servidor vuelve solo con la copia elegida |
+| 8.7 | **Pantallas** de acceso, primer inicio, invitación, cuenta y administración | De 320 a 3840 píxeles, en claro y oscuro, con teclado |
+| 8.8 | **Cuenta de desarrollo**, obras de muestra con sesión e imagen Docker | `pnpm dev` entra con `admin` y `admin`; ninguna otra versión tiene esa cuenta |
+
+Decisiones:
+
+- **Un solo nombre por persona**, con el que entra y con el que aparece. No distingue mayúsculas.
+- **Lo que ya existe pasa a la primera cuenta** y a una biblioteca llamada «Biblioteca». Mientras solo haya una, la app no pregunta en cuál guardar.
+- **Lo que no se puede ver no existe:** el servidor contesta «no encontrado», para no revelar títulos. Quien puede ver y no cambiar recibe «no permitido».
+- **Una cuenta infantil** solo ve obras con una edad recomendada igual o menor que la suya. Una sin edad no se le muestra. No hay PIN: los ajustes de esa cuenta solo le afectan a ella.
+- **El primer inicio desde otro equipo pide un código** que aparece en la ventana del servidor. Así nadie de la red se adelanta a crear la cuenta de administración.
+- **En casa se abre solo en las direcciones privadas del equipo**, nunca en una pública. Con Docker se elige con `HOST`.
+- **La galleta de sesión lleva el nombre de cada instalación**, porque las de `localhost` no distinguen puertos y la versión de desarrollo cerraría la sesión de la de lectura.
+
+Cómo quedó:
+
+- Al abrir la app sin ninguna cuenta se crea la primera, y lo que ya se había leído pasa a ser suyo. Si no hay obras, ofrece elegir una carpeta y la hora de las copias.
+- Quien administra invita con un enlace de un solo uso, que caduca a los 7 días. Una contraseña olvidada se cambia igual, con otro enlace.
+- «Mover a otra biblioteca» y la elección de biblioteca al crear, importar o enlazar solo aparecen cuando hay más de una.
+- Quien no puede editar no ve «Crear», la papelera ni las acciones de escritura. La ruta de las carpetas del servidor solo la ve quien administra.
+- Una sesión cerrada desde otro dispositivo pide la contraseña encima de lo que se estaba leyendo, sin perder el sitio.
+- Lo que se guarda en el dispositivo sin conexión va separado por persona.
+- Restaurar una copia para el servidor y lo vuelve a abrir solo. Lo que había se aparta en `backups/before-restore-…`.
+- La imagen Docker se ha probado por partes: la instalación con versiones exactas, la compilación y el arranque, todo en Windows. Falta construirla y probarla en x86-64 y ARM64.
+- En la versión de desarrollo, «Otros dispositivos» muestra el puerto de la API (4311), no el de la web.
+
 ### Fase 9: sin conexión
 
 - App instalable, descargas por capítulo y por obra, cola de cambios y resolución de conflictos según el diseño (§16).
@@ -308,7 +341,7 @@ Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secc
 | Ida y vuelta del editor sin perder identificadores | Al empezar la fase 4 | Ajustar el esquema antes de construir el editor |
 | EPUB reales mal formados | Al empezar el EPUB | Importar lo legible y listar el resto |
 | Páginas de texto con multimedia en Safari | Al empezar la fase 6 | Allí solo desplazamiento |
-| Instalar SQLite sin compilador | Fase 8, con Docker | Probar `node:sqlite` |
+| Instalar SQLite sin compilador | Fase 11, al construir la imagen Docker | Probar `node:sqlite` |
 | Espacio y permanencia de descargas en iOS | Al empezar la fase 9 | Limitar el tamaño y avisar |
 | Aislamiento de extensiones | Al empezar la fase 10 | Solo OPDS |
 
@@ -316,7 +349,6 @@ Las versiones de móvil y tableta entran con su pantalla de escritorio. Las secc
 
 | Decisión | Propuesta | Cuándo |
 |---|---|---|
-| Leer en el móvil antes de la fase 8 | Esperar; si se echa en falta, adelantar un código de acceso sin cuentas | Cuando el autor quiera |
-| Docker no está instalado en este PC | Construir y probar la imagen en integración continua | Fase 8 |
+| Docker no está instalado en este PC | Construir y probar la imagen en integración continua | Fase 11, con el repositorio publicado |
 | Reservar Ribbonmark en GitHub, npm y Docker Hub, y consultar marcas registradas | Hacerlo cuanto antes: estaba libre en los tres el 28 de diciembre de 2026 | Antes de publicar |
 | Si `UI.pen` y las portadas de muestra van al repositorio público | Sí a `UI.pen`; las portadas, solo si su licencia permite publicarlas | Antes de publicar |

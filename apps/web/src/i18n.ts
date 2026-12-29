@@ -1,4 +1,4 @@
-import type { Warning } from "@app/api-contract";
+import { ApiError, type Warning } from "@app/api-contract";
 import { createI18n } from "@app/i18n";
 import type { TFunction } from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -11,6 +11,17 @@ const translateCode = (t: TFunction, key: string, values?: Record<string, string
 
 export const warningText = (t: TFunction, { code, detail = "", file }: Warning) =>
   `${file ? `${file}: ` : ""}${translateCode(t, `warning.${code}`, { detail })}`;
+
+/** Why the server did not do what was asked. */
+export function refusalText(t: TFunction, error: unknown): string {
+  const code = error instanceof ApiError ? error.code : "server.unexpected";
+  const text = translateCode(t, `refusal.${code}`);
+  return text === `refusal.${code}` ? t("refusal.other") : text;
+}
+
+/** One of the things that the server writes down. */
+export const eventCodeText = (t: TFunction, code: string, values: Record<string, string>) =>
+  translateCode(t, `log.event.${code}`, values);
 
 export const kindText = (t: TFunction, kind: string) => translateCode(t, `kind.${kind}`);
 export const statusText = (t: TFunction, status: string) => translateCode(t, `status.${status}`);

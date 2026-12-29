@@ -22,7 +22,14 @@ import {
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { relocateAnnotations } from "../annotations.ts";
 import type { Db } from "../db/database.ts";
-import { chapterRevisions, chapters, linkedFolders, watchedFolders, works } from "../db/schema.ts";
+import {
+  chapterRevisions,
+  chapters,
+  FIRST_LIBRARY,
+  linkedFolders,
+  watchedFolders,
+  works,
+} from "../db/schema.ts";
 import { createId } from "../ids.ts";
 import { Refusal } from "../refusal.ts";
 import { getSetting, stopIgnoringFolder } from "../settings.ts";
@@ -97,11 +104,11 @@ export class LinkedWorks {
   }
 
   /** Adds the work of a folder, or all the ones it has inside, and from then on the new ones too. */
-  add(path: string): Promise<string[]> {
+  add(path: string, libraryId = FIRST_LIBRARY): Promise<string[]> {
     return this.inTurn(async () => {
       const folder = isAbsolute(path) ? await WorkFolder.open(path) : null;
       if (!folder) throw new Refusal("folder.notFound");
-      if (chapterFilesInOrder(await folder.files()).length > 0) return [await this.linkNow(path)];
+      if (chapterFilesInOrder(await folder.files()).length > 0) return [await this.linkNow(path, libraryId)];
 
       const inside = await worksInside(path);
       if (inside.length === 0) throw new Refusal("folder.noChapters");
@@ -111,31 +118,36 @@ export class LinkedWorks {
       if (isWatched && pending.length === 0) throw new Refusal("folder.alreadyLinked");
       this.db
         .insert(watchedFolders)
-        .values({ id: createId(), path: shelf, createdAt: new Date() })
-        .onConflictDoNothing()
+        .values({ id: createId(), path: shelf, libraryId, createdAt: new Date() })
+        .onConflictDoUpdate({ target: watchedFolders.path, set: { libraryId } })
         .run();
       const added: string[] = [];
-      for (const place of pending) added.push(await this.linkNow(place));
+      for (const place of pending) added.push(await this.linkNow(place, libraryId));
       return added;
     });
   }
 
   async watched(): Promise<WatchedFolder[]> {
-    const paths = this.db
-      .select({ path: linkedFolders.path })
+    const { path, available } = linkedFolders;
+    const linked = this.db
+      .select({ id: works.id, path, available, libraryId: works.libraryId, title: works.title })
       .from(linkedFolders)
       .innerJoin(works, eq(works.id, linkedFolders.workId))
       .where(isNull(works.removedAt))
+      .orderBy(asc(path))
       .all();
     const rows = this.db.select().from(watchedFolders).orderBy(asc(watchedFolders.path)).all();
-    return Promise.all(
-      rows.map(async ({ id, path }) => ({
-        id,
-        path,
-        works: paths.filter((work) => dirname(work.path) === path).length,
-        available: (await subfolders(path)) !== null,
-      })),
-    );
+    const isInside = (work: { path: string }) => rows.some((shelf) => dirname(work.path) === shelf.path);
+    const shelves = rows.map(async (shelf) => ({
+      id: shelf.id,
+      path: shelf.path,
+      libraryId: shelf.libraryId,
+      title: null,
+      works: linked.filter((work) => dirname(work.path) === shelf.path).length,
+      available: (await subfolders(shelf.path)) !== null,
+    }));
+    const alone = linked.filter((work) => !isInside(work)).map((work) => ({ ...work, works: 1 }));
+    return [...(await Promise.all(shelves)), ...alone];
   }
 
   /** The works that came from it stay. */
@@ -163,10 +175,10 @@ export class LinkedWorks {
   }
 
   link(path: string): Promise<string> {
-    return this.inTurn(() => this.linkNow(path));
+    return this.inTurn(() => this.linkNow(path, FIRST_LIBRARY));
   }
 
-  private async linkNow(path: string): Promise<string> {
+  private async linkNow(path: string, libraryId: string): Promise<string> {
     const known = this.rowOf(path);
     if (known?.removedAt === null) throw new Refusal("folder.alreadyLinked");
     const folder = await WorkFolder.open(path);
@@ -183,7 +195,7 @@ export class LinkedWorks {
     const { work } = await readMetadata(folder);
     this.db.transaction((tx) => {
       tx.insert(works)
-        .values({ id: workId, ...work, createdAt: new Date() })
+        .values({ id: workId, libraryId, ...work, createdAt: new Date() })
         .run();
       tx.insert(linkedFolders)
         .values({ workId, path: resolve(path), available: true, warnings: [] })
@@ -194,15 +206,17 @@ export class LinkedWorks {
     return workId;
   }
 
-  /** Reads every linked folder again. Tells whether anything changed. */
-  refresh(): Promise<boolean> {
+  /** Reads every linked folder again. Tells how many works changed, and the folders that could not be read. */
+  refresh(): Promise<{ changed: number; missing: string[] }> {
     return this.inTurn(async () => {
-      let changed = false;
-      for (const { path } of this.db.select().from(watchedFolders).all()) {
+      let changed = 0;
+      const missing: string[] = [];
+      for (const { path, libraryId } of this.db.select().from(watchedFolders).all()) {
+        if ((await subfolders(path)) === null) missing.push(path);
         for (const place of await worksInside(path)) {
           if (this.isKnown(place)) continue;
-          await this.linkNow(place);
-          changed = true;
+          await this.linkNow(place, libraryId);
+          changed += 1;
         }
       }
       const linked = this.db
@@ -216,17 +230,18 @@ export class LinkedWorks {
         const reachable = folder !== null && chapterFilesInOrder(await folder.files()).length > 0;
         // It may have been deleted for good while the others were being read.
         if (!this.rowOf(path)) continue;
+        if (!reachable && !missing.includes(dirname(path))) missing.push(path);
         if (reachable !== available) {
           this.db
             .update(linkedFolders)
             .set({ available: reachable })
             .where(eq(linkedFolders.workId, workId))
             .run();
-          changed = true;
         }
-        if (reachable && (await this.sync(workId, folder, false))) changed = true;
+        const isNew = reachable && (await this.sync(workId, folder, false));
+        if (isNew || reachable !== available) changed += 1;
       }
-      return changed;
+      return { changed, missing };
     });
   }
 

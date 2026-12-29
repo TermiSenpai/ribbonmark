@@ -14,6 +14,7 @@ import {
   withChapters,
   withDestination,
 } from "../importing/review.ts";
+import { LibraryField } from "../library/library-field.tsx";
 import styles from "./import.module.css";
 import { ImportStep, type ReviewStep } from "./import-step.tsx";
 
@@ -115,6 +116,11 @@ export function ImportDestination({ detail, kept, isBusy, go, finish }: ReviewSt
             ]}
             onChange={(workId) => change({ ...review, workId: workId || null })}
           />
+        </div>
+      )}
+      {(review.destination === "each" || review.destination === "new") && (
+        <div className={styles.field}>
+          <LibraryField value={review.libraryId} onChange={(libraryId) => change({ ...review, libraryId })} />
         </div>
       )}
       <section aria-label={t("import.found")}>

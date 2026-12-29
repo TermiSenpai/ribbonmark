@@ -28,6 +28,15 @@ export const errorCodes = [
   "import.unsupported",
   "import.nothing",
   "import.notReady",
+  "account.required",
+  "account.forbidden",
+  "account.wrong",
+  "account.wrongCode",
+  "account.tooManyAttempts",
+  "account.alreadySetUp",
+  "account.nameTaken",
+  "account.lastAdmin",
+  "library.notEmpty",
   "server.unexpected",
 ] as const;
 export const errorSchema = z.object({ error: z.enum(errorCodes) });
@@ -93,6 +102,7 @@ export type ChapterSummary = z.infer<typeof chapterSummarySchema>;
 
 export const workSummarySchema = z.object({
   id: z.string(),
+  libraryId: z.string(),
   title: z.string(),
   authors: z.array(z.string()),
   language: z.string(),
@@ -430,7 +440,9 @@ export const workInputSchema = z.object({
 });
 export type WorkInput = z.infer<typeof workInputSchema>;
 
-export const newWorkSchema = workInputSchema.pick({ title: true, language: true, kind: true, authors: true });
+export const newWorkSchema = workInputSchema
+  .pick({ title: true, language: true, kind: true, authors: true })
+  .extend({ libraryId: z.string().optional() });
 export type NewWork = z.infer<typeof newWorkSchema>;
 
 /** A work written in the app, for the list of what is being written. */
@@ -562,6 +574,8 @@ export const folderPreviewSchema = z.discriminatedUnion("type", [
 export type FolderPreview = z.infer<typeof folderPreviewSchema>;
 
 export const folderInputSchema = z.object({ path: z.string().min(1).max(1000) });
+/** Its works go to the first library unless it says another. */
+export const folderLinkSchema = folderInputSchema.extend({ libraryId: z.string().optional() });
 export const folderListSchema = z.object({
   /** Null at the top, where the disks are. */
   path: z.string().nullable(),
@@ -570,10 +584,13 @@ export const folderListSchema = z.object({
 });
 export type FolderList = z.infer<typeof folderListSchema>;
 
-/** Folders whose new works are added by themselves. */
+/** Folders that are read, and what comes of them. */
 export const watchedFolderSchema = z.object({
   id: z.string(),
   path: z.string(),
+  libraryId: z.string(),
+  /** Of its only work. Null in a folder with a work in each of its own, where the new ones come in too. */
+  title: z.string().nullable(),
   works: z.number().int(),
   available: z.boolean(),
 });

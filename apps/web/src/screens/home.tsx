@@ -20,6 +20,7 @@ import { Link } from "@tanstack/react-router";
 import { BookmarkPlus, LibraryBig } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAccount } from "../account/session.ts";
 import { queries, usePreferences } from "../api.ts";
 import { featuredOf, mediaKinds, sortWorks, updatesByDay } from "../connectors/catalogue.ts";
 import {
@@ -46,6 +47,7 @@ const TURN_EVERY_MS = 8000;
 
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
+  const account = useAccount();
   const { data: works, error, refetch } = useQuery(queries.works);
   const { preferences, isLoaded } = usePreferences();
   const featured = useMemo(() => featuredOf(works ?? []), [works]);
@@ -56,11 +58,13 @@ export function HomeScreen() {
       <EmptyState
         icon={<LibraryBig size="2.5rem" aria-hidden />}
         title={t("home.emptyTitle")}
-        text={t("home.emptyText")}
+        text={t(account.canEdit ? "home.emptyText" : "home.emptyReaderText")}
         action={
-          <ButtonLink variant="primary" link={<Link to="/create" />}>
-            {t("nav.addWork")}
-          </ButtonLink>
+          account.canEdit && (
+            <ButtonLink variant="primary" link={<Link to="/create" />}>
+              {t("nav.addWork")}
+            </ButtonLink>
+          )
         }
       />
     );

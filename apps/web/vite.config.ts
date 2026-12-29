@@ -11,7 +11,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: Number(process.env.WEB_PORT ?? 4310),
     strictPort: true,
-    proxy: { "/api": `http://127.0.0.1:${process.env.PORT ?? 4311}` },
+    // With its own host, because the server only listens to the page that it serves.
+    proxy: { "/api": { target: `http://127.0.0.1:${process.env.PORT ?? 4311}`, changeOrigin: false } },
   },
   build: {
     target: "baseline-widely-available",

@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { FileAudio, FileImage, FileText, FileVideo, PenLine, Subtitles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAccount } from "../account/session.ts";
+import { capitalize } from "../connectors/activity.ts";
 import { fileKind, sizeText } from "../connectors/files.ts";
 import { kindText, statusText } from "../i18n.ts";
 import styles from "./work.module.css";
@@ -21,6 +23,7 @@ const icons = {
 export function WorkData() {
   const { t, i18n } = useTranslation();
   const work = useOpenWork();
+  const { canEdit } = useAccount();
   const [isWhole, setWhole] = useState(false);
   const { language } = i18n;
   const format = useMemo(
@@ -89,7 +92,7 @@ export function WorkData() {
       </Panel>
       <Panel title={t(work.written ? "data.written" : "data.files")}>
         <p className={styles.muted}>{t(work.written ? "data.writtenText" : "data.filesText")}</p>
-        {work.written && (
+        {work.written && canEdit && (
           <span className={styles.bar}>
             <ButtonLink link={<Link to="/write/$workId" params={{ workId: work.id }} />}>
               <PenLine size="1.125rem" aria-hidden />
@@ -121,5 +124,3 @@ export function WorkData() {
     </div>
   );
 }
-
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);

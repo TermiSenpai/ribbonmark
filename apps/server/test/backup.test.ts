@@ -72,13 +72,15 @@ test("a damaged copy is not restored over good data", async () => {
   expect(await again.get("/creations")).toHaveLength(1);
 });
 
-test("one copy a day, and pictures that are already copied are not copied again", async () => {
+test("one copy for each day, and pictures that are already copied are not copied again", async () => {
   const { dataDir, sqlite, store } = await withText("Uno");
   const folder = join(await temporaryFolder(), "other-disk");
   const make = (date: string) => makeBackup({ sqlite, media: store.root, folder, now: new Date(date) });
-  expect(await make("2026-12-20T05:00:00Z")).toBe(true);
-  expect(await make("2026-12-20T18:00:00Z")).toBe(false);
-  expect(await make("2026-12-21T05:00:00Z")).toBe(true);
+  await make("2026-12-20T12:00:00");
+  const first = (await listBackups(folder))[0]!.createdAt;
+  expect((await make("2026-12-20T18:00:00")).name).toBe("2026-12-20");
+  expect((await listBackups(folder))[0]!.createdAt.getTime()).toBeGreaterThanOrEqual(first.getTime());
+  await make("2026-12-21T12:00:00");
   expect((await listBackups(folder)).map((copy) => copy.name)).toEqual(["2026-12-21", "2026-12-20"]);
   const files = await readdir(join(folder, "media"), { recursive: true, withFileTypes: true });
   expect(files.filter((file) => file.isFile())).toHaveLength(1);
@@ -98,6 +100,6 @@ test("the copies of a week and one of each of the four before it are kept", () =
 
 test("the server makes its copy by itself", async () => {
   const { dataDir, close } = await startServer({ backups: true });
+  await expect.poll(() => listBackups(join(dataDir, "backups"))).toHaveLength(1);
   await close();
-  expect(await listBackups(join(dataDir, "backups"))).toHaveLength(1);
 });

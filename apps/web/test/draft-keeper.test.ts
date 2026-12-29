@@ -28,7 +28,7 @@ function fakeServer(words = "one") {
       published: true,
     } as Draft,
     kept: [] as string[],
-    failure: null as "network" | "lost" | "server.unexpected" | "notFound" | null,
+    failure: null as "network" | "lost" | "server.unexpected" | "notFound" | "account.required" | null,
     saves: 0,
     getDraft: async () => {
       if (server.failure === "network") throw new ApiError("network");

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { api, queries, queryClient, refreshCreations } from "../api.ts";
 import { wordsText } from "../connectors/creations.ts";
 import { warningText } from "../i18n.ts";
+import { LibraryField } from "../library/library-field.tsx";
 import { useWorkActions } from "../library/work-actions.tsx";
 import { workLink } from "../library/work-items.tsx";
 import styles from "./create-folder.module.css";
@@ -133,13 +134,14 @@ function Found({ found }: { found: FolderPreview }) {
   const { t, i18n } = useTranslation();
   const { run } = useWorkActions();
   const navigate = useNavigate();
+  const [libraryId, setLibraryId] = useState<string>();
   const [isBusy, setBusy] = useState(false);
 
   const add = async () => {
     setBusy(true);
     let added: string[] = [];
     const isDone = await run(async () => {
-      added = (await api.linkFolder(found.path)).workIds;
+      added = (await api.linkFolder(found.path, libraryId)).workIds;
     }, refreshCreations);
     setBusy(false);
     if (!isDone) return;
@@ -173,7 +175,8 @@ function Found({ found }: { found: FolderPreview }) {
           }))}
         />
         {pending.length > 0 && (
-          <div>
+          <div className={styles.add}>
+            <LibraryField value={libraryId} onChange={setLibraryId} />
             <Button variant="primary" disabled={isBusy} onClick={add}>
               {t("folder.addMany", { count: pending.length })}
             </Button>
@@ -236,7 +239,8 @@ function LinkedWork({ title }: { title: string }) {
 function WatchedFolders() {
   const { t } = useTranslation();
   const { run } = useWorkActions();
-  const { data: watched } = useQuery(queries.watchedFolders);
+  const { data } = useQuery(queries.watchedFolders);
+  const watched = data?.filter(({ title }) => title === null);
   const [stopping, setStopping] = useState<string | null>(null);
   if (!watched || watched.length === 0) return null;
   const close = () => setStopping(null);

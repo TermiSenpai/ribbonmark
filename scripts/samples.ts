@@ -404,15 +404,19 @@ export async function writeSamples(): Promise<string[]> {
 }
 
 /** Once the works are in: the last chapters arrive and part of them gets read. */
-export async function useSamples(api: string) {
+export async function useSamples(api: string, account: { name: string; password: string }) {
+  let cookie = "";
   const call = async (method: string, path: string, body?: object) => {
     const response = await fetch(`${api}${path}`, {
       method,
-      ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}),
+      headers: { cookie, ...(body && { "content-type": "application/json" }) },
+      ...(body && { body: JSON.stringify(body) }),
     });
+    cookie ||= response.headers.get("set-cookie")?.split(";")[0] ?? "";
     if (!response.ok) throw new Error(`${method} ${path}: ${response.status}`);
     return response.status === 204 ? undefined : response.json();
   };
+  await call("POST", "/session", account);
   for (const work of works) {
     for (let number = work.chapters - (work.late ?? 0) + 1; number <= work.chapters; number++) {
       await writeChapter(join(samples, work.slug, fileName(number)), chapterText(work, number));
@@ -443,6 +447,14 @@ export async function useSamples(api: string) {
       finished: progress === 0,
     });
   }
+  await addLists(call, ids);
+  await call("DELETE", "/session");
+}
+
+async function addLists(
+  call: (method: string, path: string, body?: object) => Promise<unknown>,
+  ids: Map<string, string>,
+) {
   const lists = (await call("GET", "/lists")) as unknown[];
   if (lists.length > 0) return;
   const add = async (name: string, rules: object | null, titlesOfWorks: string[] = []) => {

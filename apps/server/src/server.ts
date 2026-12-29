@@ -1,7 +1,8 @@
+import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { constants } from "node:zlib";
-import { type ErrorCode, MAX_FILE_BYTES } from "@app/api-contract";
+import { type ErrorCode, MAX_FILE_BYTES, type NewAccount } from "@app/api-contract";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import fastify from "fastify";
@@ -10,16 +11,24 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from "fastify-type-provider-zod";
+import { Attempts } from "./accounts/attempts.ts";
+import { guardRoutes, registerCookies } from "./accounts/guard.ts";
+import { isFromElsewhere } from "./accounts/origin.ts";
+import { createFirstAccount, isSetUp } from "./accounts/people.ts";
+import { accountRoutes } from "./accounts/routes.ts";
+import { adminRoutes } from "./admin/routes.ts";
 import { openDatabase } from "./db/database.ts";
+import { EventLog } from "./events.ts";
 import { Imports } from "./importing/imports.ts";
 import type { ReaderLimits } from "./importing/reader.ts";
 import { AssetStore } from "./library/asset-store.ts";
 import { indexPending } from "./library/chapter-index.ts";
 import { LinkedWorks } from "./library/linked-works.ts";
 import { Maintenance } from "./maintenance.ts";
-import { localUserId } from "./reading.ts";
+import type { HomeNetwork } from "./network.ts";
 import { Refusal } from "./refusal.ts";
 import { apiRoutes } from "./routes.ts";
+import { getInstanceId } from "./settings.ts";
 
 export type ServerOptions = {
   dataDir: string;
@@ -37,11 +46,18 @@ export type ServerOptions = {
   /** Program that reads what is imported. A finished build has it in a file of its own. */
   importWorker?: string;
   importLimits?: Partial<ReaderLimits>;
+  /** Made when there is none, to develop and to test. Its password can be as short as one wants. */
+  account?: NewAccount;
+  /** Asked for making the first account from another device. Without it, another one every time. */
+  setupCode?: string;
+  /** There is a proxy in front, and what it says about who is asking is true. */
+  trustProxy?: boolean;
+  /** Which other devices can come in. Without it, that is not known here. */
+  network?: () => HomeNetwork | undefined;
+  /** Goes back to a copy, right after answering. */
+  onRestore?: (name: string) => void;
   log?: boolean;
 };
-
-/** Only this computer, until there are passwords. Also stops sites that point their domain here. */
-const LOCAL_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -61,7 +77,15 @@ export async function createServer(options: ServerOptions) {
   indexPending(db);
   const store = new AssetStore(db, options.dataDir);
   const linkedWorks = new LinkedWorks(db, store);
-  const app = fastify({ logger: options.log ? { level: "warn" } : false, bodyLimit: 1024 * 1024 });
+  const events = new EventLog(db);
+  if (options.account && !isSetUp(db)) await createFirstAccount(db, options.account);
+  const cookieName = `session_${getInstanceId(db)}`;
+  const setupCode = options.setupCode ?? newSetupCode();
+  const app = fastify({
+    logger: options.log ? { level: "warn" } : false,
+    bodyLimit: 1024 * 1024,
+    trustProxy: options.trustProxy ?? false,
+  });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   app.removeContentTypeParser("text/plain");
@@ -73,19 +97,30 @@ export async function createServer(options: ServerOptions) {
     maxUpload,
     workerFile: options.importWorker,
     limits: options.importLimits,
-    onError: (error, id) => app.log.error(error, `import ${id}`),
+    onError: (error, id) => {
+      app.log.error(error, `import ${id}`);
+      events.add("import.failed");
+    },
   });
-  let maintenance: Maintenance | undefined;
+  const backups = options.backupDir ?? join(options.dataDir, "backups");
+  const maintenance = new Maintenance({
+    db,
+    sqlite,
+    store,
+    imports,
+    linkedWorks,
+    events,
+    backups,
+    onError: (error, task) => app.log.error(error, task),
+  });
   app.addHook("onClose", async () => {
-    await maintenance?.stop();
+    await maintenance.stop();
     await imports.close();
     sqlite.close();
   });
 
   app.addHook("onRequest", async (request, reply) => {
-    const { host = "", origin } = request.headers;
-    const foreign = origin !== undefined && !LOCAL_HOST.test(origin.replace(/^https?:\/\//, ""));
-    if (!LOCAL_HOST.test(host) || foreign) return reply.code(403).send(failure("request.forbiddenOrigin"));
+    if (isFromElsewhere(request)) return reply.code(403).send(failure("request.forbiddenOrigin"));
   });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
@@ -94,6 +129,7 @@ export async function createServer(options: ServerOptions) {
       return reply.code(error.statusCode ?? 400).send(failure("request.invalid"));
     }
     request.log.error(error);
+    events.add("server.failed", { detail: `${request.method} ${request.routeOptions.url ?? ""}` });
     return reply.code(500).send(failure("server.unexpected"));
   });
 
@@ -104,15 +140,30 @@ export async function createServer(options: ServerOptions) {
     brotliOptions: { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } },
   });
   await app.register(fastifyStatic, { serve: false });
-  await app.register(apiRoutes, {
-    prefix: "/api",
-    db,
-    store,
-    linkedWorks,
-    imports,
-    userId: localUserId(db),
-    maxUpload,
-  });
+  const refreshFolders = async () => {
+    await maintenance.run("folders");
+    return (maintenance.list().find(({ kind }) => kind === "folders")?.amount ?? 0) > 0;
+  };
+  await registerCookies(app);
+  await app.register(
+    async (api) => {
+      guardRoutes(api, { db, cookieName });
+      await api.register(accountRoutes, { db, events, attempts: new Attempts(), cookieName, setupCode });
+      await api.register(adminRoutes, {
+        prefix: "/admin",
+        db,
+        store,
+        events,
+        maintenance,
+        dataDir: options.dataDir,
+        backups,
+        network: options.network,
+        onRestore: options.onRestore,
+      });
+      await api.register(apiRoutes, { db, store, linkedWorks, refreshFolders, imports, maxUpload });
+    },
+    { prefix: "/api" },
+  );
 
   const { webDir } = options;
   if (webDir) {
@@ -143,18 +194,27 @@ export async function createServer(options: ServerOptions) {
     if (linkedWorks.isKnown(folder)) continue;
     await linkedWorks.link(folder).catch((error: Error) => app.log.warn({ folder }, error.message));
   }
-  await linkedWorks.refresh();
+  events.add("server.started");
+  await maintenance.run("folders");
   await imports.resume();
   await app.ready();
-  if (options.backups) {
-    maintenance = new Maintenance({
-      db,
-      sqlite,
-      store,
-      imports,
-      backups: options.backupDir ?? join(options.dataDir, "backups"),
-      onError: (error, task) => app.log.error(error, task),
-    });
-  }
-  return { app, db, sqlite, store, close: () => app.close() };
+  if (options.backups) maintenance.start();
+  return {
+    app,
+    db,
+    sqlite,
+    store,
+    events,
+    cookieName,
+    setupCode,
+    isSetUp: () => isSetUp(db),
+    close: () => app.close(),
+  };
+}
+
+/** Easy to copy by hand: without letters that look like others. */
+function newSetupCode() {
+  const letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const code = Array.from({ length: 8 }, () => letters[randomInt(letters.length)]).join("");
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
 }

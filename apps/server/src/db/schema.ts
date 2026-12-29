@@ -1,16 +1,23 @@
-import type {
-  AlbumItem,
-  AnnotationInput,
-  ErrorCode,
-  ImportFormat,
-  ImportPlan,
-  ImportState,
-  ImportSummary,
-  ManualState,
-  Preferences,
-  ReaderSettings,
-  Warning,
-  WorkFilter,
+import {
+  type AlbumItem,
+  type AnnotationInput,
+  type Device,
+  type ErrorCode,
+  type EventCode,
+  type EventLevel,
+  FIRST_LIBRARY,
+  type ImportFormat,
+  type ImportPlan,
+  type ImportState,
+  type ImportSummary,
+  type ManualState,
+  type Preferences,
+  type ReaderSettings,
+  type Role,
+  type TaskKind,
+  type TaskState,
+  type Warning,
+  type WorkFilter,
 } from "@app/api-contract";
 import type { Anchor, ContentDocument, Locator, ReadingDirection, ReadingProfile } from "@app/content";
 import { index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
@@ -22,32 +29,122 @@ const strings = (name: string) => text(name, { mode: "json" }).$type<string[]>()
 export const users = sqliteTable("users", {
   id: id(),
   name: text("name").notNull(),
+  /** The name without capitals: nobody has the one of another person. Null until the account is made. */
+  nameKey: text("name_key").unique(),
+  passwordHash: text("password_hash"),
+  passwordChangedAt: time("password_changed_at"),
+  role: text("role").$type<Role>().notNull().default("reader"),
+  /** Only sees works recommended for this age or less. */
+  maxAge: integer("max_age"),
   createdAt: time("created_at").notNull(),
+  lastSeenAt: time("last_seen_at"),
 });
 
-export const works = sqliteTable("works", {
+/** Every device where someone came in. */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** What the browser keeps is the token; here, only what is needed to recognise it. */
+    tokenHash: text("token_hash").notNull().unique(),
+    device: text("device", { mode: "json" }).$type<Device>().notNull(),
+    /** It is still there when the browser is closed. */
+    kept: integer("kept", { mode: "boolean" }).notNull(),
+    createdAt: time("created_at").notNull(),
+    lastSeenAt: time("last_seen_at").notNull(),
+    expiresAt: time("expires_at").notNull(),
+  },
+  (table) => [index("sessions_by_user").on(table.userId)],
+);
+
+/** A link to make an account, or to choose another password for the one of `userId`. It is good only once. */
+export const invitations = sqliteTable("invitations", {
   id: id(),
-  title: text("title").notNull(),
-  authors: strings("authors"),
-  language: text("language").notNull(),
-  kind: text("kind").notNull(),
-  readingProfile: text("reading_profile").$type<ReadingProfile>().notNull(),
-  readingDirection: text("reading_direction").$type<ReadingDirection>().notNull().default("ltr"),
-  status: text("status").notNull(),
-  synopsis: text("synopsis").notNull(),
-  genres: strings("genres"),
-  tags: strings("tags"),
-  contentWarnings: strings("content_warnings"),
-  originalTitle: text("original_title"),
-  series: text("series"),
-  seriesNumber: real("series_number"),
-  year: integer("year"),
-  ageRating: text("age_rating"),
-  coverAssetId: text("cover_asset_id"),
+  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+  /** As it is, because the link can be copied again. It opens nothing that was not decided on making it. */
+  token: text("token").notNull().unique(),
+  role: text("role").$type<Role>().notNull(),
+  maxAge: integer("max_age"),
+  libraryIds: strings("library_ids"),
   createdAt: time("created_at").notNull(),
-  /** In the trash since then. */
-  removedAt: time("removed_at"),
+  expiresAt: time("expires_at").notNull(),
 });
+
+/** Groups of works. Each one decides who sees them. */
+export const libraries = sqliteTable("libraries", {
+  id: id(),
+  name: text("name").notNull(),
+  createdAt: time("created_at").notNull(),
+});
+/** The one that is always there. What existed before there were libraries is in it. */
+export { FIRST_LIBRARY };
+
+/** Whoever administers sees them all, and is not here. */
+export const libraryAccess = sqliteTable(
+  "library_access",
+  {
+    libraryId: text("library_id")
+      .notNull()
+      .references(() => libraries.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.libraryId, table.userId] })],
+);
+
+/** What the server does by itself, the last time of each thing. */
+export const tasks = sqliteTable("tasks", {
+  kind: text("kind").$type<TaskKind>().primaryKey(),
+  state: text("state").$type<TaskState>().notNull(),
+  /** Things that changed, or bytes in a copy. */
+  amount: integer("amount"),
+  error: text("error").$type<ErrorCode>(),
+  startedAt: time("started_at").notNull(),
+  finishedAt: time("finished_at"),
+});
+
+/** What happened in the server. Never titles, nor what anyone reads. */
+export const events = sqliteTable("events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  at: time("at").notNull(),
+  level: text("level").$type<EventLevel>().notNull(),
+  code: text("code").$type<EventCode>().notNull(),
+  amount: integer("amount"),
+  detail: text("detail"),
+});
+
+export const works = sqliteTable(
+  "works",
+  {
+    id: id(),
+    libraryId: text("library_id").notNull().default(FIRST_LIBRARY),
+    title: text("title").notNull(),
+    authors: strings("authors"),
+    language: text("language").notNull(),
+    kind: text("kind").notNull(),
+    readingProfile: text("reading_profile").$type<ReadingProfile>().notNull(),
+    readingDirection: text("reading_direction").$type<ReadingDirection>().notNull().default("ltr"),
+    status: text("status").notNull(),
+    synopsis: text("synopsis").notNull(),
+    genres: strings("genres"),
+    tags: strings("tags"),
+    contentWarnings: strings("content_warnings"),
+    originalTitle: text("original_title"),
+    series: text("series"),
+    seriesNumber: real("series_number"),
+    year: integer("year"),
+    ageRating: text("age_rating"),
+    coverAssetId: text("cover_asset_id"),
+    createdAt: time("created_at").notNull(),
+    /** In the trash since then. */
+    removedAt: time("removed_at"),
+  },
+  (table) => [index("works_by_library").on(table.libraryId)],
+);
 
 /** Folders written with other programs. The app reads them and never changes them. */
 export const linkedFolders = sqliteTable("linked_folders", {
@@ -63,6 +160,8 @@ export const linkedFolders = sqliteTable("linked_folders", {
 export const watchedFolders = sqliteTable("watched_folders", {
   id: id(),
   path: text("path").notNull().unique(),
+  /** Where its works go. */
+  libraryId: text("library_id").notNull().default(FIRST_LIBRARY),
   createdAt: time("created_at").notNull(),
 });
 

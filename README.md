@@ -2,7 +2,7 @@
 
 A self-hosted web app for reading novels with images, GIFs, video and audio, from a single chapter to a long series.
 
-It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. It only answers to the computer it runs on.
+It is in early development. Today it reads novels, comics, manga and vertical strips, by scrolling or page by page; takes works from folders on your computer; remembers the exact line or page where you stopped, plays their media, keeps your highlights, notes and bookmarks, finds works and sentences in a library of thousands, picks up changes to the files while you read, has an editor to write your own works with pictures, video and sound, and imports and exports them. It also reads aloud with the voices of your device, and keeps a private record of what you read. Each person has an account of their own, and whoever administers it decides who sees each library. Until you allow it, it only answers to the computer it runs on.
 
 ## Run it
 
@@ -10,11 +10,33 @@ You need Node 24.11 or later and pnpm 11.
 
 1. Install the dependencies: `pnpm install`
 2. Run `pnpm read` and open <http://localhost:4300>. On Windows you can double-click `read.cmd`.
-3. In "Crear", write a work or choose the folder where you already have one.
+3. Make your account. If you already have works in a folder, choose it there.
+4. In "Crear", write a work, import files or add another folder.
 
 Folders can also be set in `LINKED_FOLDERS`, in a `.env` file. [.env.example](.env.example) explains it.
 
 `pnpm read:update` builds the current code and replaces the version you read in. If it is open, the new one starts the next time you open it. Your progress is kept in `.data/reading`.
+
+## Other devices and people
+
+"Administración" → "Otros dispositivos" lets the devices of your home network in, and says the address to open in them. It only uses the private addresses of the computer. What is sent over that network is not encrypted, so use it only where you trust the network.
+
+"Administración" → "Usuarios" makes a link for each person that you invite. They choose their name and password with it. A role says what they can do: administer, edit, read, or read only what suits their age. What each person reads, notes and chooses is theirs, and nobody else sees it in the app.
+
+Whoever forgets their password needs a new link, from "Usuarios". Let a second person administer too: nobody else can give one to the only person who does.
+
+## With Docker
+
+There is a [Dockerfile](Dockerfile) for x86-64 and ARM64, and a [compose.yaml](compose.yaml). The image itself has not been built and tried yet.
+
+```sh
+LIBRARY=/path/to/your/works docker compose up -d
+docker compose logs app      # the code that the first account asks for
+```
+
+Then open <http://localhost:4300>. Your works are in `/library`, which the app only reads. The database, the media and the copies are in the `data` volume, that has to be on a disk of that same computer.
+
+To read from outside your home, put it behind a proxy that gives HTTPS and set `TRUST_PROXY=true`, so that the app knows who is asking.
 
 ## Import and export
 
@@ -30,9 +52,9 @@ The menu of a work exports it as EPUB 3, as CBZ if it is made of pictures, as a 
 
 ## Backups
 
-Every day the app copies its database and media to `.data/reading/backups`. It keeps the last seven days and one copy for each of the four weeks before. Set `BACKUP_DIR` in `.env` to keep them on another disk.
+Every day the app copies its database and media to `.data/reading/backups`. It keeps the last seven days and one copy for each of the four weeks before. "Administración" → "Copias de seguridad" changes the hour and how many are kept, downloads them and goes back to one. Set `BACKUP_DIR` in `.env` to keep them on another disk.
 
-To go back to one, close the app and run:
+To go back to one without opening the app:
 
 ```sh
 pnpm restore               # says which copies there are
@@ -76,7 +98,7 @@ In a `chat`, each line starts with the name in bold: `**Ana:** Are you there?`. 
 
 ## Develop
 
-`pnpm dev` starts the development version on <http://localhost:4310>, with its own data and some invented works to fill the library (`pnpm dev --no-samples` leaves them out). `pnpm check` runs every check. [CLAUDE.md](CLAUDE.md) describes the architecture and its rules.
+`pnpm dev` starts the development version on <http://localhost:4310>, where you come in with `admin` and `admin`, with its own data and some invented works to fill the library (`pnpm dev --no-samples` leaves them out). `pnpm check` runs every check. [CLAUDE.md](CLAUDE.md) describes the architecture and its rules.
 
 ## License
 

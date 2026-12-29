@@ -1,6 +1,7 @@
 export * from "./components/activity.tsx";
 export * from "./components/album.tsx";
 export * from "./components/app-shell.tsx";
+export * from "./components/avatar.tsx";
 export * from "./components/badge.tsx";
 export {
   Button,
@@ -20,6 +21,7 @@ export * from "./components/cover.tsx";
 export * from "./components/data-list.tsx";
 export * from "./components/dialog.tsx";
 export * from "./components/drop-zone.tsx";
+export * from "./components/entry-page.tsx";
 export * from "./components/featured-work.tsx";
 export * from "./components/form-controls.tsx";
 export * from "./components/key-field.tsx";
@@ -38,6 +40,7 @@ export * from "./components/search-results.tsx";
 export * from "./components/selection-bar.tsx";
 export * from "./components/settings.tsx";
 export * from "./components/side-panel.tsx";
+export * from "./components/status-rows.tsx";
 export * from "./components/steps.tsx";
 export * from "./components/story-header.tsx";
 export * from "./components/tabs.tsx";

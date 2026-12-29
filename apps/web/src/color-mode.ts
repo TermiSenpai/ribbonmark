@@ -39,8 +39,8 @@ export function useColorMode() {
 }
 
 /** Dresses the page as whoever reads chose. For the whole app, once. */
-export function useLook() {
-  const { data: preferences } = useQuery(queries.preferences);
+export function useLook(isSignedIn: boolean) {
+  const { data: preferences } = useQuery({ ...queries.preferences, enabled: isSignedIn });
   useEffect(followWidth, []);
   useLayoutEffect(() => {
     if (!preferences) return;

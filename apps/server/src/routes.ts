@@ -15,6 +15,7 @@ import {
   errorSchema,
   exportFormats,
   folderInputSchema,
+  folderLinkSchema,
   folderListSchema,
   folderPreviewSchema,
   historyEntrySchema,
@@ -56,6 +57,8 @@ import type { ContentDocument } from "@app/content";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { mustSeeChapter } from "./accounts/access.ts";
+import { moveWork } from "./accounts/libraries.ts";
 import {
   deleteActivity,
   getActivity,
@@ -114,8 +117,9 @@ export type Services = {
   db: Db;
   store: AssetStore;
   linkedWorks: LinkedWorks;
+  /** Tells whether something changed. */
+  refreshFolders: () => Promise<boolean>;
   imports: Imports;
-  userId: string;
   maxUpload: number;
 };
 
@@ -137,22 +141,32 @@ const exportTypes: Record<ExportFormat, string> = {
 const failure = (error: ErrorCode) => ({ error });
 
 export async function apiRoutes(instance: FastifyInstance, services: Services) {
-  const { db, store, linkedWorks, imports, userId, maxUpload } = services;
+  const { db, store, linkedWorks, refreshFolders, imports, maxUpload } = services;
   const app = instance.withTypeProvider<ZodTypeProvider>();
   const errors = { 400: errorSchema, 404: errorSchema };
 
-  app.get("/health", { schema: { response: { 200: z.object({ status: z.literal("ok") }) } } }, async () => ({
-    status: "ok" as const,
-  }));
+  app.get(
+    "/health",
+    { config: { access: "anyone" }, schema: { response: { 200: z.object({ status: z.literal("ok") }) } } },
+    async () => ({
+      status: "ok" as const,
+    }),
+  );
 
-  app.get("/works", { schema: { response: { 200: z.array(workSummarySchema) } } }, async () =>
-    listWorks(db, userId),
+  app.get(
+    "/works",
+    { config: { access: "person" }, schema: { response: { 200: z.array(workSummarySchema) } } },
+    async ({ viewer }) => listWorks(db, viewer),
   );
 
   app.get(
     "/works/:id",
-    { schema: { params: byId, response: { 200: workDetailSchema, ...errors } } },
-    async ({ params }, reply) => getWork(db, userId, params.id) ?? reply.code(404).send(failure("notFound")),
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, response: { 200: workDetailSchema, ...errors } },
+    },
+    async ({ params, viewer }, reply) =>
+      getWork(db, viewer, params.id) ?? reply.code(404).send(failure("notFound")),
   );
 
   /** Answers a change that has nothing to say, or that there is no such thing. */
@@ -162,162 +176,216 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
 
   app.put(
     "/works/:id/state",
-    { schema: { params: byId, body: workStateInputSchema, response: changed } },
-    async ({ params, body }, reply) => done(reply, setWorkState(db, userId, params.id, body.state)),
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, body: workStateInputSchema, response: changed },
+    },
+    async ({ params, body, viewer }, reply) =>
+      done(reply, setWorkState(db, viewer.id, params.id, body.state)),
   );
 
   app.put(
     "/works/:id/chapters/read",
-    { schema: { params: byId, body: readChaptersInputSchema, response: changed } },
-    async ({ params, body }, reply) =>
-      done(reply, markChapters(db, userId, params.id, body.chapterIds, body.finished)),
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, body: readChaptersInputSchema, response: changed },
+    },
+    async ({ params, body, viewer }, reply) =>
+      done(reply, markChapters(db, viewer.id, params.id, body.chapterIds, body.finished)),
   );
 
   app.put(
     "/works/:id/review",
-    { schema: { params: byId, body: reviewSchema, response: changed } },
-    async ({ params, body }, reply) => done(reply, saveReview(db, userId, params.id, body)),
+    { config: { access: { sees: "work" } }, schema: { params: byId, body: reviewSchema, response: changed } },
+    async ({ params, body, viewer }, reply) => done(reply, saveReview(db, viewer.id, params.id, body)),
   );
 
   app.post(
     "/works/:id/readings",
-    { schema: { params: byId, response: { 200: byId, ...errors } } },
-    async ({ params }, reply) => {
-      const id = startAgain(db, userId, params.id);
+    { config: { access: { sees: "work" } }, schema: { params: byId, response: { 200: byId, ...errors } } },
+    async ({ params, viewer }, reply) => {
+      const id = startAgain(db, viewer.id, params.id);
       return id ? { id } : reply.code(404).send(failure("notFound"));
     },
   );
 
   app.post(
     "/me/readings/:id/restore",
-    { schema: { params: byId, response: changed } },
-    async ({ params }, reply) => done(reply, restoreReading(db, userId, params.id)),
+    { config: { access: "person" }, schema: { params: byId, response: changed } },
+    async ({ params, viewer }, reply) => done(reply, restoreReading(db, viewer.id, params.id)),
   );
 
-  app.get("/me/activity", { schema: { response: { 200: activityOverviewSchema } } }, async () =>
-    getActivity(db, userId),
+  app.get(
+    "/me/activity",
+    { config: { access: "person" }, schema: { response: { 200: activityOverviewSchema } } },
+    async ({ viewer }) => getActivity(db, viewer),
   );
 
   app.delete(
     "/me/activity",
-    { schema: { querystring: activityRangeSchema, response: changed } },
-    async ({ query }, reply) => {
-      deleteActivity(db, userId, query);
+    { config: { access: "person" }, schema: { querystring: activityRangeSchema, response: changed } },
+    async ({ query, viewer }, reply) => {
+      deleteActivity(db, viewer.id, query);
       return reply.code(204).send();
     },
   );
 
   app.get(
     "/me/activity/sessions",
-    { schema: { querystring: activityRangeSchema, response: { 200: z.array(sessionSchema), ...errors } } },
-    async ({ query }) => listSessions(db, userId, query),
+    {
+      config: { access: "person" },
+      schema: { querystring: activityRangeSchema, response: { 200: z.array(sessionSchema), ...errors } },
+    },
+    async ({ query, viewer }) => listSessions(db, viewer, query),
   );
 
   app.put(
     "/me/activity/sessions/:id",
-    { schema: { params: z.object({ id: z.uuid() }), body: sessionInputSchema, response: changed } },
-    async ({ params, body }, reply) => done(reply, saveSession(db, userId, params.id, body)),
+    {
+      config: { access: "person" },
+      schema: { params: z.object({ id: z.uuid() }), body: sessionInputSchema, response: changed },
+    },
+    async ({ params, body, viewer }, reply) => {
+      mustSeeChapter(db, viewer, body.chapterId);
+      return done(reply, saveSession(db, viewer.id, params.id, body));
+    },
   );
 
   app.get(
     "/works/:id/media",
-    { schema: { params: byId, response: { 200: z.array(albumItemSchema) } } },
-    async ({ params }) => getAlbum(db, userId, params.id),
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, response: { 200: z.array(albumItemSchema) } },
+    },
+    async ({ params, viewer }) => getAlbum(db, viewer.id, params.id),
   );
 
   const listId = z.object({ id: z.uuid() });
 
-  app.get("/lists", { schema: { response: { 200: z.array(listSchema) } } }, async () => getLists(db, userId));
+  app.get(
+    "/lists",
+    { config: { access: "person" }, schema: { response: { 200: z.array(listSchema) } } },
+    async ({ viewer }) => getLists(db, viewer),
+  );
 
   app.put(
     "/lists/:id",
-    { schema: { params: listId, body: listInputSchema, response: changed } },
-    async ({ params, body }, reply) => done(reply, saveList(db, userId, params.id, body)),
+    { config: { access: "person" }, schema: { params: listId, body: listInputSchema, response: changed } },
+    async ({ params, body, viewer }, reply) => done(reply, saveList(db, viewer.id, params.id, body)),
   );
 
   app.put(
     "/lists/:id/works",
-    { schema: { params: listId, body: listWorksInputSchema, response: changed } },
-    async ({ params, body }, reply) => done(reply, setListWorks(db, userId, params.id, body.workIds)),
+    {
+      config: { access: "person" },
+      schema: { params: listId, body: listWorksInputSchema, response: changed },
+    },
+    async ({ params, body, viewer }, reply) => done(reply, setListWorks(db, viewer, params.id, body.workIds)),
   );
 
-  app.delete("/lists/:id", { schema: { params: listId, response: changed } }, async ({ params }, reply) => {
-    deleteList(db, userId, params.id);
-    return reply.code(204).send();
-  });
+  app.delete(
+    "/lists/:id",
+    { config: { access: "person" }, schema: { params: listId, response: changed } },
+    async ({ params, viewer }, reply) => {
+      deleteList(db, viewer.id, params.id);
+      return reply.code(204).send();
+    },
+  );
 
-  app.get("/me/preferences", { schema: { response: { 200: preferencesSchema } } }, async () =>
-    getPreferences(db, userId),
+  app.get(
+    "/me/preferences",
+    { config: { access: "person" }, schema: { response: { 200: preferencesSchema } } },
+    async ({ viewer }) => getPreferences(db, viewer.id),
   );
 
   app.patch(
     "/me/preferences",
-    { schema: { body: preferencesSchema, response: { 200: preferencesSchema, ...errors } } },
-    async ({ body }) => savePreferences(db, userId, body),
+    {
+      config: { access: "person" },
+      schema: { body: preferencesSchema, response: { 200: preferencesSchema, ...errors } },
+    },
+    async ({ body, viewer }) => savePreferences(db, viewer.id, body),
   );
 
-  app.get("/me/data", { schema: { response: { 200: personalDataSchema } } }, async () =>
-    exportPersonalData(db, userId),
+  app.get(
+    "/me/data",
+    { config: { access: "person" }, schema: { response: { 200: personalDataSchema } } },
+    async ({ viewer }) => exportPersonalData(db, viewer.id),
   );
 
   app.post(
     "/me/data",
     {
+      config: { access: "person" },
       schema: { body: personalDataSchema, response: { 200: personalDataResultSchema, ...errors } },
       bodyLimit: MAX_PERSONAL_DATA,
     },
-    async ({ body }) => importPersonalData(db, userId, body),
+    async ({ body, viewer }) => importPersonalData(db, viewer, body),
   );
 
   app.get(
     "/search",
     {
+      config: { access: "person" },
       schema: {
         querystring: z.object({ q: z.string().max(200), read: z.stringbool().default(false) }),
         response: { 200: searchResultSchema, ...errors },
       },
     },
-    async ({ query }) => searchText(db, userId, query.q, query.read),
+    async ({ query, viewer }) => searchText(db, viewer, query.q, query.read),
   );
 
   app.get(
     "/chapters/:id",
-    { schema: { params: byId, response: { 200: chapterResponseSchema, ...errors } } },
-    async ({ params }, reply) =>
-      getChapter(db, userId, params.id) ?? reply.code(404).send(failure("notFound")),
+    {
+      config: { access: { sees: "chapter" } },
+      schema: { params: byId, response: { 200: chapterResponseSchema, ...errors } },
+    },
+    async ({ params, viewer }, reply) =>
+      getChapter(db, viewer.id, params.id) ?? reply.code(404).send(failure("notFound")),
   );
 
   app.put(
     "/chapters/:id/position",
-    { schema: { params: byId, body: positionInputSchema, response: { 204: z.undefined(), ...errors } } },
-    async ({ params, body }, reply) => {
-      const result = savePosition(db, userId, params.id, body);
+    {
+      config: { access: { sees: "chapter" } },
+      schema: { params: byId, body: positionInputSchema, response: { 204: z.undefined(), ...errors } },
+    },
+    async ({ params, body, viewer }, reply) => {
+      const result = savePosition(db, viewer.id, params.id, body);
       if (result === "notFound") return reply.code(404).send(failure("notFound"));
       if (result === "invalid") return reply.code(400).send(failure("request.invalid"));
       return reply.code(204).send();
     },
   );
 
-  app.post("/library/refresh", { schema: { response: { 200: refreshResultSchema } } }, async () => ({
-    changed: await linkedWorks.refresh(),
-  }));
+  app.post(
+    "/library/refresh",
+    { config: { access: "person" }, schema: { response: { 200: refreshResultSchema } } },
+    async () => ({
+      changed: await refreshFolders(),
+    }),
+  );
 
-  app.get("/me/reader-settings", { schema: { response: { 200: readerSettingsByScopeSchema } } }, async () =>
-    getReaderSettings(db, userId),
+  app.get(
+    "/me/reader-settings",
+    { config: { access: "person" }, schema: { response: { 200: readerSettingsByScopeSchema } } },
+    async ({ viewer }) => getReaderSettings(db, viewer.id),
   );
 
   app.put(
     "/me/reader-settings/:scope",
     {
+      config: { access: "person" },
       schema: {
         params: z.object({ scope: settingsScopeSchema }),
         body: readerSettingsSchema,
         response: { 200: readerSettingsByScopeSchema, ...errors },
       },
     },
-    async ({ params, body }) => {
-      saveReaderSettings(db, userId, params.scope, body);
-      return getReaderSettings(db, userId);
+    async ({ params, body, viewer }) => {
+      saveReaderSettings(db, viewer.id, params.scope, body);
+      return getReaderSettings(db, viewer.id);
     },
   );
 
@@ -326,34 +394,39 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   app.get(
     "/annotations",
     {
+      config: { access: "person" },
       schema: {
         querystring: z.object({ workId: z.string().optional() }),
         response: { 200: z.array(annotationSchema) },
       },
     },
-    async ({ query }) => listAnnotations(db, userId, query.workId),
+    async ({ query, viewer }) => listAnnotations(db, viewer, query.workId),
   );
 
   app.put(
     "/annotations/:id",
     {
+      config: { access: "person" },
       schema: {
         params: annotationId,
         body: annotationInputSchema,
         response: { 204: z.undefined(), ...errors },
       },
     },
-    async ({ params, body }, reply) =>
-      saveAnnotation(db, userId, params.id, body)
-        ? reply.code(204).send()
-        : reply.code(404).send(failure("notFound")),
+    async ({ params, body, viewer }, reply) => {
+      mustSeeChapter(db, viewer, body.chapterId);
+      return done(reply, saveAnnotation(db, viewer.id, params.id, body));
+    },
   );
 
   app.delete(
     "/annotations/:id",
-    { schema: { params: annotationId, response: { 204: z.undefined(), ...errors } } },
-    async ({ params }, reply) => {
-      deleteAnnotation(db, userId, params.id);
+    {
+      config: { access: "person" },
+      schema: { params: annotationId, response: { 204: z.undefined(), ...errors } },
+    },
+    async ({ params, viewer }, reply) => {
+      deleteAnnotation(db, viewer.id, params.id);
       return reply.code(204).send();
     },
   );
@@ -361,30 +434,39 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   const nothing = (reply: FastifyReply) => reply.code(204).send();
   const created = z.object({ id: z.string() });
 
-  app.get("/creations", { schema: { response: { 200: z.array(creationSchema) } } }, async () =>
-    listCreations(db),
+  app.get(
+    "/creations",
+    { config: { access: "editor" }, schema: { response: { 200: z.array(creationSchema) } } },
+    async ({ viewer }) => listCreations(db, viewer),
   );
 
   app.post(
     "/works",
     {
+      config: { access: "editor" },
       schema: {
         body: newWorkSchema,
         response: { 200: created.extend({ chapterId: z.string() }), ...errors },
       },
     },
-    async ({ body }) => createWork(db, body),
+    async ({ body, viewer }) => createWork(db, viewer, body),
   );
 
   app.get(
     "/works/:id/manuscript",
-    { schema: { params: byId, response: { 200: manuscriptSchema, ...errors } } },
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, response: { 200: manuscriptSchema, ...errors } },
+    },
     async ({ params }) => getManuscript(db, params.id),
   );
 
   app.put(
     "/works/:id/data",
-    { schema: { params: byId, body: workInputSchema, response: changed } },
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, body: workInputSchema, response: changed },
+    },
     async ({ params, body }, reply) => {
       saveWorkData(db, params.id, body);
       return nothing(reply);
@@ -392,8 +474,23 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   );
 
   app.put(
+    "/works/:id/library",
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, body: z.object({ libraryId: z.string() }), response: changed },
+    },
+    async ({ params, body, viewer }, reply) => {
+      moveWork(db, viewer, params.id, body.libraryId);
+      return nothing(reply);
+    },
+  );
+
+  app.put(
     "/works/:id/cover",
-    { schema: { params: byId, body: z.object({ assetId: z.string().nullable() }), response: changed } },
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, body: z.object({ assetId: z.string().nullable() }), response: changed },
+    },
     async ({ params, body }, reply) => {
       saveCover(db, params.id, body.assetId);
       return nothing(reply);
@@ -403,29 +500,38 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   app.post(
     "/works/:id/copy",
     {
+      config: { access: { edits: "work" } },
       schema: {
         params: byId,
         body: workInputSchema.pick({ title: true }),
         response: { 200: created, ...errors },
       },
     },
-    async ({ params, body }) => copyWork(db, userId, params.id, body.title),
+    async ({ params, body, viewer }) => copyWork(db, viewer.id, params.id, body.title),
   );
 
-  app.delete("/works/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
-    removeWork(db, params.id);
-    return nothing(reply);
-  });
+  app.delete(
+    "/works/:id",
+    { config: { access: { edits: "work" } }, schema: { params: byId, response: changed } },
+    async ({ params }, reply) => {
+      removeWork(db, params.id);
+      return nothing(reply);
+    },
+  );
 
   app.post(
     "/works/:id/publish",
-    { schema: { params: byId, response: { 200: z.object({ published: z.number().int() }), ...errors } } },
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, response: { 200: z.object({ published: z.number().int() }), ...errors } },
+    },
     async ({ params }) => publishWork(db, params.id),
   );
 
   app.post(
     "/works/:id/chapters",
     {
+      config: { access: { edits: "work" } },
       schema: {
         params: byId,
         body: z.object({ afterId: z.string().optional() }),
@@ -438,6 +544,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   app.put(
     "/works/:id/chapters/order",
     {
+      config: { access: { edits: "work" } },
       schema: {
         params: byId,
         body: z.object({ chapterIds: z.array(z.string()).max(10_000) }),
@@ -450,20 +557,28 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     },
   );
 
-  app.delete("/chapters/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
-    removeChapter(db, params.id);
-    return nothing(reply);
-  });
+  app.delete(
+    "/chapters/:id",
+    { config: { access: { edits: "chapter" } }, schema: { params: byId, response: changed } },
+    async ({ params }, reply) => {
+      removeChapter(db, params.id);
+      return nothing(reply);
+    },
+  );
 
   app.get(
     "/chapters/:id/draft",
-    { schema: { params: byId, response: { 200: draftSchema.extend(storedDocument), ...errors } } },
+    {
+      config: { access: { edits: "chapter" } },
+      schema: { params: byId, response: { 200: draftSchema.extend(storedDocument), ...errors } },
+    },
     async ({ params }) => getDraft(db, params.id),
   );
 
   app.put(
     "/chapters/:id/draft",
     {
+      config: { access: { edits: "chapter" } },
       bodyLimit: MAX_DOCUMENT,
       schema: { params: byId, body: draftInputSchema, response: { 200: draftSavedSchema, ...errors } },
     },
@@ -472,7 +587,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
 
   app.delete(
     "/chapters/:id/draft",
-    { schema: { params: byId, response: changed } },
+    { config: { access: { edits: "chapter" } }, schema: { params: byId, response: changed } },
     async ({ params }, reply) => {
       discardDraft(db, params.id);
       return nothing(reply);
@@ -482,19 +597,26 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   const version = z.object({ version: z.number().int() });
   app.post(
     "/chapters/:id/publish",
-    { schema: { params: byId, body: version, response: { 200: version, ...errors } } },
+    {
+      config: { access: { edits: "chapter" } },
+      schema: { params: byId, body: version, response: { 200: version, ...errors } },
+    },
     async ({ params, body }) => publishChapter(db, params.id, body.version),
   );
 
   app.get(
     "/chapters/:id/history",
-    { schema: { params: byId, response: { 200: z.array(historyEntrySchema), ...errors } } },
+    {
+      config: { access: { edits: "chapter" } },
+      schema: { params: byId, response: { 200: z.array(historyEntrySchema), ...errors } },
+    },
     async ({ params }) => getHistory(db, params.id),
   );
 
   app.get(
     "/chapters/:id/history/:entry",
     {
+      config: { access: { edits: "chapter" } },
       schema: {
         params: byId.extend({ entry: z.string() }),
         response: { 200: historyTextSchema.extend(storedDocument), ...errors },
@@ -503,17 +625,25 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
     async ({ params }) => getHistoryText(db, params.id, params.entry),
   );
 
-  app.get("/trash", { schema: { response: { 200: z.array(trashItemSchema) } } }, async () => listTrash(db));
+  app.get(
+    "/trash",
+    { config: { access: "editor" }, schema: { response: { 200: z.array(trashItemSchema) } } },
+    async ({ viewer }) => listTrash(db, viewer),
+  );
 
-  app.delete("/trash", { schema: { response: { 204: z.undefined() } } }, async (_, reply) => {
-    emptyTrash(db);
-    return nothing(reply);
-  });
+  app.delete(
+    "/trash",
+    { config: { access: "editor" }, schema: { response: { 204: z.undefined() } } },
+    async ({ viewer }, reply) => {
+      emptyTrash(db, viewer);
+      return nothing(reply);
+    },
+  );
 
   const trashed = byId.extend({ type: trashItemSchema.shape.type });
   app.post(
     "/trash/:type/:id/restore",
-    { schema: { params: trashed, response: changed } },
+    { config: { access: { edits: "trashed" } }, schema: { params: trashed, response: changed } },
     async ({ params }, reply) => {
       restoreFromTrash(db, params.type, params.id);
       return nothing(reply);
@@ -522,20 +652,23 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
 
   app.delete(
     "/trash/:type/:id",
-    { schema: { params: trashed, response: changed } },
+    { config: { access: { edits: "trashed" } }, schema: { params: trashed, response: changed } },
     async ({ params }, reply) => {
       deleteFromTrash(db, params.type, params.id);
       return nothing(reply);
     },
   );
 
-  app.get("/folders", { schema: { response: { 200: z.array(watchedFolderSchema) } } }, async () =>
-    linkedWorks.watched(),
+  app.get(
+    "/folders",
+    { config: { access: "admin" }, schema: { response: { 200: z.array(watchedFolderSchema) } } },
+    async () => linkedWorks.watched(),
   );
 
   app.get(
     "/folders/browse",
     {
+      config: { access: "admin" },
       schema: {
         querystring: z.object({ path: z.string().max(1000).optional() }),
         response: { 200: folderListSchema, ...errors },
@@ -546,30 +679,39 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
 
   app.post(
     "/folders/preview",
-    { schema: { body: folderInputSchema, response: { 200: folderPreviewSchema, ...errors } } },
+    {
+      config: { access: "admin" },
+      schema: { body: folderInputSchema, response: { 200: folderPreviewSchema, ...errors } },
+    },
     async ({ body }) => linkedWorks.preview(body.path),
   );
 
   app.post(
     "/folders/link",
     {
+      config: { access: "admin" },
       schema: {
-        body: folderInputSchema,
+        body: folderLinkSchema,
         response: { 200: z.object({ workIds: z.array(z.string()) }), ...errors },
       },
     },
-    async ({ body }) => ({ workIds: await linkedWorks.add(body.path) }),
+    async ({ body }) => ({ workIds: await linkedWorks.add(body.path, body.libraryId) }),
   );
 
-  app.delete("/folders/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) =>
-    done(reply, linkedWorks.stopWatching(params.id)),
+  app.delete(
+    "/folders/:id",
+    { config: { access: "admin" }, schema: { params: byId, response: changed } },
+    async ({ params }, reply) => done(reply, linkedWorks.stopWatching(params.id)),
   );
 
   // Files are kept as they arrive: a video does not fit in memory.
   app.addContentTypeParser("application/octet-stream", (_, payload, parsed) => parsed(null, payload));
   app.post(
     "/works/:id/assets",
-    { schema: { params: byId, response: { 200: uploadedFileSchema, ...errors } } },
+    {
+      config: { access: { edits: "work" } },
+      schema: { params: byId, response: { 200: uploadedFileSchema, ...errors } },
+    },
     async ({ params, body, headers }) => {
       ownWork(db, params.id);
       if (Number(headers["content-length"] ?? 0) > maxUpload) throw new Refusal("file.tooLarge");
@@ -580,7 +722,10 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
 
   app.get(
     "/works/:id/export",
-    { schema: { params: byId, querystring: z.object({ format: z.enum(exportFormats) }) } },
+    {
+      config: { access: { sees: "work" } },
+      schema: { params: byId, querystring: z.object({ format: z.enum(exportFormats) }) },
+    },
     async ({ params, query }, reply) =>
       reply
         .type(exportTypes[query.format])
@@ -590,24 +735,36 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
         .send(exportedFile(db, store, params.id, query.format)),
   );
 
-  app.get("/imports", { schema: { response: { 200: z.array(importSummarySchema) } } }, async () =>
-    imports.list(userId),
+  app.get(
+    "/imports",
+    { config: { access: "editor" }, schema: { response: { 200: z.array(importSummarySchema) } } },
+    async ({ viewer }) => imports.list(viewer.id),
   );
-  app.post("/imports", { schema: { response: { 200: z.object({ id: z.string() }) } } }, async () =>
-    imports.create(userId),
+  app.post(
+    "/imports",
+    { config: { access: "editor" }, schema: { response: { 200: z.object({ id: z.string() }) } } },
+    async ({ viewer }) => imports.create(viewer.id),
   );
   app.get(
     "/imports/:id",
-    { schema: { params: byId, response: { 200: importDetailSchema, ...errors } } },
-    async ({ params }) => imports.detail(userId, params.id),
+    {
+      config: { access: "editor" },
+      schema: { params: byId, response: { 200: importDetailSchema, ...errors } },
+    },
+    async ({ params, viewer }) => imports.detail(viewer, params.id),
   );
-  app.delete("/imports/:id", { schema: { params: byId, response: changed } }, async ({ params }, reply) => {
-    await imports.remove(userId, params.id);
-    return reply.code(204).send();
-  });
+  app.delete(
+    "/imports/:id",
+    { config: { access: "editor" }, schema: { params: byId, response: changed } },
+    async ({ params, viewer }, reply) => {
+      await imports.remove(viewer.id, params.id);
+      return reply.code(204).send();
+    },
+  );
   app.post(
     "/imports/:id/files",
     {
+      config: { access: "editor" },
       schema: {
         params: byId,
         querystring: z.object({
@@ -617,69 +774,78 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
         response: changed,
       },
     },
-    async ({ params, query, body, headers }, reply) => {
+    async ({ params, query, body, headers, viewer }, reply) => {
       if (Number(headers["content-length"] ?? 0) > maxUpload) throw new Refusal("file.tooLarge");
       // An empty file has no body at all.
       const file = (body as Readable | undefined) ?? Readable.from([]);
-      await imports.receive(userId, params.id, query.name, file, query.cover === "true");
+      await imports.receive(viewer.id, params.id, query.name, file, query.cover === "true");
       return reply.code(204).send();
     },
   );
   app.delete(
     "/imports/:id/files",
     {
+      config: { access: "editor" },
       schema: {
         params: byId,
         querystring: z.object({ name: z.string().min(1).max(MAX_FILE_NAME) }),
         response: changed,
       },
     },
-    async ({ params, query }, reply) => {
-      await imports.takeOut(userId, params.id, query.name);
+    async ({ params, query, viewer }, reply) => {
+      await imports.takeOut(viewer.id, params.id, query.name);
       return reply.code(204).send();
     },
   );
   app.post(
     "/imports/:id/read",
-    { schema: { params: byId, response: changed } },
-    async ({ params }, reply) => {
-      imports.startReading(userId, params.id);
+    { config: { access: "editor" }, schema: { params: byId, response: changed } },
+    async ({ params, viewer }, reply) => {
+      imports.startReading(viewer.id, params.id);
       return reply.code(204).send();
     },
   );
   app.post(
     "/imports/:id/finish",
-    { schema: { params: byId, body: importPlanSchema, response: changed }, bodyLimit: MAX_DOCUMENT },
-    async ({ params, body }, reply) => {
-      await imports.finish(userId, params.id, body);
+    {
+      config: { access: "editor" },
+      schema: { params: byId, body: importPlanSchema, response: changed },
+      bodyLimit: MAX_DOCUMENT,
+    },
+    async ({ params, body, viewer }, reply) => {
+      await imports.finish(viewer, params.id, body);
       return reply.code(204).send();
     },
   );
   const byUnit = byId.extend({ unit: z.coerce.number().int().min(0) });
   app.post(
     "/imports/:id/units/:unit/split",
-    { schema: { params: byUnit, body: splitInputSchema, response: changed } },
-    async ({ params, body }, reply) => {
-      await imports.divide(userId, params.id, params.unit, body.pattern);
+    { config: { access: "editor" }, schema: { params: byUnit, body: splitInputSchema, response: changed } },
+    async ({ params, body, viewer }, reply) => {
+      await imports.divide(viewer.id, params.id, params.unit, body.pattern);
       return reply.code(204).send();
     },
   );
   app.get(
     "/imports/:id/units/:unit/chapters/:chapter",
     {
+      config: { access: "editor" },
       schema: {
         params: byUnit.extend({ chapter: z.coerce.number().int().min(0) }),
         response: { 200: readTextSchema, ...errors },
       },
     },
-    async ({ params }) => imports.text(userId, params.id, params.unit, params.chapter),
+    async ({ params, viewer }) => imports.text(viewer.id, params.id, params.unit, params.chapter),
   );
-  app.get("/imports/:id/units/:unit/cover", { schema: { params: byUnit } }, async ({ params }, reply) =>
-    reply
-      .type("image/webp")
-      .header("cache-control", "private, max-age=3600")
-      .header("x-content-type-options", "nosniff")
-      .send(await imports.cover(userId, params.id, params.unit)),
+  app.get(
+    "/imports/:id/units/:unit/cover",
+    { config: { access: "editor" }, schema: { params: byUnit } },
+    async ({ params, viewer }, reply) =>
+      reply
+        .type("image/webp")
+        .header("cache-control", "private, max-age=3600")
+        .header("x-content-type-options", "nosniff")
+        .send(await imports.cover(viewer.id, params.id, params.unit)),
   );
 
   const sendMedia = (reply: FastifyReply, mime: string, path: string) =>
@@ -689,23 +855,31 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
       .header("x-content-type-options", "nosniff")
       .sendFile(path, store.root, { contentType: false, cacheControl: false });
 
-  app.get("/assets/:id", { schema: { params: byId } }, async ({ params }, reply) => {
-    const asset = store.find(params.id);
-    if (!asset) return reply.code(404).send(failure("notFound"));
-    return sendMedia(reply, asset.mime, store.location(asset));
-  });
+  app.get(
+    "/assets/:id",
+    { config: { access: { sees: "asset" } }, schema: { params: byId } },
+    async ({ params }, reply) => {
+      const asset = store.find(params.id);
+      if (!asset) return reply.code(404).send(failure("notFound"));
+      return sendMedia(reply, asset.mime, store.location(asset));
+    },
+  );
 
-  app.get("/assets/:id/still", { schema: { params: byId } }, async ({ params }, reply) => {
-    const asset = store.find(params.id);
-    const path = asset && (await store.still(asset));
-    if (!path) return reply.code(404).send(failure("notFound"));
-    return sendMedia(reply, "image/webp", path);
-  });
+  app.get(
+    "/assets/:id/still",
+    { config: { access: { sees: "asset" } }, schema: { params: byId } },
+    async ({ params }, reply) => {
+      const asset = store.find(params.id);
+      const path = asset && (await store.still(asset));
+      if (!path) return reply.code(404).send(failure("notFound"));
+      return sendMedia(reply, "image/webp", path);
+    },
+  );
 
   const width = z.coerce.number().refine((value) => imageWidths.some((known) => known === value));
   app.get(
     "/assets/:id/size/:width",
-    { schema: { params: byId.extend({ width }) } },
+    { config: { access: { sees: "asset" } }, schema: { params: byId.extend({ width }) } },
     async ({ params }, reply) => {
       const asset = store.find(params.id);
       const path = asset && (await store.sized(asset, params.width));
@@ -717,7 +891,7 @@ export async function apiRoutes(instance: FastifyInstance, services: Services) {
   const index = z.coerce.number().int().min(0);
   app.get(
     "/assets/:id/slice/:index",
-    { schema: { params: byId.extend({ index }) } },
+    { config: { access: { sees: "asset" } }, schema: { params: byId.extend({ index }) } },
     async ({ params }, reply) => {
       const asset = store.find(params.id);
       const path = asset && (await store.slice(asset, params.index));

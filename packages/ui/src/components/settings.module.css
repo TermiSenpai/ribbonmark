@@ -44,6 +44,10 @@
   max-inline-size: 54rem;
 }
 
+.wide {
+  max-inline-size: none;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

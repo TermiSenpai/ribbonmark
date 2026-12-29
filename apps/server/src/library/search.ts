@@ -1,5 +1,6 @@
 import type { SearchResult } from "@app/api-contract";
 import { sql } from "drizzle-orm";
+import { type Viewer, visible } from "../accounts/access.ts";
 import type { Db } from "../db/database.ts";
 
 const MAX_CHAPTERS = 8;
@@ -23,7 +24,7 @@ type Row = {
 };
 
 /** Looks for the words in any order, or together if they are between quotes. Accents and capitals do not count. */
-export function searchText(db: Db, userId: string, query: string, withinRead: boolean): SearchResult {
+export function searchText(db: Db, viewer: Viewer, query: string, withinRead: boolean): SearchResult {
   const match = toMatch(query);
   if (!match) return { chapters: [], passages: [] };
   const rows = (column: "title" | "text", limit: number) =>
@@ -36,8 +37,9 @@ export function searchText(db: Db, userId: string, query: string, withinRead: bo
         join search_blocks b on b.id = search_index.rowid
         join chapters c on c.id = b.chapter_id
         join works w on w.id = c.work_id
-        left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}
+        left join reading_positions p on p.chapter_id = c.id and p.user_id = ${viewer.id}
         where search_index match ${`${column} : (${match})`} and c.removed_at is null and w.removed_at is null
+          and ${visible(viewer, sql`w`)}
           and (${withinRead ? 0 : 1} or p.finished_at is not null
             or b.progress < json_extract(p.locator, '$.chapterProgress'))
         limit ${CANDIDATES}

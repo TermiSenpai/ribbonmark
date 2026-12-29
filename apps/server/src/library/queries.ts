@@ -10,6 +10,7 @@ import type {
 } from "@app/api-contract";
 import { effortOf, WORDS_PER_PAGE } from "@app/content";
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { type Viewer, visible } from "../accounts/access.ts";
 import type { Db } from "../db/database.ts";
 import {
   chapterMedia,
@@ -80,7 +81,8 @@ const effort = sql`(c.words + c.pages * ${sql.raw(String(WORDS_PER_PAGE))})`;
 const progressOf = sql`json_extract(p.locator, '$.chapterProgress')`;
 
 /** Every work, or only one. It is read in a few passes: a library may have thousands. */
-function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
+function summaries(db: Db, viewer: Viewer, workId?: string): WorkSummary[] {
+  const userId = viewer.id;
   const ofWork = workId === undefined ? sql`` : sql`and c.work_id = ${workId}`;
   const positions = sql`left join reading_positions p on p.chapter_id = c.id and p.user_id = ${userId}`;
   const byWork = <T extends { workId: string }>(rows: T[]) => new Map(rows.map((row) => [row.workId, row]));
@@ -143,7 +145,7 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
       .leftJoin(linkedFolders, eq(linkedFolders.workId, works.id))
       .leftJoin(workStates, and(eq(workStates.workId, works.id), eq(workStates.userId, userId)))
       .leftJoin(reviews, and(eq(reviews.workId, works.id), eq(reviews.userId, userId)))
-      .where(and(isNull(works.removedAt), workId === undefined ? undefined : eq(works.id, workId)))
+      .where(and(isNull(works.removedAt), workId === undefined ? visible(viewer) : eq(works.id, workId)))
       .orderBy(asc(works.createdAt), asc(works.id))
       .all()
       // One that is being written here, and has nothing published yet.
@@ -174,10 +176,12 @@ function summaries(db: Db, userId: string, workId?: string): WorkSummary[] {
   );
 }
 
-export const listWorks = (db: Db, userId: string): WorkSummary[] => summaries(db, userId);
+/** All the ones that somebody can see. */
+export const listWorks = (db: Db, viewer: Viewer): WorkSummary[] => summaries(db, viewer);
 
-export function getWork(db: Db, userId: string, workId: string): WorkDetail | null {
-  const [summary] = summaries(db, userId, workId);
+export function getWork(db: Db, viewer: Viewer, workId: string): WorkDetail | null {
+  const userId = viewer.id;
+  const [summary] = summaries(db, viewer, workId);
   if (!summary) return null;
   const rows = db.all<ChapterRow & { warnings: string }>(sql`
     select c.work_id as workId, c.id, c.number, c.title, c.narrator, c.words, c.pages, c.initial, c.warnings,
@@ -213,7 +217,8 @@ export function getWork(db: Db, userId: string, workId: string): WorkDetail | nu
       finishedAt: finishedAt?.toISOString() ?? null,
     })),
     excerpt: rows[0] ? firstLines(db, rows[0].id) : null,
-    folder: folder?.path ?? null,
+    // The others have no use for a path of the server.
+    folder: viewer.role === "admin" ? (folder?.path ?? null) : null,
     files: sourceFilesOf(db, workId),
   };
 }

@@ -51,7 +51,17 @@ test("a folder full of works is watched, and the new ones come in by themselves"
   expect((await request("POST", "/library/refresh")).body).toEqual({ changed: true });
   expect(await get("/works")).toHaveLength(3);
   const [watched] = await get("/folders");
-  expect(watched).toMatchObject({ path: shelf, works: 3, available: true });
+  expect(watched).toMatchObject({ path: shelf, works: 3, available: true, title: null });
+
+  // The one of a single work is another way of adding, and it is also in the list.
+  const alone = join(await temporaryFolder(), "suelta");
+  await writeWork(alone, { "01.md": "# Uno\n\nTexto." });
+  const { workIds } = (await request("POST", "/folders/link", { path: alone })).body;
+  const expected = { id: workIds[0], path: alone, libraryId: "main", title: "suelta", works: 1 };
+  expect(await get("/folders")).toContainEqual({ ...expected, available: true });
+  await request("DELETE", `/works/${workIds[0]}`);
+  await request("DELETE", "/trash");
+  expect(await get("/folders")).toHaveLength(1);
 
   // One that was removed on purpose stays out.
   const [work] = await get("/works");
@@ -61,7 +71,8 @@ test("a folder full of works is watched, and the new ones come in by themselves"
   expect(await get("/works")).toHaveLength(2);
 
   expect((await request("DELETE", `/folders/${watched.id}`)).status).toBe(204);
-  expect(await get("/folders")).toEqual([]);
+  // They stay, each one with its own folder.
+  expect((await get("/folders")).map(({ title }: { title: string }) => title)).toEqual(["tres", "uno"]);
   expect(await get("/works")).toHaveLength(2);
 });
 

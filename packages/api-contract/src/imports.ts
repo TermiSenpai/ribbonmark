@@ -124,6 +124,8 @@ export const importPlanSchema = z.discriminatedUnion("type", [
   /** Everything goes to one work. */
   z.object({
     type: z.literal("one"),
+    /** For a new work. */
+    libraryId: z.string().optional(),
     target: z.discriminatedUnion("type", [
       z.object({ type: z.literal("new") }),
       /** After its last chapter. Its data stay as they are. */
@@ -146,6 +148,7 @@ export const importPlanSchema = z.discriminatedUnion("type", [
   /** A work from each unit, with the data of its file. The ones that are not here are left out. */
   z.object({
     type: z.literal("each"),
+    libraryId: z.string().optional(),
     units: z.array(z.object({ unit: place, replace: z.string().optional() })).min(1),
   }),
 ]);

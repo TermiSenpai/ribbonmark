@@ -3,7 +3,9 @@ import { cloneElement, type ReactNode } from "react";
 import { cx } from "../cx.ts";
 import type { LinkElement } from "../link.ts";
 import styles from "./app-shell.module.css";
-import { IconButton } from "./button.tsx";
+import { Avatar } from "./avatar.tsx";
+import { IconButton, iconLink } from "./button.tsx";
+import { Menu, type MenuItem } from "./menu.tsx";
 
 export type Section = {
   id: string;
@@ -26,8 +28,8 @@ export type AppShellProps = {
     link: LinkElement;
     items: { id: string; name: string; count: number; link: LinkElement; active: boolean }[];
   };
-  /** At the foot of the side menu, on wide screens. */
-  foot?: Section[];
+  /** Whoever is here: at the foot of the side menu, on wide screens, and at the top on phones. */
+  account?: { label: string; name: string; link: LinkElement; items: MenuItem[]; active: boolean };
   /** Above the page, on wide screens. */
   toolbar?: ReactNode;
   /** The bar with the logo on phones. Pages with a title of their own go without it. */
@@ -43,7 +45,7 @@ export type AppShellProps = {
 
 /** Side menu on wide screens, a narrow one on medium ones, and bars on phones. */
 export function AppShell(props: AppShellProps) {
-  const { appName, logo, navLabel, sections, compactSections = sections, lists, foot, toolbar } = props;
+  const { appName, logo, navLabel, sections, compactSections = sections, lists, account, toolbar } = props;
   const { showTop = true, topTools, mode, modeLabel, onToggleMode, children } = props;
   const ModeIcon = mode === "dark" ? Sun : Moon;
   const items = (list: Section[], itemClass: string | undefined) =>
@@ -74,6 +76,7 @@ export function AppShell(props: AppShellProps) {
             <IconButton label={modeLabel} onClick={onToggleMode}>
               <ModeIcon size="1.25rem" aria-hidden />
             </IconButton>
+            {account && iconLink(account.link, account.label, <Avatar name={account.name} />)}
           </span>
         </header>
       )}
@@ -108,20 +111,20 @@ export function AppShell(props: AppShellProps) {
         <nav className={styles.narrow} aria-label={navLabel}>
           <ul className={styles.items}>{items(compactSections, styles.item)}</ul>
         </nav>
-        {foot && (
-          <nav className={styles.foot} aria-label={foot.map(({ label }) => label).join(", ")}>
-            <ul className={styles.items}>{items(foot, styles.item)}</ul>
-          </nav>
-        )}
-        <button
-          type="button"
-          className={cx(styles.item, styles.mode)}
-          onClick={onToggleMode}
-          title={modeLabel}
-        >
-          <ModeIcon size="1.25rem" aria-hidden />
-          <span className={styles.label}>{modeLabel}</span>
-        </button>
+        <div className={styles.foot}>
+          <button type="button" className={styles.item} onClick={onToggleMode} title={modeLabel}>
+            <ModeIcon size="1.25rem" aria-hidden />
+            <span className={styles.label}>{modeLabel}</span>
+          </button>
+          {account && (
+            <span className={styles.account}>
+              <Menu className={cx(styles.item, account.active && styles.active)} items={account.items}>
+                <Avatar size="sm" name={account.name} />
+                <span className={styles.label}>{account.label}</span>
+              </Menu>
+            </span>
+          )}
+        </div>
       </div>
       <div className={styles.page}>
         {toolbar && <div className={styles.toolbar}>{toolbar}</div>}

@@ -1,10 +1,11 @@
 import type { Annotation, AnnotationInput } from "@app/api-contract";
 import { type ContentDocument, resolveAnchor } from "@app/content";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { type Viewer, visible } from "./accounts/access.ts";
 import type { Db, Transaction } from "./db/database.ts";
 import { annotations, chapterRevisions, chapters, works } from "./db/schema.ts";
 
-export function listAnnotations(db: Db, userId: string, workId?: string): Annotation[] {
+export function listAnnotations(db: Db, viewer: Viewer, workId?: string): Annotation[] {
   return db
     .select({ annotation: annotations, chapter: chapters, workTitle: works.title })
     .from(annotations)
@@ -12,8 +13,9 @@ export function listAnnotations(db: Db, userId: string, workId?: string): Annota
     .innerJoin(works, eq(works.id, chapters.workId))
     .where(
       and(
-        eq(annotations.userId, userId),
+        eq(annotations.userId, viewer.id),
         isNull(works.removedAt),
+        visible(viewer),
         workId === undefined ? undefined : eq(works.id, workId),
       ),
     )

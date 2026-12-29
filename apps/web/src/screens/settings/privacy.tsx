@@ -2,7 +2,9 @@ import type { PersonalDataResult } from "@app/api-contract";
 import { Button, Dialog, Notice, SettingRow, SwitchRow, TextField } from "@app/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api, noteStore, positions, queryClient, sessions, usePreferences } from "../../api.ts";
+import { FormDialog } from "../../account/form-dialog.tsx";
+import { startAt } from "../../account/session.ts";
+import { api, forgetAccount, personalStorage, queryClient, sendPending, usePreferences } from "../../api.ts";
 import { APP_NAME } from "../../app-config.ts";
 import { download } from "../../connectors/notes-export.ts";
 import { dayOf } from "../../days.ts";
@@ -17,6 +19,7 @@ export function PrivacySettings() {
   const { t } = useTranslation();
   const { preferences, change } = usePreferences();
   const [isClearing, setClearing] = useState(false);
+  const [isRemoving, setRemoving] = useState(false);
   const [isBusy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [result, setResult] = useState<PersonalDataResult | null>(null);
@@ -28,7 +31,7 @@ export function PrivacySettings() {
     setProblem(null);
     try {
       // What was read or written without connection is also part of it.
-      await Promise.all([positions.sendPending(), sessions.sendPending(), noteStore.sendPending()]);
+      await sendPending();
       await action();
     } catch {
       setProblem({ of, text });
@@ -121,6 +124,12 @@ export function PrivacySettings() {
           }}
         />
       </SettingRow>
+      <SettingRow label={t("options.privacy.remove")} text={t("options.privacy.removeText")}>
+        <Button variant="danger" onClick={() => setRemoving(true)}>
+          {t("options.privacy.removeAction")}
+        </Button>
+      </SettingRow>
+      {isRemoving && <RemoveAccount onClose={() => setRemoving(false)} />}
       {isClearing && <ClearHistory onClose={() => setClearing(false)} />}
       {result && (
         <Dialog
@@ -146,6 +155,38 @@ export function PrivacySettings() {
         </Dialog>
       )}
     </SettingsFrame>
+  );
+}
+
+/** The password is asked for because it cannot be undone, and the device may be in other hands. */
+function RemoveAccount({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const [password, setPassword] = useState("");
+  return (
+    <FormDialog
+      danger
+      title={t("options.privacy.removeTitle")}
+      text={t("options.privacy.removeDetail")}
+      action={t("options.privacy.remove")}
+      ready={password !== ""}
+      onSubmit={async () => {
+        await api.deleteAccount(password);
+        personalStorage.clear();
+        forgetAccount();
+        startAt("/login");
+      }}
+      onClose={onClose}
+    >
+      <TextField
+        type="password"
+        label={t("account.password")}
+        autoComplete="current-password"
+        maxLength={200}
+        autoFocus
+        value={password}
+        onChange={setPassword}
+      />
+    </FormDialog>
   );
 }
 

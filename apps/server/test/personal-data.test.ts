@@ -177,6 +177,8 @@ test("everything that belongs to someone goes out, or is left out on purpose", (
   ];
   /** Chapters that went back to not being read only matter to the devices of this server. */
   const staysHere = ["imports", "readingResets"];
+  /** Who can come into this server, that means nothing in another one. */
+  staysHere.push("invitations", "libraryAccess", "sessions");
   const owned = Object.entries(schema).flatMap(([name, table]) =>
     is(table, SQLiteTable) && "userId" in getTableColumns(table) ? name : [],
   );

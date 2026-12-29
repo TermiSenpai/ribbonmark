@@ -1,0 +1,19 @@
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-pressed);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+
+  &[data-size="sm"] {
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    font-size: 0.875rem;
+  }
+}

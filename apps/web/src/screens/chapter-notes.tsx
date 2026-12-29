@@ -7,6 +7,7 @@ import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, us
 import { useTranslation } from "react-i18next";
 import { usePreferences } from "../api.ts";
 import { colorOptions } from "../connectors/notes.ts";
+import { copyText } from "../copy-text.ts";
 import { openLookup } from "../reading/lookup.ts";
 import { keysOf, keyText } from "../reading/shortcuts.ts";
 import type { ReadTarget } from "../reading/target.ts";
@@ -339,21 +340,6 @@ function boxOf(parts: readonly (Range | HTMLElement)[]) {
     left: Math.min(...boxes.map(({ left }) => left)),
     right: Math.max(...boxes.map(({ right }) => right)),
   };
-}
-
-/** The clipboard of the browser asks for a secure page; the old way works in the rest. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const field = document.body.appendChild(document.createElement("textarea"));
-    field.value = text;
-    field.select();
-    const isCopied = document.execCommand("copy");
-    field.remove();
-    return isCopied;
-  }
 }
 
 /** Opens what keeps a block out of sight, as a spoiler. */

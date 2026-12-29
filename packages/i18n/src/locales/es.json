@@ -33,7 +33,8 @@
     "seeAll": "Ver todas",
     "recent": "Añadidas hace poco",
     "pauseCarousel": "Detener el carrusel",
-    "playCarousel": "Pasar las obras solas"
+    "playCarousel": "Pasar las obras solas",
+    "emptyReaderText": "Aún no hay obras que puedas ver. Quien administra puede añadirlas o darte acceso a otra biblioteca."
   },
   "work": {
     "pages_one": "{{count}} página",
@@ -1373,7 +1374,7 @@
     },
     "privacy": {
       "title": "Privacidad y datos",
-      "who": "Nadie ve tus notas ni tu historial desde la app. Quien controla el servidor sí puede acceder a sus archivos.",
+      "who": "Desde la app nadie más ve tus notas, tu historial ni tus listas. Quien controla el servidor sí puede acceder a sus archivos.",
       "history": "Guardar historial de lectura",
       "historyText": "Sin él no hay estadísticas, pero sí se recuerda dónde vas.",
       "clear": "Borrar…",
@@ -1400,7 +1401,39 @@
       "importedText_many": "Se ha traído lo de {{count}} obras.",
       "importedText_other": "Se ha traído lo de {{count}} obras.",
       "missing": "Estas no están en la biblioteca. Añádelas y vuelve a importar el archivo:",
-      "close": "Entendido"
+      "close": "Entendido",
+      "remove": "Borrar la cuenta",
+      "removeText": "Con tu avance, tus notas, tus listas y tus ajustes. Las obras se quedan en sus bibliotecas.",
+      "removeAction": "Borrar…",
+      "removeTitle": "¿Borrar tu cuenta?",
+      "removeDetail": "No se puede deshacer. Antes puedes descargar tus datos. Escribe tu contraseña para confirmarlo."
+    },
+    "account": {
+      "title": "Cuenta y sesiones",
+      "name": "Nombre de usuario",
+      "nameText": "{{name}}. Lo ves tú y quien administra.",
+      "password": "Contraseña",
+      "passwordChanged": "Cambiada {{when}}.",
+      "passwordText": "La que elegiste al crear la cuenta.",
+      "change": "Cambiar",
+      "save": "Guardar",
+      "nameTitle": "Cambiar el nombre",
+      "passwordTitle": "Cambiar la contraseña",
+      "passwordDetail": "Se cerrará tu sesión en los demás dispositivos.",
+      "current": "Contraseña actual",
+      "next": "Contraseña nueva",
+      "sessions": "Dónde has iniciado sesión",
+      "closeOthers": "Cerrar las demás",
+      "close": "Cerrar sesión",
+      "closeOne": "Cerrar la sesión en {{device}}",
+      "here": "Este dispositivo",
+      "active": "Activa",
+      "device": "{{type}}, {{browser}}",
+      "types": {
+        "computer": "Ordenador",
+        "phone": "Móvil",
+        "tablet": "Tableta"
+      }
     }
   },
   "voice": {
@@ -1422,5 +1455,327 @@
     "fromHere": "Leer en alto desde aquí",
     "picture": "Imagen: {{alt}}",
     "failed": "Este dispositivo no ha podido leer el texto."
+  },
+  "account": {
+    "login": "Entra en tu biblioteca",
+    "name": "Usuario",
+    "password": "Contraseña",
+    "repeat": "Repite la contraseña",
+    "keep": "Mantener la sesión en este dispositivo",
+    "enter": "Entrar",
+    "forgotten": "¿No recuerdas la contraseña? Pide a quien administra el servidor que la restablezca.",
+    "needsName": "Escribe un nombre de usuario.",
+    "passwordHint": "Al menos {{count}} caracteres.",
+    "different": "Las dos contraseñas no son iguales.",
+    "expired": "Vuelve a entrar",
+    "expiredText": "La sesión de {{name}} se ha cerrado. Lo que tenías abierto sigue aquí.",
+    "asAnother": "Usar otra cuenta",
+    "invited": "Te han invitado a esta biblioteca",
+    "invitedText": "Elige con qué nombre y contraseña vas a entrar.",
+    "invitedHelp": "Desde la app nadie más ve lo que lees ni tus notas.",
+    "create": "Crear mi cuenta",
+    "newPassword": "Elige otra contraseña",
+    "newPasswordText": "Con ella se cerrará tu sesión en los demás dispositivos.",
+    "savePassword": "Guardar y entrar",
+    "usedInvitation": "Este enlace ya no sirve",
+    "usedInvitationText": "Se usó, caducó o se anuló. Pide otro a quien te lo envió.",
+    "toLogin": "Ir a la entrada",
+    "you": "Tu cuenta",
+    "signOut": "Cerrar sesión",
+    "menu": "Tu cuenta y ajustes"
+  },
+  "setup": {
+    "steps": "Primeros pasos",
+    "account": "Tu cuenta",
+    "library": "Biblioteca",
+    "backups": "Copias",
+    "accountTitle": "Crea tu cuenta",
+    "accountText": "Con ella administras la app y lees desde cualquier dispositivo. Lo que ya hayas leído en este servidor pasa a ser tuyo.",
+    "code": "Código del servidor",
+    "codeHint": "Aparece en la ventana donde se inició la app. Solo se pide la primera vez.",
+    "next": "Continuar",
+    "libraryTitle": "Crea tu primera biblioteca",
+    "libraryText": "Una biblioteca agrupa obras y decide quién puede verlas. Podrás crear más.",
+    "libraryName": "Nombre",
+    "start": "Cómo empezar",
+    "folder": "Usar una carpeta",
+    "folderText": "Lee los archivos donde están, sin tocarlos.",
+    "empty": "Empezar vacía",
+    "emptyText": "Importa o escribe obras cuando quieras.",
+    "path": "Carpeta en el servidor",
+    "pathHint": "La ruta completa, como aparece en el ordenador donde funciona la app.",
+    "createLibrary": "Crear biblioteca",
+    "skip": "Ahora no",
+    "backupsTitle": "Tus copias de seguridad",
+    "backupsText": "Cada noche se guarda una copia de todo lo que hay en la app. Las carpetas vigiladas no se copian.",
+    "finish": "Empezar a leer"
+  },
+  "refusal": {
+    "account": {
+      "required": "Hay que entrar para hacer esto.",
+      "forbidden": "Tu cuenta no tiene permiso para esto.",
+      "wrong": "El usuario o la contraseña no son correctos.",
+      "wrongCode": "El código no es correcto. Mira la ventana donde se inició la app.",
+      "tooManyAttempts": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "alreadySetUp": "Este servidor ya tiene su primera cuenta.",
+      "nameTaken": "Ese nombre ya lo usa otra persona.",
+      "lastAdmin": "Tiene que quedar al menos una persona que administre."
+    },
+    "library": {
+      "notEmpty": "Esta biblioteca aún tiene obras, en la papelera o fuera de ella, o una carpeta que las añade. Muévelas antes."
+    },
+    "folder": {
+      "notFound": "No se encuentra esa carpeta. Tiene que estar en el ordenador donde funciona la app.",
+      "noChapters": "En esa carpeta no hay ninguna obra.",
+      "alreadyLinked": "Esa carpeta ya está añadida."
+    },
+    "request": {
+      "invalid": "Algo de lo que has escrito no es válido.",
+      "forbiddenOrigin": "El servidor no reconoce esta dirección. Ábrelo con la que aparece en «Otros dispositivos»."
+    },
+    "network": "La app no responde. Comprueba la conexión y que el servidor sigue encendido.",
+    "notFound": "Ya no existe o ha cambiado.",
+    "other": "Algo ha fallado. Vuelve a intentarlo."
+  },
+  "role": {
+    "admin": "Administración",
+    "editor": "Edición",
+    "reader": "Lectura",
+    "child": "Infantil",
+    "adminText": "Administración: todo, también las cuentas",
+    "editorText": "Edición: leer, añadir y escribir obras",
+    "readerText": "Lectura: leer y tomar notas",
+    "childText": "Infantil: solo obras para su edad"
+  },
+  "admin": {
+    "title": "Administración",
+    "label": "Apartados de administración",
+    "back": "Volver a administración",
+    "running": "En marcha desde {{when}}",
+    "pages": {
+      "summary": "Resumen",
+      "people": "Usuarios",
+      "libraries": "Bibliotecas",
+      "folders": "Carpetas vigiladas",
+      "tasks": "Tareas",
+      "backups": "Copias de seguridad",
+      "devices": "Otros dispositivos",
+      "log": "Registro"
+    },
+    "works_one": "obra",
+    "works_many": "obras",
+    "works_other": "obras",
+    "people_one": "persona",
+    "people_many": "personas",
+    "people_other": "personas",
+    "disk": "ocupados, {{free}} libres",
+    "lastBackup": "última copia",
+    "noBackup": "Ninguna",
+    "seeAll": "Ver todas",
+    "dayTime": "{{day}}, {{time}}",
+    "yourLibrary": "Biblioteca",
+    "done": "Hecho"
+  },
+  "people": {
+    "count_one": "{{count}} persona",
+    "count_many": "{{count}} personas",
+    "count_other": "{{count}} personas",
+    "pending_one": "{{count}} invitación pendiente",
+    "pending_many": "{{count}} invitaciones pendientes",
+    "pending_other": "{{count}} invitaciones pendientes",
+    "summary": "{{people}} y {{pending}}",
+    "invite": "Invitar",
+    "all": "Todas las bibliotecas",
+    "none": "Ninguna biblioteca",
+    "never": "Sin entrar aún",
+    "now": "Ahora",
+    "menu": "Opciones de {{name}}",
+    "permissions": "Cambiar permisos",
+    "reset": "Restablecer contraseña",
+    "remove": "Eliminar la cuenta",
+    "invitations": "Invitaciones pendientes",
+    "invitation": "Enlace de {{role}} para {{libraries}}",
+    "resetLink": "Contraseña nueva para {{name}}",
+    "expires_one": "Caduca en {{count}} día y sirve una sola vez",
+    "expires_many": "Caduca en {{count}} días y sirve una sola vez",
+    "expires_other": "Caduca en {{count}} días y sirve una sola vez",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "cancel": "Anular",
+    "inviteTitle": "Invitar a alguien",
+    "inviteText": "Se crea un enlace que sirve una sola vez y caduca en 7 días. Envíaselo tú por donde quieras.",
+    "role": "Qué puede hacer",
+    "libraries": "Qué bibliotecas ve",
+    "age": "Edad máxima de las obras",
+    "ageHint": "Solo verá obras con una edad recomendada igual o menor. Las que no la tienen no se le muestran.",
+    "createLink": "Crear el enlace",
+    "linkTitle": "El enlace está listo",
+    "linkText": "Quien lo abra elegirá su nombre y su contraseña. Sirve una sola vez y caduca en 7 días.",
+    "resetTitle": "Enlace para {{name}}",
+    "resetText": "Al abrirlo elegirá otra contraseña. La que tiene sigue sirviendo hasta entonces.",
+    "link": "Enlace",
+    "linkHere": "Este enlace solo funciona en este ordenador. Para que sirva en otro, activa antes «Otros dispositivos».",
+    "editTitle": "Permisos de {{name}}",
+    "save": "Guardar",
+    "removeTitle": "¿Eliminar la cuenta de {{name}}?",
+    "removeText": "Se borran su avance, sus notas, sus listas y sus ajustes. No se puede deshacer. Las obras se quedan en sus bibliotecas."
+  },
+  "libraries": {
+    "text": "Cada una decide quién ve sus obras.",
+    "create": "Nueva biblioteca",
+    "permissions": "Permisos",
+    "menu": "Opciones de {{name}}",
+    "rename": "Cambiar el nombre",
+    "remove": "Eliminar",
+    "detail": "{{works}}, {{size}}",
+    "createTitle": "Nueva biblioteca",
+    "renameTitle": "Cambiar el nombre",
+    "name": "Nombre",
+    "peopleTitle": "Quién ve «{{name}}»",
+    "peopleText": "Quien administra ve siempre todas las bibliotecas.",
+    "nobody": "Aún no hay nadie más con cuenta. Invita a alguien desde «Usuarios».",
+    "removeTitle": "¿Eliminar «{{name}}»?",
+    "removeText": "Solo se puede eliminar si no tiene obras.",
+    "choose": "Biblioteca",
+    "move": "Mover a otra biblioteca",
+    "moveTitle": "Mover «{{title}}»",
+    "moveText": "La verán quienes tengan acceso a la biblioteca que elijas.",
+    "moveAction": "Mover"
+  },
+  "folders": {
+    "text": "La app las lee y nunca las modifica.",
+    "add": "Añadir carpeta",
+    "upToDate": "Al día",
+    "missing": "Sin acceso",
+    "detail": "{{works}}, en {{library}}",
+    "single": "«{{title}}», en {{library}}",
+    "menu": "Opciones de {{path}}",
+    "see": "Ver la obra",
+    "empty": "Aún no hay ninguna carpeta",
+    "emptyText": "Añade la carpeta donde tengas una obra, o muchas, y aparecerán solas aquí.",
+    "how": "Cómo se leen",
+    "check": "Revisar cambios",
+    "checkText": "Mientras la app está abierta también se revisan cada pocos segundos.",
+    "checkNow": "Revisar ahora",
+    "every": {
+      "0": "Solo con la app abierta",
+      "15": "Cada 15 minutos",
+      "60": "Cada hora",
+      "360": "Cada 6 horas",
+      "1440": "Cada día"
+    }
+  },
+  "tasks": {
+    "text": "Lo que el servidor hace solo.",
+    "filter": "Qué tareas ver",
+    "all": "Todas",
+    "running": "En marcha",
+    "failed": "Con error",
+    "done": "Terminadas",
+    "none": "No hay ninguna tarea así.",
+    "run": "Hacer ahora: {{task}}",
+    "folders": "Revisar las carpetas",
+    "backup": "Copia de seguridad",
+    "trash": "Vaciar la papelera",
+    "media": "Borrar archivos sin usar",
+    "now": "En marcha",
+    "result": "{{what}}, {{when}}",
+    "problem": "{{why}} {{when}}",
+    "unchanged": "Sin cambios",
+    "changed": "Con cambios",
+    "removed_one": "{{count}} elemento eliminado",
+    "removed_many": "{{count}} elementos eliminados",
+    "removed_other": "{{count}} elementos eliminados",
+    "nothing": "Nada que eliminar",
+    "folderMissing": "No se encuentra alguna carpeta.",
+    "unexpected": "Algo ha fallado.",
+    "notYet": "El servidor aún no ha tenido nada que hacer."
+  },
+  "backups": {
+    "last": "La última se hizo: {{when}}.",
+    "never": "Aún no hay ninguna copia.",
+    "create": "Crear copia ahora",
+    "creating": "Haciendo la copia",
+    "failed": "No se ha podido hacer la copia. Mira si queda sitio en el disco.",
+    "hour": "Hora de la copia",
+    "hourText": "Se hace cada día. Se puede seguir leyendo mientras tanto.",
+    "at": "Cada día, {{hour}}",
+    "keep": "Cuántas conservar",
+    "keepText": "Las más antiguas se borran solas.",
+    "kept": "{{daily}} diarias y {{weekly}} semanales",
+    "saved": "Copias guardadas",
+    "savedText": "Incluyen las obras, sus medios, las cuentas y lo que lee cada persona. Las carpetas vigiladas no se copian.",
+    "restore": "Restaurar",
+    "download": "Descargar la copia de {{when}}",
+    "restoreTitle": "¿Volver a la copia de {{when}}?",
+    "restoreText": "Se pierde lo que haya cambiado después en todas las cuentas. La app se para un momento y vuelve sola. Lo que hay ahora se guarda aparte en el servidor.",
+    "restoring": "Restaurando la copia",
+    "restoringText": "La app volverá a abrirse sola en cuanto termine.",
+    "notBack": "La app no ha vuelto. Mira la ventana del servidor."
+  },
+  "devices": {
+    "text": "Lee desde el móvil o la tableta con la misma cuenta.",
+    "allow": "Permitir otros dispositivos de casa",
+    "allowText": "Los que estén en la misma red podrán abrir la app y entrar con su cuenta. Windows puede pedirte permiso: acepta solo las redes privadas.",
+    "fixed": "Lo decide la configuración del servidor, así que aquí no se puede cambiar.",
+    "address": "Escribe esta dirección en el otro dispositivo",
+    "sameNetwork": "Los dos tienen que estar en la misma red.",
+    "none": "Este ordenador no está conectado a ninguna red de casa.",
+    "copy": "Copiar la dirección",
+    "notice": "Lo que se envía por la red de casa no va cifrado. Úsalo solo en una red de confianza, nunca en una wifi pública."
+  },
+  "log": {
+    "text": "No guarda títulos ni datos de lectura.",
+    "download": "Descargar",
+    "filter": "Qué ver",
+    "all": "Todo",
+    "warnings": "Avisos",
+    "errors": "Errores",
+    "none": "No hay nada de este tipo.",
+    "level": {
+      "info": "Info",
+      "warning": "Aviso",
+      "error": "Error"
+    },
+    "event": {
+      "server": {
+        "started": "Servidor en marcha",
+        "failed": "Fallo del servidor: {{detail}}"
+      },
+      "account": {
+        "created": "Cuenta nueva: {{detail}}",
+        "deleted": "Cuenta eliminada: {{detail}}",
+        "signedIn": "Ha entrado {{detail}}",
+        "refused": "Intento de acceso con datos incorrectos, desde {{detail}}",
+        "blocked": "Demasiados intentos de acceso, desde {{detail}}",
+        "passwordChanged": "{{detail}} ha cambiado su contraseña",
+        "passwordReset": "{{detail}} ha elegido otra contraseña con un enlace"
+      },
+      "folder": {
+        "checked": "Cambios encontrados en las carpetas",
+        "failed": "No se encuentra la carpeta {{detail}}"
+      },
+      "backup": {
+        "made": "Copia de seguridad del {{detail}}, {{size}}",
+        "failed": "No se ha podido hacer la copia de seguridad",
+        "restored": "Restaurada la copia del {{detail}}"
+      },
+      "trash": {
+        "emptied": "Papelera revisada, {{amount}} elementos eliminados"
+      },
+      "media": {
+        "cleaned": "Archivos sin usar borrados: {{amount}}"
+      },
+      "maintenance": {
+        "failed": "Ha fallado una tarea: {{detail}}"
+      },
+      "import": {
+        "failed": "No se ha podido leer un archivo importado"
+      },
+      "network": {
+        "opened": "App abierta a otros dispositivos de casa",
+        "closed": "App cerrada a otros dispositivos"
+      }
+    }
   }
 }

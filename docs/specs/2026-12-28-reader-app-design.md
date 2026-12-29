@@ -703,7 +703,7 @@ Se usa la hora del servidor para corregir relojes desajustados. Cada operación 
 | Administrador | Todo, incluidos usuarios, carpetas y extensiones |
 | Editor | Importar, crear y editar en sus bibliotecas asignadas |
 | Lector | Leer, anotar, descargar y organizar sus colecciones |
-| Infantil | Leer obras dentro de su clasificación; ajustes con PIN |
+| Infantil | Leer obras con una edad recomendada igual o menor que la suya. Las que no la tienen no se le muestran |
 
 - El acceso se concede por biblioteca y se comprueba en el servidor, **también para medios, portadas y búsqueda**.
 - El administrador no ve las notas ni el historial de otros desde la app. Se explica con honestidad que quien controla el servidor puede acceder a los archivos.

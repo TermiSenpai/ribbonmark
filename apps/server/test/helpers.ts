@@ -2,8 +2,13 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Permissions } from "@app/api-contract";
+import type { InjectOptions } from "fastify";
 import sharp from "sharp";
 import { onTestFinished } from "vitest";
+import { acceptInvitation, invite } from "../src/accounts/people.ts";
+import { openSession } from "../src/accounts/sessions.ts";
+import { users } from "../src/db/schema.ts";
 import { createServer, type ServerOptions } from "../src/server.ts";
 
 export async function temporaryFolder() {
@@ -37,25 +42,55 @@ export const sampleWork = async () => ({
   "02-la-sal.md": "# La sal\n\nPor la mañana la sal lo cubría todo, hasta las ventanas.",
 });
 
-export async function startServer(options: Partial<ServerOptions> = {}) {
+export const PASSWORD = "una clave larga";
+
+/** With an account that administers, and requests made by it, unless `account` is null. */
+export async function startServer({
+  account = { name: "Inés", password: PASSWORD },
+  ...options
+}: Omit<Partial<ServerOptions>, "account"> & { account?: ServerOptions["account"] | null } = {}) {
   const dataDir = options.dataDir ?? (await temporaryFolder());
-  const server = await createServer({ dataDir, linkedFolders: [], ...options });
+  const server = await createServer({ dataDir, linkedFolders: [], ...options, ...(account && { account }) });
   let closed = false;
   const close = async () => {
     if (!closed) await server.close();
     closed = true;
   };
   onTestFinished(close);
-  const request = async (
-    method: "GET" | "PUT" | "PATCH" | "POST" | "DELETE",
-    url: string,
-    payload?: object,
-  ) => {
-    const response = await server.app.inject({ method, url: `/api${url}`, ...(payload ? { payload } : {}) });
-    return { status: response.statusCode, body: response.body ? response.json() : undefined };
+
+  const send = server.app.inject.bind(server.app) as (options: InjectOptions) => Promise<LightResponse>;
+  /** Everything that somebody does, from a device of their own. Without anybody, as someone who just arrived. */
+  const as = (userId: string | null) => {
+    const device = { type: "computer", browser: null } as const;
+    const token = userId && openSession(server.db, userId, { device, keep: true });
+    const cookie = token ? `${server.cookieName}=${token}` : undefined;
+    const inject = (options: InjectOptions | string) => {
+      const { headers, ...rest } = typeof options === "string" ? { url: options, headers: {} } : options;
+      return send({ ...rest, headers: { ...(cookie && { cookie }), ...headers } });
+    };
+    const request = async (
+      method: "GET" | "PUT" | "PATCH" | "POST" | "DELETE",
+      url: string,
+      payload?: object,
+    ) => {
+      const response = await inject({ method, url: `/api${url}`, ...(payload ? { payload } : {}) });
+      return { status: response.statusCode, body: response.body ? response.json() : undefined };
+    };
+    const get = async (url: string) => (await request("GET", url)).body;
+    return { userId, cookie, inject, request, get };
   };
-  return { ...server, dataDir, close, request, get: async (url: string) => (await request("GET", url)).body };
+  /** Somebody else with an account. */
+  const addPerson = async (name: string, permissions: Partial<Permissions> = {}) => {
+    const all: Permissions = { role: "reader", maxAge: null, libraryIds: ["main"], ...permissions };
+    const { token } = invite(server.db, all);
+    return as((await acceptInvitation(server.db, token, { name, password: PASSWORD })).userId);
+  };
+
+  const first = as(server.db.select().from(users).get()?.id ?? null);
+  const app = Object.assign(server.app, { inject: first.inject });
+  return { ...server, ...first, app, dataDir, close, as, addPerson };
 }
+type LightResponse = Awaited<ReturnType<Awaited<ReturnType<typeof createServer>>["app"]["inject"]>>;
 
 /** Name, content and modification time of every file, to prove that a folder was left alone. */
 export async function fingerprint(folder: string) {

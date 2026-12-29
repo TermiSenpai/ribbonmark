@@ -1,17 +1,7 @@
 import type { PositionInput, ReaderSettings, ReaderSettingsByScope } from "@app/api-contract";
 import { and, eq } from "drizzle-orm";
 import type { Db, Transaction } from "./db/database.ts";
-import { chapters, readerSettings, readingPositions, readingResets, users } from "./db/schema.ts";
-import { createId } from "./ids.ts";
-
-/** Until accounts exist, everything read on this server belongs to one person. */
-export function localUserId(db: Db): string {
-  const existing = db.select().from(users).get();
-  if (existing) return existing.id;
-  const id = createId();
-  db.insert(users).values({ id, name: "local", createdAt: new Date() }).run();
-  return id;
-}
+import { chapters, readerSettings, readingPositions, readingResets } from "./db/schema.ts";
 
 export function savePosition(
   db: Db,

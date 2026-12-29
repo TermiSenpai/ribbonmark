@@ -1,7 +1,7 @@
 import { ApiError } from "@app/api-contract";
 import type { Upload } from "@app/editor";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { api } from "../api.ts";
+import { api, personalStorage } from "../api.ts";
 import { newId } from "../reading/notes.ts";
 import { DraftKeeper } from "./draft-keeper.ts";
 import { SessionRegistry, WritingSession } from "./session.ts";
@@ -34,7 +34,7 @@ export function useWritingSession(chapterId: string, setup: SessionSetup) {
     const create = async () => {
       const draft = await api.getDraft(chapterId);
       const upload: Upload = uploadTo(draft.workId);
-      return new WritingSession(new DraftKeeper(localStorage, api, draft), draft, {
+      return new WritingSession(new DraftKeeper(personalStorage, api, draft), draft, {
         createId: newId,
         placeholders: latest.current.placeholders,
         upload,

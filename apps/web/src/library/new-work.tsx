@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api, refreshCreations } from "../api.ts";
 import { languageOptions, namesIn } from "../connectors/creations.ts";
 import { kindText } from "../i18n.ts";
+import { LibraryField } from "./library-field.tsx";
 import styles from "./list-editor.module.css";
 import { useWorkActions } from "./work-actions.tsx";
 
@@ -19,6 +20,7 @@ export function NewWork({ onClose }: { onClose: () => void }) {
   const [authors, setAuthors] = useState("");
   const [kind, setKind] = useState<WorkKind>("novel");
   const [language, setLanguage] = useState(i18n.language);
+  const [libraryId, setLibraryId] = useState<string>();
   const [wasSent, setSent] = useState(false);
   const [isBusy, setBusy] = useState(false);
 
@@ -29,7 +31,13 @@ export function NewWork({ onClose }: { onClose: () => void }) {
     setBusy(true);
     let created: { id: string; chapterId: string } | undefined;
     await run(async () => {
-      created = await api.createWork({ title, kind, language, authors: namesIn(authors) });
+      created = await api.createWork({
+        title,
+        kind,
+        language,
+        authors: namesIn(authors),
+        ...(libraryId !== undefined && { libraryId }),
+      });
     }, refreshCreations);
     setBusy(false);
     if (!created) return;
@@ -84,6 +92,7 @@ export function NewWork({ onClose }: { onClose: () => void }) {
             onChange={setLanguage}
           />
         </div>
+        <LibraryField value={libraryId} onChange={setLibraryId} />
       </form>
     </Dialog>
   );

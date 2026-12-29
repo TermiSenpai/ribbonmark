@@ -1,5 +1,6 @@
 import type { List, ListInput, ManualState, Preferences } from "@app/api-contract";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, not, type SQL } from "drizzle-orm";
+import { type Viewer, visible } from "./accounts/access.ts";
 import type { Db } from "./db/database.ts";
 import { chapters, lists, listWorks, preferences, readingPositions, workStates, works } from "./db/schema.ts";
 import { forgetPlaces } from "./reading.ts";
@@ -63,7 +64,10 @@ export function markChapters(
   });
 }
 
-export function getLists(db: Db, userId: string): List[] {
+export const getLists = (db: Db, viewer: Viewer): List[] => listsOf(db, viewer.id, visible(viewer));
+
+/** Without a condition, also with the works that they cannot see now. */
+export function listsOf(db: Db, userId: string, condition?: SQL): List[] {
   const rows = db
     .select()
     .from(lists)
@@ -74,7 +78,8 @@ export function getLists(db: Db, userId: string): List[] {
     .select({ listId: listWorks.listId, workId: listWorks.workId })
     .from(listWorks)
     .innerJoin(lists, eq(lists.id, listWorks.listId))
-    .where(eq(lists.userId, userId))
+    .innerJoin(works, eq(works.id, listWorks.workId))
+    .where(and(eq(lists.userId, userId), condition))
     .orderBy(asc(listWorks.position))
     .all();
   const byList = Map.groupBy(items, (item) => item.listId);
@@ -97,18 +102,31 @@ export function saveList(db: Db, userId: string, id: string, { name, rules }: Li
   return true;
 }
 
-export function setListWorks(db: Db, userId: string, listId: string, workIds: string[]): boolean {
+/** The ones that they cannot see now stay at the end, for when they can. */
+export function setListWorks(db: Db, viewer: Viewer, listId: string, workIds: string[]): boolean {
   const unique = [...new Set(workIds)];
   return db.transaction((tx) => {
     const list = tx
       .select({ id: lists.id })
       .from(lists)
-      .where(and(eq(lists.id, listId), eq(lists.userId, userId)))
+      .where(and(eq(lists.id, listId), eq(lists.userId, viewer.id)))
       .get();
-    const found = tx.select({ id: works.id }).from(works).where(inArray(works.id, unique)).all();
+    const found = tx
+      .select({ id: works.id })
+      .from(works)
+      .where(and(inArray(works.id, unique), visible(viewer)))
+      .all();
     if (!list || found.length !== unique.length) return false;
+    const unseen = tx
+      .select({ id: works.id })
+      .from(listWorks)
+      .innerJoin(works, eq(works.id, listWorks.workId))
+      .where(and(eq(listWorks.listId, listId), not(visible(viewer))))
+      .orderBy(asc(listWorks.position))
+      .all()
+      .map(({ id }) => id);
     tx.delete(listWorks).where(eq(listWorks.listId, listId)).run();
-    unique.forEach((workId, position) => {
+    [...unique, ...unseen].forEach((workId, position) => {
       tx.insert(listWorks).values({ listId, workId, position }).run();
     });
     return true;

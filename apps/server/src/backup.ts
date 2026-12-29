@@ -1,6 +1,8 @@
 import { copyFile, link, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import type { Readable } from "node:stream";
 import Database from "better-sqlite3";
+import yazl from "yazl";
 import type { Sqlite } from "./db/database.ts";
 
 /**
@@ -11,8 +13,9 @@ const DATABASE = "app.db";
 const MEDIA_LIST = "media.json";
 const MEDIA = "media";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const DAILY = 7;
-const WEEKLY = 4;
+/** Copies of the last days, and one of each of the weeks before them. */
+export type Kept = { daily: number; weekly: number };
+const USUAL: Kept = { daily: 7, weekly: 4 };
 
 export type Backup = { name: string; createdAt: Date; size: number; media: number };
 
@@ -23,18 +26,18 @@ const exists = (path: string) =>
     () => false,
   );
 
-/** One a day. False when the one of today is already made. */
+/** One a day: another one takes the place of the one of that day. */
 export async function makeBackup(options: {
   sqlite: Sqlite;
   /** Folder with the media of the server. */
   media: string;
   folder: string;
   now: Date;
-}): Promise<boolean> {
-  const { sqlite, media, folder, now } = options;
-  const name = now.toISOString().slice(0, 10);
+  keep?: Kept;
+}): Promise<{ name: string; size: number }> {
+  const { sqlite, media, folder, now, keep = USUAL } = options;
+  const name = dayOf(now);
   const target = join(folder, name);
-  if (await exists(target)) return false;
 
   // Until it is whole it has another name, so that half a copy is never taken for a good one.
   const partial = `${target}.partial`;
@@ -47,9 +50,34 @@ export async function makeBackup(options: {
     if (await place(join(media, pathOf(sha256)), join(folder, MEDIA, pathOf(sha256)))) kept.push(sha256);
   }
   await writeFile(join(partial, MEDIA_LIST), JSON.stringify(kept));
+  await rm(target, { recursive: true, force: true });
   await rename(partial, target);
-  await removeOld(folder);
-  return true;
+  await removeOld(folder, keep);
+  return { name, size: (await stat(join(target, DATABASE))).size };
+}
+
+/** By the clock of the server, as whoever looks for the copy of a day knows it. */
+const dayOf = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+
+/** A copy as a file, with the same folders that it has here: to go back to it, it is opened in their place. */
+export async function backupFile(folder: string, name: string): Promise<Readable | null> {
+  const media = await mediaOf(folder, name);
+  if (!DAY.test(name) || !media) return null;
+  const zip = new yazl.ZipFile();
+  const output = zip.outputStream as Readable;
+  zip.on("error", (error: Error) => output.destroy(error));
+  zip.addFile(join(folder, name, DATABASE), `${name}/${DATABASE}`);
+  zip.addFile(join(folder, name, MEDIA_LIST), `${name}/${MEDIA_LIST}`);
+  for (const sha256 of media) {
+    const path = pathOf(sha256);
+    // They are pictures and videos, that do not get any smaller.
+    zip.addFile(join(folder, MEDIA, path), `${MEDIA}/${path.replaceAll("\\", "/")}`, { compress: false });
+  }
+  zip.end();
+  return output;
 }
 
 /** The last one first. */
@@ -104,26 +132,26 @@ export async function restoreBackup(options: {
   return { setAside, missing };
 }
 
-/** The last seven days, and the last copy of each of the four weeks before them. Newest first. */
-export function keptBackups(names: readonly string[]): string[] {
+/** The last days, and the last copy of each of the weeks before them. Newest first. */
+export function keptBackups(names: readonly string[], keep = USUAL): string[] {
   const sorted = [...names].sort().reverse();
-  const daily = sorted.slice(0, DAILY);
+  const daily = sorted.slice(0, keep.daily);
   const weeks = new Set(daily.map(weekOf));
-  const weekly = sorted.slice(DAILY).filter((name) => {
+  const weekly = sorted.slice(keep.daily).filter((name) => {
     const week = weekOf(name);
     if (weeks.has(week)) return false;
     weeks.add(week);
     return true;
   });
-  return [...daily, ...weekly.slice(0, WEEKLY)];
+  return [...daily, ...weekly.slice(0, keep.weekly)];
 }
 
 /** Weeks since a Monday, the same number from Monday to Sunday. */
 const weekOf = (day: string) => Math.floor((Date.parse(day) / 86_400_000 + 3) / 7);
 
-async function removeOld(folder: string) {
+async function removeOld(folder: string, keep: Kept) {
   const names = (await readdir(folder)).filter((name) => DAY.test(name));
-  const kept = keptBackups(names);
+  const kept = keptBackups(names, keep);
   for (const name of names) {
     if (!kept.includes(name)) await rm(join(folder, name), { recursive: true, force: true });
   }

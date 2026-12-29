@@ -61,3 +61,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.add {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}

@@ -1,6 +1,14 @@
 import { NavGroup, PageHeader, SettingsLayout } from "@app/ui";
 import { Link } from "@tanstack/react-router";
-import { Accessibility, BookOpen, Clapperboard, Keyboard, Palette, ShieldCheck } from "lucide-react";
+import {
+  Accessibility,
+  BookOpen,
+  Clapperboard,
+  Keyboard,
+  Palette,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMedia } from "../../library/use-media.ts";
@@ -10,6 +18,7 @@ import { type SettingsPage, settingsGroups } from "./pages.ts";
 const PHONE = "(width < 45rem)";
 
 const icons: Record<SettingsPage, ReactNode> = {
+  account: <UserRound size="1.25rem" aria-hidden />,
   appearance: <Palette size="1.25rem" aria-hidden />,
   reading: <BookOpen size="1.25rem" aria-hidden />,
   media: <Clapperboard size="1.25rem" aria-hidden />,

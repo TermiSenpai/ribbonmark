@@ -1,5 +1,28 @@
 import { z } from "zod";
 import {
+  type Accept,
+  type Account,
+  type AccountDetail,
+  accountDetailSchema,
+  accountSchema,
+  type Invitation,
+  type InvitationGreeting,
+  invitationGreetingSchema,
+  invitationSchema,
+  type Library,
+  type LibraryDetail,
+  libraryDetailSchema,
+  librarySchema,
+  type PasswordChange,
+  type Permissions,
+  type Person,
+  personSchema,
+  type SessionState,
+  type Setup,
+  type SignIn,
+  sessionStateSchema,
+} from "./accounts.ts";
+import {
   type ActivityOverview,
   type ActivityRange,
   activityOverviewSchema,
@@ -8,6 +31,21 @@ import {
   type SessionInput,
   sessionSchema,
 } from "./activity.ts";
+import {
+  type AdminOverview,
+  adminOverviewSchema,
+  type Backup,
+  backupSchema,
+  eventSchema,
+  type Network,
+  networkSchema,
+  type ServerEvent,
+  type ServerSettings,
+  serverSettingsSchema,
+  type Task,
+  type TaskKind,
+  taskSchema,
+} from "./admin.ts";
 import { ApiError } from "./error.ts";
 import {
   type ExportFormat,
@@ -97,7 +135,33 @@ export const sizedUrl = (assetId: string, width: (typeof imageWidths)[number]) =
 /** Part of a very tall picture, counted from the top. Each one is `sliceHeight` tall. */
 export const sliceUrl = (assetId: string, index: number) => `${assetUrl(assetId)}/slice/${index}`;
 
+/** A copy of everything there is, as one file. */
+export const backupUrl = (name: string) => `/api/admin/backups/${encodeURIComponent(name)}/file`;
+/** What the server has written down, as text. */
+export const eventsUrl = "/api/admin/events/file";
+
 export type ApiClient = {
+  /** Who is here, if anybody. */
+  getSession(): Promise<SessionState>;
+  /** The first account of all, that administers. */
+  setUp(input: Setup): Promise<Account>;
+  signIn(input: SignIn): Promise<Account>;
+  signOut(): Promise<void>;
+  getInvitation(token: string): Promise<InvitationGreeting>;
+  acceptInvitation(token: string, input: Accept): Promise<Account>;
+  getAccount(): Promise<AccountDetail>;
+  rename(name: string): Promise<void>;
+  changePassword(input: PasswordChange): Promise<void>;
+  /** With everything that is theirs. Works belong to their library and stay. */
+  deleteAccount(password: string): Promise<void>;
+  closeSession(id: string): Promise<void>;
+  /** All but the one that is asking. */
+  closeOtherSessions(): Promise<void>;
+  /** The ones that can be used. The first one has no name until somebody gives it one. */
+  listLibraries(): Promise<Library[]>;
+  moveWork(workId: string, libraryId: string): Promise<void>;
+  admin: AdminClient;
+
   listWorks(): Promise<WorkSummary[]>;
   getWork(id: string): Promise<WorkDetail>;
   getChapter(id: string): Promise<Chapter>;
@@ -191,11 +255,43 @@ export type ApiClient = {
   /** Folders of the server, to choose one. Without a path, where to begin. */
   browseFolders(path?: string): Promise<FolderList>;
   previewFolder(path: string): Promise<FolderPreview>;
-  linkFolder(path: string): Promise<{ workIds: string[] }>;
-  /** Folders whose new works are added by themselves. */
+  linkFolder(path: string, libraryId?: string): Promise<{ workIds: string[] }>;
+  /** Folders that are read: the ones with a work in each of theirs, and the ones of a single work. */
   listWatchedFolders(): Promise<WatchedFolder[]>;
   /** Its works stay. */
   stopWatchingFolder(id: string): Promise<void>;
+};
+
+/** What only whoever administers can do. */
+export type AdminClient = {
+  getOverview(): Promise<AdminOverview>;
+  listPeople(): Promise<Person[]>;
+  setPermissions(personId: string, permissions: Permissions): Promise<void>;
+  deletePerson(personId: string): Promise<void>;
+  /** A link for choosing another password. */
+  resetPassword(personId: string): Promise<Invitation>;
+  listInvitations(): Promise<Invitation[]>;
+  invite(permissions: Permissions): Promise<Invitation>;
+  cancelInvitation(id: string): Promise<void>;
+  listLibraries(): Promise<LibraryDetail[]>;
+  createLibrary(name: string): Promise<{ id: string }>;
+  renameLibrary(id: string, name: string): Promise<void>;
+  setLibraryPeople(id: string, people: string[]): Promise<void>;
+  deleteLibrary(id: string): Promise<void>;
+  listTasks(): Promise<Task[]>;
+  /** Does it now, and waits for it. */
+  runTask(kind: TaskKind): Promise<void>;
+  /** The last one first. */
+  listEvents(): Promise<ServerEvent[]>;
+  getSettings(): Promise<ServerSettings>;
+  saveSettings(changes: Partial<ServerSettings>): Promise<ServerSettings>;
+  /** The last one first. */
+  listBackups(): Promise<Backup[]>;
+  /** Everything goes back to that day. The server stops for a moment. */
+  restoreBackup(name: string): Promise<void>;
+  getNetwork(): Promise<Network>;
+  /** Whether other devices of the house can come in. */
+  openNetwork(open: boolean): Promise<Network>;
 };
 
 const created = z.object({ id: z.string() });
@@ -206,7 +302,14 @@ const rangeQuery = (range: ActivityRange = {}) => {
 };
 const newWorkResult = created.extend({ chapterId: z.string() });
 
-export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...args)): ApiClient {
+/** `onSignedOut` is told when the server does not know any more who is asking. */
+export function createApiClient({
+  fetcher = (...args) => fetch(...args),
+  onSignedOut,
+}: {
+  fetcher?: typeof fetch;
+  onSignedOut?: () => void;
+} = {}): ApiClient {
   const send = async (
     method: string,
     path: string,
@@ -230,11 +333,88 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
     }
     if (response.ok) return response.status === 204 ? undefined : response.json();
     const parsed = errorSchema.safeParse(await response.json().catch(() => null));
-    throw new ApiError(parsed.success ? parsed.data.error : "server.unexpected");
+    const code = parsed.success ? parsed.data.error : "server.unexpected";
+    if (code === "account.required") onSignedOut?.();
+    throw new ApiError(code);
   };
   const id = encodeURIComponent;
 
+  const admin: AdminClient = {
+    getOverview: async () => adminOverviewSchema.parse(await send("GET", "/admin/overview")),
+    listPeople: async () => z.array(personSchema).parse(await send("GET", "/admin/people")),
+    setPermissions: async (personId, permissions) => {
+      await send("PUT", `/admin/people/${id(personId)}`, permissions);
+    },
+    deletePerson: async (personId) => {
+      await send("DELETE", `/admin/people/${id(personId)}`);
+    },
+    resetPassword: async (personId) =>
+      invitationSchema.parse(await send("POST", `/admin/people/${id(personId)}/password`)),
+    listInvitations: async () => z.array(invitationSchema).parse(await send("GET", "/admin/invitations")),
+    invite: async (permissions) =>
+      invitationSchema.parse(await send("POST", "/admin/invitations", permissions)),
+    cancelInvitation: async (invitationId) => {
+      await send("DELETE", `/admin/invitations/${id(invitationId)}`);
+    },
+    listLibraries: async () => z.array(libraryDetailSchema).parse(await send("GET", "/admin/libraries")),
+    createLibrary: async (name) => created.parse(await send("POST", "/admin/libraries", { name })),
+    renameLibrary: async (libraryId, name) => {
+      await send("PATCH", `/admin/libraries/${id(libraryId)}`, { name });
+    },
+    setLibraryPeople: async (libraryId, people) => {
+      await send("PUT", `/admin/libraries/${id(libraryId)}/people`, { people });
+    },
+    deleteLibrary: async (libraryId) => {
+      await send("DELETE", `/admin/libraries/${id(libraryId)}`);
+    },
+    listTasks: async () => z.array(taskSchema).parse(await send("GET", "/admin/tasks")),
+    runTask: async (kind) => {
+      await send("POST", `/admin/tasks/${kind}`);
+    },
+    listEvents: async () => z.array(eventSchema).parse(await send("GET", "/admin/events")),
+    getSettings: async () => serverSettingsSchema.parse(await send("GET", "/admin/settings")),
+    saveSettings: async (changes) =>
+      serverSettingsSchema.parse(await send("PATCH", "/admin/settings", changes)),
+    listBackups: async () => z.array(backupSchema).parse(await send("GET", "/admin/backups")),
+    restoreBackup: async (name) => {
+      await send("POST", `/admin/backups/${id(name)}/restore`);
+    },
+    getNetwork: async () => networkSchema.parse(await send("GET", "/admin/network")),
+    openNetwork: async (open) => networkSchema.parse(await send("PUT", "/admin/network", { open })),
+  };
+
   return {
+    admin,
+    getSession: async () => sessionStateSchema.parse(await send("GET", "/session")),
+    setUp: async (input) => accountSchema.parse(await send("POST", "/setup", input)),
+    signIn: async (input) => accountSchema.parse(await send("POST", "/session", input)),
+    signOut: async () => {
+      await send("DELETE", "/session");
+    },
+    getInvitation: async (token) =>
+      invitationGreetingSchema.parse(await send("GET", `/invitations/${id(token)}`)),
+    acceptInvitation: async (token, input) =>
+      accountSchema.parse(await send("POST", `/invitations/${id(token)}`, input)),
+    getAccount: async () => accountDetailSchema.parse(await send("GET", "/me/account")),
+    rename: async (name) => {
+      await send("PATCH", "/me/account", { name });
+    },
+    changePassword: async (input) => {
+      await send("PUT", "/me/password", input);
+    },
+    deleteAccount: async (password) => {
+      await send("DELETE", "/me/account", { password });
+    },
+    closeSession: async (sessionId) => {
+      await send("DELETE", `/me/sessions/${id(sessionId)}`);
+    },
+    closeOtherSessions: async () => {
+      await send("DELETE", "/me/sessions");
+    },
+    listLibraries: async () => z.array(librarySchema).parse(await send("GET", "/libraries")),
+    moveWork: async (workId, libraryId) => {
+      await send("PUT", `/works/${id(workId)}/library`, { libraryId });
+    },
     listWorks: async () => z.array(workSummarySchema).parse(await send("GET", "/works")),
     getWork: async (workId) => workDetailSchema.parse(await send("GET", `/works/${id(workId)}`)),
     getChapter: async (chapterId) => chapterSchema.parse(await send("GET", `/chapters/${id(chapterId)}`)),
@@ -372,8 +552,10 @@ export function createApiClient(fetcher: typeof fetch = (...args) => fetch(...ar
       folderListSchema.parse(await send("GET", `/folders/browse${path ? `?path=${id(path)}` : ""}`)),
     previewFolder: async (path) =>
       folderPreviewSchema.parse(await send("POST", "/folders/preview", { path })),
-    linkFolder: async (path) =>
-      z.object({ workIds: z.array(z.string()) }).parse(await send("POST", "/folders/link", { path })),
+    linkFolder: async (path, libraryId) =>
+      z
+        .object({ workIds: z.array(z.string()) })
+        .parse(await send("POST", "/folders/link", { path, libraryId })),
     listWatchedFolders: async () => z.array(watchedFolderSchema).parse(await send("GET", "/folders")),
     stopWatchingFolder: async (folderId) => {
       await send("DELETE", `/folders/${id(folderId)}`);

@@ -22,6 +22,7 @@ import { type ContentDocument, mapMedia, numberChapters, usualReading } from "@a
 import { chapterOf, type ImportedChapter, ImportRefusal, joinChapters } from "@app/importers";
 import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import sharp from "sharp";
+import { libraryFor, mustEdit, type Viewer } from "../accounts/access.ts";
 import { ownWork } from "../creating/works.ts";
 import type { Db, Transaction } from "../db/database.ts";
 import { importFiles, imports } from "../db/schema.ts";
@@ -132,14 +133,14 @@ export class Imports {
     return rows.map((row) => summarize(row, this.filesOf(row.id)));
   }
 
-  async detail(userId: string, id: string): Promise<ImportDetail> {
-    const row = this.find(userId, id);
+  async detail(viewer: Viewer, id: string): Promise<ImportDetail> {
+    const row = this.find(viewer.id, id);
     const files = this.filesOf(id);
     const summary = summarize(row, files);
     const received = row.state === "receiving" ? groupReceived(files) : [];
     if (row.state !== "ready" && row.state !== "saving") return { ...summary, received, units: [] };
     const units = await this.staging(id).units();
-    const duplicatesOf = duplicateFinder(this.options.db);
+    const duplicatesOf = duplicateFinder(this.options.db, viewer);
     return {
       ...summary,
       received,
@@ -287,20 +288,27 @@ export class Imports {
     }
   }
 
-  async finish(userId: string, id: string, plan: ImportPlan) {
-    const { units } = await this.review(userId, id);
+  async finish(viewer: Viewer, id: string, sent: ImportPlan) {
+    const { db } = this.options;
+    const { units } = await this.review(viewer.id, id);
+    const changes = (workId: string) => {
+      mustEdit(db, viewer, workId);
+      ownWork(db, workId);
+    };
+    // From here on it is done without anybody, so the library is already decided.
+    const plan = { ...sent, libraryId: libraryFor(db, viewer, sent.libraryId) };
     const isKnown = (index: number) => units[index] !== undefined && units[index].error === null;
     if (plan.type === "each") {
       if (!plan.units.every(({ unit }) => isKnown(unit))) throw new Refusal("request.invalid");
-      for (const { replace } of plan.units) if (replace) ownWork(this.options.db, replace);
+      for (const { replace } of plan.units) if (replace) changes(replace);
     } else {
       const parts = plan.chapters.flatMap((chapter) => chapter.parts);
       const exist = parts.every(({ unit, chapter }) => isKnown(unit) && units[unit]!.chapters[chapter]);
       if (!exist || (plan.target.type === "new" && !plan.work)) throw new Refusal("request.invalid");
-      if (plan.target.type !== "new") ownWork(this.options.db, plan.target.workId);
+      if (plan.target.type !== "new") changes(plan.target.workId);
     }
     // Between reading what there was and here, someone may have sent it already.
-    if (this.find(userId, id).state !== "ready") throw new Refusal("import.notReady");
+    if (this.find(viewer.id, id).state !== "ready") throw new Refusal("import.notReady");
     this.update(id, { state: "saving", progress: 0, error: null, plan });
     this.enqueue(id);
   }
@@ -434,7 +442,10 @@ export class Imports {
     const jobs =
       plan.type === "one"
         ? [{ unit: 0, plan }]
-        : plan.units.map(({ unit, replace }) => ({ unit, plan: planForUnit(units[unit]!, unit, replace) }));
+        : plan.units.map(({ unit, replace }) => ({
+            unit,
+            plan: { ...planForUnit(units[unit]!, unit, replace), libraryId: plan.libraryId },
+          }));
 
     for (const [index, job] of jobs.entries()) {
       if (saved.some((work) => (work.unit ?? 0) === job.unit)) continue;
@@ -526,6 +537,7 @@ export class Imports {
       }
     }
     return {
+      libraryId: plan.libraryId,
       target: plan.target,
       work: plan.work,
       cover: coverFile ?? null,

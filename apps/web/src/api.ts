@@ -1,21 +1,34 @@
 import {
+  type Account,
   type ActivityRange,
   ApiError,
+  accountSchema,
   createApiClient,
   type ImportSummary,
   type Preferences,
+  type SessionState,
 } from "@app/api-contract";
 import { keepPreviousData, QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { expiry } from "./account/expiry.ts";
+import { PersonalStorage } from "./account/personal-storage.ts";
 import { setReadingSpeed } from "./connectors/speed.ts";
 import { NoteStore } from "./reading/notes.ts";
 import { PositionStore } from "./reading/positions.ts";
 import { SessionStore } from "./reading/sessions.ts";
 
-export const api = createApiClient();
-export const positions = new PositionStore(localStorage, api.savePosition);
-export const sessions = new SessionStore(localStorage, api.saveSession);
-export const noteStore = new NoteStore(localStorage, api);
+/** What whoever is here leaves on the device. */
+export const personalStorage = new PersonalStorage(localStorage);
+let hasCome = false;
+
+export const api = createApiClient({ onSignedOut: () => expiry.set(hasCome) });
+export const positions = new PositionStore(personalStorage, api.savePosition);
+export const sessions = new SessionStore(personalStorage, api.saveSession);
+export const noteStore = new NoteStore(personalStorage, api);
+
+/** What was read and noted without connection. */
+export const sendPending = () =>
+  Promise.all([positions.sendPending(), sessions.sendPending(), noteStore.sendPending()]);
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,6 +45,20 @@ export const isWorking = (item: Pick<ImportSummary, "state"> | undefined) =>
   item?.state === "reading" || item?.state === "saving";
 
 export const queries = {
+  session: queryOptions({
+    queryKey: ["session"],
+    queryFn: getSession,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  }),
+  account: queryOptions({ queryKey: ["account"], queryFn: api.getAccount }),
+  invitation: (token: string) =>
+    queryOptions({
+      queryKey: ["invitation", token],
+      queryFn: () => api.getInvitation(token),
+      staleTime: Infinity,
+    }),
+  libraries: queryOptions({ queryKey: ["libraries"], queryFn: api.listLibraries, staleTime: 60_000 }),
   works: queryOptions({ queryKey: ["works"], queryFn: () => withSpeed(api.listWorks()) }),
   work: (id: string) => queryOptions({ queryKey: ["works", id], queryFn: () => withSpeed(api.getWork(id)) }),
   activity: queryOptions({ queryKey: ["activity"], queryFn: getActivity }),
@@ -103,6 +130,42 @@ export const queries = {
   }),
 };
 
+const ACCOUNT_KEY = "account";
+export const forgetAccount = () => localStorage.removeItem(ACCOUNT_KEY);
+
+/** Whoever came in the last time, for opening the app without connection. */
+function lastAccount(): Account | null {
+  try {
+    const account = accountSchema.safeParse(JSON.parse(localStorage.getItem(ACCOUNT_KEY) ?? "null"));
+    return account.success ? account.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getSession(): Promise<SessionState> {
+  let session: SessionState;
+  try {
+    session = await api.getSession();
+  } catch (error) {
+    const account = lastAccount();
+    if (!account) throw error;
+    session = { state: "signedIn", account };
+  }
+  if (session.state !== "signedIn") {
+    forgetAccount();
+    return session;
+  }
+  hasCome = true;
+  personalStorage.open(session.account.id);
+  try {
+    localStorage.setItem(ACCOUNT_KEY, JSON.stringify(session.account));
+  } catch {
+    // Without room for it, the app needs the connection to be opened.
+  }
+  return session;
+}
+
 async function getActivity() {
   const activity = await api.getActivity();
   setReadingSpeed(activity.speed);
@@ -155,6 +218,20 @@ export const refreshCreations = () =>
 /** How often the folders are checked while the app is in view. It only looks at dates and sizes. */
 const REFRESH_MS = 15_000;
 
+/** What does not change when a folder does. */
+const OWN_PACE = [
+  "session",
+  "account",
+  "libraries",
+  "admin",
+  "reader-settings",
+  "preferences",
+  "lists",
+  "history",
+  "folders",
+  "imports",
+];
+
 /** Brings in what was written in the linked folders, and sends what was read without connection. */
 export function useLibraryRefresh() {
   useEffect(() => {
@@ -162,14 +239,11 @@ export function useLibraryRefresh() {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        await Promise.all([positions.sendPending(), sessions.sendPending(), noteStore.sendPending()]);
+        await sendPending();
         const { changed } = await api.refreshLibrary();
         if (changed && !stopped)
           await queryClient.invalidateQueries({
-            predicate: ({ queryKey }) =>
-              !["reader-settings", "preferences", "lists", "history", "folders", "imports"].includes(
-                String(queryKey[0]),
-              ),
+            predicate: ({ queryKey }) => !OWN_PACE.includes(String(queryKey[0])),
           });
       } catch {
         // The next turn tries again. What is on screen can still be read.

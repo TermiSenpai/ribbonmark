@@ -1,5 +1,6 @@
 import { TRASH_DAYS, type TrashItem } from "@app/api-contract";
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { type Viewer, visible } from "../accounts/access.ts";
 import type { Db, Transaction } from "../db/database.ts";
 import { chapters, linkedFolders, works } from "../db/schema.ts";
 import { Refusal } from "../refusal.ts";
@@ -19,7 +20,7 @@ export function removeWork(db: Db, workId: string) {
 }
 
 /** Works, and chapters taken out of a work that is still there. The last one removed goes first. */
-export function listTrash(db: Db): TrashItem[] {
+export function listTrash(db: Db, viewer: Viewer): TrashItem[] {
   type Row = Omit<TrashItem, "removedAt" | "expiresAt" | "linked"> & { removedAt: number; linked: number };
   const rows = db.all<Row>(sql`
     select 'work' as type, w.id, w.title, null as number, null as workTitle, w.cover_asset_id as coverAssetId,
@@ -28,12 +29,12 @@ export function listTrash(db: Db): TrashItem[] {
     from works w
     left join chapters c on c.work_id = w.id and c.removed_at is null
     left join drafts d on d.chapter_id = c.id
-    where w.removed_at is not null group by w.id
+    where w.removed_at is not null and ${visible(viewer, sql`w`)} group by w.id
     union all
     select 'chapter', c.id, case when d.chapter_id is null then c.title else d.title end, c.number, w.title,
       w.cover_asset_id, 1, ifnull(d.words, c.words), 0, c.removed_at
     from chapters c join works w on w.id = c.work_id left join drafts d on d.chapter_id = c.id
-    where ${removedChapter}
+    where ${removedChapter} and ${visible(viewer, sql`w`)}
     order by removedAt desc`);
   return rows.map(({ removedAt, linked, ...row }) => ({
     ...row,
@@ -63,27 +64,32 @@ export function deleteFromTrash(db: Db, type: TrashItem["type"], id: string) {
   });
 }
 
-/** Deletes for good what was removed before a date. Everything, without one. */
-export function emptyTrash(db: Db, before?: Date) {
-  const limit = before?.getTime() ?? Number.MAX_SAFE_INTEGER;
-  db.transaction((tx) => {
+/** Everything that somebody can see there. */
+export const emptyTrash = (db: Db, viewer: Viewer) => deleteRemoved(db, { by: viewer });
+
+/** Deletes for good what was removed before a date, or what someone sees. Tells how many things. */
+function deleteRemoved(db: Db, { before, by }: { before?: Date; by?: Viewer }): number {
+  const limit = before?.getTime() ?? 8.64e15;
+  const seen = by ? visible(by) : undefined;
+  return db.transaction((tx) => {
     const old = tx
       .select({ id: works.id })
       .from(works)
-      .where(lt(works.removedAt, new Date(Math.min(limit, 8.64e15))))
+      .where(and(lt(works.removedAt, new Date(limit)), seen))
       .all();
     deleteWorks(
       tx,
       old.map(({ id }) => id),
     );
-    tx.run(sql`delete from chapters where id in (
+    const { changes } = tx.run(sql`delete from chapters where id in (
       select c.id from chapters c join works w on w.id = c.work_id
-      where ${removedChapter} and c.removed_at < ${limit})`);
+      where ${removedChapter} and c.removed_at < ${limit} and ${by ? visible(by, sql`w`) : sql`1`})`);
+    return old.length + changes;
   });
 }
 
 export const purgeTrash = (db: Db, now: Date) =>
-  emptyTrash(db, new Date(now.getTime() - TRASH_DAYS * DAY_MS));
+  deleteRemoved(db, { before: new Date(now.getTime() - TRASH_DAYS * DAY_MS) });
 
 function find(tx: Transaction, type: TrashItem["type"], id: string) {
   const row =

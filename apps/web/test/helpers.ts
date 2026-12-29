@@ -19,6 +19,7 @@ const NO_MEDIA = { images: 0, animations: 0, videos: 0, audios: 0 };
 /** A work of the catalogue with only what the test is about. */
 export const aWork = (id: string, fields: Partial<WorkSummary> = {}): WorkSummary => ({
   id,
+  libraryId: "main",
   title: id,
   authors: [],
   language: "es",

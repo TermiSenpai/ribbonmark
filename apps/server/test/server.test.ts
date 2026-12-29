@@ -19,11 +19,15 @@ test("another site cannot use the server from the browser", async () => {
   const { app } = await startServer();
   const post = (headers: Record<string, string>) =>
     app.inject({ method: "POST", url: "/api/library/refresh", headers }).then((r) => r.statusCode);
-  expect(await post({ host: "localhost:4300", origin: "http://localhost:4300" })).toBe(200);
-  expect(await post({ host: "localhost:4300", origin: "https://evil.example" })).toBe(403);
-  expect(await post({ host: "evil.example" })).toBe(403);
-  const read = await app.inject({ url: "/api/works", headers: { host: "evil.example" } });
-  expect(read.statusCode).toBe(403);
+  const host = "192.168.1.5:4300";
+  expect(await post({ host, origin: `http://${host}` })).toBe(200);
+  expect(await post({ host, origin: `https://${host}`, "sec-fetch-site": "same-origin" })).toBe(200);
+  expect(await post({ host })).toBe(200);
+  expect(await post({ host, origin: "https://evil.example" })).toBe(403);
+  expect(await post({ host, origin: "http://192.168.1.5:9999" })).toBe(403);
+  expect(await post({ host, origin: "null" })).toBe(403);
+  expect(await post({ host, "sec-fetch-site": "cross-site" })).toBe(403);
+  expect(await post({ host, "sec-fetch-site": "same-site" })).toBe(403);
 });
 
 test("serves the web app, and its routes when the page is reloaded", async () => {

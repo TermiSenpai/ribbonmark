@@ -10,6 +10,15 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   "file.unsupported": 415,
   "file.tooLarge": 413,
   "import.notReady": 409,
+  "account.required": 401,
+  "account.forbidden": 403,
+  "account.wrong": 401,
+  "account.wrongCode": 401,
+  "account.tooManyAttempts": 429,
+  "account.alreadySetUp": 409,
+  "account.nameTaken": 409,
+  "account.lastAdmin": 409,
+  "library.notEmpty": 409,
 };
 
 /** Something that cannot be done, with the reason that the client will explain. */

@@ -57,6 +57,13 @@
       "when": 1798481196333,
       "tag": "0007_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798486569574,
+      "tag": "0008_accounts",
+      "breakpoints": true
     }
   ]
 }

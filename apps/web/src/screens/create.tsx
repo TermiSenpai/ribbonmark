@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAccount } from "../account/session.ts";
 import { api, isWorking, queries, refreshCreations, refreshImports } from "../api.ts";
 import { creationState, wordsText } from "../connectors/creations.ts";
 import { importName, importText } from "../connectors/imports.ts";
@@ -55,6 +56,7 @@ const IMPORTS = 5;
 /** Where works come in: written here or from what there already is. */
 export function CreateScreen() {
   const { t, i18n } = useTranslation();
+  const { canAdminister } = useAccount();
   const { data: creations, error, refetch } = useQuery(queries.creations);
   const [isWriting, setWriting] = useState(false);
   const [isWhole, setWhole] = useState(false);
@@ -91,13 +93,18 @@ export function CreateScreen() {
             text: t("create.importText"),
             link: <Link to="/create/import" />,
           },
-          {
-            id: "folder",
-            icon: <FolderSync aria-hidden />,
-            title: t("create.folder"),
-            text: t("create.folderText"),
-            link: <Link to="/create/folder" />,
-          },
+          // The folders of the server are only for whoever looks after it.
+          ...(canAdminister
+            ? [
+                {
+                  id: "folder",
+                  icon: <FolderSync aria-hidden />,
+                  title: t("create.folder"),
+                  text: t("create.folderText"),
+                  link: <Link to="/create/folder" />,
+                },
+              ]
+            : []),
         ]}
       />
       <RecentImports />

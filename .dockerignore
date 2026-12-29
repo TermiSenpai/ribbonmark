@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/dist-*
+.data
+.env
+.env.*
+.git
+.playwright-mcp
+design
+docs
+UI.pen

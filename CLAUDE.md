@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file. The phase table in the development plan says what comes next.
+In development, by phases. Working: linked folders, home with the featured work, work page, reader with settings and saved position, and its media: GIF, video, audio, picture viewer, galleries, story blocks and footnotes; highlights, notes and bookmarks; library with filters, lists, series, album, updates and text search; writing works in the app, with drafts, history, trash and daily backups; importing files with a review of their chapters, and exporting works; novels by pages, comics, manga, vertical strips and PDF; reading activity, ratings, reading aloud, settings with accessibility and shortcuts, and personal data as a file; accounts with roles, invitations and libraries, administration, and other devices of the home network. The phase table in the development plan says what comes next.
 
 The source of truth is [docs/specs/2026-12-28-reader-app-design.md](docs/specs/2026-12-28-reader-app-design.md) (in Spanish). Section 25 lists the open decisions.
 
@@ -12,7 +12,7 @@ The behavior of the reader, the home and creating a work is described in detail 
 
 The owner's own novel, outside of this repository, is the real test content. Treat it as read-only, never read its `notas/` folder, and never copy its text into this repository.
 
-[docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) sets the order of work: phases with their "done when", the tasks of the current phase, which screens belong to each one, and the tool versions already checked together. Accounts come late (phase 8) because the owner asked for it; until then the server only answers to this computer. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
+[docs/plans/2026-12-28-development-plan.md](docs/plans/2026-12-28-development-plan.md) (in Spanish) sets the order of work: phases with their "done when", the tasks of the current phase, which screens belong to each one, and the tool versions already checked together. Linting uses Biome because `typescript-eslint` does not support TypeScript 7.
 
 `UI.pen` holds the design: home in light and dark, every other screen in dark only, plus the `Component Library`, `Design Tokens` and `Brand` frames. It is encrypted, so open it only with the Pencil MCP tools. Build new screens from the library components instead of drawing loose shapes. The canvas links to the images in `design/covers/` and `design/art/`, so do not move or rename them.
 
@@ -21,7 +21,7 @@ The owner's own novel, outside of this repository, is the real test content. Tre
 ## Commands
 
 ```sh
-pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev, with the invented works of scripts/samples.ts
+pnpm dev            # development version: web on 4310, API on 4311, data in .data/dev, with the invented works of scripts/samples.ts; sign in with admin / admin
 pnpm read           # reading version on 4300, data in .data/reading (read.cmd does the same)
 pnpm read:update    # run the checks, build, and replace the reading version
 pnpm restore        # list the daily backups of the reading version; with a date, go back to that one
@@ -33,6 +33,8 @@ pnpm db:generate    # new migration after editing apps/server/src/db/schema.ts
 ```
 
 - **The reading version belongs to the owner**, who reads their novel in it while the app is developed. Never test in it: opening a chapter there changes their progress. Test in the development version, or in a throwaway server with its own `PORT`, `DATA_DIR` and `LINKED_FOLDERS`.
+- **The account `admin` / `admin` exists only in `pnpm dev`** (`DEV_ACCOUNT`, set by `scripts/dev.ts`). Any other version asks to create the first one.
+- `scripts/build.ts` makes the production build for `read.ts` and for the `Dockerfile`. The image could not be built on the owner's computer, which has no Docker.
 - `.env` holds `LINKED_FOLDERS` (absolute paths separated by `;`); see `.env.example`.
 - Packages export TypeScript source with `.ts` import extensions, and Node runs it by stripping types: no enums, parameter properties or namespaces.
 - Raise `IMPORT_VERSION` in `packages/importers` when the same file would now give a different document; otherwise chapters already in the library are not read again.
@@ -83,7 +85,8 @@ Model rules that are easy to break:
 - **What is being written is a draft**, apart from the chapter: readers never see it. A save says which version it was written over, and a different one is a conflict that the writer decides. Whatever is replaced goes to the history.
 - **Files in watched folders are never modified.** Editing such a work creates a managed copy.
 - **The server returns error codes, not sentences**, so that the client can translate them.
-- **Library permissions also apply to media files, covers and search results.**
+- **Library permissions also apply to media files, covers and search results.** Every route says who can use it (`config.access`), or the server does not start. What someone cannot see does not exist for them: `notFound`, not `forbidden`.
+- **What the browser keeps for a person goes through `personalStorage`**, never straight to `localStorage`: a device can be shared.
 
 ## Extensions policy
 

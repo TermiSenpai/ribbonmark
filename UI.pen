@@ -21907,6 +21907,24 @@
                           }
                         },
                         {
+                          "id": "y0cOm",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
                           "id": "gUjnt",
                           "type": "ref",
                           "ref": "lM60d",
@@ -22448,6 +22466,24 @@
                             },
                             "VtNjt": {
                               "content": "Copias de seguridad"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "MlZqJ",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
                             },
                             "L7cUTf": {
                               "enabled": false
@@ -47533,6 +47569,24 @@
                           }
                         },
                         {
+                          "id": "YQGF8",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
                           "id": "ne0cA",
                           "type": "ref",
                           "ref": "lM60d",
@@ -48026,6 +48080,24 @@
                             },
                             "VtNjt": {
                               "content": "Copias de seguridad"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "tabdy",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
                             },
                             "L7cUTf": {
                               "enabled": false
@@ -48552,6 +48624,24 @@
                           }
                         },
                         {
+                          "id": "k7gIm",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
                           "id": "Ie3Zh",
                           "type": "ref",
                           "ref": "lM60d",
@@ -49017,6 +49107,24 @@
                             },
                             "VtNjt": {
                               "content": "Copias de seguridad"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "GoxGA",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
                             },
                             "L7cUTf": {
                               "enabled": false
@@ -49602,6 +49710,24 @@
                             },
                             "VtNjt": {
                               "content": "Copias de seguridad"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "r8k14i",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
                             },
                             "L7cUTf": {
                               "enabled": false
@@ -70888,6 +71014,742 @@
                   "content": "Borrar"
                 }
               }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dcV7r",
+          "x": 6120,
+          "y": 20700,
+          "name": "Admin Devices",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 1000,
+          "fill": "$surface",
+          "clip": true,
+          "children": [
+            {
+              "id": "mdx4x",
+              "type": "ref",
+              "ref": "ObtvH",
+              "name": "Sidebar",
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "ZOyUI",
+              "name": "Main",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                24,
+                40,
+                56,
+                40
+              ],
+              "children": [
+                {
+                  "id": "O5rZPv",
+                  "type": "ref",
+                  "ref": "dJ3ZU",
+                  "name": "Page Header",
+                  "width": "fill_container",
+                  "descendants": {
+                    "vsJWk": {
+                      "content": "Otros dispositivos"
+                    },
+                    "ul0uW": {
+                      "content": "Lee desde el móvil o la tableta con la misma cuenta"
+                    },
+                    "eYSum": {
+                      "children": []
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "kdvWh",
+                  "name": "Columns",
+                  "width": "fill_container",
+                  "gap": 48,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KxabN",
+                      "name": "Section Menu",
+                      "width": 220,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "id": "GKr7o",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Resumen",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "activity"
+                            },
+                            "VtNjt": {
+                              "content": "Resumen"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "w9V6Y",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Usuarios",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "users"
+                            },
+                            "VtNjt": {
+                              "content": "Usuarios"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "q9wtMd",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Bibliotecas",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "library"
+                            },
+                            "VtNjt": {
+                              "content": "Bibliotecas"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "qqtN3",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Carpetas vigiladas",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "descendants": {
+                            "cJEZ9": {
+                              "fill": "$text-muted",
+                              "icon": "folder-sync"
+                            },
+                            "VtNjt": {
+                              "content": "Carpetas vigiladas"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "ELT7o",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Tareas",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "list-checks"
+                            },
+                            "VtNjt": {
+                              "content": "Tareas"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "TETs6",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Copias de seguridad",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "archive"
+                            },
+                            "VtNjt": {
+                              "content": "Copias de seguridad"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "wyARb",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Otros dispositivos",
+                          "width": "fill_container",
+                          "fill": "$surface-pressed",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "monitor-smartphone",
+                              "fill": "$accent-text"
+                            },
+                            "VtNjt": {
+                              "content": "Otros dispositivos"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "D5GTL",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Extensiones",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "puzzle"
+                            },
+                            "VtNjt": {
+                              "content": "Extensiones"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "id": "aecM2",
+                          "type": "ref",
+                          "ref": "lM60d",
+                          "name": "Menu Registro",
+                          "width": "fill_container",
+                          "descendants": {
+                            "cJEZ9": {
+                              "icon": "scroll-text"
+                            },
+                            "VtNjt": {
+                              "content": "Registro"
+                            },
+                            "L7cUTf": {
+                              "enabled": false
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DHu2t",
+                      "name": "Body",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 28,
+                      "children": [
+                        {
+                          "id": "IAfVN",
+                          "type": "ref",
+                          "ref": "gWV6e",
+                          "name": "Setting Abrir en casa",
+                          "width": "fill_container",
+                          "descendants": {
+                            "QlD0Q": {
+                              "content": "Permitir otros dispositivos de casa"
+                            },
+                            "cXurN": {
+                              "content": "Los que estén en la misma wifi podrán abrir la app y entrar con su cuenta. Windows puede pedirte permiso para redes privadas."
+                            },
+                            "u7LTM": {
+                              "children": [
+                                {
+                                  "id": "rVobO",
+                                  "type": "ref",
+                                  "ref": "M9R6yQ",
+                                  "name": "Switch",
+                                  "variant": {
+                                    "state": "on"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fm8kz",
+                          "name": "Addresses",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "id": "EYZ9y",
+                              "type": "ref",
+                              "ref": "bA4qS",
+                              "name": "Header Dirección",
+                              "width": "fill_container",
+                              "descendants": {
+                                "bs0iF": {
+                                  "content": "Escribe esta dirección en el otro dispositivo"
+                                },
+                                "AbHMz": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "j46Nt",
+                              "type": "ref",
+                              "ref": "s0qB4",
+                              "name": "Address",
+                              "width": "fill_container",
+                              "height": 76,
+                              "descendants": {
+                                "AUfOY": {
+                                  "icon": "wifi"
+                                },
+                                "TvGHB": {
+                                  "content": "http://192.168.1.20:4300"
+                                },
+                                "EUIfy": {
+                                  "content": "Los dos tienen que estar en la misma red"
+                                },
+                                "Q3HUP": {
+                                  "children": [
+                                    {
+                                      "id": "i2SzK5",
+                                      "type": "ref",
+                                      "ref": "S1U2ng",
+                                      "name": "Copy Address",
+                                      "variant": {
+                                        "kind": "plain"
+                                      },
+                                      "descendants": {
+                                        "LjIlL": {
+                                          "icon": "copy"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "Db5Dr",
+                          "type": "ref",
+                          "ref": "a4UB1a",
+                          "name": "Notice",
+                          "width": "fill_container",
+                          "descendants": {
+                            "ee5bf": {
+                              "icon": "shield-alert"
+                            },
+                            "A77vu": {
+                              "content": "Lo que se envía por la red de casa no va cifrado. Úsalo solo en una red de confianza, nunca en una wifi pública."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jt7Gh",
+          "x": 6120,
+          "y": 9200,
+          "name": "Invitation",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$surface",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "tN2Fa",
+              "name": "Login Art",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "design/art/orsa-storm.png",
+                "mode": "cover",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "layout": "none",
+              "clip": true
+            },
+            {
+              "type": "frame",
+              "id": "wa1Gt",
+              "name": "Login Panel",
+              "width": 560,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                0,
+                88
+              ],
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "eQnXq",
+                  "name": "Logo",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$accent",
+                  "cornerRadius": "$radius-md",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "T1gdT",
+                      "type": "ref",
+                      "ref": "NT9TK",
+                      "name": "Logo Glyph",
+                      "width": 21,
+                      "height": 27.7,
+                      "fill": "$on-accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WrVEx",
+                  "name": "Login Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "K5sAST",
+                      "name": "Login Title",
+                      "width": "fill_container",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 30,
+                      "fontWeight": "700",
+                      "content": "Te han invitado a esta biblioteca",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x4qHKs",
+                      "name": "Login Server",
+                      "fill": "$text-muted",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "normal",
+                      "content": "Elige con qué nombre y contraseña vas a entrar"
+                    }
+                  ]
+                },
+                {
+                  "id": "JmwuF",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "Field Usuario",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Usuario"
+                    },
+                    "lI7Gp": {
+                      "content": "marina"
+                    },
+                    "hfJBf": {
+                      "enabled": false
+                    }
+                  }
+                },
+                {
+                  "id": "g8JQyx",
+                  "type": "ref",
+                  "ref": "o0Ks5d",
+                  "name": "Field Contraseña",
+                  "width": "fill_container",
+                  "descendants": {
+                    "J9K7l": {
+                      "content": "Contraseña"
+                    },
+                    "lI7Gp": {
+                      "content": "••••••••••"
+                    },
+                    "hfJBf": {
+                      "enabled": true,
+                      "content": "Al menos 8 caracteres."
+                    }
+                  }
+                },
+                {
+                  "id": "cXv31",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Button Entrar",
+                  "width": "fill_container",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Crear mi cuenta"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "Q2w4V",
+                  "name": "Login Help",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-label",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.45,
+                  "content": "Desde la app nadie más ve lo que lees ni tus notas.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "nslwO",
+          "x": 7680,
+          "y": 20700,
+          "name": "Dialog Invite",
+          "theme": {
+            "mode": "dark",
+            "reader": "night"
+          },
+          "width": 480,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "fill": "$surface-raised",
+          "cornerRadius": "$radius-xl",
+          "layout": "vertical",
+          "gap": 22,
+          "padding": 28,
+          "children": [
+            {
+              "type": "frame",
+              "id": "YHVv0",
+              "name": "Dialog Text",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "PLMTn",
+                  "name": "Dialog Title",
+                  "width": "fill_container",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 22,
+                  "fontWeight": "700",
+                  "content": "Invitar a alguien",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "XiAGP",
+                  "name": "Dialog Detail",
+                  "width": "fill_container",
+                  "fill": "$text-muted",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-body",
+                  "fontWeight": "normal",
+                  "lineHeight": 1.5,
+                  "content": "Se crea un enlace que sirve una sola vez y caduca en 7 días. Envíaselo tú por donde quieras.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "Ahgg4",
+              "type": "ref",
+              "ref": "AdfEq",
+              "name": "Select Permiso",
+              "width": "fill_container",
+              "descendants": {
+                "GV6D4": {
+                  "enabled": true,
+                  "content": "Qué puede hacer"
+                },
+                "yAz5n": {
+                  "content": "Lectura: leer y tomar notas"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "faxa3",
+              "name": "Libraries",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "C1NwrH",
+                  "fill": "$text",
+                  "fontFamily": "$font-ui",
+                  "fontSize": "$type-label",
+                  "fontWeight": "600",
+                  "content": "Qué bibliotecas ve"
+                },
+                {
+                  "type": "frame",
+                  "id": "DliUb",
+                  "name": "Check Novelas",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "u9y9c6",
+                      "type": "ref",
+                      "ref": "nA3VB",
+                      "variant": {
+                        "state": "on"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "VujVk",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "normal",
+                      "content": "Novelas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mgFec",
+                  "name": "Check Cómics",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "RpCUr",
+                      "type": "ref",
+                      "ref": "nA3VB",
+                      "variant": {
+                        "state": "on"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "LQ3hV",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "normal",
+                      "content": "Cómics"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QDMq8",
+                  "name": "Check Infantil",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "c0NtgX",
+                      "type": "ref",
+                      "ref": "nA3VB",
+                      "variant": {
+                        "state": "off"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "yIz8Z",
+                      "fill": "$text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": "$type-body",
+                      "fontWeight": "normal",
+                      "content": "Infantil"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EicBJ",
+              "name": "Dialog Actions",
+              "width": "fill_container",
+              "gap": 10,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "SfT79",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Cancel",
+                  "variant": {
+                    "kind": "ghost"
+                  }
+                },
+                {
+                  "id": "kriLI",
+                  "type": "ref",
+                  "ref": "Cqf60",
+                  "name": "Create Link",
+                  "variant": {
+                    "kind": "primary"
+                  },
+                  "descendants": {
+                    "RA7LK": {
+                      "content": "Crear el enlace"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }

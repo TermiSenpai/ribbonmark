@@ -31,6 +31,8 @@ export type Review = {
   destination: Destination;
   /** The work that is added to or replaced. */
   workId: string | null;
+  /** Where new works go, if there are several libraries. */
+  libraryId?: string;
   /** Number of the first chapter, in a work that already has others. */
   next?: number;
   units: Record<number, UnitChoice>;
@@ -284,10 +286,12 @@ export function dataOf(review: Review, units: readonly ImportUnit[], language: s
 
 /** What is sent to the server. `data` is only needed for a new work: the others keep theirs. */
 export function planOf(review: Review, units: readonly ImportUnit[], data: ReviewData | null): ImportPlan {
-  const { destination, workId } = review;
+  const { destination, workId, libraryId } = review;
+  const place = libraryId === undefined ? {} : { libraryId };
   if (destination === "each") {
     return {
       type: "each",
+      ...place,
       units: includedUnits(review, units).map((unit) => {
         const work = review.units[unit] === "replace" ? replaceable(units[unit]!) : undefined;
         return { unit, ...(work ? { replace: work.workId } : {}) };
@@ -304,6 +308,7 @@ export function planOf(review: Review, units: readonly ImportUnit[], data: Revie
   });
   return {
     type: "one",
+    ...(isNew && place),
     target: isNew ? { type: "new" } : { type: destination, workId },
     work: isNew ? (data?.work ?? null) : null,
     cover: isNew ? (data?.cover ?? null) : null,

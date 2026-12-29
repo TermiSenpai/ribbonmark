@@ -23,6 +23,8 @@ export type SourceFile = Pick<typeof workSources.$inferInsert, "name" | "format"
 
 /** Everything that a work needs, with its files already in their place. Media are named by their key. */
 export type PreparedWork = {
+  /** For a new work. Without it, the first one. */
+  libraryId?: string | undefined;
   target: { type: "new" } | { type: "add"; workId: string } | { type: "replace"; workId: string };
   /** Null leaves the data of the work, and its cover, as they are. */
   work: WorkInput | null;
@@ -78,13 +80,13 @@ export function saveWork(
   onSaved: (tx: Transaction, work: ImportSummary["works"][number]) => void,
 ) {
   db.transaction((tx) => {
-    const { target, work: data, cover, sources } = prepared;
+    const { libraryId, target, work: data, cover, sources } = prepared;
     const now = new Date();
     const workId = target.type === "new" ? createId() : ownWork(tx, target.workId).id;
     if (target.type === "new") {
       if (!data) throw new Refusal("request.invalid");
       tx.insert(works)
-        .values({ id: workId, ...data, createdAt: now })
+        .values({ id: workId, libraryId, ...data, createdAt: now })
         .run();
     } else if (data) tx.update(works).set(data).where(eq(works.id, workId)).run();
     if (data) {

@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "4300:4300"
+    volumes:
+      # The database, the media and the daily copies. It has to be a disk of this computer.
+      - data:/data
+      # The folder with your works. The app only reads it.
+      - ${LIBRARY:-./library}:/library:ro
+    environment:
+      # "true" only behind a proxy of yours that gives HTTPS.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+volumes:
+  data:

@@ -313,7 +313,9 @@ export class DraftKeeper {
   }
 }
 
-const canRetry = (code: ApiError["code"]) => code === "network" || code === "server.unexpected";
+/** Whoever writes is asked to come in again without leaving the page. */
+const canRetry = (code: ApiError["code"]) =>
+  code === "network" || code === "server.unexpected" || code === "account.required";
 
 const codeOf = (error: unknown): ApiError["code"] =>
   error instanceof ApiError ? error.code : "server.unexpected";

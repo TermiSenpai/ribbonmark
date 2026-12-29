@@ -31,6 +31,7 @@ import {
   FolderDown,
   Images,
   LibraryBig,
+  LibrarySquare,
   Package,
   Pause,
   PenLine,
@@ -40,9 +41,12 @@ import {
 } from "lucide-react";
 import { createContext, type FormEvent, type ReactNode, use, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDialog } from "../account/form-dialog.tsx";
+import { useAccount } from "../account/session.ts";
 import { api, queries, queryClient, refreshCreations, refreshLists, refreshWorks } from "../api.ts";
 import { type ReadAction, readAction } from "../connectors/library.ts";
 import { newId } from "../reading/notes.ts";
+import { LibraryField } from "./library-field.tsx";
 import { readAgain } from "./read-again.ts";
 import styles from "./work-actions.module.css";
 import { chapterLink } from "./work-items.tsx";
@@ -80,8 +84,12 @@ export function WorkActions({ children }: { children: ReactNode }) {
   const [removing, setRemoving] = useState<Removable | null>(null);
   const [copying, setCopying] = useState<WorkSummary | null>(null);
   const [exporting, setExporting] = useState<WorkSummary | null>(null);
+  const [moving, setMoving] = useState<WorkSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
+  const { canEdit } = useAccount();
+  const { data: libraries } = useQuery(queries.libraries);
+  const canMove = canEdit && libraries !== undefined && libraries.length > 1;
 
   const actions = useMemo((): Actions => {
     const run: Actions["run"] = async (change, refresh = refreshWorks) => {
@@ -192,46 +200,62 @@ export function WorkActions({ children }: { children: ReactNode }) {
             ]
           : []),
         "separator",
-        ...(work.written
-          ? [
-              {
-                id: "write",
-                label: t("actions.write"),
-                icon: <PenLine size="1.125rem" aria-hidden />,
-                link: <Link to="/write/$workId" params={{ workId: work.id }} />,
-              },
-              {
-                id: "data",
-                label: t("actions.editData"),
-                icon: <SquarePen size="1.125rem" aria-hidden />,
-                link: <Link to="/create/$workId" params={{ workId: work.id }} />,
-              },
-            ]
-          : [
-              {
-                id: "copy",
-                label: t("actions.copy"),
-                icon: <Copy size="1.125rem" aria-hidden />,
-                onSelect: () => setCopying(work),
-              },
-            ]),
+        ...(!canEdit
+          ? []
+          : work.written
+            ? [
+                {
+                  id: "write",
+                  label: t("actions.write"),
+                  icon: <PenLine size="1.125rem" aria-hidden />,
+                  link: <Link to="/write/$workId" params={{ workId: work.id }} />,
+                },
+                {
+                  id: "data",
+                  label: t("actions.editData"),
+                  icon: <SquarePen size="1.125rem" aria-hidden />,
+                  link: <Link to="/create/$workId" params={{ workId: work.id }} />,
+                },
+              ]
+            : [
+                {
+                  id: "copy",
+                  label: t("actions.copy"),
+                  icon: <Copy size="1.125rem" aria-hidden />,
+                  onSelect: () => setCopying(work),
+                },
+              ]),
         {
           id: "export",
           label: t("export.action"),
           icon: <Download size="1.125rem" aria-hidden />,
           onSelect: () => setExporting(work),
         },
-        {
-          id: "trash",
-          label: t("actions.trash"),
-          icon: <Trash2 size="1.125rem" aria-hidden />,
-          danger: true,
-          onSelect: () => setRemoving(work),
-        },
+        ...(canMove
+          ? [
+              {
+                id: "move",
+                label: t("libraries.move"),
+                icon: <LibrarySquare size="1.125rem" aria-hidden />,
+                onSelect: () => setMoving(work),
+              },
+            ]
+          : []),
+        ...(canEdit
+          ? [
+              {
+                id: "trash",
+                label: t("actions.trash"),
+                icon: <Trash2 size="1.125rem" aria-hidden />,
+                danger: true,
+                onSelect: () => setRemoving(work),
+              },
+            ]
+          : []),
       ];
     };
     return { run, save: setSaving, itemsFor, setState, markRead, startAgain, remove: setRemoving };
-  }, [t, navigate]);
+  }, [t, navigate, canEdit, canMove]);
 
   return (
     <ActionsContext value={actions}>
@@ -292,6 +316,7 @@ export function WorkActions({ children }: { children: ReactNode }) {
           }
         />
       )}
+      {moving && <MoveDialog work={moving} onClose={() => setMoving(null)} />}
       {exporting && <ExportDialog work={exporting} onClose={() => setExporting(null)} />}
       {copying && <CopyDialog work={copying} run={actions.run} onClose={() => setCopying(null)} />}
       {failed && (
@@ -306,6 +331,27 @@ export function WorkActions({ children }: { children: ReactNode }) {
         </Toast>
       )}
     </ActionsContext>
+  );
+}
+
+/** To another library, that other people may see. */
+function MoveDialog({ work, onClose }: { work: WorkSummary; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [libraryId, setLibraryId] = useState(work.libraryId);
+  return (
+    <FormDialog
+      title={t("libraries.moveTitle", { title: work.title })}
+      text={t("libraries.moveText")}
+      action={t("libraries.moveAction")}
+      ready={libraryId !== work.libraryId}
+      onSubmit={async () => {
+        await api.moveWork(work.id, libraryId);
+        await refreshCreations();
+      }}
+      onClose={onClose}
+    >
+      <LibraryField value={libraryId} onChange={setLibraryId} />
+    </FormDialog>
   );
 }
 

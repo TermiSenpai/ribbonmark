@@ -1,0 +1,138 @@
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 35rem);
+  min-block-size: 100dvh;
+}
+
+.art {
+  position: sticky;
+  inset-block-start: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  object-fit: cover;
+}
+
+.panel {
+  display: grid;
+  align-content: safe center;
+  min-inline-size: 0;
+  padding: var(--space-6) clamp(var(--space-5), 6vw, 5.5rem);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.logo {
+  display: block;
+  overflow: hidden;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.8125rem;
+
+  & > * {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.heading {
+  display: grid;
+  gap: 0.375rem;
+
+  & h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  & p {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.problem {
+  color: var(--color-danger);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* The button is the last thing, after what went wrong. */
+.form > button,
+.form > div:has(> button) {
+  order: 1;
+}
+
+.help {
+  color: var(--color-text-muted);
+  font-size: var(--type-label);
+  line-height: 1.45;
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem);
+  align-content: safe center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-block-size: 100dvh;
+  padding: var(--space-6) var(--space-5);
+}
+
+@media (width < 70rem) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  }
+
+  .panel {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (width < 45rem) {
+  .entry {
+    grid-template: auto 1fr / minmax(0, 1fr);
+  }
+
+  .art {
+    position: static;
+    block-size: 28dvh;
+  }
+
+  .panel {
+    align-content: start;
+    padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .setup {
+    align-content: start;
+  }
+}
+
+/* With the keyboard of a phone open, or lying on its side, the picture would leave no room. */
+@media (width < 45rem) and (height < 32rem) {
+  .art {
+    display: none;
+  }
+
+  .entry {
+    grid-template-rows: 1fr;
+  }
+}

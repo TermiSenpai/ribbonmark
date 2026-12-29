@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   createRootRoute,
   createRoute,
@@ -6,6 +7,10 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
+import { placeFor } from "./account/entrance.ts";
+import { InvitationScreen } from "./account/invitation.tsx";
+import { LoginScreen } from "./account/login.tsx";
+import { SignInAgain } from "./account/sign-in-again.tsx";
 import { queries, queryClient, useLibraryRefresh } from "./api.ts";
 import { useLook } from "./color-mode.ts";
 import { chapterToContinue, readSearch } from "./connectors/catalogue.ts";
@@ -13,6 +18,7 @@ import { type StepId, stepIds } from "./importing/steps.ts";
 import { savedStart, startOf } from "./look.ts";
 import { type ReadTarget, readTarget } from "./reading/target.ts";
 import { ActivityScreen } from "./screens/activity.tsx";
+import { adminPages } from "./screens/admin/pages.ts";
 import { CreateScreen } from "./screens/create.tsx";
 import { CreateFolderScreen } from "./screens/create-folder.tsx";
 import { HistoryScreen } from "./screens/history.tsx";
@@ -22,7 +28,7 @@ import { ListScreen } from "./screens/list.tsx";
 import { ListsScreen } from "./screens/lists.tsx";
 import { MoreScreen } from "./screens/more.tsx";
 import { NotesScreen } from "./screens/notes.tsx";
-import { Problem } from "./screens/problem.tsx";
+import { Problem, problemCode } from "./screens/problem.tsx";
 import { ReaderScreen } from "./screens/reader.tsx";
 import { SearchScreen } from "./screens/search.tsx";
 import { SeriesScreen } from "./screens/series.tsx";
@@ -39,22 +45,58 @@ import { WorkNotes } from "./screens/work-notes.tsx";
 let isOpening = true;
 
 const root = createRootRoute({
-  /** The app can open somewhere else than at home. Going back home later is going home. */
-  beforeLoad: ({ location }) => {
-    if (!isOpening) return;
+  beforeLoad: async ({ location }) => {
+    const session = await queryClient.ensureQueryData(queries.session);
+    const place = placeFor(session, location.pathname, location.href);
+    if (place) throw redirect({ ...place, replace: true });
+    // The app can open somewhere else than at home. Going back home later is going home.
+    if (!isOpening || session.state !== "signedIn") return;
     isOpening = false;
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     const start = startOf(savedStart(), location.pathname, entry?.type ?? "navigate");
     if (start) throw redirect({ to: start, replace: true });
   },
   component: function Root() {
-    useLibraryRefresh();
-    useLook();
-    return <Outlet />;
+    const { data: session } = useQuery(queries.session);
+    const isSignedIn = session?.state === "signedIn";
+    useLook(isSignedIn);
+    return (
+      <>
+        <Outlet />
+        {isSignedIn && <WhileSignedIn />}
+      </>
+    );
   },
   notFoundComponent: () => <Problem code="notFound" />,
-  errorComponent: () => <Problem code="server.unexpected" />,
+  errorComponent: ({ error }) => (
+    <Problem code={problemCode(error)} onRetry={() => window.location.reload()} />
+  ),
 });
+
+function WhileSignedIn() {
+  useLibraryRefresh();
+  return <SignInAgain />;
+}
+
+const login = createRoute({
+  getParentRoute: () => root,
+  path: "/login",
+  /** A place of the app, never of another site. */
+  validateSearch: ({ to }: Record<string, unknown>): { to?: string } =>
+    typeof to === "string" && /^\/(?![/\\])/.test(to) ? { to } : {},
+  component: function Login() {
+    return <LoginScreen to={login.useSearch().to} />;
+  },
+});
+const invitation = createRoute({
+  getParentRoute: () => root,
+  path: "/invitation/$token",
+  component: function Invitation() {
+    return <InvitationScreen token={invitation.useParams().token} />;
+  },
+});
+const Setup = lazyRouteComponent(() => import("./account/setup.tsx"), "SetupScreen");
+const setup = createRoute({ getParentRoute: () => root, path: "/setup", component: () => <Setup /> });
 
 const shell = createRoute({ getParentRoute: () => root, id: "shell", component: Shell });
 const home = createRoute({ getParentRoute: () => shell, path: "/", component: HomeScreen });
@@ -124,6 +166,17 @@ const settingsPage = createRoute({
   component: function SettingsPageRoute() {
     const { page } = settingsPage.useParams();
     return <Settings page={settingsPages.find((id) => id === page)} />;
+  },
+});
+
+const Admin = lazyRouteComponent(() => import("./screens/admin/index.tsx"), "AdminScreen");
+const admin = createRoute({ getParentRoute: () => shell, path: "/admin", component: () => <Admin /> });
+const adminPage = createRoute({
+  getParentRoute: () => shell,
+  path: "/admin/$page",
+  component: function AdminPageRoute() {
+    const { page } = adminPage.useParams();
+    return <Admin page={adminPages.find((id) => id === page)} />;
   },
 });
 
@@ -235,8 +288,13 @@ export const router = createRouter({
       trash,
       settings,
       settingsPage,
+      admin,
+      adminPage,
       work.addChildren([...workTabs]),
     ]),
+    login,
+    invitation,
+    setup,
     goOn,
     reader,
     keepWriting,

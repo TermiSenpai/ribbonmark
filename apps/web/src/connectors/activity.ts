@@ -9,7 +9,7 @@ export type Period = { from: string; to: string };
 
 /** Mondays first. */
 const weekdayOf = (day: string) => (dateOf(day).getDay() + 6) % 7;
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** The one with that day, or some before it. */
 export function periodOf(kind: PeriodKind, today: string, offset: number): Period {

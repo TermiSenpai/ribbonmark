@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { ChapterData, PersonalData, PersonalDataResult, WorkData } from "@app/api-contract";
 import { resolveAnchor } from "@app/content";
 import { and, asc, eq } from "drizzle-orm";
+import { type Viewer, visible } from "./accounts/access.ts";
 import type { Db, Transaction } from "./db/database.ts";
 import {
   annotations,
@@ -20,7 +21,7 @@ import {
   workStates,
   works,
 } from "./db/schema.ts";
-import { getLists, getPreferences } from "./organization.ts";
+import { getPreferences, listsOf } from "./organization.ts";
 import { getReaderSettings } from "./reading.ts";
 
 const iso = (date: Date) => date.toISOString();
@@ -53,7 +54,7 @@ export function exportPersonalData(db: Db, userId: string): PersonalData {
   const opinions = db.select().from(reviews).where(eq(reviews.userId, userId)).all();
   const ownLists = db.select().from(lists).where(eq(lists.userId, userId)).all();
   const settings = getReaderSettings(db, userId);
-  const listed = getLists(db, userId);
+  const listed = listsOf(db, userId);
 
   const placeOf = new Map(places.map((place) => [place.chapterId, place]));
   const sessionsOf = Map.groupBy(sessions, (session) => session.chapterId);
@@ -173,9 +174,10 @@ const workOfScope = (scope: string) =>
  * Adds to what someone has here what a file brings, that may come from another installation. Of what is
  * in both, the most recent stays; the choices without a date are the ones of the file.
  */
-export function importPersonalData(db: Db, userId: string, data: PersonalData): PersonalDataResult {
+export function importPersonalData(db: Db, viewer: Viewer, data: PersonalData): PersonalDataResult {
+  const userId = viewer.id;
   return db.transaction((tx) => {
-    const { workIds, missing } = findWorks(tx, data.works);
+    const { workIds, missing } = findWorks(tx, viewer, data.works);
     for (const work of data.works) {
       const workId = workIds.get(work.id);
       if (workId) importWork(tx, userId, workId, work);
@@ -223,8 +225,8 @@ const signature = ({ title, authors }: { title: string; authors: string[] }) =>
   JSON.stringify([sameName(title), authors.map(sameName).sort()]);
 
 /** The work of this library for every one of the file: the same one, or another with its title and authors. */
-function findWorks(tx: Transaction, wanted: WorkData[]) {
-  const here = tx.select().from(works).orderBy(asc(works.createdAt)).all();
+function findWorks(tx: Transaction, viewer: Viewer, wanted: WorkData[]) {
+  const here = tx.select().from(works).where(visible(viewer)).orderBy(asc(works.createdAt)).all();
   const byId = new Set(here.map((work) => work.id));
   const byName = new Map(
     here

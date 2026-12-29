@@ -1,8 +1,21 @@
-import { NavGroup, PageHeader } from "@app/ui";
+import { NavGroup, type NavGroupItem, Notice, PageHeader } from "@app/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ListVideo, Moon, PenLine, Settings, Sparkles, Sun, Trash2 } from "lucide-react";
+import {
+  ListVideo,
+  LogOut,
+  Moon,
+  PenLine,
+  Settings,
+  ShieldUser,
+  Sparkles,
+  Sun,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { signOut, useAccount } from "../account/session.ts";
+import { useAttempt } from "../account/use-attempt.ts";
 import { queries } from "../api.ts";
 import { useColorMode } from "../color-mode.ts";
 import styles from "./screens.module.css";
@@ -12,6 +25,22 @@ export function MoreScreen() {
   const { t } = useTranslation();
   const { mode, toggle } = useColorMode();
   const { data: lists } = useQuery(queries.lists);
+  const account = useAccount();
+  const { attempt, problem } = useAttempt();
+  const writing: NavGroupItem[] = [
+    {
+      id: "create",
+      label: t("nav.create"),
+      icon: <PenLine aria-hidden />,
+      link: <Link to="/create" />,
+    },
+    {
+      id: "trash",
+      label: t("nav.trash"),
+      icon: <Trash2 aria-hidden />,
+      link: <Link to="/trash" />,
+    },
+  ];
   return (
     <div className={styles.more}>
       <PageHeader title={t("nav.more")} />
@@ -30,18 +59,7 @@ export function MoreScreen() {
             aside: lists && lists.length > 0 ? String(lists.length) : undefined,
             link: <Link to="/lists" />,
           },
-          {
-            id: "create",
-            label: t("nav.create"),
-            icon: <PenLine aria-hidden />,
-            link: <Link to="/create" />,
-          },
-          {
-            id: "trash",
-            label: t("nav.trash"),
-            icon: <Trash2 aria-hidden />,
-            link: <Link to="/trash" />,
-          },
+          ...(account.canEdit ? writing : []),
         ]}
       />
       <NavGroup
@@ -60,6 +78,33 @@ export function MoreScreen() {
           },
         ]}
       />
+      <NavGroup
+        items={[
+          {
+            id: "account",
+            label: account.name,
+            icon: <UserRound aria-hidden />,
+            link: <Link to="/settings/$page" params={{ page: "account" }} />,
+          },
+          ...(account.canAdminister
+            ? [
+                {
+                  id: "admin",
+                  label: t("admin.title"),
+                  icon: <ShieldUser aria-hidden />,
+                  link: <Link to="/admin" />,
+                },
+              ]
+            : []),
+          {
+            id: "signOut",
+            label: t("account.signOut"),
+            icon: <LogOut aria-hidden />,
+            onSelect: () => void attempt(signOut),
+          },
+        ]}
+      />
+      <div role="alert">{problem && <Notice tone="warning">{problem}</Notice>}</div>
     </div>
   );
 }
